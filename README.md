@@ -14,6 +14,12 @@
   - R0009 Half-radius recovery of unique 3-SAT witnesses: an explicit adaptive decoder making at most 256 n N^4 queries returns the unique satisfying assignment of every uniquely satisfiable exact-3 CNF from any answers within Hamming distance floor(N/2) of the unique solutions of its cross-masked gadget formulas on N variables
   - R0010 Few-solution half-radius search: with deterministic isolation by linear tests over GF(2^m), (n-1) C(s,2) < 2^m, half-radius answers yield a satisfying assignment of every exact-3 CNF with between 1 and s solutions, within an explicit query bound
   - R0011 Padded half-radius recovery: answers within Hamming distance floor(M/2) on gadget formulas padded to any odd M >= N variables recover the unique satisfying assignment with at most 256 n (2N-1)^4 queries, independent of M
+- [B0004](batches/B0004)
+  - R0012 NP-hardness of exact 3-SAT under a near-independence promise: for every eps > 0 an explicit satisfiability-preserving reduction from 3-SAT to exact 3-CNFs whose uniform law on satisfying assignments has single and pairwise biases at most M^(-1+eps), M the number of clauses
+  - R0013 Parameterised reduction from k-Clique to exact 3-SAT with single and pairwise solution biases at most C log2(M+2)/M and at most 2^(14+a k^2) (k^2+1) (N+1)^4 clauses
+  - R0014 Parameterised reduction from k-Clique to exact 3-SAT with single and pairwise solution biases at most f(M)/M for any monotone unbounded f, with at most h(k) (N+1)^4 clauses
+  - R0015 Search at bias C/M: an explicit deterministic algorithm with a GF(2) affine-system oracle returns a satisfying assignment of every exact 3-CNF that admits a law on its solutions with single and pairwise biases at most C/M, using at most the sum over j <= 3C of binom(3M, j) oracle calls
+  - R0016 Parameter-preserving reduction from binary k-Vector-Sum to exact 3-SAT in which every model has exactly 6k clauses with exactly two true literals
 
 Each batch is a standalone Lake project under `batches/`; `batches/<batch>/<batch>/Verify.lean` proves every statement of `batches/<batch>/<batch>/Statements` and prints its axioms. `just build <batch>` builds a batch.
 
