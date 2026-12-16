@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use these results, please cite them as below."
+title: "math"
+type: software
+authors:
+  - name: "clareLab"
+repository-code: "https://github.com/clareLab/math"
+license: MIT
+date-released: "2026-12-16"
