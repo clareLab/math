@@ -9,10 +9,11 @@ def CompilerCSP : Prop :=
       (reduceCSP P e).card ≤ 1024 * (P.cons.length + 1) * 2 ^ e ∧
       (P.cons ≠ [] → 2 ^ e ≤ (reduceCSP P e).card)
 
-/-- R0012 NP-hardness of exact 3-SAT under a near-independence promise: for every eps > 0 an
-  explicit satisfiability-preserving reduction from 3-SAT to exact 3-CNFs whose uniform law on
-  satisfying assignments has single and pairwise biases at most M^(-1+eps), M the number of
-  clauses -/
+/-- R0012 3-SAT to exact 3-SAT under a near-pairwise-independence promise: for every eps > 0 there
+  is a natural a and an explicit satisfiability-preserving map, running time not claimed, from
+  3-CNFs with m clauses of three literals each (repeats allowed) to exact 3-CNFs with
+  M <= 2^(16+11a) (m+1)^(a+1) clauses whose uniform law on satisfying assignments, when there is
+  one, has single and pairwise biases at most M^(-1+eps) -/
 def SmallBiasHardness : Prop :=
   ∀ ε : ℝ, 0 < ε → ∃ a : ℕ, ∀ H : SAT3,
     (reduceSAT a H).Exact3 ∧ ((reduceSAT a H).Sat ↔ H.Sat) ∧
