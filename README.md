@@ -22,6 +22,11 @@
   - R0016 Parameter-preserving reduction from binary k-Vector-Sum to exact 3-SAT in which every model has exactly 6k clauses with exactly two true literals
 - [B0005](batches/B0005)
   - R0017 Nordström–Razborov conjecture: every minimally unsatisfiable set of m k-DNF formulas with no complementary literals in a term, minimal in that replacing one term of one formula by any proper subterm makes the set satisfiable, has at most (km)^k variables
+- [B0006](batches/B0006)
+  - R0018 Exponent k for precise implication: if m k-DNF formulas precisely imply a CNF over disjoint (k+1)-bit XOR blocks whose clauses contain no complementary literals, those blocks contain at most (k+1)(1+k+k·2^(k+1))^(k-1)·m^k variables
+  - R0019 Space transfer from semantic k-DNF resolution to resolution: if a CNF with clauses of width at most c is substituted through k-non-authoritarian functions on disjoint blocks of at most r bits, a semantic R(k) refutation of the substituted formula in formula space s with d axiom downloads yields a resolution refutation of the original formula in variable space at most 2b, with at most d downloads and length at most d(1+3^b·c), where b = (1+k+k·2^r)^(k-1)·s^k
+  - R0020 Black-white pebbling from semantic k-DNF resolution: a semantic R(k) refutation in formula space s, with d axiom downloads and length l, of the (k+1)-bit XOR substitution of the pebbling formula of a graph yields a black-white pebbling of its target with at most 2(1+k+k·2^(k+1))^(k-1)·s^k + 1 pebbles in fewer than min(4d, 4l) moves
+  - R0021 Constant-space time-space gap for semantic k-DNF resolution: for every k ≥ 1 and every large enough constant formula space s there are a larger constant space s' and constants a, b, c such that for every n some CNF with between (n+1)/(3(k+1)) and a(n+1) clauses of width at most 3(k+1) makes every semantic R(k) refutation in space s use more than n²/4 axiom downloads, while resolution with weakening refutes it in space s with length at most b(n+1)² and in space s' with length at most c(n+1)
 
 Each batch is a standalone Lake project under `batches/`; `batches/<batch>/<batch>/Verify.lean` proves every statement of `batches/<batch>/<batch>/Statements` and prints its axioms. `just build <batch>` builds a batch.
 
