@@ -29,8 +29,10 @@ def CliqueToLogBias : Prop :=
       (reduceClique a G k).card ≤
         2 ^ (14 + a * (k * k)) * (k * k + 1) * (N + 1) ^ 4
 
-/-- R0014 Parameterised reduction from k-Clique to exact 3-SAT with single and pairwise solution
-  biases at most f(M)/M for any monotone unbounded f, with at most h(k) (N+1)^4 clauses -/
+/-- R0014 Clique to exact 3-SAT at slowly growing bias: for every monotone unbounded f there are
+  a function h and a satisfiability-preserving map, computability not claimed, from k-Clique
+  on N-vertex graphs to exact 3-CNFs with M <= h(k) (N+1)^4 clauses whose single and pairwise
+  solution biases are at most f(M)/M -/
 def CliqueToSlowBias : Prop :=
   ∀ (f : ℕ → ℕ) (hf : ∀ c, ∃ M, c ≤ f M), Monotone f → ∃ h : ℕ → ℕ,
     ∀ (N : ℕ) (G : SimpleGraph (Fin N)) [DecidableRel G.Adj] (k : ℕ),

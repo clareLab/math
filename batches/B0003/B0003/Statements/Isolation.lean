@@ -79,9 +79,10 @@ def BinaryField : Prop :=
     (coord : K → Fin m → Bool), Fintype.card K = 2 ^ m ∧
       (∀ a b, coord (a + b) = fun k => coord a k ^^ coord b k) ∧ Function.Injective coord
 
-/-- R0010 Few-solution half-radius search: with deterministic isolation by linear tests over
-  GF(2^m), (n-1) C(s,2) < 2^m, half-radius answers yield a satisfying assignment of every
-  exact-3 CNF with between 1 and s solutions, within an explicit query bound -/
+/-- R0010 Few-solution half-radius search: with deterministic isolation by linear tests over a
+  finite field K embedded additively in m bits, such as GF(2^m), and (n-1) C(s,2) < |K|,
+  half-radius answers yield a satisfying assignment of every exact-3 CNF on n >= 2 variables
+  with between 1 and s solutions, within an explicit query bound -/
 def FewSolutionDecoder : Prop :=
   ∀ (K : Type) [Field K] [Fintype K] [DecidableEq K] (n m s : ℕ) (F : CNF) (elems : List K)
     (coord : K → Fin m → Bool), 2 ≤ n → Exact3 n F → (∀ a, a ∈ elems) → elems.Nodup →
