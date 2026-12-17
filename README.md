@@ -20,6 +20,8 @@
   - R0014 Parameterised reduction from k-Clique to exact 3-SAT with single and pairwise solution biases at most f(M)/M for any monotone unbounded f, with at most h(k) (N+1)^4 clauses
   - R0015 Search at bias C/M: an explicit deterministic algorithm with a GF(2) affine-system oracle returns a satisfying assignment of every exact 3-CNF that admits a law on its solutions with single and pairwise biases at most C/M, using at most the sum over j <= 3C of binom(3M, j) oracle calls
   - R0016 Parameter-preserving reduction from binary k-Vector-Sum to exact 3-SAT in which every model has exactly 6k clauses with exactly two true literals
+- [B0005](batches/B0005)
+  - R0017 Nordström–Razborov conjecture: every minimally unsatisfiable set of m k-DNF formulas with no complementary literals in a term, minimal in that replacing one term of one formula by any proper subterm makes the set satisfiable, has at most (km)^k variables
 
 Each batch is a standalone Lake project under `batches/`; `batches/<batch>/<batch>/Verify.lean` proves every statement of `batches/<batch>/<batch>/Statements` and prints its axioms. `just build <batch>` builds a batch.
 
