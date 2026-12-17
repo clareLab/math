@@ -12,6 +12,7 @@
   - R0008 Cook's theorem: for every n the pigeonhole formula PHP(n+1, n) has an extended-resolution refutation with at most 2(n+1)^3 extension variables and 7(n+1)^4 resolution lines
 - [B0003](batches/B0003)
   - R0009 Half-radius recovery of unique 3-SAT witnesses: an explicit adaptive decoder making at most 256 n N^4 queries returns the unique satisfying assignment of every uniquely satisfiable exact-3 CNF from any answers within Hamming distance floor(N/2) of the unique solutions of its cross-masked gadget formulas on N variables
+    - Earlier proofs for all of 3-SAT, at distance up to N/2 + c·sqrt(N log N): [Koch](https://doi.org/10.5281/zenodo.24950996), 2026-12-07; [Ren](https://doi.org/10.5281/zenodo.25249046) and [Mizohata](https://doi.org/10.5281/zenodo.25232506), 2026-12-15
   - R0010 Few-solution half-radius search: with deterministic isolation by linear tests over a finite field K embedded additively in m bits, such as GF(2^m), and (n-1) C(s,2) < |K|, half-radius answers yield a satisfying assignment of every exact-3 CNF on n >= 2 variables with between 1 and s solutions, within an explicit query bound
   - R0011 Padded half-radius recovery: answers within Hamming distance floor(M/2) on gadget formulas padded to any odd M >= N variables recover the unique satisfying assignment with at most 256 n (2N-1)^4 queries, independent of M
 - [B0004](batches/B0004)
