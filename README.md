@@ -31,7 +31,15 @@
   - R0022 Short counterexample certificates for two-block QBF: in a CNF of width d with an inner block of k variables, every outer assignment with no inner completion has none on a whole subcube fixed by at most R_d(k) = sum_{j<d} (d-j)·C(k,j) outer positions occurring in the formula
   - R0023 Universal tests for forall-exists CNFs of width d: for every inner block of k variables and index bound N, one set of at most (2(2^(R_d(k))·N+1))^2 outer assignments decides, for every width-d CNF with indices below N, whether every outer assignment has an inner completion
   - R0024 Width lower bound for OR encodings: if a width-d CNF has an inner completion exactly when one of n inputs is true, with an inner block of k variables, then n <= R_d(k) = sum_{j<d} (d-j)·C(k,j)
+- [B0008](batches/B0008)
+  - R0025 Attachment principle for spectral placement prices: for a finite spectral space X, a point u, a set C not containing u, a subset Y0 of C and lam >= 0, X embeds with all prices kept into a finite spectral space containing a copy of C glued at u that keeps every price of placements into C with u, with joint diagonal delta(X) + delta(C with u)/(lam+1), and for each y in Y0 a point at distance lam/(lam+1)·d(u,y) from u and d(u,y)/(lam+1) from both y and its copy
+  - R0026 Books with any number of pages are spectral: if Euclidean (n+1)-space carries spectral prices and every complete geodesic space with spectral prices is CAT(0), then for every m the bounded piece of the m-page Euclidean book over an n-dimensional spine (heights in [0,1], spine cube [-1,1]^n) is realised in a space with spectral prices
+  - R0027 Spectral metrics need not be of negative type: under the same two hypotheses for the plane, the ten-point metric with eight points at mutual distance 2 and two points at distance 2/sqrt(3) from all others is realised in a space with spectral prices and is not of negative type
+  - R0028 Spectral metrics need not embed in L1: under the same two hypotheses for the plane, the five-point metric with three points at mutual distance 2, two at distance 1 and cross distances sqrt(5)/2 is realised in a space with spectral prices and embeds isometrically in no L1 space
+  - R0029 Spectral metrics need not embed in l2-products of trees: under the same two hypotheses for the plane, an explicit seven-point metric is realised in a space with spectral prices and embeds isometrically in no l2-product of spaces satisfying the four-point condition, Hilbert spaces included
+  - R0030 The square-root-rank metric on the five binary 2x2 matrices 0, I, e11, e22 and e11+e12 is realised in a space with spectral prices, if Euclidean 3-space carries spectral prices and every complete geodesic space with spectral prices is CAT(0)
 
 Each batch is a standalone Lake project under `batches/`; `batches/<batch>/<batch>/Verify.lean` proves every statement of `batches/<batch>/<batch>/Statements` and prints its axioms. `just build <batch>` builds a batch.
 
-License: MIT.
+License: MIT, except the third-party code in `batches/B0008/OAI` (Apache-2.0) and
+`batches/B0008/FixedPointTheorems` (MIT, with an Apache-2.0 patch); see `batches/B0008/NOTICE`.
