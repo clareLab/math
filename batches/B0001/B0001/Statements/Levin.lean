@@ -24,9 +24,10 @@ def Complete (V : Word × Word → Bool) (U : BinTM) : Prop :=
 def UniversalSearcher (V : Word × Word → Bool) (U : BinTM) : Prop :=
   Sound V U ∧ Complete V U
 
-/-- R0001 Levin's universal search on Mathlib multi-stack Turing machines: for every
-  polynomial-time verifier there is a sound searcher that finds an accepted witness within a
-  fixed polynomial of the running time of any machine that finds one -/
+/-- R0001 Levin's universal search on Mathlib multi-stack Turing machines. For every
+  polynomial-time verifier there is a sound searcher with a fixed exponent d. For each machine M
+  there is a constant c_M such that if M finds an accepted witness on input x in t steps, the
+  searcher finds one within c_M (t + |x| + 1)^d steps -/
 def UniversalExists : Prop :=
   ∀ V : Word × Word → Bool, PolyTimeVerifier V → ∃ U : BinTM, UniversalSearcher V U
 
