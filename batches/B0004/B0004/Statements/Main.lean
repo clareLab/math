@@ -9,10 +9,18 @@ def CompilerCSP : Prop :=
       (reduceCSP P e).card ≤ 1024 * (P.cons.length + 1) * 2 ^ e ∧
       (P.cons ≠ [] → 2 ^ e ≤ (reduceCSP P e).card)
 
-/-- R0012 NP-hardness of exact 3-SAT under a near-independence promise: for every eps > 0 an
-  explicit satisfiability-preserving reduction from 3-SAT to exact 3-CNFs whose uniform law on
-  satisfying assignments has single and pairwise biases at most M^(-1+eps), M the number of
-  clauses -/
+/-- R0012 Exact 3-SAT under a near-independence promise. For each fixed eps > 0,
+`reduceSAT` preserves satisfiability and produces an exact 3-CNF with polynomially many
+clauses. For satisfiable outputs the uniform distribution on solutions has single and
+pairwise biases at most M^(-1+eps), where M is the output clause count.
+
+The theorem bounds the clause count. The running-time argument for NP-hardness is informal.
+For fixed `a` and `m` input clauses, `satCSP` has width 3 and
+`Q = 2 ^ satLevel a m ≤ 64 * (2048 * (m + 1)) ^ a`. Each input clause has at most eight
+local assignments. The tables and gates in `daSystem` can be generated with O(Q) entries
+per clause, including the entries of all equation lists. The parity rings and gate clauses
+expand these lists by constant factors. With binary indices, these lists and the resulting
+clauses can be generated and deduplicated in polynomial time. -/
 def SmallBiasHardness : Prop :=
   ∀ ε : ℝ, 0 < ε → ∃ a : ℕ, ∀ H : SAT3,
     (reduceSAT a H).Exact3 ∧ ((reduceSAT a H).Sat ↔ H.Sat) ∧
