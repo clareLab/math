@@ -1,0 +1,10 @@
+B0008/ holds unchanged copies of files from batches/B0008/B0008 of this repository.
+B0008/Attachment/Classes.lean and B0008/Common.lean contain portions adapted from openai/math
+under the Apache License 2.0 (see LICENSE-APACHE), with identifiers renamed and hypotheses
+generalised. No other file of this batch contains third-party source.
+
+When Lake first reads lakefile.lean it fetches into .lake/sources, at pinned commits, part of
+openai/math (92b516ef, Apache License 2.0), ZIB-IOL/lemmata (a2dd430f) and
+harfe/fixed-point-theorems-lean4 (770940dd, MIT License), and applies to the last two the
+compatibility patches lemmata-lean4341.patch and fixed-point-theorems-lean4341.patch from
+lean/patches in openai/math (Apache License 2.0).
