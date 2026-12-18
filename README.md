@@ -96,6 +96,9 @@
     - Earlier, asymptotic and unformalised: [Nadiotis](https://github.com/n0711/LEGENDRE_CONJECTURE/blob/200e082e4f4aa453d632a523a0c53a875fbbd0f9/docs/PGA_L039_HYPERBOLA_SIEVE_2026-12-07.md), 2026-12-07, Section 1 at P = n/2 and V = n
     - Earlier, for n ≥ 2^100000, one dyadic band at a time: [Le](https://github.com/hieu-lee/legendre-lean/blob/c9c164cb64fb0f9c4a82fe2413086eec335595de/Legendre/HyperbolaCount.lean#L82), 2026-12-17, dyadic_rough_box: for 100000 ≤ j ≤ floor(log2 n), j^2 times the number of pairs (p, q) with 2^j < p ≤ 2^(j+1) and n^2 < pq ≤ n^2 + 2n in which neither p nor q has a prime factor at most 2^(16·floor(j/134)) is at most 210n
     - Related, asymptotic: [Ross](https://doi.org/10.5281/zenodo.22782458), 2026-09-16, Theorem A and Section 7.1: in an interval [x − y, x + y] with y ≍ sqrt(x), the semiprimes pq with x^(θ/2) < q ≤ sqrt(x) < p number at most ((8/3) log((2 − θ)/(5θ − 4)) + o(1))·2y/log x for each fixed θ in (4/5, 1)
+- [B0019](batches/B0019)
+  - R0055 Sparse matrices with nonzero diagonal have rank at least n²/s: for every field K, every finite index set I and every I × I matrix M over K with M i i ≠ 0 for every i, |I|² ≤ rank(M)·s(M), where s(M) is the number of pairs (i, j) with M i j ≠ 0
+    - Related: [Golovnev, Regev and Weinstein](https://arxiv.org/abs/1607.04842v2), 2017-02-16, Lemma 3, s(M) ≥ n^2/(4 rank M); [Haviv](https://arxiv.org/abs/1806.00638v1), 2018-06-02, Lemma 3.3; [Alon, Balla, Gishboliner, Mond and Mousset](https://arxiv.org/abs/1809.01873v2), 2019-01-27, Lemma 2.5, which notes that a slightly better constant follows from Turán's theorem
 
 Each batch is a standalone Lake project under `batches/`; `batches/<batch>/<batch>/Verify.lean` proves every statement of `batches/<batch>/<batch>/Statements` and prints its axioms. `just build <batch>` builds a batch.
 
