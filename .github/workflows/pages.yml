@@ -19,10 +19,16 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.redeploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
       - run: node .github/pages/build.mjs _site
       - uses: actions/upload-pages-artifact@v5
       - id: deployment
+        uses: actions/deploy-pages@v5
+        continue-on-error: true
+      - if: steps.deployment.outcome == 'failure'
+        run: sleep 30
+      - id: redeploy
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v5
