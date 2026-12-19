@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { copyFile, mkdir, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
 import { dirname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -5,6 +6,14 @@ import { fileURLToPath } from "node:url";
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..", "..");
 const out = process.argv[2] ?? join(root, "_site");
+
+const digest = (data) => createHash("sha256").update(data).digest("hex").slice(0, 10);
+const version = new Map();
+for (const name of (await readdir(join(here, "fonts"))).sort()) version.set(`fonts/${name}`, digest(await readFile(join(here, "fonts", name))));
+const css = (await readFile(join(here, "style.css"), "utf8")).replace(/url\((fonts\/[^)]+)\)/g, (m, path) => `url(${path}?v=${version.get(path)})`);
+version.set("style.css", digest(css));
+version.set("favicon.svg", digest(await readFile(join(here, "favicon.svg"))));
+const asset = (depth, path) => `${depth}${path}?v=${version.get(path)}`;
 
 const posix = (p) => p.split(sep).join("/");
 const lines = (s) => s.split(/\r?\n/);
@@ -481,10 +490,10 @@ const page = ({ name, description, path, depth, current, data, body }) => {
     description && `<meta property="og:description" content="${esc(description)}">`,
     url && `<meta property="og:url" content="${esc(url)}">`,
     `<meta name="twitter:card" content="summary">`,
-    `<link rel="icon" href="${depth}favicon.svg" type="image/svg+xml">`,
-    `<link rel="preload" href="${depth}fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>`,
-    `<link rel="preload" href="${depth}fonts/juliamono.woff2" as="font" type="font/woff2" crossorigin>`,
-    `<link rel="stylesheet" href="${depth}style.css">`,
+    `<link rel="icon" href="${asset(depth, "favicon.svg")}" type="image/svg+xml">`,
+    `<link rel="preload" href="${asset(depth, "fonts/jetbrains-mono-latin.woff2")}" as="font" type="font/woff2" crossorigin>`,
+    `<link rel="preload" href="${asset(depth, "fonts/juliamono.woff2")}" as="font" type="font/woff2" crossorigin>`,
+    `<link rel="stylesheet" href="${asset(depth, "style.css")}">`,
     `<link rel="alternate" type="application/atom+xml" title="${esc(title)}" href="${depth}feed.xml">`,
     data &&
       `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", ...data }).replace(/</g, "\\u003c")}</script>`,
@@ -650,6 +659,6 @@ ${entries.join("\n")}
   );
 }
 
-await copyFile(join(here, "style.css"), join(out, "style.css"));
+await writeFile(join(out, "style.css"), css);
 await copyFile(join(here, "favicon.svg"), join(out, "favicon.svg"));
 await copyDir(join(here, "fonts"), join(out, "fonts"));
