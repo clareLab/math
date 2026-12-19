@@ -405,11 +405,44 @@ const prose = async (list) => {
   return html;
 };
 
-const headline = (name) => {
-  const text = plain(name);
-  const cut = text.indexOf(": ");
-  return cut > 0 ? text.slice(0, cut) : text;
+const desc = (x, y) => (x < y ? 1 : x > y ? -1 : 0);
+const order = [...batches].sort((a, b) => desc(a.date ?? "9999", b.date ?? "9999") || desc(a.code, b.code));
+
+const stops = (name) => {
+  const out = [];
+  let code = false;
+  for (let i = 0; i + 1 < name.length; i++) {
+    if (name[i] === "`") code = !code;
+    else if (!code && (name[i] === ":" || name[i] === ",") && name[i + 1] === " ") out.push(i);
+  }
+  return out;
 };
+
+const cut = new Map();
+for (const r of batches.flatMap((b) => b.results)) {
+  const at = stops(r.name);
+  cut.set(r.name, { at, end: at.find((i) => r.name[i] === ":") ?? null });
+}
+const shortText = (name) => {
+  const c = cut.get(name);
+  return plain(c && c.end !== null ? name.slice(0, c.end) : name);
+};
+for (let grew = true; grew; ) {
+  grew = false;
+  const seen = new Map();
+  for (const name of cut.keys()) seen.set(shortText(name), [...(seen.get(shortText(name)) ?? []), name]);
+  for (const names of seen.values()) {
+    if (names.length < 2) continue;
+    for (const name of names) {
+      const c = cut.get(name);
+      if (c.end === null) continue;
+      c.end = c.at.find((i) => i > c.end) ?? null;
+      grew = true;
+    }
+  }
+}
+
+const headline = (name) => shortText(name);
 
 const publisher = { "@type": "Organization", name: author, url: home };
 const website = { "@type": "WebSite", name: title, url: `${site}/`, publisher };
@@ -417,14 +450,21 @@ const website = { "@type": "WebSite", name: title, url: `${site}/`, publisher };
 const icons = `<span class="icons"><a href="${esc(repo)}" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656"/></svg></a><a class="home" href="${home}" target="_blank" rel="noopener" title="clareLab" aria-label="clareLab"><svg viewBox="5 1 22 30" aria-hidden="true"><path d="M16 1Q21 9 27 16Q21 23 16 31Q11 23 5 16Q11 9 16 1Z"/></svg></a></span>`;
 
 const nav = (depth, current) => {
-  let html = `<div class="rail"><nav class="side">\n`;
-  for (const batch of batches) {
-    html += `<a class="group" href="${depth}#${batch.code}">${batch.code}</a>\n<ol>`;
-    for (const r of batch.results)
-      html += `<li><a href="${depth}${r.code}/"${r.code === current ? ' aria-current="page"' : ""}>${r.code}</a></li>`;
-    html += "</ol>\n";
+  const open = batches.find((b) => b.results.some((r) => r.code === current));
+  let html = `<div class="rail"><nav class="side"><ol>\n`;
+  for (const batch of order) {
+    const here = batch === open;
+    html += `<li><a class="group" href="${depth}#${batch.code}"${here ? ' aria-current="true"' : ""}><span>${batch.code}</span>${batch.date ? `<span class="date">${batch.date}</span>` : ""}</a>`;
+    if (here) {
+      html += `<ol class="results">`;
+      for (const r of batch.results) {
+        html += `<li><a href="${depth}${r.code}/" title="${esc(headline(r.name))}"${r.code === current ? ' aria-current="page"' : ""}><span>${r.code}</span><span class="title">${words(headline(r.name))}</span></a></li>`;
+      }
+      html += "</ol>";
+    }
+    html += "</li>\n";
   }
-  return `${html}</nav></div>\n`;
+  return `${html}</ol></nav></div>\n${open ? `<script>{const s=document.querySelector(".side"),c=s.querySelector('[aria-current="page"]');s.scrollTop=c.offsetTop-(s.clientHeight-c.offsetHeight)/2}</script>\n` : ""}`;
 };
 
 const page = ({ name, description, path, depth, current, data, body }) => {
@@ -472,17 +512,14 @@ const authorshipUrl = await repoUrl("AUTHORSHIP");
 const licenseUrl = license ? `https://spdx.org/licenses/${license}` : undefined;
 const index = [];
 const pages = [];
-let register = "";
 for (const batch of batches) {
   const batchUrl = await repoUrl(batch.path);
   const batchLink = `<a href="${esc(batchUrl)}" target="_blank" rel="noopener">${batch.code}</a>`;
-  register += `<section class="batch" id="${batch.code}">\n<div class="head"><h2>${batchLink}</h2>${batch.date ? `<span class="date">${batch.date}</span>` : ""}</div>\n<ol>\n`;
   const entries = [];
   for (const result of batch.results) {
     const name = await inline(result.name);
     const notes = [];
     for (const note of result.notes) notes.push(`<p class="note">${await inline(note)}</p>`);
-    register += `<li id="${result.code}"><a class="code" href="${result.code}/">${result.code}</a><div><p class="name">${name}</p>${notes.join("")}</div></li>\n`;
     const statement = await statementOf(batch.path, result.code);
     let lean = "";
     for (const group of statement?.groups ?? []) {
@@ -531,20 +568,28 @@ ${notes.map((n) => `${n}\n`).join("")}${lean ? `<div class="lean">\n${lean}</div
         : null,
     });
   }
-  register += "</ol>\n</section>\n";
   index.push({ code: batch.code, path: batch.path, date: batch.date ?? null, commitment: batch.commitment ?? null, results: entries });
 }
 
+let register = "";
+for (const batch of order) {
+  const batchLink = `<a href="${esc(await repoUrl(batch.path))}" target="_blank" rel="noopener">${batch.code}</a>`;
+  register += `<section class="batch" id="${batch.code}">\n<div class="head"><h2>${batchLink}</h2>${batch.date ? `<span class="date">${batch.date}</span>` : ""}</div>\n<ol>\n`;
+  for (const r of batch.results)
+    register += `<li id="${r.code}"><a href="${r.code}/"><span class="code">${r.code}</span><span class="title">${words(headline(r.name))}</span></a></li>\n`;
+  register += "</ol>\n</section>\n";
+}
+
+const lede = await prose(before);
+const tail = await prose(after);
 const body = `<main>
-${await prose(before)}${register}</main>
-<footer>
-${await prose(after)}</footer>
-`;
+${lede ? `<div class="lede">\n${lede}</div>\n` : ""}${register}</main>
+${tail ? `<footer>\n${tail}</footer>\n` : ""}`;
 await writeFile(
   join(out, "index.html"),
   page({
     name: title,
-    description: batches.flatMap((b) => b.results.map((r) => headline(r.name))).join("; "),
+    description: order.flatMap((b) => b.results.map((r) => headline(r.name))).join("; "),
     path: "",
     depth: "",
     data: website,
@@ -581,7 +626,7 @@ await writeFile(join(out, "llms.txt"), llms);
 
 if (dated.length) {
   const stamp = (date) => `${date}T00:00:00Z`;
-  const entries = [...dated].reverse().map(
+  const entries = order.filter((b) => b.date).map((b) => index.find((x) => x.code === b.code)).map(
     (b) => `<entry>
 <title>${b.code}</title>
 <id>${esc(`${repo}/tree/${b.code}`)}</id>

@@ -78,10 +78,10 @@ body {
 @media (width >= 760px) {
   .page {
     display: grid;
-    grid-template-columns: 7.2em minmax(0, 60em);
+    grid-template-columns: clamp(12em, 22vw, 18em) minmax(0, 60em);
     column-gap: 3em;
     align-items: start;
-    max-width: calc(70.2em + 2 * var(--pad));
+    max-width: calc(81em + 2 * var(--pad));
   }
 
   .top {
@@ -89,18 +89,22 @@ body {
   }
 
   .rail {
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
     grid-row: 2 / span 2;
     align-self: stretch;
   }
 
   .side {
     position: sticky;
-    bottom: 2em;
+    top: 2em;
     display: block;
-    min-height: min(100%, 100vh - 4em);
+    max-height: calc(100vh - 4em);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+
+  .side::-webkit-scrollbar {
+    display: none;
   }
 
   main,
@@ -199,18 +203,37 @@ p {
   color: var(--ink);
 }
 
-.group {
-  display: block;
-  font-weight: 600;
-}
-
 .side ol {
-  display: grid;
-  grid-template-columns: repeat(2, 3em);
-  column-gap: 1.2em;
-  margin: 0 0 0.9em;
+  margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.group {
+  display: flex;
+  justify-content: space-between;
+  gap: 1ch;
+}
+
+.results {
+  margin: 0.2em 0 0.6em;
+}
+
+.results a {
+  display: grid;
+  grid-template-columns: 3.6em minmax(0, 1fr);
+}
+
+.results li + li {
+  margin-top: 0.3em;
+}
+
+.results .title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
 }
 
 .nowrap {
@@ -251,23 +274,42 @@ footer p {
 }
 
 .batch {
-  margin-bottom: 2.6em;
+  margin-bottom: 2.2em;
   scroll-margin-top: 2em;
 }
 
 .batch ol {
-  margin: 1em 0 0;
+  margin: 0.8em 0 0;
   padding: 0;
   list-style: none;
 }
 
-.batch li {
-  display: grid;
-  grid-template-columns: 4.2em minmax(0, 1fr);
+.batch li + li {
+  margin-top: 0.35em;
 }
 
-.batch li + li {
-  margin-top: 0.9em;
+.batch li a {
+  display: grid;
+  grid-template-columns: 4.2em minmax(0, 1fr);
+  color: var(--ink);
+}
+
+.batch li a:hover,
+.batch li a:focus-visible {
+  text-decoration: none;
+}
+
+.batch li a:hover .title,
+.batch li a:focus-visible .title {
+  color: var(--red);
+}
+
+.batch .code {
+  color: var(--red);
+}
+
+.batch .title {
+  text-wrap: pretty;
 }
 
 .note {
@@ -275,8 +317,21 @@ footer p {
   color: var(--grey);
 }
 
+.lede,
 footer {
   color: var(--grey);
+}
+
+.lede {
+  margin-bottom: 2.6em;
+}
+
+.lede p + p {
+  margin-top: 0.6em;
+}
+
+.lede code {
+  color: var(--ink);
 }
 
 footer p + p {
