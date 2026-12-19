@@ -39,6 +39,7 @@
   --red: #ec0000;
   --paper: #f7f7f7;
   --pad: max(1rem, 5vw);
+  --bar: 7.7em;
 
   color-scheme: light;
 }
@@ -82,6 +83,12 @@ body {
     column-gap: 3em;
     align-items: start;
     max-width: calc(81em + 2 * var(--pad));
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+  .page > :last-child {
+    padding-bottom: 5em;
   }
 
   .top {
@@ -95,8 +102,17 @@ body {
 
   .side {
     position: sticky;
-    top: 2em;
+    top: var(--bar);
     display: block;
+    height: calc(100vh - var(--bar));
+    padding-bottom: 2em;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+
+  .side::-webkit-scrollbar {
+    display: none;
   }
 
   main,
@@ -352,5 +368,20 @@ pre {
 
   .page {
     padding-top: 2em;
+  }
+}
+
+@media (width >= 760px) {
+  .top {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    height: var(--bar);
+    margin-bottom: 0;
+    background: var(--paper);
+  }
+
+  .batch {
+    scroll-margin-top: calc(var(--bar) + 1em);
   }
 }
