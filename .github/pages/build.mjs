@@ -407,6 +407,7 @@ const prose = async (list) => {
 
 const desc = (x, y) => (x < y ? 1 : x > y ? -1 : 0);
 const order = [...batches].sort((a, b) => desc(a.date ?? "9999", b.date ?? "9999") || desc(a.code, b.code));
+const newest = (batch) => [...batch.results].sort((a, b) => desc(a.code, b.code));
 
 const stops = (name) => {
   const out = [];
@@ -457,14 +458,14 @@ const nav = (depth, current) => {
     html += `<li><a class="group" href="${depth}#${batch.code}"${here ? ' aria-current="true"' : ""}><span>${batch.code}</span>${batch.date ? `<span class="date">${batch.date}</span>` : ""}</a>`;
     if (here) {
       html += `<ol class="results">`;
-      for (const r of batch.results) {
+      for (const r of newest(batch)) {
         html += `<li><a href="${depth}${r.code}/" title="${esc(headline(r.name))}"${r.code === current ? ' aria-current="page"' : ""}><span>${r.code}</span><span class="title">${words(headline(r.name))}</span></a></li>`;
       }
       html += "</ol>";
     }
     html += "</li>\n";
   }
-  return `${html}</ol></nav></div>\n${open ? `<script>{const s=document.querySelector(".side"),c=s.querySelector('[aria-current="page"]');s.scrollTop=c.offsetTop-(s.clientHeight-c.offsetHeight)/2}</script>\n` : ""}`;
+  return `${html}</ol></nav></div>\n`;
 };
 
 const page = ({ name, description, path, depth, current, data, body }) => {
@@ -531,7 +532,7 @@ for (const batch of batches) {
     const body = `<main>
 <div class="head"><span>${result.code}</span><span class="meta">${batchLink}${batch.date ? `, ${batch.date}` : ""}</span></div>
 <h1 class="name">${name}</h1>
-${notes.map((n) => `${n}\n`).join("")}${lean ? `<div class="lean">\n${lean}</div>\n` : ""}${hash ? `<div class="commitment"><a href="${esc(authorshipUrl)}" target="_blank" rel="noopener">SHA-256 commitment</a><span class="hash">${hash}</span></div>\n` : ""}</main>
+${notes.map((n) => `${n}\n`).join("")}${hash ? `<p class="note"><a href="${esc(authorshipUrl)}" target="_blank" rel="noopener">SHA-256 commitment</a> ${hash}</p>\n` : ""}${lean ? `<div class="lean">\n${lean}</div>\n` : ""}</main>
 `;
     const path = `${result.code}/`;
     await mkdir(join(out, result.code), { recursive: true });
@@ -575,21 +576,20 @@ let register = "";
 for (const batch of order) {
   const batchLink = `<a href="${esc(await repoUrl(batch.path))}" target="_blank" rel="noopener">${batch.code}</a>`;
   register += `<section class="batch" id="${batch.code}">\n<div class="head"><h2>${batchLink}</h2>${batch.date ? `<span class="date">${batch.date}</span>` : ""}</div>\n<ol>\n`;
-  for (const r of batch.results)
+  for (const r of newest(batch))
     register += `<li id="${r.code}"><a href="${r.code}/"><span class="code">${r.code}</span><span class="title">${words(headline(r.name))}</span></a></li>\n`;
   register += "</ol>\n</section>\n";
 }
 
-const lede = await prose(before);
-const tail = await prose(after);
+const remarks = await prose([...before, ...after]);
 const body = `<main>
-${lede ? `<div class="lede">\n${lede}</div>\n` : ""}${register}</main>
-${tail ? `<footer>\n${tail}</footer>\n` : ""}`;
+${register}</main>
+${remarks ? `<footer>\n${remarks}</footer>\n` : ""}`;
 await writeFile(
   join(out, "index.html"),
   page({
     name: title,
-    description: order.flatMap((b) => b.results.map((r) => headline(r.name))).join("; "),
+    description: order.flatMap((b) => newest(b).map((r) => headline(r.name))).join("; "),
     path: "",
     depth: "",
     data: website,

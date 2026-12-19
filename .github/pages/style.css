@@ -97,14 +97,6 @@ body {
     position: sticky;
     top: 2em;
     display: block;
-    max-height: calc(100vh - 4em);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scrollbar-width: none;
-  }
-
-  .side::-webkit-scrollbar {
-    display: none;
   }
 
   main,
@@ -187,6 +179,7 @@ p {
 
 .side {
   color: var(--grey);
+  line-height: 1.5;
 }
 
 .side a {
@@ -224,16 +217,12 @@ p {
   grid-template-columns: 3.6em minmax(0, 1fr);
 }
 
-.results li + li {
-  margin-top: 0.3em;
-}
-
 .results .title {
   display: -webkit-box;
   overflow: hidden;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 
 .nowrap {
@@ -317,21 +306,8 @@ footer p {
   color: var(--grey);
 }
 
-.lede,
 footer {
   color: var(--grey);
-}
-
-.lede {
-  margin-bottom: 2.6em;
-}
-
-.lede p + p {
-  margin-top: 0.6em;
-}
-
-.lede code {
-  color: var(--ink);
 }
 
 footer p + p {
@@ -367,26 +343,6 @@ pre {
   overflow-x: auto;
   line-height: 1.5;
   tab-size: 2;
-}
-
-.commitment {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0 2ch;
-  margin-top: 2.6em;
-  padding-top: 0.4em;
-  border-top: 1px solid var(--ink);
-  color: var(--grey);
-}
-
-.commitment a {
-  white-space: nowrap;
-}
-
-.hash {
-  margin-left: auto;
-  text-align: right;
 }
 
 @media (width <= 480px) {
