@@ -1,0 +1,124 @@
+module
+
+public import B0023.Lower
+public import Mathlib.Logic.Equiv.Fin.Rotate
+public import Mathlib.Algebra.Group.Fin.Basic
+public import Mathlib.Data.Nat.Find
+
+@[expose] public section
+
+namespace B0023
+open Finset Statements
+
+variable {n : ℕ}
+
+private def Rule (s r : Finset (Fin n)) :=
+  ∀ x, x ∈ r ↔ x ∈ s ∧ finRotate n x ∉ r
+
+private theorem reach (x y : Fin n) : ∃ t : ℕ, (finRotate n)^[t] x = y := by
+  let _ := x.neZero
+  refine ⟨(y-x).val, ?_⟩
+  rw [← finCycle_eq_finRotate_iterate, finCycle_apply, add_sub_cancel]
+
+private theorem exists_rule (s : Finset (Fin n)) (live : ∃ x, x ∉ s) :
+    ∃ r, Rule s r := by
+  obtain ⟨y, hy⟩ := live
+  have stop (x : Fin n) : ∃ t : ℕ, (finRotate n)^[t] x ∉ s := by
+    obtain ⟨t, h⟩ := reach x y
+    exact ⟨t, by rwa [h]⟩
+  let dist (x : Fin n) := Nat.find (stop x)
+  have succ (x : Fin n) (hx : x ∈ s) :
+      dist x = dist (finRotate n x) + 1 := by
+    apply (Nat.find_eq_iff (stop x)).mpr
+    constructor
+    · rw [Function.iterate_succ_apply]
+      exact Nat.find_spec (stop _)
+    · rintro (_|m) lt
+      · simpa using hx
+      rw [Function.iterate_succ_apply]
+      exact Nat.find_min (stop _) (Nat.lt_of_succ_lt_succ lt)
+  refine ⟨univ.filter (fun x => dist x % 2 = 1), fun x => ?_⟩
+  simp only [mem_filter, mem_univ, true_and]
+  by_cases hx : x ∈ s
+  · rw [succ x hx]
+    simp only [hx, true_and]
+    omega
+  have zero : dist x = 0 := (Nat.find_eq_zero (stop x)).mpr hx
+  simp [zero, hx]
+
+private theorem unique {s r q : Finset (Fin n)} (live : ∃ x, x ∉ s)
+    (a : Rule s r) (b : Rule s q) : r = q := by
+  obtain ⟨y, hy⟩ := live
+  have around (t : ℕ) (x : Fin n) (hit : (finRotate n)^[t] x = y) : x ∈ r ↔ x ∈ q := by
+    induction t generalizing x with
+    | zero =>
+      have : x = y := hit
+      rw [this, a y, b y]
+      simp [hy]
+    | succ t ih =>
+      rw [a x, b x, ih _ (by rwa [Function.iterate_succ_apply] at hit)]
+  ext x
+  obtain ⟨t, h⟩ := reach x y
+  exact around t x h
+
+private theorem room {s r : Finset (Fin n)} (odd : n % 2 = 1) (rule : Rule s r) :
+    r.card ≤ n / 2 ∧ ∃ x, x ∉ r ∧ finRotate n x ∉ r := by
+  let pred := (finRotate n).symm
+  have at_prev (x : Fin n) : x ∈ r.image pred ↔ finRotate n x ∈ r := by
+    constructor
+    · rintro h
+      obtain ⟨y, hy, rfl⟩ := mem_image.mp h
+      change finRotate n ((finRotate n).symm y) ∈ r
+      rwa [Equiv.apply_symm_apply]
+    intro h
+    exact mem_image.mpr ⟨_, h, (finRotate n).symm_apply_apply _⟩
+  have dis : Disjoint r (r.image pred) :=
+    disjoint_left.mpr fun x hx h => ((rule x).mp hx).2 ((at_prev x).mp h)
+  have size := card_union_of_disjoint dis
+  rw [card_image_of_injective _ pred.injective] at size
+  have upper := card_le_univ (r ∪ r.image pred)
+  rw [Fintype.card_fin] at upper
+  refine ⟨by omega, ?_⟩
+  have miss := (card_lt_iff_ne_univ (r ∪ r.image pred)).mp (by rw [Fintype.card_fin]; omega)
+  obtain ⟨x, _, out⟩ := not_subset.mp (show ¬ univ ⊆ r ∪ r.image pred from
+    fun h => miss (Subset.antisymm (subset_univ _) h))
+  exact ⟨x, fun a => out (mem_union_left _ a), fun b => out (mem_union_right _ ((at_prev _).mpr b))⟩
+
+theorem odd_scheme (I : Type) [Fintype I] (odd : n % 2 = 1) :
+    Nonempty (Scheme I (Fin n) (Fintype.card I * (n / 2))) := by
+  classical
+  have pos : 0 < n := by omega
+  have select (s : Finset (Fin n)) :
+      ∃ r : Finset (Fin n), (∃ i, i ∉ s) → Rule s r := by
+    by_cases h : ∃ i, i ∉ s
+    · obtain ⟨r, rule⟩ := exists_rule s h
+      exact ⟨r, fun _ => rule⟩
+    exact ⟨∅, fun e => (h e).elim⟩
+  choose mark rule using select
+  have pick (r : Finset (Fin n)) :
+      ∃ x : Fin n, (∃ s, Rule s r) → x ∉ r ∧ finRotate n x ∉ r := by
+    by_cases yes : ∃ s, Rule s r
+    · obtain ⟨x, h⟩ := (room odd yes.choose_spec).2
+      exact ⟨x, fun _ => h⟩
+    exact ⟨⟨0, pos⟩, fun e => (yes e).elim⟩
+  choose out good using pick
+  refine ⟨⟨fun s i => mark (s i), fun s i => out (mark (s i)), ⟨?_, ?_, ?_⟩, ?_⟩⟩
+  · exact fun s l i x h => ((rule _ (l i) x).mp h).1
+  · intro s l i h
+    obtain ⟨a, b⟩ := good _ ⟨_, rule _ (l i)⟩
+    exact a ((rule _ (l i) _).mpr ⟨h, b⟩)
+  · intro s t live keep sub
+    funext i
+    have small : ∃ x, x ∉ t i := by
+      obtain ⟨x, h⟩ := live i
+      exact ⟨x, fun e => h (sub i e)⟩
+    apply congrArg out
+    apply unique small _ (rule _ small)
+    intro x
+    exact ⟨fun h => ⟨keep i h, ((rule _ (live i) x).mp h).2⟩,
+      fun h => (rule _ (live i) x).mpr ⟨sub i h.1, h.2⟩⟩
+  · intro s l
+    simpa using sum_le_card_nsmul (univ : Finset I) (fun i => (mark (s i)).card) (n/2)
+      (fun i _ => (room odd (rule _ (l i))).1)
+
+end B0023
