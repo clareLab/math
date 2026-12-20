@@ -106,12 +106,26 @@ lemma exceptionPairs_card (F : CNF V) (hF : F.Exact3) : (exceptionPairs F).card 
         sum_le_sum fun c hc => card_image_le.trans (hF c hc).1.le
     _ = 3 * F.card := by rw [sum_const, smul_eq_mul, mul_comm]
 
+lemma mem_candidates {F : CNF V} {K : ℕ} {T : Finset (Clause V × Lit V)} :
+    T ∈ candidates F K ↔ T ⊆ exceptionPairs F ∧ T.card ≤ K ∧
+      ∀ p ∈ T, ∀ q ∈ T, p.1 = q.1 → p = q := by
+  constructor
+  · intro h
+    obtain ⟨mem, unique⟩ := mem_filter.mp h
+    obtain ⟨j, hj, hT⟩ := mem_disjiUnion.mp mem
+    obtain ⟨sub, eq⟩ := mem_powersetCard.mp hT
+    have le := Nat.le_of_lt_succ (mem_range.mp hj)
+    exact ⟨sub, eq.le.trans (le.trans (min_le_left _ _)), unique⟩
+  · rintro ⟨sub, le, unique⟩
+    refine mem_filter.mpr ⟨mem_disjiUnion.mpr ⟨T.card, ?_, mem_powersetCard.mpr ⟨sub, rfl⟩⟩, unique⟩
+    exact mem_range.mpr (Nat.lt_succ_of_le (le_min le (card_le_card sub)))
+
 lemma candidates_card (F : CNF V) (K : ℕ) (hF : F.Exact3) :
     (candidates F K).card ≤ ∑ j ∈ range (K + 1), (3 * F.card).choose j := by
   have h1 : candidates F K ⊆ (range (K + 1)).biUnion
       (fun j => (exceptionPairs F).powersetCard j) := by
     intro T hT
-    simp only [candidates, mem_filter, mem_powerset] at hT
+    rw [mem_candidates] at hT
     simp only [mem_biUnion, mem_range, mem_powersetCard]
     exact ⟨T.card, by omega, hT.1, rfl⟩
   refine (card_le_card h1).trans (card_biUnion_le.trans ?_)
@@ -382,7 +396,7 @@ theorem smallBiasSearch : SmallBiasSearch := by
       _ = (F.filter fun c => ntrue x c = 2).card := by rw [sum_const, smul_eq_mul, mul_one]
       _ ≤ 3 * C := hcnt
   have hTc : T ∈ candidates F (3 * C) := by
-    simp only [candidates, mem_filter, mem_powerset]
+    rw [mem_candidates]
     refine ⟨?_, hcard, hfun⟩
     intro p hp
     obtain ⟨hc, -, hl, -⟩ := (memT p).1 hp

@@ -28,7 +28,10 @@ def exceptionPairs (F : CNF V) : Finset (Clause V × Lit V) :=
   F.biUnion fun c => c.image fun l => (c, l)
 
 def candidates (F : CNF V) (K : ℕ) : Finset (Finset (Clause V × Lit V)) :=
-  (exceptionPairs F).powerset.filter fun T => T.card ≤ K ∧ ∀ p ∈ T, ∀ q ∈ T, p.1 = q.1 → p = q
+  let pairs := exceptionPairs F
+  let subsets := (range (min K pairs.card + 1)).disjiUnion (fun j => pairs.powersetCard j)
+    (pairs.pairwise_disjoint_powersetCard.set_pairwise _)
+  subsets.filter fun T => ∀ p ∈ T, ∀ q ∈ T, p.1 = q.1 → p = q
 
 def parityRHS (c : Clause V) : Bool := decide (Odd ((c.filter fun l => l.2 = false).card + 1))
 
