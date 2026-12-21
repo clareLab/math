@@ -1,0 +1,29 @@
+module
+
+public import B0038.Algebra.FinAlg
+public import B0038.Algebra.Model
+public import B0038.Algebra.Resultant
+public import B0038.Algebra.Shear
+public import B0038.Algebra.ShearEval
+public import B0038.Blocks.Curve
+public import B0038.Blocks.CurveAlg
+public import B0038.Blocks.CurveLevel
+public import B0038.Blocks.CurveSeeds
+public import B0038.Blocks.FinAlg
+public import B0038.Blocks.Free
+public import B0038.Blocks.Thick
+public import B0038.Blocks.Torsion
+public import B0038.Linear.Defect
+public import B0038.Linear.Eval
+public import B0038.Linear.Fitting
+public import B0038.Linear.Glue
+public import B0038.Linear.Rank
+public import B0038.Linear.Seed
+public import B0038.Main
+public import B0038.Seq.Approx
+public import B0038.Seq.Select
+public import B0038.Seq.Setting
+public import B0038.Seq.Split
+public import B0038.Seq.System
+public import B0038.Statements.Main
+public import B0038.Verify
