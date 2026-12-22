@@ -6,6 +6,11 @@ License: MIT, except the third-party code in `batches/B0008/OAI` (Apache-2.0) an
 `batches/B0008/FixedPointTheorems` (MIT, with an Apache-2.0 patch); see `batches/B0008/NOTICE`
 and `batches/B0020/NOTICE`.
 
+- [B0046](batches/B0046)
+  - R0103 Iterates of the cohomological k-consistency operator are constant from iterate 1 + Σ_{j<k} C(n, j) on: for every CNF on n variables and every k, let the operator keep a member s on U of a family exactly when s passes ℤ-affine k-consistency on the family pinned at s and, in case U has fewer than k variables, s is the restriction of a member on U ∪ {x} for each variable x; with D = Σ_{j<k} C(n, j), every iterate r ≥ D + 1 of the operator on the partial assignments of at most k variables that satisfy every clause they cover equals iterate D + 1, and iterate D + 1 is empty exactly when cohomological k-consistency rejects the CNF
+    - Earlier, on all finite CSPs, a bound of |A|^k·|B|^k on the number of iterations: [Abramsky](https://arxiv.org/abs/2206.12156v1), Section 17
+  - R0102 Synchronous rounds of cohomological k-consistency are constant from round 1 + Σ_{j<k} C(n, j) on: for every CNF on n variables and every k, with D = Σ_{j<k} C(n, j), every round r ≥ D + 1 of R0034 equals round D + 1, and round D + 1 is empty exactly when cohomological k-consistency rejects the CNF
+    - Earlier, on all finite CSPs, a bound of |A|^k·|B|^k on the number of rounds: [Abramsky](https://arxiv.org/abs/2206.12156v1), Sections 9 and 17
 - [B0045](batches/B0045)
   - R0101 The linear rank inequalities of R0051 attain defect log₂|kM ∩ M[k]| on finite abelian groups and fail on Z/k²: for every finite abelian group M, every k, every finite set I of size k + 1 and all a ≠ l in I, let h(S) = log₂[M^I : ∩_{L∈S} ker L] for sets S of the homomorphisms A_i(x) = x_i, D_i(x) = Σ_{j≠i} x_j, G(x) = Σ_j x_j and X(x) = ((x_i − x_a)_{i≠l}, k·x_l) on M^I; then the left side minus the right side of the inequality of R0051 for I, a and l, with h in place of d and unions in place of sums, is log₂|kM ∩ M[k]|, where M[k] is the k-torsion subgroup; for M = Z/k² and k ≥ 2 it is log₂ k > 0
     - Earlier, for a different family of linear rank inequalities, with the same violation: [AxelHu](https://github.com/AxelHu/entropy-and-tensors/blob/69221d4523e58ef6e5ac118a717a5b4381a586f9/papers/rank-gap/paper.tex#L300), Theorem 5
