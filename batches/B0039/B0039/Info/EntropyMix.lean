@@ -31,7 +31,7 @@ theorem negMulLog_sum_le {ι : Type*} (S : Finset ι) {x : ι → ℝ} (hx : ∀
 theorem entropy_sum_le {α ι : Type*} [Fintype α] (S : Finset ι) {y : ι → α → ℝ}
     (hy : ∀ i ∈ S, ∀ a, 0 ≤ y i a) :
     entropy (fun a => ∑ i ∈ S, y i a) ≤ ∑ i ∈ S, entropy (y i) := by
-  have hl := log_two_pos'
+  have hl := Real.log_pos one_lt_two
   unfold entropy
   conv_rhs => rw [Finset.sum_comm]
   refine Finset.sum_le_sum fun a _ => ?_
@@ -60,7 +60,7 @@ theorem sum_negMulLog_le_kraft {ι : Type*} (S : Finset ι) {x : ι → ℝ} (hx
     (ℓ : ι → ℝ) (hK : ∑ i ∈ S, (2 : ℝ) ^ (-ℓ i) ≤ 1) :
     ∑ i ∈ S, negMulLog (x i) / log 2 ≤
       negMulLog (∑ i ∈ S, x i) / log 2 + ∑ i ∈ S, x i * ℓ i := by
-  have hl := log_two_pos'
+  have hl := Real.log_pos one_lt_two
   have hX : 0 ≤ ∑ i ∈ S, x i := Finset.sum_nonneg hx
   have hz0 : (∑ i ∈ S, x i = 0) → ∀ i ∈ S, x i = 0 := fun h =>
     (Finset.sum_eq_zero_iff_of_nonneg hx).1 h
@@ -77,7 +77,7 @@ theorem sum_negMulLog_le_kraft {ι : Type*} (S : Finset ι) {x : ι → ℝ} (hx
       intro i hi
       have hq2 : 0 < (2 : ℝ) ^ (-ℓ i) := Real.rpow_pos_of_pos two_pos _
       have h := negMulLog_le_of_pos (hx i hi) (mul_pos h0 hq2)
-      rw [Real.log_mul h0.ne' hq2.ne', log_two_rpow_neg] at h
+      rw [Real.log_mul h0.ne' hq2.ne', Real.log_rpow two_pos] at h
       calc negMulLog (x i) ≤ _ := h
         _ = _ := by ring
     have h2 := Finset.sum_le_sum h1
@@ -110,7 +110,7 @@ theorem sum_negMulLog_le_logb_card {ι : Type*} (S : Finset ι) {x : ι → ℝ}
 theorem entropy_map_le {α β : Type*} [Fintype α] [Fintype β] [DecidableEq β] {x : α → ℝ}
     (hx : ∀ a, 0 ≤ x a) (g : α → β) :
     entropy (fun b => ∑ a, x a * (if b = g a then 1 else 0)) ≤ entropy x := by
-  have hl := log_two_pos'
+  have hl := Real.log_pos one_lt_two
   have h1 : ∀ b, negMulLog (∑ a, x a * (if b = g a then 1 else 0)) ≤
       ∑ a, negMulLog (x a * (if b = g a then 1 else 0)) := fun b =>
     negMulLog_sum_le _ fun a _ => mul_nonneg (hx a) (by split_ifs <;> norm_num)
@@ -131,7 +131,7 @@ theorem entropy_map_le {α β : Type*} [Fintype α] [Fintype β] [DecidableEq β
 
 theorem entropy_marg_le {α β : Type*} [Fintype α] [Fintype β] {y : α × β → ℝ}
     (hy : ∀ p, 0 ≤ y p) : entropy (fun b => ∑ a, y (a, b)) ≤ entropy y := by
-  have hl := log_two_pos'
+  have hl := Real.log_pos one_lt_two
   unfold entropy
   rw [← Finset.sum_div, ← Finset.sum_div, div_le_div_iff_of_pos_right hl, Fintype.sum_prod_type,
     Finset.sum_comm]

@@ -127,7 +127,7 @@ theorem step (V : Finset α) (F : Finset (Finset α)) (i : ℕ) :
 def count (V : Finset α) (F : Finset (Finset α)) (i : ℕ) : ℝ :=
   (good V F i).card
 
-def loss (F : Finset (Finset α)) (θ : ℝ) :=
+def weightDeriv (F : Finset (Finset α)) (θ : ℝ) :=
   ∑ e ∈ F, (e.card:ℝ) * θ^(e.card-1)
 
 theorem back (a : ℕ → ℝ) (i : ℕ) (θ : ℝ) (pos : 0 ≤ θ)
@@ -152,14 +152,14 @@ theorem step_real (V : Finset α) (F : Finset (Finset α)) {i : ℕ} (hi : i ≤
 theorem one_level (V : Finset α) (F : Finset (Finset α)) (hf : ∀ e ∈ F, 0 < e.card)
     (i : ℕ) (hi : 4*i ≤ V.card)
     (θ δ : ℝ) (pos : 0 ≤ θ) (del : 0 ≤ δ)
-    (budget : loss F θ ≤ V.card * δ/2)
+    (hderiv : weightDeriv F θ ≤ V.card * δ/2)
     (prev : ∀ j < i, count V F j ≤ θ * count V F (j+1)) :
     ((V.card:ℝ) - i)*(1-δ)*count V F i ≤ ((i:ℝ)+1)*count V F (i+1) := by
   have nonneg : 0 ≤ count V F i := Nat.cast_nonneg _
   have bad :
       ∑ e ∈ F.filter (fun e => e.card ≤ i+1),
-       (e.card:ℝ) * count V F (i+1-e.card) ≤ loss F θ * count V F i := by
-    unfold loss
+       (e.card:ℝ) * count V F (i+1-e.card) ≤ weightDeriv F θ * count V F i := by
+    unfold weightDeriv
     rw [sum_mul]
     apply le_trans _ (sum_le_sum_of_subset_of_nonneg
       (filter_subset (fun e : Finset α => e.card ≤ i+1) F) (fun e _ _ => by positivity))
@@ -170,8 +170,8 @@ theorem one_level (V : Finset α) (F : Finset (Finset α)) (hf : ∀ e ∈ F, 0 
     rw [show i+1-e.card=i-(e.card-1) by omega, mul_assoc]
     exact mul_le_mul_of_nonneg_left (back _ i θ pos prev _ (by omega)) (Nat.cast_nonneg _)
   have hn : (4:ℝ)*i ≤ V.card := by exact_mod_cast hi
-  have ll : loss F θ ≤ ((V.card:ℝ)-i)*δ := by
-    apply budget.trans
+  have ll : weightDeriv F θ ≤ ((V.card:ℝ)-i)*δ := by
+    apply hderiv.trans
     nlinarith
   have hh := step_real V F (i:=i) (by omega)
   nlinarith [mul_le_mul_of_nonneg_right ll nonneg]
@@ -179,13 +179,13 @@ theorem one_level (V : Finset α) (F : Finset (Finset α)) (hf : ∀ e ∈ F, 0 
 theorem backward (V : Finset α) (F : Finset (Finset α)) (hf : ∀ e ∈ F, 0 < e.card)
     (k : ℕ) (hk : 4*k ≤ V.card)
     (θ δ : ℝ) (pos : 0 ≤ θ) (hθ : 2*(k:ℝ) ≤ θ*V.card)
-    (del : 0 ≤ δ) (del' : δ ≤ 1/4) (budget : loss F θ ≤ V.card * δ/2) :
+    (del : 0 ≤ δ) (del' : δ ≤ 1/4) (hderiv : weightDeriv F θ ≤ V.card * δ/2) :
     ∀ i < k, count V F i ≤ θ * count V F (i+1) := by
   intro i
   induction i using Nat.strong_induction_on with
   | ind i ih =>
     intro less
-    have h := one_level V F hf i (by omega) θ δ pos del budget
+    have h := one_level V F hf i (by omega) θ δ pos del hderiv
       (fun j hj => ih j hj (by omega))
     have h4 : 4*(i:ℝ) ≤ V.card := by exact_mod_cast (show 4*i ≤ V.card by omega)
     have h1 : (i:ℝ)+1 ≤ k := by exact_mod_cast less
@@ -212,16 +212,16 @@ theorem binom_step (n i : ℕ) (hi : i < n) :
 theorem layers (V : Finset α) (F : Finset (Finset α)) (hf : ∀ e ∈ F, 0 < e.card)
     (k : ℕ) (hk : 4*k ≤ V.card)
     (θ δ : ℝ) (pos : 0 ≤ θ) (hθ : 2*(k:ℝ) ≤ θ*V.card)
-    (del : 0 ≤ δ) (del' : δ ≤ 1/4) (budget : loss F θ ≤ V.card * δ/2) :
+    (del : 0 ≤ δ) (del' : δ ≤ 1/4) (hderiv : weightDeriv F θ ≤ V.card * δ/2) :
     (V.card.choose k:ℝ) * (1-δ)^k ≤ count V F k := by
-  have back' := backward V F hf k hk θ δ pos hθ del del' budget
+  have back' := backward V F hf k hk θ δ pos hθ del del' hderiv
   have hh : ∀ i ≤ k, (V.card.choose i:ℝ)*(1-δ)^i ≤ count V F i := by
     intro i
     induction i with
     | zero => simp [count, zero V F hf]
     | succ i ih =>
       intro hi
-      have h := one_level V F hf i (by omega) θ δ pos del budget
+      have h := one_level V F hf i (by omega) θ δ pos del hderiv
         (fun j hj => back' j (by omega))
       have a : ((V.card:ℝ) - i)*(1-δ) ≥ 0 := mul_nonneg
         (sub_nonneg.mpr (by exact_mod_cast (show i≤V.card by omega))) (by linarith)
@@ -237,9 +237,9 @@ def weight (F : Finset (Finset α)) (q : ℝ) : ℝ :=
   ∑ e ∈ F, q^e.card
 
 omit [DecidableEq α] in
-theorem charge (F : Finset (Finset α)) (hf : ∀ e ∈ F, 0 < e.card)
-    (θ : ℝ) (pos : 0 ≤ θ) : 2*θ*loss F θ ≤ weight F (2*θ) := by
-  unfold loss weight
+theorem mul_weightDeriv_le_weight (F : Finset (Finset α)) (hf : ∀ e ∈ F, 0 < e.card)
+    (θ : ℝ) (pos : 0 ≤ θ) : 2*θ*weightDeriv F θ ≤ weight F (2*θ) := by
+  unfold weightDeriv weight
   rw [mul_sum]
   apply sum_le_sum
   intro e he
@@ -254,7 +254,7 @@ theorem charge (F : Finset (Finset α)) (hf : ∀ e ∈ F, 0 < e.card)
       (pow_nonneg pos i)) (by positivity)
   exact aux _ hc
 
-theorem exp_loss (δ : ℝ) (a : 0 ≤ δ) (b : δ ≤ 1/4) :
+theorem exp_neg_two_mul_le (δ : ℝ) (a : 0 ≤ δ) (b : δ ≤ 1/4) :
     Real.exp (-(2*δ)) ≤ 1-δ := by
   rw [Real.exp_neg, inv_eq_one_div, div_le_iff₀ (Real.exp_pos _)]
   have l := mul_le_mul_of_nonneg_left (Real.add_one_le_exp (2*δ))
@@ -274,8 +274,8 @@ theorem weighted (V : Finset α) (F : Finset (Finset α))
   have du : δ ≤ (1:ℝ)/4 := by
     apply (div_le_iff₀ (by positivity : 0 < 2*(k:ℝ))).mpr
     linarith
-  have lb : loss F (q/2) ≤ V.card * δ/2 := by
-    have H := charge F hf (q/2) (by positivity)
+  have lb : weightDeriv F (q/2) ≤ V.card * δ/2 := by
+    have H := mul_weightDeriv_le_weight F hf (q/2) (by positivity)
     rw [show (2:ℝ)*(q/2) = q by ring] at H
     apply le_of_mul_le_mul_left _ qp
     calc
@@ -285,6 +285,6 @@ theorem weighted (V : Finset α) (F : Finset (Finset α))
   apply le_trans _ low
   apply mul_le_mul_of_nonneg_left _ (Nat.cast_nonneg _)
   rw [show -(weight F q) = (k:ℝ) * (-(2*δ)) by linarith, Real.exp_nat_mul]
-  exact pow_le_pow_left₀ (Real.exp_pos _).le (exp_loss _ dn du) k
+  exact pow_le_pow_left₀ (Real.exp_pos _).le (exp_neg_two_mul_le _ dn du) k
 
 end B0014.LayerDeletion

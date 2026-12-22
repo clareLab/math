@@ -226,7 +226,7 @@ theorem ratio_bound_at (a : SS K) {n : ℕ} (ha : a.1 ∈ tField K n) (hn : 1 �
   exact ratio_bound (by exact_mod_cast h1) (by exact_mod_cast h2) (by exact_mod_cast h3)
     (by exact_mod_cast h4) (by exact_mod_cast hn)
 
-theorem tendsto_ratio (a : SS K) :
+theorem tendsto_finrank_wSpace_sup_div (a : SS K) :
     Tendsto (fun n => (finrank K ↥(wSpace K n ⊔ (wSpace K n).map (LinearMap.mulLeft K a)) : ℝ) /
       finrank K (wSpace K n)) atTop (𝓝 1) := by
   obtain ⟨n₀, hn₀⟩ := exists_mem_tField K a.1

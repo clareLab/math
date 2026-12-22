@@ -29,7 +29,7 @@ variable {n : ℕ} [NeZero n]
 theorem ncnt_of_nonneg (c x ρ : ℤ) (h0 : 0 ≤ ρ) (h1 : ρ ≤ n) :
     ncnt n c x (x + ρ) = if (c - x - 1) % n < ρ then 1 else 0 := by
   have hn := npos (n := n)
-  obtain ⟨q, r, hz, hr0, hr1, -, hmod⟩ := decomp hn (c - x - 1)
+  obtain ⟨q, r, hz, hr0, hr1, -, hmod⟩ := exists_ediv_emod hn (c - x - 1)
   rw [hmod]
   unfold ncnt
   rw [(ediv_emod_of hn (z := x - c) (q := -q - 1) (r := n - r - 1) (by linarith) (by omega)
@@ -45,7 +45,7 @@ theorem ncnt_of_nonneg (c x ρ : ℤ) (h0 : 0 ≤ ρ) (h1 : ρ ≤ n) :
 theorem ncnt_of_nonpos (c x ρ : ℤ) (h0 : ρ ≤ 0) (h1 : -ρ ≤ n) :
     ncnt n c x (x + ρ) = if (x - c) % n < -ρ then -1 else 0 := by
   have hn := npos (n := n)
-  obtain ⟨q, r, hz, hr0, hr1, hdiv, hmod⟩ := decomp hn (x - c)
+  obtain ⟨q, r, hz, hr0, hr1, hdiv, hmod⟩ := exists_ediv_emod hn (x - c)
   rw [hmod]
   unfold ncnt
   rw [hdiv]
@@ -67,7 +67,7 @@ theorem ncnt_mul_eq_zero {a : ℕ} (P : Params n a) (x y : ℤ) (h : |y - x| ≤
   rcases le_total 0 ρ with h0 | h0
   · have hρ : ρ ≤ a := le_trans (le_abs_self ρ) h
     rw [ncnt_of_nonneg 0 x ρ h0 (by omega), ncnt_of_nonneg (a : ℤ) x ρ h0 (by omega)]
-    obtain ⟨q, r, hz, hr0, hr1, -, hmod⟩ := decomp hn (0 - x - 1)
+    obtain ⟨q, r, hz, hr0, hr1, -, hmod⟩ := exists_ediv_emod hn (0 - x - 1)
     rw [hmod]
     by_cases hr : r < ρ
     · have e : ((a : ℤ) - x - 1) % n = r + a :=
@@ -79,7 +79,7 @@ theorem ncnt_mul_eq_zero {a : ℕ} (P : Params n a) (x y : ℤ) (h : |y - x| ≤
       ring
   · have hρ : -ρ ≤ a := le_trans (neg_le_abs ρ) h
     rw [ncnt_of_nonpos 0 x ρ h0 (by omega), ncnt_of_nonpos (a : ℤ) x ρ h0 (by omega)]
-    obtain ⟨q, r, hz, hr0, hr1, -, hmod⟩ := decomp hn (x - 0)
+    obtain ⟨q, r, hz, hr0, hr1, -, hmod⟩ := exists_ediv_emod hn (x - 0)
     rw [hmod]
     by_cases hr : r < -ρ
     · have e : (x - (a : ℤ)) % n = r - a + n :=
@@ -90,7 +90,7 @@ theorem ncnt_mul_eq_zero {a : ℕ} (P : Params n a) (x y : ℤ) (h : |y - x| ≤
     · rw [ite_eq_right hr]
       ring
 
-theorem hermite (X : ℤ) : ∑ h : ZMod n, ((h.val : ℤ) + X) / n = X := by
+theorem hermite_identity (X : ℤ) : ∑ h : ZMod n, ((h.val : ℤ) + X) / n = X := by
   rw [sum_zmod_val (fun k : ℕ => ((k : ℤ) + X) / n)]
   have e : ∀ k : ℕ, ((k : ℤ) + X) / n = (X + k) / n := fun k => by rw [add_comm]
   simp only [e]

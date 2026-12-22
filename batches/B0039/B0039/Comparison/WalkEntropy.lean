@@ -168,7 +168,7 @@ theorem entropy_cellOp_row (P : Matrix Ω Ω ℝ) (γ : Fin r → ℕ) (p : LSpa
   · intro h
     exact absurd (Finset.mem_univ _) h
 
-theorem cost_cellOp {ν : Ω → ℝ} (hν : IsLaw ν) {P : Matrix Ω Ω ℝ} (hP : IsStoch P)
+theorem entropy_vm_cellOp_le {ν : Ω → ℝ} (hν : IsLaw ν) {P : Matrix Ω Ω ℝ} (hP : IsStoch P)
     (hPν : IsStat ν P) {x : LSpace Ω r m k → ℝ} (hx : IsLaw x)
     (hxm : ∀ u, ∑ s, x (u, s) = resLaw ν u) (γ : Fin r → ℕ) :
     entropy (vm x (cellOp P γ)) ≤ entropy x + (∑ i, (γ i : ℝ)) * kEnt ν P := by
@@ -225,14 +225,14 @@ theorem block_bound {ν : Ω → ℝ} (hν : IsLaw ν) {P : Matrix Ω Ω ℝ} (h
     rw [Finset.sum_congr rfl fun γ _ => e γ, Finset.sum_add_distrib, ← Finset.mul_sum,
       sum_vS hr, mul_one]
   have hlen := vS_len hr n
-  have hcost : ∑ γ : Fin r → Fin (n + 1),
+  have hcell : ∑ γ : Fin r → Fin (n + 1),
       vS r n γ * entropy (vm x (cellOp P (fun i => (γ i : ℕ)))) ≤
         entropy x + n * kEnt ν P := by
     calc ∑ γ : Fin r → Fin (n + 1), vS r n γ * entropy (vm x (cellOp P (fun i => (γ i : ℕ))))
         ≤ ∑ γ : Fin r → Fin (n + 1),
             vS r n γ * (entropy x + (∑ i, ((γ i : ℕ) : ℝ)) * kEnt ν P) :=
           Finset.sum_le_sum fun γ _ => mul_le_mul_of_nonneg_left
-            (cost_cellOp hν hP hPν hx hxm _) (vS_nonneg hr n γ)
+            (entropy_vm_cellOp_le hν hP hPν hx hxm _) (vS_nonneg hr n γ)
       _ = entropy x + (∑ γ : Fin r → Fin (n + 1), vS r n γ * ∑ i, ((γ i : ℕ) : ℝ)) *
             kEnt ν P := by
           simp only [mul_add, Finset.sum_add_distrib]
@@ -244,7 +244,7 @@ theorem block_bound {ν : Ω → ℝ} (hν : IsLaw ν) {P : Matrix Ω Ω ℝ} (h
           linarith
   linarith
 
-theorem lamp_cost (κ : (Fin r → Ω) → LampVal k) (hm : 1 ≤ m) {x : LSpace Ω r m k → ℝ}
+theorem entropy_vm_lampK_le (κ : (Fin r → Ω) → LampVal k) (hm : 1 ≤ m) {x : LSpace Ω r m k → ℝ}
     (hx : IsLaw x) : entropy (vm x (lampK κ)) ≤ entropy x + Real.logb 2 m := by
   have hm' : (0 : ℝ) < m := by exact_mod_cast hm
   have hq : (0 : ℝ) ≤ 1 / (m : ℝ) := by positivity
@@ -391,7 +391,7 @@ theorem sum_vm_lampK (κ : (Fin r → Ω) → LampVal k) (hm : 1 ≤ m) (x : LSp
 theorem sum_vm_lazyK {ν : Ω → ℝ} {P : Matrix Ω Ω ℝ} (hPν : IsStat ν P)
     (κ : (Fin r → Ω) → LampVal k) (hr : 1 ≤ r) (hm : 1 ≤ m) {x : LSpace Ω r m k → ℝ}
     (hxm : ∀ u, ∑ s, x (u, s) = resLaw ν u) (u' : Fin r → Ω) :
-    ∑ s', vm x (lazyK (physK P κ)) (u', s') = resLaw ν u' := by
+    ∑ s', vm x (lazyK (lampKernel P κ)) (u', s') = resLaw ν u' := by
   rw [lazy_eq P κ hr]
   simp only [vm_add, vm_smul, Finset.sum_add_distrib, ← Finset.mul_sum, sum_vm_resK hPν hr hxm,
     sum_vm_lampK κ hm, hxm]
@@ -399,7 +399,7 @@ theorem sum_vm_lazyK {ν : Ω → ℝ} {P : Matrix Ω Ω ℝ} (hPν : IsStat ν 
 
 theorem sum_vm_pow {ν : Ω → ℝ} {P : Matrix Ω Ω ℝ} (hPν : IsStat ν P)
     (κ : (Fin r → Ω) → LampVal k) (hr : 1 ≤ r) (hm : 1 ≤ m) (t : ℕ) (u : Fin r → Ω) :
-    ∑ s, vm (startLaw (m := m) ν) (lazyK (physK P κ) ^ t) (u, s) = resLaw ν u := by
+    ∑ s, vm (startLaw (m := m) ν) (lazyK (lampKernel P κ) ^ t) (u, s) = resLaw ν u := by
   induction t generalizing u with
   | zero =>
     rw [pow_zero, vm_one]
@@ -449,7 +449,8 @@ def lampW (θ : ℝ) (n i : ℕ) : ℝ := if i < n then θ * (1 - θ) ^ (n - 1 -
 
 def branch (ν : Ω → ℝ) (P : Matrix Ω Ω ℝ) (κ : (Fin r → Ω) → LampVal k) (n i : ℕ) :
     LSpace Ω r m k → ℝ :=
-  if i < n then vm (vm (vm (startLaw ν) (lazyK (physK P κ) ^ i)) (lampK κ)) (resK P ^ (n - 1 - i))
+  if i < n then
+    vm (vm (vm (startLaw ν) (lazyK (lampKernel P κ) ^ i)) (lampK κ)) (resK P ^ (n - 1 - i))
   else vm (startLaw ν) (resK P ^ n)
 
 theorem lampW_lt {θ : ℝ} {n i : ℕ} (h : i < n) : lampW θ n i = θ * (1 - θ) ^ (n - 1 - i) :=
@@ -459,7 +460,7 @@ theorem lampW_self (θ : ℝ) (n : ℕ) : lampW θ n n = (1 - θ) ^ n := ite_eq_
 
 theorem branch_lt (ν : Ω → ℝ) (P : Matrix Ω Ω ℝ) (κ : (Fin r → Ω) → LampVal k) {n i : ℕ}
     (h : i < n) : branch (m := m) ν P κ n i =
-      vm (vm (vm (startLaw ν) (lazyK (physK P κ) ^ i)) (lampK κ)) (resK P ^ (n - 1 - i)) :=
+      vm (vm (vm (startLaw ν) (lazyK (lampKernel P κ) ^ i)) (lampK κ)) (resK P ^ (n - 1 - i)) :=
   ite_eq_left h
 
 theorem branch_self (ν : Ω → ℝ) (P : Matrix Ω Ω ℝ) (κ : (Fin r → Ω) → LampVal k) (n : ℕ) :
@@ -467,7 +468,7 @@ theorem branch_self (ν : Ω → ℝ) (P : Matrix Ω Ω ℝ) (κ : (Fin r → Ω
 
 theorem walk_entropy {ν : Ω → ℝ} (hν : IsLaw ν) {P : Matrix Ω Ω ℝ} (hP : IsStoch P)
     (hPν : IsStat ν P) (hr : 1 ≤ r) (hm : 1 ≤ m) (κ : (Fin r → Ω) → LampVal k) (N : ℕ) :
-    ∀ n, n ≤ N → entropy (vm (startLaw (m := m) ν) (lazyK (physK P κ) ^ n)) ≤
+    ∀ n, n ≤ N → entropy (vm (startLaw (m := m) ν) (lazyK (lampKernel P κ) ^ n)) ≤
       r * entropy ν + n * (1 + kEnt ν P) +
         (n * thetaL r + 1) * (r + Real.logb 2 m + Real.logb 2 (N + 1)) := by
   intro n
@@ -478,12 +479,13 @@ theorem walk_entropy {ν : Ω → ℝ} (hν : IsLaw ν) {P : Matrix Ω Ω ℝ} (
   have hθ0 := thetaL_pos hr
   have ha := kEnt_nonneg hν.1 hP
   have hM : 0 ≤ Real.logb 2 m := Real.logb_nonneg (by norm_num) (by exact_mod_cast hm)
-  have hLs : IsStoch (lazyK (physK (m := m) P κ)) := isStoch_lazyK (isStoch_physK hP hr hm κ)
+  have hLs : IsStoch (lazyK (lampKernel (m := m) P κ)) :=
+    isStoch_lazyK (isStoch_lampKernel hP hr hm κ)
   have hRs := isStoch_resK (r := r) (m := m) (k := k) hP hr
   have hΛs := isStoch_lampK (m := m) κ hm
   have hρ := isLaw_startLaw (r := r) (m := m) (k := k) hν
   have hexp := pow_expand _ _ _ (1 - thetaL r) (thetaL r) (lazy_eq (m := m) P κ hr) n
-  have hv : vm (startLaw (m := m) ν) (lazyK (physK P κ) ^ n) = fun q =>
+  have hv : vm (startLaw (m := m) ν) (lazyK (lampKernel P κ) ^ n) = fun q =>
       ∑ i ∈ Finset.range (n + 1), lampW (thetaL r) n i * branch ν P κ n i q := by
     funext q
     rw [hexp, vm_add, vm_smul, vm_sum, Finset.sum_range_succ, lampW_self, branch_self]
@@ -531,13 +533,14 @@ theorem walk_entropy {ν : Ω → ℝ} (hν : IsLaw ν) {P : Matrix Ω Ω ℝ} (
     rw [branch_lt ν P κ ht', lampW_lt ht']
     have hx1 := isLaw_vm hρ (isStoch_pow hLs t)
     have hx2 := isLaw_vm hx1 hΛs
-    have hxm2 : ∀ u, ∑ s, vm (vm (startLaw (m := m) ν) (lazyK (physK P κ) ^ t)) (lampK κ) (u, s) =
-        resLaw ν u := by
+    have hxm2 : ∀ u,
+        ∑ s, vm (vm (startLaw (m := m) ν) (lazyK (lampKernel P κ) ^ t)) (lampK κ) (u, s) =
+          resLaw ν u := by
       intro u
       rw [sum_vm_lampK κ hm]
       exact sum_vm_pow hPν κ hr hm t u
     have hb := block_bound hν hP hPν hr hx2 hxm2 (n - 1 - t)
-    have hl := lamp_cost κ hm hx1
+    have hl := entropy_vm_lampK_le κ hm hx1
     have hi := ih t ht' (by omega)
     have hcast : ((n - 1 - t : ℕ) : ℝ) = (n : ℝ) - 1 - t := by
       rw [Nat.cast_sub (by omega), Nat.cast_sub (by omega)]
@@ -546,13 +549,13 @@ theorem walk_entropy {ν : Ω → ℝ} (hν : IsLaw ν) {P : Matrix Ω Ω ℝ} (
     rw [hcast] at hb
     have hc0' : 0 ≤ thetaL r * (1 - thetaL r) ^ (n - 1 - t) :=
       mul_nonneg hθ0.le (pow_nonneg (by linarith) _)
-    have hbound : entropy (vm (vm (vm (startLaw (m := m) ν) (lazyK (physK P κ) ^ t)) (lampK κ))
+    have hbound : entropy (vm (vm (vm (startLaw (m := m) ν) (lazyK (lampKernel P κ) ^ t)) (lampK κ))
         (resK P ^ (n - 1 - t))) ≤ r * entropy ν + ((n : ℝ) - 1) * (1 + kEnt ν P) +
           Real.logb 2 m + r +
             ((t : ℝ) * thetaL r + 1) * (r + Real.logb 2 m + Real.logb 2 (N + 1)) := by
       linarith
     calc thetaL r * (1 - thetaL r) ^ (n - 1 - t) *
-          entropy (vm (vm (vm (startLaw (m := m) ν) (lazyK (physK P κ) ^ t)) (lampK κ))
+          entropy (vm (vm (vm (startLaw (m := m) ν) (lazyK (lampKernel P κ) ^ t)) (lampK κ))
             (resK P ^ (n - 1 - t)))
         ≤ thetaL r * (1 - thetaL r) ^ (n - 1 - t) * (r * entropy ν +
             ((n : ℝ) - 1) * (1 + kEnt ν P) + Real.logb 2 m + r +
@@ -601,7 +604,7 @@ theorem incr_eq (ν : Ω → ℝ) (M : Matrix (LSpace Ω r m k) (LSpace Ω r m k
 theorem incr_entropy {ν : Ω → ℝ} (hν : IsLaw ν) {P : Matrix Ω Ω ℝ} (hP : IsStoch P)
     (hPν : IsStat ν P) (hr : 1 ≤ r) (hm : 1 ≤ m) (κ : (Fin r → Ω) → LampVal k) {T : ℕ}
     (hT : 1 ≤ T) :
-    entropy (incr (cesaro (physK (m := m) P κ) T) ν) ≤ Real.logb 2 T + (r * entropy ν +
+    entropy (incr (cesaro (lampKernel (m := m) P κ) T) ν) ≤ Real.logb 2 T + (r * entropy ν +
       T * (1 + kEnt ν P) + (T * thetaL r + 1) * (r + Real.logb 2 m + Real.logb 2 (T + 1))) := by
   have hT' : (0 : ℝ) < T := by exact_mod_cast hT
   have hT0 : (T : ℝ) ≠ 0 := hT'.ne'
@@ -609,10 +612,11 @@ theorem incr_entropy {ν : Ω → ℝ} (hν : IsLaw ν) {P : Matrix Ω Ω ℝ} (
   have ha := kEnt_nonneg hν.1 hP
   have hM : 0 ≤ Real.logb 2 m := Real.logb_nonneg (by norm_num) (by exact_mod_cast hm)
   have hT1 : 0 ≤ Real.logb 2 ((T : ℝ) + 1) := Real.logb_nonneg (by norm_num) (by linarith)
-  have hLs : IsStoch (lazyK (physK (m := m) P κ)) := isStoch_lazyK (isStoch_physK hP hr hm κ)
+  have hLs : IsStoch (lazyK (lampKernel (m := m) P κ)) :=
+    isStoch_lazyK (isStoch_lampKernel hP hr hm κ)
   have hρ := isLaw_startLaw (r := r) (m := m) (k := k) hν
-  have e : incr (cesaro (physK (m := m) P κ) T) ν = fun z => ∑ h ∈ Finset.range T,
-      (1 / (T : ℝ)) * ∑ u', vm (startLaw ν) (lazyK (physK P κ) ^ (h + 1)) (u', z) := by
+  have e : incr (cesaro (lampKernel (m := m) P κ) T) ν = fun z => ∑ h ∈ Finset.range T,
+      (1 / (T : ℝ)) * ∑ u', vm (startLaw ν) (lazyK (lampKernel P κ) ^ (h + 1)) (u', z) := by
     funext z
     rw [incr_eq]
     simp only [vm_startLaw, cesaro_apply, Finset.mul_sum]
@@ -623,11 +627,11 @@ theorem incr_entropy {ν : Ω → ℝ} (hν : IsLaw ν) {P : Matrix Ω Ω ℝ} (
     rw [Finset.sum_div, Finset.mul_sum]
     exact Finset.sum_congr rfl fun h _ => by ring
   have hlaw : ∀ h ∈ Finset.range T, IsLaw (fun z : Fin m → LampVal k =>
-      ∑ u', vm (startLaw ν) (lazyK (physK P κ) ^ (h + 1)) (u', z)) := by
+      ∑ u', vm (startLaw ν) (lazyK (lampKernel P κ) ^ (h + 1)) (u', z)) := by
     intro h _
     have hl := isLaw_vm hρ (isStoch_pow hLs (h + 1))
     refine ⟨fun z => Finset.sum_nonneg fun u' _ => hl.1 _, ?_⟩
-    show ∑ z, ∑ u', vm (startLaw ν) (lazyK (physK P κ) ^ (h + 1)) (u', z) = 1
+    show ∑ z, ∑ u', vm (startLaw ν) (lazyK (lampKernel P κ) ^ (h + 1)) (u', z) = 1
     rw [Finset.sum_comm, ← Fintype.sum_prod_type']
     exact hl.2
   rw [e]
@@ -635,11 +639,11 @@ theorem incr_entropy {ν : Ω → ℝ} (hν : IsLaw ν) {P : Matrix Ω Ω ℝ} (
   set Φ := (r : ℝ) * entropy ν + T * (1 + kEnt ν P) +
     (T * thetaL r + 1) * (r + Real.logb 2 m + Real.logb 2 (T + 1)) with hΦ
   have hb : ∀ h ∈ Finset.range T, entropy (fun z : Fin m → LampVal k =>
-      ∑ u', vm (startLaw ν) (lazyK (physK P κ) ^ (h + 1)) (u', z)) ≤ Φ := by
+      ∑ u', vm (startLaw ν) (lazyK (lampKernel P κ) ^ (h + 1)) (u', z)) ≤ Φ := by
     intro h hh
     have hh' := Finset.mem_range.1 hh
     have h1 := entropy_marg_le (y := vm (startLaw (m := m) (k := k) ν)
-      (lazyK (physK P κ) ^ (h + 1))) (isLaw_vm hρ (isStoch_pow hLs (h + 1))).1
+      (lazyK (lampKernel P κ) ^ (h + 1))) (isLaw_vm hρ (isStoch_pow hLs (h + 1))).1
     have h2 := walk_entropy hν hP hPν hr hm κ T (h + 1) (by omega)
     have hcast : ((h + 1 : ℕ) : ℝ) ≤ T := by exact_mod_cast hh'
     have h3 : ((h + 1 : ℕ) : ℝ) * (1 + kEnt ν P) ≤ T * (1 + kEnt ν P) :=
@@ -651,7 +655,7 @@ theorem incr_entropy {ν : Ω → ℝ} (hν : IsLaw ν) {P : Matrix Ω Ω ℝ} (
       (0 : ℝ) ≤ r + Real.logb 2 m + Real.logb 2 (T + 1))
     exact h1.trans (by linarith)
   calc ∑ h ∈ Finset.range T, (1 / (T : ℝ) * entropy (fun z : Fin m → LampVal k =>
-          ∑ u', vm (startLaw ν) (lazyK (physK P κ) ^ (h + 1)) (u', z)) +
+          ∑ u', vm (startLaw ν) (lazyK (lampKernel P κ) ^ (h + 1)) (u', z)) +
           negMulLog (1 / (T : ℝ)) / log 2)
       ≤ ∑ h ∈ Finset.range T, (1 / (T : ℝ) * Φ + negMulLog (1 / (T : ℝ)) / log 2) :=
         Finset.sum_le_sum fun h hh => by

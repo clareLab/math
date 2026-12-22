@@ -7,7 +7,7 @@ public import B0013.RegisterUpper
 
 namespace B0022.Alternation
 open B0013 B0013.Bits B0013.Wide.Uniform B0022.Statements
-open B0012.Statements (ClauseSet Block Assignment Miss Holds step put eval)
+open B0012.Statements (ClauseSet Block Assignment Falsified Holds step put eval)
 open B0013.Register (Seed stream read_poly)
 
 def places (labels : List ℕ) : List Word := (List.range labels.length).map unary
@@ -23,12 +23,12 @@ def cell (r : ℕ) (labels : List ℕ) (vals : Word) (y x : Seed) (j : Word) : B
 def update (r : ℕ) (labels : List ℕ) (vals : Word) (y x : Seed) : Word :=
   (places labels).map (cell r labels vals y x)
 
-def settled (p : LabelledInstance) (vals : Word) : Bool :=
+def satisfied (p : LabelledInstance) (vals : Word) : Bool :=
   p.2.all fun c => c.any fun lit => (places p.1).any fun j =>
     decide (lit.1 = j.length) && decide (valueAt vals j = lit.2)
 
 def sweep (p : LabelledInstance) (l : List Seed) : List ℕ → Word → Bool
-  | [], vals => !settled p vals
+  | [], vals => !satisfied p vals
   | r :: rs, vals => l.any fun y => l.all fun x => sweep p l rs (update r p.1 vals y x)
 
 def values (vals : Word) : Assignment := fun i => vals.getD i false
@@ -53,7 +53,7 @@ theorem update_poly (r : ℕ) :
   exact ((Poly.map cellP).comp (duplicate.comp (Poly.ident.pair
     (places_poly.comp Poly.fst.first.first)))).congr fun q => by simp [update]
 
-theorem settled_poly : Poly (fun q : LabelledInstance × Word => settled q.1 q.2) := by
+theorem satisfied_poly : Poly (fun q : LabelledInstance × Word => satisfied q.1 q.2) := by
   let E := List ℕ × Word
   have hit : Poly (fun q : (E × B0012.Statements.Literal) × Word =>
       decide (q.1.2.1 = q.2.length) && decide (valueAt q.1.1.2 q.2 = q.1.2.2)) :=
@@ -67,7 +67,7 @@ theorem settled_poly : Poly (fun q : LabelledInstance × Word => settled q.1 q.2
 theorem sweep_poly (rs : List ℕ) :
     Poly (fun q : (LabelledInstance × List Seed) × Word => sweep q.1.1 q.1.2 rs q.2) := by
   induction rs with
-  | nil => exact (settled_poly.comp (Poly.fst.first.pair Poly.snd)).neg
+  | nil => exact (satisfied_poly.comp (Poly.fst.first.pair Poly.snd)).neg
   | cons r rs ih =>
     let Q := (LabelledInstance × List Seed) × Word
     have inner : Poly (fun q : (Q × Seed) × Seed =>
@@ -113,11 +113,11 @@ theorem update_eq {r : ℕ} {labels : List ℕ} {vals : Word} (h : vals.length =
   simp only [values, step, put, out, ↓reduceIte]
   rw [far, far']
 
-theorem settled_eq {p : LabelledInstance} (idx : ∀ c ∈ p.2, ∀ l ∈ c, l.1 < p.1.length)
+theorem satisfied_eq {p : LabelledInstance} (idx : ∀ c ∈ p.2, ∀ l ∈ c, l.1 < p.1.length)
     (vals : Word) :
-    settled p vals = eval p.2 (values vals) := by
+    satisfied p vals = eval p.2 (values vals) := by
   apply Bool.eq_iff_iff.mpr
-  simp only [settled, eval, List.all_eq_true, List.any_eq_true, Bool.and_eq_true,
+  simp only [satisfied, eval, List.all_eq_true, List.any_eq_true, Bool.and_eq_true,
     decide_eq_true_eq, beq_iff_eq]
   apply forall_congr'
   intro c
@@ -138,16 +138,16 @@ theorem settled_eq {p : LabelledInstance} (idx : ∀ c ∈ p.2, ∀ l ∈ c, l.1
   exact ⟨unary lit.1, List.mem_map.mpr ⟨_, List.mem_range.mpr (idx c hc lit hl), rfl⟩,
     (length_unary _).symm, by rw [valueAt_unary]; exact val⟩
 
-theorem misses_false (f : B0012.Statements.CNF) (a : Assignment) :
-    Miss f.toFinset a ↔ eval f a = false := by
-  simp [Miss, Holds, eval]
+theorem falsified_iff_eval (f : B0012.Statements.CNF) (a : Assignment) :
+    Falsified f.toFinset a ↔ eval f a = false := by
+  simp [Falsified, Holds, eval]
 
 theorem sweep_iff {p : LabelledInstance} {l : List Seed}
     (idx : ∀ c ∈ p.2, ∀ l ∈ c, l.1 < p.1.length) :
     ∀ (rs : List ℕ) (vals : Word), vals.length = p.1.length →
       (sweep p l rs vals = true ↔ LoseOn l p.2.toFinset
         (rs.map fun r => (labelBlock p.1 (2 * r), labelBlock p.1 (2 * r + 1))) (values vals))
-  | [], vals, _ => by simp [sweep, LoseOn, settled_eq idx, misses_false]
+  | [], vals, _ => by simp [sweep, LoseOn, satisfied_eq idx, falsified_iff_eval]
   | r :: rs, vals, h => by
     simp only [sweep, List.any_eq_true, List.all_eq_true, List.map_cons, LoseOn]
     refine exists_congr fun y => and_congr_right fun _ => forall₂_congr fun x _ => ?_

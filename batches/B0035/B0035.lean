@@ -21,11 +21,11 @@ public import B0035.Main
 public import B0035.MainInequality
 public import B0035.Parity
 public import B0035.Permutation
-public import B0035.Pinning
 public import B0035.Reflection
 public import B0035.Rigid
 public import B0035.RigidStochastic
 public import B0035.Statements.Main
+public import B0035.TwoPoint
 public import B0035.Upper
 public import B0035.Verify
 public import B0035.Window

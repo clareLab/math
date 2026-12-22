@@ -59,7 +59,7 @@ theorem mem_canS_succ {i : ℕ} {z : Fin d → ℤ} : z ∈ canS Λ (i + 1) ↔
     z ∈ canS Λ i ∧ 0 ≤ z (pv (cv Λ) i) ∧
       ∀ k : ℤ, k < 0 → redS Λ i (z + k • hv Λ i) (pv (cv Λ) i) < 0 := Iff.rfl
 
-structure SecOK (i : ℕ) : Prop where
+structure IsSection (i : ℕ) : Prop where
   red_sub : ∀ z, redS Λ i z - z ∈ chainGroup Λ i
   red_mem : ∀ z, redS Λ i z ∈ canS Λ i
   uniq : ∀ z z', z ∈ canS Λ i → z' ∈ canS Λ i → z' - z ∈ chainGroup Λ i → z = z'
@@ -71,13 +71,13 @@ noncomputable def eps (i : ℕ) : ℚ := (2 ^ i - 1) * (tau (i - 1) * cl Λ i)
 
 section Sec
 
-variable {Λ} {i : ℕ} (h : SecOK Λ i)
+variable {Λ} {i : ℕ} (h : IsSection Λ i)
 include h
 
-theorem SecOK.red_eq_self {z : Fin d → ℤ} (hz : z ∈ canS Λ i) : redS Λ i z = z :=
+theorem IsSection.red_eq_self {z : Fin d → ℤ} (hz : z ∈ canS Λ i) : redS Λ i z = z :=
   (h.uniq z (redS Λ i z) hz (h.red_mem z) (h.red_sub z)).symm
 
-theorem SecOK.red_add {z η : Fin d → ℤ} (hη : η ∈ chainGroup Λ i) :
+theorem IsSection.red_add {z η : Fin d → ℤ} (hη : η ∈ chainGroup Λ i) :
     redS Λ i (z + η) = redS Λ i z := by
   refine (h.uniq _ _ (h.red_mem z) (h.red_mem (z + η)) ?_).symm
   have e : redS Λ i (z + η) - redS Λ i z =
@@ -85,18 +85,18 @@ theorem SecOK.red_add {z η : Fin d → ℤ} (hη : η ∈ chainGroup Λ i) :
   rw [e]
   exact (chainGroup Λ i).add_mem ((chainGroup Λ i).sub_mem (h.red_sub _) (h.red_sub _)) hη
 
-theorem SecOK.red_congr {z z' : Fin d → ℤ} (hzz : z' - z ∈ chainGroup Λ i) :
+theorem IsSection.red_congr {z z' : Fin d → ℤ} (hzz : z' - z ∈ chainGroup Λ i) :
     redS Λ i z' = redS Λ i z := by
   have e : z' = z + (z' - z) := by abel
   rw [e, h.red_add hzz]
 
-theorem SecOK.shift_iff {z f : Fin d → ℤ} (hf : ∀ j < i, f (pv (cv Λ) j) = 0) :
+theorem IsSection.shift_iff {z f : Fin d → ℤ} (hf : ∀ j < i, f (pv (cv Λ) j) = 0) :
     z + f ∈ canS Λ i ↔ z ∈ canS Λ i := by
   refine ⟨fun hz => ?_, h.shift z f hf⟩
   have := h.shift (z + f) (-f) (fun j hj => by simp [hf j hj]) hz
   rwa [add_neg_cancel_right] at this
 
-theorem SecOK.red_shift {z f : Fin d → ℤ} (hf : ∀ j < i, f (pv (cv Λ) j) = 0) :
+theorem IsSection.red_shift {z f : Fin d → ℤ} (hf : ∀ j < i, f (pv (cv Λ) j) = 0) :
     redS Λ i (z + f) = redS Λ i z + f := by
   refine (h.uniq _ _ (h.shift _ f hf (h.red_mem z)) (h.red_mem (z + f)) ?_).symm
   have e : redS Λ i (z + f) - (redS Λ i z + f) =
@@ -104,13 +104,14 @@ theorem SecOK.red_shift {z f : Fin d → ℤ} (hf : ∀ j < i, f (pv (cv Λ) j) 
   rw [e]
   exact (chainGroup Λ i).sub_mem (h.red_sub _) (h.red_sub _)
 
-theorem SecOK.red_red (a c : Fin d → ℤ) : redS Λ i (redS Λ i a + c) = redS Λ i (a + c) := by
+theorem IsSection.red_red (a c : Fin d → ℤ) : redS Λ i (redS Λ i a + c) = redS Λ i (a + c) := by
   apply h.red_congr
   have e : redS Λ i a + c - (a + c) = redS Λ i a - a := by abel
   rw [e]
   exact h.red_sub a
 
-theorem SecOK.abs_piv_le (ho : Out Λ (chainSpan Λ i)) {w : Fin d → ℤ} (hw : w ∈ canS Λ i) {j : ℕ}
+theorem IsSection.abs_piv_le (ho : Out Λ (chainSpan Λ i)) {w : Fin d → ℤ}
+    (hw : w ∈ canS Λ i) {j : ℕ}
     (hj : j < i) : |(w (pv (cv Λ) j) : ℚ)| ≤ tau (i - 1) * cl Λ i := by
   obtain ⟨h0, h1⟩ := h.piv w hw j hj
   rw [abs_of_nonneg (by exact_mod_cast h0)]
@@ -119,11 +120,11 @@ theorem SecOK.abs_piv_le (ho : Out Λ (chainSpan Λ i)) {w : Fin d → ℤ} (hw 
   have hc : (cl Λ j : ℚ) ≤ cl Λ i := by exact_mod_cast cl_mono Λ hj.le ho
   exact mul_le_mul ht hc (Nat.cast_nonneg _) (Nat.cast_nonneg _)
 
-theorem SecOK.orbit (ho : Out Λ (chainSpan Λ i)) (z : Fin d → ℤ) (k : ℤ) :
+theorem IsSection.orbit (ho : Out Λ (chainSpan Λ i)) (z : Fin d → ℤ) (k : ℤ) :
     |(redS Λ i (z + k • hv Λ i) (pv (cv Λ) i) : ℚ) - lam (cv Λ) i (toQ z) - k * ht Λ i| ≤
       eps Λ i := by
-  have hg : Good (cv Λ) (i + 1) := good_succ ho
-  have hgi : Good (cv Λ) i := hg.mono _ (Nat.le_succ i)
+  have hg : HasPivots (cv Λ) (i + 1) := hasPivots_succ ho
+  have hgi : HasPivots (cv Λ) i := hg.mono _ (Nat.le_succ i)
   set w := redS Λ i (z + k • hv Λ i) with hw
   have hlw : lam (cv Λ) i (toQ w) = lam (cv Λ) i (toQ z) + k * ht Λ i := by
     have hmem : toQ (w - (z + k • hv Λ i)) ∈ spanBelow (cv Λ) i := by
@@ -147,7 +148,7 @@ theorem SecOK.orbit (ho : Out Λ (chainSpan Λ i)) (z : Fin d → ℤ) (k : ℤ)
   unfold eps
   linarith
 
-theorem SecOK.exists_kstar (ho : Out Λ (chainSpan Λ i)) (z : Fin d → ℤ) :
+theorem IsSection.exists_kstar (ho : Out Λ (chainSpan Λ i)) (z : Fin d → ℤ) :
     ∃ k : ℤ, 0 ≤ redS Λ i (z + k • hv Λ i) (pv (cv Λ) i) ∧
       ∀ k' : ℤ, 0 ≤ redS Λ i (z + k' • hv Λ i) (pv (cv Λ) i) → k ≤ k' := by
   have ha := ht_pos ho
@@ -172,7 +173,7 @@ theorem SecOK.exists_kstar (ho : Out Λ (chainSpan Λ i)) (z : Fin d → ℤ) :
     have h5 : (0 : ℚ) ≤ redS Λ i (z + ⌈(e - l) / ht Λ i⌉ • hv Λ i) (pv (cv Λ) i) := by linarith
     exact_mod_cast h5
 
-theorem SecOK.succ (ho : Out Λ (chainSpan Λ i)) : SecOK Λ (i + 1) := by
+theorem IsSection.succ (ho : Out Λ (chainSpan Λ i)) : IsSection Λ (i + 1) := by
   have hpos := ht_pos ho
   have hHi : chainGroup Λ i ≤ chainGroup Λ (i + 1) := chainGroup_mono Λ (Nat.le_succ i)
   have hhv := (hv_spec ho).1
@@ -263,7 +264,7 @@ theorem SecOK.succ (ho : Out Λ (chainSpan Λ i)) : SecOK Λ (i + 1) := by
 
 end Sec
 
-theorem secOK_zero : SecOK Λ 0 := by
+theorem isSection_zero : IsSection Λ 0 := by
   refine ⟨fun z => by simp, fun z => Set.mem_univ _, ?_, fun _ _ _ _ => Set.mem_univ _,
     fun _ _ j hj => absurd hj (Nat.not_lt_zero j)⟩
   intro z z' _ _ hzz
@@ -273,11 +274,11 @@ theorem secOK_zero : SecOK Λ 0 := by
   have : z' - z = 0 := toQ_injective (by rw [h0, map_zero])
   exact (sub_eq_zero.1 this).symm
 
-theorem secOK : ∀ i, (∀ m < i, Out Λ (chainSpan Λ m)) → SecOK Λ i
-  | 0, _ => secOK_zero Λ
-  | i + 1, h => (secOK i fun m hm => h m (by omega)).succ (h i (Nat.lt_succ_self i))
+theorem isSection : ∀ i, (∀ m < i, Out Λ (chainSpan Λ m)) → IsSection Λ i
+  | 0, _ => isSection_zero Λ
+  | i + 1, h => (isSection i fun m hm => h m (by omega)).succ (h i (Nat.lt_succ_self i))
 
-theorem secOK_lev (r : ℕ) {i : ℕ} (hi : i ≤ lev Λ r) : SecOK Λ i :=
-  secOK Λ i fun m hm => (out_of_lt_lev Λ (r := r) (i := m) (by omega)).1
+theorem isSection_lev (r : ℕ) {i : ℕ} (hi : i ≤ lev Λ r) : IsSection Λ i :=
+  isSection Λ i fun m hm => (out_of_lt_lev Λ (r := r) (i := m) (by omega)).1
 
 end B0041

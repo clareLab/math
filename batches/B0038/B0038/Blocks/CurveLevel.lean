@@ -18,7 +18,7 @@ variable {k : Type u} [Field k] {V : Type*} [AddCommGroup V] [Module k V]
 
 theorem blocks_linearIndependent [FiniteDimensional k V] {T U : Module.End k V} {P : k[X][X]}
     {J L : ℕ} (s : ℕ) (v : ℕ → V) (lay : ℕ → ℕ) (hlay : ∀ l < s, 1 ≤ lay l ∧ lay l ≤ J)
-    (hgood : ∀ l < s, v l ∈ goodSeeds T U P J L (lay l)) (htop : TopIndep T U P L s v lay) :
+    (hgood : ∀ l < s, v l ∈ genSubspace T U P J L (lay l)) (htop : TopIndep T U P L s v lay) :
     LinearIndependent k fun x : (Σ l : Fin s, Fin L × Fin P.natDegree × Fin (lay l)) =>
       (T ^ (x.2.1 : ℕ) * U ^ (x.2.2.1 : ℕ) * ev2 T U P ^ (x.2.2.2 : ℕ)) (v x.1) := by
   classical
@@ -45,11 +45,11 @@ theorem blocks_linearIndependent [FiniteDimensional k V] {T U : Module.End k V} 
           (T ^ (a : ℕ)) ((U ^ (b : ℕ)) ((ev2 T U P ^ ((c : ℕ) + (h - 1))) (v l))) := by
         intro c
         simp only [mul_apply_eq_comp]
-        exact seed_ev2_pow_shift hv (by omega) a.2 b.2 (by have := c.2; omega)
+        exact gen_ev2_pow_shift hv (by omega) a.2 b.2 (by have := c.2; omega)
       have hzero : ∀ c : Fin (lay l), lay l ≤ (c : ℕ) + (h - 1) →
           (T ^ (a : ℕ)) ((U ^ (b : ℕ)) ((ev2 T U P ^ ((c : ℕ) + (h - 1))) (v l))) = 0 := by
         intro c hc
-        rw [seed_ev2_pow_eq_zero hv hc, map_zero, map_zero]
+        rw [gen_ev2_pow_eq_zero hv hc, map_zero, map_zero]
       simp only [hterm]
       by_cases hhl : h ≤ lay l
       · rw [ite_eq_left hhl, Finset.sum_eq_single ⟨lay l - h, by omega⟩]
@@ -157,7 +157,7 @@ theorem curve_one_level [FiniteDimensional k V] (T U : Module.End k V) (P : k[X]
       rk (T ∘ₗ B.subtype - B.subtype ∘ₗ T') * G.natDegree ≤ finrank k B ∧
       rk (U ∘ₗ B.subtype - B.subtype ∘ₗ U') * (G.natDegree * P.natDegree) ≤ H * finrank k B ∧
       finrank k V ≤ finrank k B + rk (ev2 T U P ^ J) +
-        J * (seedBound J G.natDegree P.natDegree (H + P.natDegree) * rk (comm T U) + κ +
+        J * (genBound J G.natDegree P.natDegree (H + P.natDegree) * rk (comm T U) + κ +
           G.natDegree * P.natDegree) ∧
       ∀ r : k[X][X], (∀ j, 1 ≤ j → j ≤ J →
           IsUnit (AdjoinRoot.mk ((P.map (AdjoinRoot.mk G)) ^ j) (r.map (AdjoinRoot.mk G)))) →
@@ -166,10 +166,10 @@ theorem curve_one_level [FiniteDimensional k V] (T U : Module.End k V) (P : k[X]
   have hG0 : 0 < G.natDegree := by omega
   have hN : BoxLE (H + P.natDegree) P := ⟨by omega, fun b => (hH b).trans (by omega)⟩
   obtain ⟨s, v, lay, hlay, hgood, htop, hcount⟩ :=
-    exists_seedFamily (T := T) (U := U) hN J G.natDegree hd hG0 κ hK
+    exists_genFamily (T := T) (U := U) hN J G.natDegree hd hG0 κ hK
   have hblk := blocks_linearIndependent s v lay hlay hgood htop
-  choose b hb using fun l : Fin s => exists_modelBasis G hG hG0 P hP hd (lay l)
-  obtain ⟨Φ, hΦb⟩ : ∃ Φ : (∀ l : Fin s, Model G P (lay l)) →ₗ[k] V,
+  choose b hb using fun l : Fin s => exists_adjoinRootPow_basis G hG hG0 P hP hd (lay l)
+  obtain ⟨Φ, hΦb⟩ : ∃ Φ : (∀ l : Fin s, AdjoinRootPow G P (lay l)) →ₗ[k] V,
       ∀ x, Φ (Pi.basis b x) = (T ^ (x.2.1 : ℕ) * U ^ (x.2.2.1 : ℕ) *
         ev2 T U P ^ (x.2.2.2 : ℕ)) (v x.1) :=
     ⟨(Pi.basis b).constr k _, fun x => (Pi.basis b).constr_basis k _ x⟩
@@ -188,7 +188,7 @@ theorem curve_one_level [FiniteDimensional k V] (T U : Module.End k V) (P : k[X]
     have := hΦb ⟨l, i⟩
     rwa [Pi.basis_apply] at this
   have hmono : ∀ (l : Fin s) (a c' : ℕ) (b' : ℕ), a < G.natDegree → b' < P.natDegree →
-      c' < lay l → Φ (Pi.single l (algebraMap (AdjoinRoot G) (Model G P (lay l))
+      c' < lay l → Φ (Pi.single l (algebraMap (AdjoinRoot G) (AdjoinRootPow G P (lay l))
         (AdjoinRoot.root G) ^ a * AdjoinRoot.root _ ^ b' *
           AdjoinRoot.mk _ (P.map (AdjoinRoot.mk G)) ^ c')) =
         (T ^ a * U ^ b' * ev2 T U P ^ c') (v l) := by
@@ -201,12 +201,12 @@ theorem curve_one_level [FiniteDimensional k V] (T U : Module.End k V) (P : k[X]
     intro l
     rw [← map_pow, AdjoinRoot.mk_self]
   set e := LinearEquiv.ofInjective Φ hΦinj with he
-  set φ : (∀ l : Fin s, Model G P (lay l)) →ₐ[k] Module.End k (LinearMap.range Φ) :=
+  set φ : (∀ l : Fin s, AdjoinRootPow G P (lay l)) →ₐ[k] Module.End k (LinearMap.range Φ) :=
     (e.conjAlgEquiv k).toAlgHom.comp (Algebra.lmul k _) with hφ
-  set tv : ∀ l : Fin s, Model G P (lay l) := fun l =>
-    algebraMap (AdjoinRoot G) (Model G P (lay l)) (AdjoinRoot.root G) with htv
-  set uv : ∀ l : Fin s, Model G P (lay l) := fun l => AdjoinRoot.root _ with huv
-  have hφapply : ∀ (z x : ∀ l : Fin s, Model G P (lay l)),
+  set tv : ∀ l : Fin s, AdjoinRootPow G P (lay l) := fun l =>
+    algebraMap (AdjoinRoot G) (AdjoinRootPow G P (lay l)) (AdjoinRoot.root G) with htv
+  set uv : ∀ l : Fin s, AdjoinRootPow G P (lay l) := fun l => AdjoinRoot.root _ with huv
+  have hφapply : ∀ (z x : ∀ l : Fin s, AdjoinRootPow G P (lay l)),
       ((φ z) (e x) : V) = Φ (z * x) := by
     intro z x
     simp only [hφ, AlgHom.coe_comp, Function.comp_apply, AlgEquiv.coe_toAlgHom,
@@ -234,7 +234,7 @@ theorem curve_one_level [FiniteDimensional k V] (T U : Module.End k V) (P : k[X]
           omega
         simp only [LinearMap.sub_apply, LinearMap.comp_apply, Submodule.subtype_apply]
         rw [hbBc, hbB, Basis.map_apply, hφapply, Pi.basis_apply, mul_pi_single]
-        have h2 : tv l * b l (a, b', c) = algebraMap (AdjoinRoot G) (Model G P (lay l))
+        have h2 : tv l * b l (a, b', c) = algebraMap (AdjoinRoot G) (AdjoinRootPow G P (lay l))
             (AdjoinRoot.root G) ^ ((a : ℕ) + 1) * AdjoinRoot.root _ ^ (b' : ℕ) *
               AdjoinRoot.mk _ (P.map (AdjoinRoot.mk G)) ^ (c : ℕ) := by
           rw [hb, htv, map_pow, pow_succ']
@@ -267,9 +267,9 @@ theorem curve_one_level [FiniteDimensional k V] (T U : Module.End k V) (P : k[X]
         have hlJ := (hlay l l.2).2
         simp only [LinearMap.sub_apply, LinearMap.comp_apply, Submodule.subtype_apply]
         rw [hbBc, hbB, Basis.map_apply, hφapply, Pi.basis_apply, mul_pi_single]
-        have hshift := seed_u_shift (c := (c : ℕ)) hv a.2 b'.2 (by have := c.2; omega)
+        have hshift := gen_u_shift (c := (c : ℕ)) hv a.2 b'.2 (by have := c.2; omega)
         by_cases hb1 : (b' : ℕ) + 1 < P.natDegree
-        · have h2 : uv l * b l (a, b', c) = algebraMap (AdjoinRoot G) (Model G P (lay l))
+        · have h2 : uv l * b l (a, b', c) = algebraMap (AdjoinRoot G) (AdjoinRootPow G P (lay l))
               (AdjoinRoot.root G) ^ (a : ℕ) * AdjoinRoot.root _ ^ ((b' : ℕ) + 1) *
                 AdjoinRoot.mk _ (P.map (AdjoinRoot.mk G)) ^ (c : ℕ) := by
             rw [hb, huv, map_pow, pow_succ']
@@ -286,15 +286,15 @@ theorem curve_one_level [FiniteDimensional k V] (T U : Module.End k V) (P : k[X]
             simp only [Finset.mem_sigma, Finset.mem_univ, true_and, Finset.mem_product,
               Finset.mem_filter, Finset.mem_singleton, and_true]
             omega
-          have h2 : uv l * b l (a, b', c) = algebraMap (AdjoinRoot G) (Model G P (lay l))
+          have h2 : uv l * b l (a, b', c) = algebraMap (AdjoinRoot G) (AdjoinRootPow G P (lay l))
               (AdjoinRoot.root G) ^ (a : ℕ) * AdjoinRoot.mk _ (P.map (AdjoinRoot.mk G)) ^
                 ((c : ℕ) + 1) - ∑ b'' ∈ Finset.range P.natDegree, ∑ e ∈ Finset.range (H + 1),
-                  (P.coeff b'').coeff e • (algebraMap (AdjoinRoot G) (Model G P (lay l))
+                  (P.coeff b'').coeff e • (algebraMap (AdjoinRoot G) (AdjoinRootPow G P (lay l))
                     (AdjoinRoot.root G) ^ ((a : ℕ) + e) * AdjoinRoot.root _ ^ b'' *
                       AdjoinRoot.mk _ (P.map (AdjoinRoot.mk G)) ^ (c : ℕ)) := by
             rw [hb, huv, map_pow, hb2]
             exact root_mul_root_pow_natDegree_sub_one G hG hG0 P hP hd H hH (lay l) a c
-          have hfirst : Φ (Pi.single l (algebraMap (AdjoinRoot G) (Model G P (lay l))
+          have hfirst : Φ (Pi.single l (algebraMap (AdjoinRoot G) (AdjoinRootPow G P (lay l))
               (AdjoinRoot.root G) ^ (a : ℕ) * AdjoinRoot.mk _ (P.map (AdjoinRoot.mk G)) ^
                 ((c : ℕ) + 1))) = (T ^ (a : ℕ) * ev2 T U P ^ ((c : ℕ) + 1)) (v l) := by
             by_cases hc1 : (c : ℕ) + 1 < lay l
@@ -303,10 +303,10 @@ theorem curve_one_level [FiniteDimensional k V] (T U : Module.End k V) (P : k[X]
               exact this
             · have hc2 : (c : ℕ) + 1 = lay l := by have := c.2; omega
               rw [hc2, hPj, mul_zero, Pi.single_zero, map_zero, mul_apply_eq_comp,
-                seed_ev2_pow_eq_zero hv le_rfl, map_zero]
+                gen_ev2_pow_eq_zero hv le_rfl, map_zero]
           have hrest : ∀ b'' ∈ Finset.range P.natDegree, ∀ e ∈ Finset.range (H + 1),
               (P.coeff b'').coeff e • Φ (Pi.single l (algebraMap (AdjoinRoot G)
-                (Model G P (lay l)) (AdjoinRoot.root G) ^ ((a : ℕ) + e) *
+                (AdjoinRootPow G P (lay l)) (AdjoinRoot.root G) ^ ((a : ℕ) + e) *
                   AdjoinRoot.root _ ^ b'' * AdjoinRoot.mk _ (P.map (AdjoinRoot.mk G)) ^
                     (c : ℕ))) =
                 (P.coeff b'').coeff e • (T ^ ((a : ℕ) + e) * U ^ b'' * ev2 T U P ^ (c : ℕ))
@@ -314,8 +314,10 @@ theorem curve_one_level [FiniteDimensional k V] (T U : Module.End k V) (P : k[X]
             intro b'' hb'' e he
             rw [Finset.mem_range] at hb'' he
             rw [hmono l _ _ _ (by omega) hb'' c.2]
-          obtain ⟨Φl, hΦl⟩ : ∃ Φl : Model G P (lay l) →ₗ[k] V, ∀ X, Φl X = Φ (Pi.single l X) :=
-            ⟨Φ ∘ₗ LinearMap.single k (fun l : Fin s => Model G P (lay l)) l, fun X => by simp⟩
+          obtain ⟨Φl, hΦl⟩ :
+              ∃ Φl : AdjoinRootPow G P (lay l) →ₗ[k] V, ∀ X, Φl X = Φ (Pi.single l X) :=
+            ⟨Φ ∘ₗ LinearMap.single k (fun l : Fin s => AdjoinRootPow G P (lay l)) l,
+              fun X => by simp⟩
           rw [h2, ← hΦl, map_sub, map_sum]
           simp only [map_sum, map_smul]
           simp only [hΦl]
@@ -353,7 +355,7 @@ theorem curve_one_level [FiniteDimensional k V] (T U : Module.End k V) (P : k[X]
     have h3 : ∑ j ∈ Finset.Icc 1 J, finrank k (layer (ev2 T U P) j) ≤
         ∑ j ∈ Finset.Icc 1 J, (G.natDegree * P.natDegree *
           ((Finset.range s).filter fun l => j ≤ lay l).card +
-          (seedBound J G.natDegree P.natDegree (H + P.natDegree) * rk (comm T U) + κ +
+          (genBound J G.natDegree P.natDegree (H + P.natDegree) * rk (comm T U) + κ +
             G.natDegree * P.natDegree)) :=
       Finset.sum_le_sum fun j hj => by
         rw [Finset.mem_Icc] at hj
@@ -377,7 +379,7 @@ theorem curve_one_level [FiniteDimensional k V] (T U : Module.End k V) (P : k[X]
     rw [Pi.isUnit_iff]
     intro l
     rw [pi_eval₂_apply tv uv r l]
-    have := model_eval₂ G P (lay l) r
+    have := adjoinRootPow_eval₂ G P (lay l) r
     rw [htv, huv]
     simp only
     rw [this]

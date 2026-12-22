@@ -15,10 +15,11 @@ universe u v w
 theorem eps_close_finite_fields : Statements.EpsCloseFiniteFields.{u, v, w} := by
   refine ⟨?_, ?_⟩
   · intro K R _ _ _ _ _ H hH
-    exact ⟨fun M hM => normRank_isSylvester M hM, fun ε hε => finite_test hH ε hε,
-      fun d hd ε hε => metric_form hH d hd ε hε⟩
+    exact ⟨fun M hM => normRank_isSylvester M hM, fun ε hε => epsClose_of_normRank_close hH ε hε,
+      fun d hd ε hε => epsClose_of_dist_lt hH d hd ε hε⟩
   · intro K _ _
-    exact ⟨hyperfinite_dim2, finite_test_fails, fun _ d hd δ hδ => metric_fails d hd δ hδ⟩
+    exact ⟨hyperfinite_dim2, exists_not_epsClose_normRank_eq,
+      fun _ d hd δ hδ => exists_not_epsClose_dist_lt d hd δ hδ⟩
 
 theorem common_map_kernel : Statements.CommonMapKernel.{u, v, w} := by
   intro K R _ _ _ _ _ t A m Y
@@ -32,7 +33,8 @@ theorem common_map_kernel : Statements.CommonMapKernel.{u, v, w} := by
     rw [LinearMap.ker_comp, Submodule.comap_equiv_eq_map_symm]
     exact ((f.symm.submoduleMap (LinearMap.ker F)).restrictScalars K).finrank_eq.symm
   refine ⟨fun F U => ?_, fun β h => ?_⟩
-  · have h1 := lower_bound A (Sigma.fst : (Σ c, Fin (m c)) → Fin t) Y (F ∘ₗ (e : _ →ₗ[R] _)) U
+  · have h1 := sigmaU_le_finrank_ker_add A (Sigma.fst : (Σ c, Fin (m c)) → Fin t) Y
+      (F ∘ₗ (e : _ →ₗ[R] _)) U
     rw [sigmaU_sigma, hker] at h1
     exact h1
   · obtain ⟨θ, hθ⟩ := exists_small_kernel A (Sigma.fst : (Σ c, Fin (m c)) → Fin t) Y β

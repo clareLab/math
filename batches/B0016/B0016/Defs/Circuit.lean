@@ -9,7 +9,7 @@ namespace B0016
 open B0016.Statements
 
 def instrWidth : Instr → ℕ
-  | .ask N _ _ => N
+  | .oracle N _ _ => N
   | _ => 1
 
 def instrsWidth (gs : List Instr) : ℕ := (gs.map instrWidth).sum
@@ -18,10 +18,10 @@ def shiftIdx (k δ i : ℕ) : ℕ := if i < k then i else i + δ
 
 def shiftInstr (k δ : ℕ) : Instr → Instr
   | .nand i j => .nand (shiftIdx k δ i) (shiftIdx k δ j)
-  | .ask N body r => .ask N (body.map fun e => (e.1, shiftIdx k δ e.2)) (shiftIdx k δ r)
+  | .oracle N body r => .oracle N (body.map fun e => (e.1, shiftIdx k δ e.2)) (shiftIdx k δ r)
   | g => g
 
-def AskAt (k : ℕ) (gs : List Instr) : Prop := ∀ N body r, Instr.ask N body r ∈ gs → k ≤ r
+def OracleAt (k : ℕ) (gs : List Instr) : Prop := ∀ N body r, Instr.oracle N body r ∈ gs → k ≤ r
 
 def blockLen (q : Polynomial ℕ) (N : ℕ) (H : CNF) : ℕ := q.eval (N + (encCNF H).length)
 

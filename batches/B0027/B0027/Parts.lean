@@ -28,7 +28,7 @@ theorem sum_strong {t₁ : Z₁ → H₁ → Prop} {t₂ : Z₂ → H₂ → Pro
     Nonempty (StrongCompression Unit (sumTest t₁ t₂) (k₁ + k₂)) := by
   let left (s : Sample Unit (Z₁ ⊕ Z₂)) : Sample Unit Z₁ := fun _ => (s ()).toLeft
   let right (s : Sample Unit (Z₁ ⊕ Z₂)) : Sample Unit Z₂ := fun _ => (s ()).toRight
-  have live {s : Sample Unit (Z₁ ⊕ Z₂)} (h : ∃ a, Agrees (sumTest t₁ t₂) s a) :
+  have realizable {s : Sample Unit (Z₁ ⊕ Z₂)} (h : ∃ a, Agrees (sumTest t₁ t₂) s a) :
       (∃ a, Agrees t₁ (left s) a) ∧ ∃ a, Agrees t₂ (right s) a := by
     obtain ⟨a, ha⟩ := h
     exact ⟨⟨fun u => (a u).1, fun u z hz => ha u (.inl z) (mem_toLeft.mp hz)⟩,
@@ -46,25 +46,25 @@ theorem sum_strong {t₁ : Z₁ → H₁ → Prop} {t₂ : Z₂ → H₂ → Pro
   refine ⟨⟨⟨fun s _ => (A.keep (left s) ()).disjSum (B.keep (right s) ()),
     fun s _ => (A.out (left s) (), B.out (right s) ()), ?_, ?_, ?_, ?_⟩, ?_⟩⟩
   · rintro s h ⟨⟩ (x | x) hx
-    · exact mem_toLeft.mp (A.subset _ (live h).1 () (inl_mem_disjSum.mp hx))
-    · exact mem_toRight.mp (B.subset _ (live h).2 () (inr_mem_disjSum.mp hx))
+    · exact mem_toLeft.mp (A.subset _ (realizable h).1 () (inl_mem_disjSum.mp hx))
+    · exact mem_toRight.mp (B.subset _ (realizable h).2 () (inr_mem_disjSum.mp hx))
   · rintro s h ⟨⟩ (z | z) hz
-    · exact A.correct _ (live h).1 () z (mem_toLeft.mpr hz)
-    · exact B.correct _ (live h).2 () z (mem_toRight.mpr hz)
+    · exact A.correct _ (realizable h).1 () z (mem_toLeft.mpr hz)
+    · exact B.correct _ (realizable h).2 () z (mem_toRight.mpr hz)
   · intro s t h kept sub
     obtain ⟨l₁, l₂, r₁, r₂⟩ := link s t kept sub
-    rw [A.stays _ _ (live h).1 l₁ l₂, B.stays _ _ (live h).2 r₁ r₂]
+    rw [A.stays _ _ (realizable h).1 l₁ l₂, B.stays _ _ (realizable h).2 r₁ r₂]
   · intro s h
     rw [unit_sum, card_disjSum]
-    have a := A.bound _ (live h).1
-    have b := B.bound _ (live h).2
+    have a := A.bound _ (realizable h).1
+    have b := B.bound _ (realizable h).2
     rw [unit_sum] at a b
     omega
   · intro s t h kept sub
     obtain ⟨l₁, l₂, r₁, r₂⟩ := link s t kept sub
     show (fun _ => (A.keep (left t) ()).disjSum (B.keep (right t) ())) =
       fun _ => (A.keep (left s) ()).disjSum (B.keep (right s) ())
-    rw [A.fixed _ _ (live h).1 l₁ l₂, B.fixed _ _ (live h).2 r₁ r₂]
+    rw [A.fixed _ _ (realizable h).1 l₁ l₂, B.fixed _ _ (realizable h).2 r₁ r₂]
 
 end Sum
 
@@ -84,7 +84,7 @@ theorem flat_strong {test : Z → H → Prop} {k : ℕ} (C : StrongCompression I
     simp [split]
   have mem_join (r : Sample I Z) (i : I) (z : Z) : (i, z) ∈ join r () ↔ z ∈ r i := by
     simp [join]
-  have live {s : Sample Unit (I × Z)} (h : ∃ a, Agrees (flatTest test) s a) :
+  have realizable {s : Sample Unit (I × Z)} (h : ∃ a, Agrees (flatTest test) s a) :
       ∃ a, Agrees test (split s) a := by
     obtain ⟨a, ha⟩ := h
     exact ⟨a (), fun i z hz => ha () (i, z) ((mem_split s i z).mp hz)⟩
@@ -96,20 +96,20 @@ theorem flat_strong {test : Z → H → Prop} {k : ℕ} (C : StrongCompression I
     · exact (mem_split s i z).mpr (sub () ((mem_split t i z).mp hz))
   refine ⟨⟨⟨fun s => join (C.keep (split s)), fun s _ => C.out (split s), ?_, ?_, ?_, ?_⟩, ?_⟩⟩
   · rintro s h ⟨⟩ ⟨i, z⟩ hz
-    exact (mem_split s i z).mp (C.subset _ (live h) i ((mem_join _ i z).mp hz))
+    exact (mem_split s i z).mp (C.subset _ (realizable h) i ((mem_join _ i z).mp hz))
   · rintro s h ⟨⟩ ⟨i, z⟩ hz
-    exact C.correct _ (live h) i z ((mem_split s i z).mpr hz)
+    exact C.correct _ (realizable h) i z ((mem_split s i z).mpr hz)
   · intro s t h kept sub
     obtain ⟨l₁, l₂⟩ := link s t kept sub
-    rw [C.stays _ _ (live h) l₁ l₂]
+    rw [C.stays _ _ (realizable h) l₁ l₂]
   · intro s h
     rw [unit_sum]
     refine (card_biUnion_le).trans ((sum_le_sum fun i _ => card_image_le).trans ?_)
-    exact C.bound _ (live h)
+    exact C.bound _ (realizable h)
   · intro s t h kept sub
     obtain ⟨l₁, l₂⟩ := link s t kept sub
     show join (C.keep (split t)) = join (C.keep (split s))
-    rw [C.fixed _ _ (live h) l₁ l₂]
+    rw [C.fixed _ _ (realizable h) l₁ l₂]
 
 end Flat
 
@@ -122,7 +122,8 @@ theorem reindex_strong {Z Z' H H' : Type} {test : Z → H → Prop} {test' : Z' 
     simp [there]
   have mem_back (r : Sample Unit Z) (z : Z') : z ∈ back r () ↔ e z ∈ r () := by
     simp [back]
-  have live {s : Sample Unit Z'} (h : ∃ a, Agrees test' s a) : ∃ a, Agrees test (there s) a := by
+  have realizable {s : Sample Unit Z'} (h : ∃ a, Agrees test' s a) :
+      ∃ a, Agrees test (there s) a := by
     obtain ⟨a, ha⟩ := h
     refine ⟨fun u => f (a u), ?_⟩
     rintro ⟨⟩ z hz
@@ -138,23 +139,23 @@ theorem reindex_strong {Z Z' H H' : Type} {test : Z → H → Prop} {test' : Z' 
   refine ⟨⟨⟨fun s => back (C.keep (there s)), fun s _ => f.symm (C.out (there s) ()),
     ?_, ?_, ?_, ?_⟩, ?_⟩⟩
   · rintro s h ⟨⟩ z hz
-    have := (mem_there s _).mp (C.subset _ (live h) () ((mem_back _ z).mp hz))
+    have := (mem_there s _).mp (C.subset _ (realizable h) () ((mem_back _ z).mp hz))
     rwa [e.symm_apply_apply] at this
   · rintro s h ⟨⟩ z hz
     refine (same _ _).mpr ?_
     rw [f.apply_symm_apply]
-    exact C.correct _ (live h) () (e z) ((mem_there s _).mpr (by rwa [e.symm_apply_apply]))
+    exact C.correct _ (realizable h) () (e z) ((mem_there s _).mpr (by rwa [e.symm_apply_apply]))
   · intro s t h kept sub
     obtain ⟨l₁, l₂⟩ := link s t kept sub
-    rw [C.stays _ _ (live h) l₁ l₂]
+    rw [C.stays _ _ (realizable h) l₁ l₂]
   · intro s h
     rw [unit_sum]
-    have := C.bound _ (live h)
+    have := C.bound _ (realizable h)
     rw [unit_sum] at this
     simpa [back] using this
   · intro s t h kept sub
     obtain ⟨l₁, l₂⟩ := link s t kept sub
     show back (C.keep (there t)) = back (C.keep (there s))
-    rw [C.fixed _ _ (live h) l₁ l₂]
+    rw [C.fixed _ _ (realizable h) l₁ l₂]
 
 end B0027

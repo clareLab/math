@@ -133,7 +133,7 @@ theorem eq_of_boundary_eq {Y Y' : Finset (Fin N)} (hN : 0 < N)
   ext u
   exact key u.val u.isLt
 
-def EdgeClosed (G : TwoCycle N) (D : Finset (Fin (2 * N))) (X : Finset (Fin N)) : Prop :=
+def EdgeClosed (G : CycleUnion N) (D : Finset (Fin (2 * N))) (X : Finset (Fin N)) : Prop :=
   ∀ u v, Adjacent G D u v → u ∈ X → v ∈ X
 
 theorem edgeSrc_low (v : Fin N) :
@@ -143,7 +143,7 @@ theorem edgeSrc_low (v : Fin N) :
   next => rfl
   next h => exact absurd v.isLt h
 
-theorem edgeDst_low (G : TwoCycle N) (v : Fin N) :
+theorem edgeDst_low (G : CycleUnion N) (v : Fin N) :
     edgeDst G ⟨v.val, by have := v.isLt; omega⟩ = finRotate N v := by
   unfold edgeDst
   split
@@ -159,14 +159,14 @@ theorem edgeSrc_high (w : Fin N) :
     ext
     simp
 
-theorem edgeDst_high (G : TwoCycle N) (w : Fin N) :
+theorem edgeDst_high (G : CycleUnion N) (w : Fin N) :
     edgeDst G ⟨N + w.val, by have := w.isLt; omega⟩ = G.next₂ w := by
   unfold edgeDst
   split
   next h => exact absurd h (by simp)
   next => rw [edgeSrc_high]
 
-theorem boundary_card_le {G : TwoCycle N} {D : Finset (Fin (2 * N))} {X : Finset (Fin N)}
+theorem boundary_card_le {G : CycleUnion N} {D : Finset (Fin (2 * N))} {X : Finset (Fin N)}
     (hX : EdgeClosed G D X) : (cycleBoundary X).card ≤ D.card := by
   apply Finset.card_le_card_of_injOn
     (fun v : Fin N => (⟨v.val, by have := v.isLt; omega⟩ : Fin (2 * N)))
@@ -187,7 +187,7 @@ theorem boundary_card_le {G : TwoCycle N} {D : Finset (Fin (2 * N))} {X : Finset
 def permPreimage (σ : Equiv.Perm (Fin N)) (X : Finset (Fin N)) : Finset (Fin N) :=
   univ.filter fun u => σ u ∈ X
 
-theorem boundary_preimage_card_le {G : TwoCycle N} {D : Finset (Fin (2 * N))}
+theorem boundary_preimage_card_le {G : CycleUnion N} {D : Finset (Fin (2 * N))}
     {X : Finset (Fin N)} (σ : Equiv.Perm (Fin N))
     (hG : ∀ u, G.next₂ (σ u) = σ (finRotate N u)) (hX : EdgeClosed G D X) :
     (cycleBoundary (permPreimage σ X)).card ≤ D.card := by
@@ -209,26 +209,26 @@ theorem boundary_preimage_card_le {G : TwoCycle N} {D : Finset (Fin (2 * N))}
     simp only [Fin.mk.injEq, Nat.add_left_cancel_iff] at h
     exact σ.injective (Fin.ext h)
 
-theorem joined_trans {G : TwoCycle N} {D : Finset (Fin (2 * N))} {u v w : Fin N}
+theorem joined_trans {G : CycleUnion N} {D : Finset (Fin (2 * N))} {u v w : Fin N}
     (h : Joined G D u v) (h' : Joined G D v w) : Joined G D u w :=
   Relation.ReflTransGen.trans h h'
 
-noncomputable def componentOf (G : TwoCycle N) (D : Finset (Fin (2 * N))) (v : Fin N) :
+noncomputable def componentOf (G : CycleUnion N) (D : Finset (Fin (2 * N))) (v : Fin N) :
     Finset (Fin N) := by
   classical
   exact univ.filter (Joined G D v)
 
-theorem mem_comp {G : TwoCycle N} {D : Finset (Fin (2 * N))} {v u : Fin N} :
+theorem mem_comp {G : CycleUnion N} {D : Finset (Fin (2 * N))} {v u : Fin N} :
     u ∈ componentOf G D v ↔ Joined G D v u := by
   classical
   simp [componentOf]
 
-theorem mem_giantAfter {G : TwoCycle N} {D : Finset (Fin (2 * N))} {v : Fin N} :
+theorem mem_giantAfter {G : CycleUnion N} {D : Finset (Fin (2 * N))} {v : Fin N} :
     v ∈ giantAfter G D ↔ N < 2 * (componentOf G D v).card := by
   classical
   simp only [giantAfter, componentOf, Finset.mem_filter, Finset.mem_univ, true_and]
 
-theorem comp_subset {G : TwoCycle N} {D : Finset (Fin (2 * N))} {X : Finset (Fin N)}
+theorem comp_subset {G : CycleUnion N} {D : Finset (Fin (2 * N))} {X : Finset (Fin N)}
     (hX : EdgeClosed G D X) {v : Fin N} (hv : v ∈ X) : componentOf G D v ⊆ X := by
   intro u hu
   rw [mem_comp] at hu
@@ -236,7 +236,7 @@ theorem comp_subset {G : TwoCycle N} {D : Finset (Fin (2 * N))} {X : Finset (Fin
   | refl => exact hv
   | tail _ hbc ih => exact hX _ _ hbc ih
 
-theorem closed_sdiff {G : TwoCycle N} {D : Finset (Fin (2 * N))} {X : Finset (Fin N)}
+theorem closed_sdiff {G : CycleUnion N} {D : Finset (Fin (2 * N))} {X : Finset (Fin N)}
     (hX : EdgeClosed G D X) (v : Fin N) : EdgeClosed G D (X \ componentOf G D v) := by
   intro a b hab ha
   rw [Finset.mem_sdiff] at ha ⊢
@@ -244,7 +244,7 @@ theorem closed_sdiff {G : TwoCycle N} {D : Finset (Fin (2 * N))} {X : Finset (Fi
   rw [mem_comp] at hb ⊢
   exact Relation.ReflTransGen.tail hb (adjacent_symm hab)
 
-theorem exists_balanced_closed {G : TwoCycle N} {D : Finset (Fin (2 * N))} (hN : 0 < N)
+theorem exists_balanced_closed {G : CycleUnion N} {D : Finset (Fin (2 * N))} (hN : 0 < N)
     (hsmall : ∀ v, 2 * (componentOf G D v).card ≤ N) :
     ∃ X, EdgeClosed G D X ∧ N ≤ 4 * X.card ∧ 4 * X.card < 3 * N := by
   classical
@@ -276,7 +276,7 @@ theorem exists_balanced_closed {G : TwoCycle N} {D : Finset (Fin (2 * N))} (hN :
   have := hsmall v
   exact ⟨X, hXc, hX4, by omega⟩
 
-theorem robust_of_large (G : TwoCycle N) (B : ℕ)
+theorem robust_of_large (G : CycleUnion N) (B : ℕ)
     (h : ∀ D : Finset (Fin (2 * N)), D.card ≤ B → ∃ v, N < 2 * (componentOf G D v).card) :
     Robust G B := by
   intro D hD
@@ -476,9 +476,9 @@ theorem exists_good_perm (hN : 64 ≤ N) :
   exact Finset.mem_biUnion.mpr ⟨X, hXB, Finset.mem_biUnion.mpr
     ⟨_, hYS, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hmap⟩⟩⟩
 
-theorem exists_robust (hN : 64 ≤ N) : ∃ G : TwoCycle N, Robust G (N / 100) := by
+theorem exists_robust (hN : 64 ≤ N) : ∃ G : CycleUnion N, Robust G (N / 100) := by
   obtain ⟨σ, hσ⟩ := exists_good_perm hN
-  let G : TwoCycle N :=
+  let G : CycleUnion N :=
     { next₂ := σ * finRotate N * σ⁻¹
       cyc₂ := by
         refine ⟨(isCycle_finRotate_of_le (by omega)).conj, ?_⟩

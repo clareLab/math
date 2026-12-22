@@ -15,10 +15,6 @@ open Finset
 
 variable {d : ℕ}
 
-theorem abs_sub_le_add (a b : ℚ) : |a - b| ≤ |a| + |b| := by
-  have := abs_add_le a (-b)
-  rwa [← sub_eq_add_neg, abs_neg] at this
-
 theorem sum_range_pow_two (n : ℕ) : ∑ k ∈ range n, (2 : ℚ) ^ k = 2 ^ n - 1 := by
   induction n with
   | zero => simp
@@ -95,11 +91,12 @@ noncomputable def gv (v : ℕ → Fin d → ℤ) (i : ℕ) : Fin d → ℚ := (y
 noncomputable def lam (v : ℕ → Fin d → ℤ) (i : ℕ) : (Fin d → ℚ) →ₗ[ℚ] ℚ :=
   LinearMap.proj (R := ℚ) (φ := fun _ : Fin d => ℚ) (pv v i) ∘ₗ elimMap v i
 
-def Good (v : ℕ → Fin d → ℤ) (i : ℕ) : Prop := ∀ m < i, yv v m ≠ 0
+def HasPivots (v : ℕ → Fin d → ℤ) (i : ℕ) : Prop := ∀ m < i, yv v m ≠ 0
 
 variable (v : ℕ → Fin d → ℤ)
 
-theorem Good.mono {i j : ℕ} (h : Good v j) (hij : i ≤ j) : Good v i := fun m hm => h m (by omega)
+theorem HasPivots.mono {i j : ℕ} (h : HasPivots v j) (hij : i ≤ j) : HasPivots v i :=
+    fun m hm => h m (by omega)
 
 @[simp] theorem elimMap_zero (z : Fin d → ℚ) : elimMap v 0 z = z := rfl
 
@@ -122,13 +119,13 @@ theorem abs_gv_le {i : ℕ} (hy : yv v i ≠ 0) (t : Fin d) : |gv v i t| ≤ 1 :
         mul_le_mul_of_nonneg_left h1 (inv_nonneg.2 (abs_nonneg _))
     _ = 1 := inv_mul_cancel₀ h2.ne'
 
-theorem elimMap_piv : ∀ i, Good v i → ∀ j < i, ∀ z, elimMap v i z (pv v j) = 0 := by
+theorem elimMap_piv : ∀ i, HasPivots v i → ∀ j < i, ∀ z, elimMap v i z (pv v j) = 0 := by
   intro i
   induction i with
   | zero => intro _ j hj; omega
   | succ i ih =>
     intro hg j hj z
-    have hgi : Good v i := hg.mono v (Nat.le_succ i)
+    have hgi : HasPivots v i := hg.mono v (Nat.le_succ i)
     rw [elimMap_succ, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
     rcases Nat.lt_succ_iff_lt_or_eq.1 hj with hj | hj
     · have hgv : gv v i (pv v j) = 0 := by
@@ -138,7 +135,7 @@ theorem elimMap_piv : ∀ i, Good v i → ∀ j < i, ∀ z, elimMap v i z (pv v 
     · rw [hj, gv_piv v (hg i (Nat.lt_succ_self i)), mul_one]
       exact sub_self _
 
-theorem gv_piv_of_lt {i : ℕ} (hg : Good v i) {j : ℕ} (hj : j < i) : gv v i (pv v j) = 0 := by
+theorem gv_piv_of_lt {i : ℕ} (hg : HasPivots v i) {j : ℕ} (hj : j < i) : gv v i (pv v j) = 0 := by
   simp only [gv, yv, Pi.smul_apply, smul_eq_mul]
   rw [elimMap_piv v i hg j hj (toQ (v i)), mul_zero]
 
@@ -192,13 +189,13 @@ theorem gv_mem (i : ℕ) : gv v i ∈ spanBelow v (i + 1) := by
       (spanBelow_mono v (Nat.le_succ i) h1)
   exact Submodule.smul_mem _ _ hy
 
-theorem elimMap_toQ_v : ∀ i, Good v i → ∀ j < i, elimMap v i (toQ (v j)) = 0 := by
+theorem elimMap_toQ_v : ∀ i, HasPivots v i → ∀ j < i, elimMap v i (toQ (v j)) = 0 := by
   intro i
   induction i with
   | zero => intro _ j hj; omega
   | succ i ih =>
     intro hg j hj
-    have hgi : Good v i := hg.mono v (Nat.le_succ i)
+    have hgi : HasPivots v i := hg.mono v (Nat.le_succ i)
     rw [elimMap_succ]
     rcases Nat.lt_succ_iff_lt_or_eq.1 hj with hj | hj
     · have h0 := ih hgi j hj
@@ -212,7 +209,8 @@ theorem elimMap_toQ_v : ∀ i, Good v i → ∀ j < i, elimMap v i (toQ (v j)) =
       show yv v i - yv v i (pv v i) • ((yv v i (pv v i))⁻¹ • yv v i) = 0
       rw [smul_smul, mul_inv_cancel₀ hp, one_smul, sub_self]
 
-theorem elimMap_eq_zero_of_mem {i : ℕ} (hg : Good v i) {z : Fin d → ℚ} (hz : z ∈ spanBelow v i) :
+theorem elimMap_eq_zero_of_mem {i : ℕ} (hg : HasPivots v i) {z : Fin d → ℚ}
+    (hz : z ∈ spanBelow v i) :
     elimMap v i z = 0 := by
   have : spanBelow v i ≤ LinearMap.ker (elimMap v i) := by
     apply Submodule.span_le.2
@@ -225,20 +223,21 @@ theorem mem_spanBelow_of_elimMap_eq_zero {i : ℕ} {z : Fin d → ℚ} (hz : eli
   have := sub_elimMap_mem v i z
   rwa [hz, sub_zero] at this
 
-theorem elimMap_eq_zero_iff {i : ℕ} (hg : Good v i) {z : Fin d → ℚ} :
+theorem elimMap_eq_zero_iff {i : ℕ} (hg : HasPivots v i) {z : Fin d → ℚ} :
     elimMap v i z = 0 ↔ z ∈ spanBelow v i :=
   ⟨mem_spanBelow_of_elimMap_eq_zero v, elimMap_eq_zero_of_mem v hg⟩
 
-theorem lam_eq_zero_of_mem {j : ℕ} (hg : Good v j) {z : Fin d → ℚ} (hz : z ∈ spanBelow v j) :
+theorem lam_eq_zero_of_mem {j : ℕ} (hg : HasPivots v j) {z : Fin d → ℚ} (hz : z ∈ spanBelow v j) :
     lam v j z = 0 := by
   show elimMap v j z (pv v j) = 0
   rw [elimMap_eq_zero_of_mem v hg hz]
   rfl
 
-theorem elimMap_gv {j : ℕ} (hg : Good v j) : elimMap v j (gv v j) = gv v j :=
+theorem elimMap_gv {j : ℕ} (hg : HasPivots v j) : elimMap v j (gv v j) = gv v j :=
   elimMap_eq_self v fun _ hk => gv_piv_of_lt v hg hk
 
-theorem sub_lam_mem {j : ℕ} (hg : Good v (j + 1)) {z : Fin d → ℚ} (hz : z ∈ spanBelow v (j + 1)) :
+theorem sub_lam_mem {j : ℕ} (hg : HasPivots v (j + 1)) {z : Fin d → ℚ}
+    (hz : z ∈ spanBelow v (j + 1)) :
     z - lam v j z • gv v j ∈ spanBelow v j := by
   apply mem_spanBelow_of_elimMap_eq_zero
   have := elimMap_eq_zero_of_mem v hg hz
@@ -246,13 +245,13 @@ theorem sub_lam_mem {j : ℕ} (hg : Good v (j + 1)) {z : Fin d → ℚ} (hz : z 
   rw [map_sub, map_smul, elimMap_gv v (hg.mono v (Nat.le_succ j))]
   exact this
 
-theorem pv_ne {j : ℕ} (hg : Good v (j + 1)) {k : ℕ} (hk : k < j) : pv v k ≠ pv v j := by
+theorem pv_ne {j : ℕ} (hg : HasPivots v (j + 1)) {k : ℕ} (hk : k < j) : pv v k ≠ pv v j := by
   intro h
   have h1 : yv v j (pv v k) = 0 := elimMap_piv v j (hg.mono v (Nat.le_succ j)) k hk (toQ (v j))
   rw [h] at h1
   exact piv_ne_zero (hg j (Nat.lt_succ_self j)) h1
 
-theorem abs_lam_le : ∀ (j : ℕ), Good v j → ∀ (z : Fin d → ℚ) (B : ℚ),
+theorem abs_lam_le : ∀ (j : ℕ), HasPivots v j → ∀ (z : Fin d → ℚ) (B : ℚ),
     (∀ k ≤ j, |z (pv v k)| ≤ B) → |lam v j z| ≤ 2 ^ j * B := by
   intro j
   induction j using Nat.strong_induction_on with
@@ -267,7 +266,7 @@ theorem abs_lam_le : ∀ (j : ℕ), Good v j → ∀ (z : Fin d → ℚ) (B : �
       linarith
     rw [e]
     calc |z (pv v j) - ∑ k ∈ range j, lam v k z * gv v k (pv v j)|
-        ≤ |z (pv v j)| + |∑ k ∈ range j, lam v k z * gv v k (pv v j)| := abs_sub_le_add _ _
+        ≤ |z (pv v j)| + |∑ k ∈ range j, lam v k z * gv v k (pv v j)| := abs_sub _ _
       _ ≤ B + ∑ k ∈ range j, 2 ^ k * B := by
           refine add_le_add (hz j le_rfl)
             ((abs_sum_le_sum_abs _ _).trans (sum_le_sum fun k hk => ?_))
@@ -282,7 +281,7 @@ theorem abs_lam_le : ∀ (j : ℕ), Good v j → ∀ (z : Fin d → ℚ) (B : �
           rw [← sum_mul, sum_range_pow_two]
           ring
 
-theorem abs_sub_elimMap_le {i : ℕ} (hg : Good v i) {z : Fin d → ℚ} {B : ℚ} (hB : 0 ≤ B)
+theorem abs_sub_elimMap_le {i : ℕ} (hg : HasPivots v i) {z : Fin d → ℚ} {B : ℚ} (hB : 0 ≤ B)
     (hz : ∀ k < i, |z (pv v k)| ≤ B) (t : Fin d) : |(z - elimMap v i z) t| ≤ (2 ^ i - 1) * B := by
   rw [sub_elimMap, Finset.sum_apply]
   simp only [Pi.smul_apply, smul_eq_mul]
@@ -298,12 +297,13 @@ theorem abs_sub_elimMap_le {i : ℕ} (hg : Good v i) {z : Fin d → ℚ} {B : �
           _ = 2 ^ j * B := mul_one _
     _ = (2 ^ i - 1) * B := by rw [← sum_mul, sum_range_pow_two]
 
-theorem abs_le_of_mem_spanBelow {i : ℕ} (hg : Good v i) {w : Fin d → ℚ} (hw : w ∈ spanBelow v i)
+theorem abs_le_of_mem_spanBelow {i : ℕ} (hg : HasPivots v i) {w : Fin d → ℚ}
+    (hw : w ∈ spanBelow v i)
     {B : ℚ} (hB : 0 ≤ B) (h : ∀ k < i, |w (pv v k)| ≤ B) (t : Fin d) : |w t| ≤ (2 ^ i - 1) * B := by
   have := abs_sub_elimMap_le v hg hB h t
   rwa [elimMap_eq_zero_of_mem v hg hw, sub_zero] at this
 
-theorem abs_yv_le {j : ℕ} (hg : Good v j) (t : Fin d) : |yv v j t| ≤ 2 ^ j * nrm (v j) := by
+theorem abs_yv_le {j : ℕ} (hg : HasPivots v j) (t : Fin d) : |yv v j t| ≤ 2 ^ j * nrm (v j) := by
   have hB : (0 : ℚ) ≤ nrm (v j) := Nat.cast_nonneg _
   have h1 := abs_sub_elimMap_le v hg hB (z := toQ (v j)) (fun k _ => by
     rw [toQ_apply]
@@ -316,21 +316,21 @@ theorem abs_yv_le {j : ℕ} (hg : Good v j) (t : Fin d) : |yv v j t| ≤ 2 ^ j *
     rfl
   rw [e]
   calc |toQ (v j) t - (toQ (v j) - elimMap v j (toQ (v j))) t|
-      ≤ |toQ (v j) t| + |(toQ (v j) - elimMap v j (toQ (v j))) t| := abs_sub_le_add _ _
+      ≤ |toQ (v j) t| + |(toQ (v j) - elimMap v j (toQ (v j))) t| := abs_sub _ _
     _ ≤ nrm (v j) + (2 ^ j - 1) * nrm (v j) := add_le_add h2 h1
     _ = 2 ^ j * nrm (v j) := by ring
 
-theorem abs_lam_v_le {j : ℕ} (hg : Good v j) : |lam v j (toQ (v j))| ≤ 2 ^ j * nrm (v j) :=
+theorem abs_lam_v_le {j : ℕ} (hg : HasPivots v j) : |lam v j (toQ (v j))| ≤ 2 ^ j * nrm (v j) :=
   abs_yv_le v hg _
 
-theorem good_cv (Λ : AddSubgroup (Fin d → ℤ)) {i : ℕ} (h : ∀ m < i, Out Λ (chainSpan Λ m)) :
-    Good (cv Λ) i := by
+theorem hasPivots_cv (Λ : AddSubgroup (Fin d → ℤ)) {i : ℕ} (h : ∀ m < i, Out Λ (chainSpan Λ m)) :
+    HasPivots (cv Λ) i := by
   intro m hm hy
   have h1 : toQ (cv Λ m) ∈ spanBelow (cv Λ) m := mem_spanBelow_of_elimMap_eq_zero (cv Λ) hy
   rw [spanBelow_cv] at h1
   exact cv_notMem (h m hm) h1
 
-theorem good_cv_lev (Λ : AddSubgroup (Fin d → ℤ)) (r : ℕ) : Good (cv Λ) (lev Λ r) :=
-  good_cv Λ fun _ hm => (out_of_lt_lev Λ hm).1
+theorem hasPivots_cv_lev (Λ : AddSubgroup (Fin d → ℤ)) (r : ℕ) : HasPivots (cv Λ) (lev Λ r) :=
+  hasPivots_cv Λ fun _ hm => (out_of_lt_lev Λ hm).1
 
 end B0041

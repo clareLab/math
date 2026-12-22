@@ -16,7 +16,7 @@ def Covers (G H : BlockCNF) : Prop := ∀ C ∈ H, Covered G C
 def Tracks (G H : BlockCNF) : Prop := Covers G H ∧ blocks G ⊆ blocks H
 
 variable {G H T : BlockCNF} {A C : Clause} {J V : Finset Nat}
-    {D : Family} {read : Readout}
+    {D : Family} {read : SubstFn}
 
 theorem uses_iff : blocks G ⊆ V ↔ ∀ C ∈ G, Uses V C := by
   constructor
@@ -41,10 +41,10 @@ theorem covered_mono (h : Covered G C) (sub : G ⊆ H) : Covered H C := by
   exact ⟨U, sub hu, hc⟩
 
 theorem covers_subclause (h : Covers G (projection D read J))
-    (clean : ProperClause C) (named : Uses J C) (entails : ∀ a, Models D a → Hit read a C) :
+    (clean : ProperClause C) (named : Uses J C) (entails : ∀ a, Models D a → Sat read a C) :
     Covered G C := by
   classical
-  let choices := C.powerset.filter fun U => ∀ a, Models D a → Hit read a U
+  let choices := C.powerset.filter fun U => ∀ a, Models D a → Sat read a U
   obtain ⟨U, hu, small⟩ := choices.exists_min_image card
     ⟨C, mem_filter.mpr ⟨mem_powerset.mpr (Subset.refl _), entails⟩⟩
   obtain ⟨inc, yes⟩ := mem_filter.mp hu
@@ -96,12 +96,12 @@ structure Need (G : BlockCNF) (A C : Clause) : Prop where
 
 theorem need_of_download {E : Family}
     (h : Covers G (projection D read J)) (named : Uses J A)
-    (add : ∀ a, Models D a → Hit read a A → Models E a)
+    (add : ∀ a, Models D a → Sat read a A → Models E a)
     (hc : C ∈ projection E read J) (new : ¬Covered G C) : Need G A C := by
   obtain ⟨names, clean, _⟩ := mem_projection.mp hc
-  have force (a : Assignment) (ha : Models D a) (yes : Hit read a A) : Hit read a C :=
+  have force (a : Assignment) (ha : Models D a) (yes : Sat read a A) : Sat read a C :=
     projection_precise.1 a (add a ha yes) C hc
-  have old : ¬∀ a, Models D a → Hit read a C :=
+  have old : ¬∀ a, Models D a → Sat read a C :=
     fun e => new (covers_subclause h clean names e)
   push Not at old
   obtain ⟨a, ha, off⟩ := old
@@ -129,7 +129,7 @@ theorem need_of_download {E : Family}
       rcases mem_insert.mp hq with rfl | hit
       · exact named l hl
       · exact names q hit
-    have ent (x : Assignment) (hx : Models D x) : Hit read x (insert (opposite l) C) := by
+    have ent (x : Assignment) (hx : Models D x) : Sat read x (insert (opposite l) C) := by
       by_cases lit : read l.1 x = l.2
       · obtain ⟨q, hq, on⟩ := force x hx ⟨l, hl, lit⟩
         exact ⟨q, mem_insert_of_mem hq, on⟩

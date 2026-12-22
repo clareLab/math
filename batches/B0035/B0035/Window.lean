@@ -35,7 +35,7 @@ theorem sum_periodic_add {M : Type*} [AddCommMonoid M] (F : ℤ → M)
   rw [Finset.sum_congr rfl fun i _ => e i]
   exact Fintype.sum_equiv (Equiv.addRight (t : ZMod n)) _ _ fun i => by simp
 
-theorem hermite_neg (X : ℤ) : ∑ y : ZMod n, (X - (y.val : ℤ)) / n = X - n + 1 := by
+theorem hermite_identity_neg (X : ℤ) : ∑ y : ZMod n, (X - (y.val : ℤ)) / n = X - n + 1 := by
   have e : ∀ y : ZMod n,
       (X - (y.val : ℤ)) / n = ((((-1 - y : ZMod n)).val : ℤ) + (X - n + 1)) / n := by
     intro y
@@ -53,11 +53,11 @@ theorem hermite_neg (X : ℤ) : ∑ y : ZMod n, (X - (y.val : ℤ)) / n = X - n 
     Fintype.sum_equiv (Equiv.subLeft (-1 : ZMod n))
       (fun y => ((((-1 - y : ZMod n)).val : ℤ) + (X - n + 1)) / n)
       (fun y => ((y.val : ℤ) + (X - n + 1)) / n) (fun y => by simp)]
-  exact hermite (X - n + 1)
+  exact hermite_identity (X - n + 1)
 
 theorem sum_ncnt_c (x y : ℤ) : ∑ c : ZMod n, ncnt n c.val x y = y - x := by
   unfold ncnt
-  rw [Finset.sum_sub_distrib, hermite_neg, hermite_neg]
+  rw [Finset.sum_sub_distrib, hermite_identity_neg, hermite_identity_neg]
   ring
 
 theorem sum_abs_ncnt_c (x ρ : ℤ) (h : |ρ| ≤ n) :
@@ -84,8 +84,8 @@ theorem sum_ncnt_x (c ρ : ℤ) : ∑ x : ZMod n, ncnt n c x.val ((x.val : ℤ) 
     congr 1; ring
   have e2 : ∀ x : ZMod n, ((x.val : ℤ) - c) / n = ((x.val : ℤ) + -c) / n := fun x => by
     rw [sub_eq_add_neg]
-  rw [Finset.sum_congr rfl fun x _ => e1 x, Finset.sum_congr rfl fun x _ => e2 x, hermite,
-    hermite]
+  rw [Finset.sum_congr rfl fun x _ => e1 x, Finset.sum_congr rfl fun x _ => e2 x, hermite_identity,
+    hermite_identity]
   ring
 
 theorem sum_abs_ncnt_x (c ρ : ℤ) (h : |ρ| ≤ n) :
@@ -148,11 +148,11 @@ theorem count_sub_two_mul {m : ℕ} (hm : n = 2 * m) (w : ℤ) (k : ℕ) (hk : k
         push_cast; rw [hn]; ring, Int.add_mul_emod_self_left]
     rw [h2]
     ring
-  obtain ⟨q, e, hw, he0, he1, -, -⟩ := decomp (show (0 : ℤ) < 2 by norm_num) w
+  obtain ⟨q, e, hw, he0, he1, -, -⟩ := exists_ediv_emod (show (0 : ℤ) < 2 by norm_num) w
   have hc2 : ∀ j : ℕ, (w - 2 * (j : ℤ)) % n < (2 * k : ℕ) ↔ (q - (j : ℤ)) % m < k := by
     intro j
-    obtain ⟨s, t, hqj, ht0, ht1, -, htm⟩ := decomp (show (0 : ℤ) < m by exact_mod_cast hm0)
-      (q - (j : ℤ))
+    obtain ⟨s, t, hqj, ht0, ht1, -, htm⟩ :=
+      exists_ediv_emod (show (0 : ℤ) < m by exact_mod_cast hm0) (q - (j : ℤ))
     rw [htm, (ediv_emod_of npos (z := w - 2 * (j : ℤ)) (q := s) (r := e + 2 * t) (by
       rw [hn]; linarith) (by omega) (by omega)).2]
     push_cast
@@ -169,7 +169,7 @@ theorem abs_ncnt_le_window (c x ρ lo : ℤ) (ℓ : ℕ) (hℓ : ℓ ≤ n) (hlo
   have hℓ' : (ℓ : ℤ) ≤ n := by exact_mod_cast hℓ
   rcases le_total 0 ρ with h0 | h0
   · rw [ncnt_of_nonneg c x ρ h0 (by omega)]
-    obtain ⟨q, r, hz, hr0, hr1, -, hmod⟩ := decomp hn (c - x - 1)
+    obtain ⟨q, r, hz, hr0, hr1, -, hmod⟩ := exists_ediv_emod hn (c - x - 1)
     rw [hmod]
     by_cases h1 : r < ρ
     · have h2 : (c - x - 1 - lo) % n < ℓ := by
@@ -181,7 +181,7 @@ theorem abs_ncnt_le_window (c x ρ lo : ℤ) (ℓ : ℕ) (hℓ : ℓ ≤ n) (hlo
     · rw [ite_eq_right h1]
       split_ifs <;> norm_num
   · rw [ncnt_of_nonpos c x ρ h0 (by omega)]
-    obtain ⟨q, r, hz, hr0, hr1, -, hmod⟩ := decomp hn (x - c)
+    obtain ⟨q, r, hz, hr0, hr1, -, hmod⟩ := exists_ediv_emod hn (x - c)
     rw [hmod]
     by_cases h1 : r < -ρ
     · have h2 : (c - x - 1 - lo) % n < ℓ := by

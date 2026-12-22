@@ -23,10 +23,11 @@ theorem consistent_iff_no_opposite (t : Term) :
     · exact decide_eq_false (clean _ lit)
     · exact decide_eq_true lit
 
-def Private (D : Family) (read : Readout) (C : Finset Literal) (l : Literal) : Prop :=
+def CriticalAssignment (D : Family) (read : BlockFunction) (C : Finset Literal) (l : Literal) :
+    Prop :=
   ∃ a, Models D a ∧ read l.1 a = l.2 ∧ ∀ q ∈ C, q ≠ l → read q.1 a ≠ q.2
 
-variable {D : Family} {read : Readout} {G : BlockCNF} {C : Finset Literal} {l : Literal}
+variable {D : Family} {read : BlockFunction} {G : BlockCNF} {C : Finset Literal} {l : Literal}
 
 theorem proper_iff (C : Finset Literal) :
     ProperClause C ↔ ∃ v : Assignment, ∀ l ∈ C, v l.1 ≠ l.2 := by
@@ -38,15 +39,8 @@ theorem proper_iff (C : Finset Literal) :
     refine ⟨fun i => !v i, fun l hl => ?_⟩
     simp [Bool.eq_not_of_ne (no l hl)]
 
-theorem proper_iff_disjoint (C : Finset Literal) :
-    ProperClause C ↔ ∀ b, (b, true) ∈ C → (b, false) ∉ C := by
-  refine ⟨fun h b => h (b, true), ?_⟩
-  rintro h ⟨b, _|_⟩ hb
-  · exact fun hn => h b hn hb
-  · exact h b hb
-
 theorem deletion_iff (h : Implies D read G) (hc : C ∈ G) (_hl : l ∈ C) :
-    ¬ Implies D read (insert (C.erase l) (G.erase C)) ↔ Private D read C l := by
+    ¬ Implies D read (insert (C.erase l) (G.erase C)) ↔ CriticalAssignment D read C l := by
   constructor
   · intro no
     unfold Implies at no
@@ -64,7 +58,7 @@ theorem deletion_iff (h : Implies D read G) (hc : C ∈ G) (_hl : l ∈ C) :
     exact off q (mem_erase.mp hq).2 (mem_erase.mp hq).1 on
 
 theorem precise_iff :
-    Precise D read G ↔ Implies D read G ∧ ∀ C ∈ G, ∀ l ∈ C, Private D read C l :=
+    Precise D read G ↔ Implies D read G ∧ ∀ C ∈ G, ∀ l ∈ C, CriticalAssignment D read C l :=
   and_congr_right fun h =>
     forall₂_congr fun _ hc => forall₂_congr fun _ hl => deletion_iff h hc hl
 
@@ -73,9 +67,9 @@ theorem precise_iff_subclauses :
       ∀ C ∈ G, ∀ U, U ⊂ C → ¬ ∀ a, Models D a → Hit read a U := by
   rw [precise_iff]
   refine and_congr_right fun h => ⟨?_, ?_⟩
-  · intro priv C hc U hu implied
+  · intro critical C hc U hu implied
     obtain ⟨l, hl, fresh⟩ := exists_of_ssubset hu
-    obtain ⟨a, ha, _, off⟩ := priv C hc l hl
+    obtain ⟨a, ha, _, off⟩ := critical C hc l hl
     obtain ⟨q, hq, on⟩ := implied a ha
     exact off q (hu.1 hq) (fun e => fresh (e ▸ hq)) on
   · intro strict C hc l hl
@@ -93,7 +87,7 @@ theorem Statements.Precise.pair (h : Precise D read G) (hc : C ∈ G) (hl : l �
   have wrong := off l hl (Ne.symm miss.1)
   exact off _ anti (Ne.symm miss.2) (Bool.eq_not_of_ne wrong)
 
-def Flippable (D : Family) (read : Readout) (G : BlockCNF) (b : Nat) : Prop :=
+def Flippable (D : Family) (read : BlockFunction) (G : BlockCNF) (b : Nat) : Prop :=
   ∀ a, Models D a → ∃ x, Models D x ∧ ∀ j ∈ blocks G,
     read j x = if j = b then !read j a else read j a
 

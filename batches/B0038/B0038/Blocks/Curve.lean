@@ -17,16 +17,16 @@ section Finite
 
 variable {k : Type u} [Field k] {V : Type*} [AddCommGroup V] [Module k V]
 
-theorem seedBound_mono {J L d d' N N' : ℕ} (hd : d ≤ d') (hN : N ≤ N') :
-    seedBound J L d N ≤ seedBound J L d' N' := by
-  unfold seedBound
+theorem genBound_mono {J L d d' N N' : ℕ} (hd : d ≤ d') (hN : N ≤ N') :
+    genBound J L d N ≤ genBound J L d' N' := by
+  unfold genBound
   gcongr
 
 theorem ev2_shearX [FiniteDimensional k V] (T U : Module.End k V) (D : ℕ) :
     ev2 T U (C X + X ^ D : k[X][X]) = T + U ^ D := by
   rw [ev2_add, ev2_C, aeval_X, ev2_X_pow]
 
-theorem curve_repair_level [FiniteDimensional k V] (A B : Module.End k V) (D : ℕ) (hD : 1 ≤ D)
+theorem curve_commApprox_level [FiniteDimensional k V] (A B : Module.End k V) (D : ℕ) (hD : 1 ≤ D)
     (P : k[X][X]) (hP : P.Monic) (hd : 0 < P.natDegree) (H : ℕ)
     (hH : ∀ b, (P.coeff b).natDegree ≤ H) (J : ℕ) (G : k[X]) (hG : G.Monic)
     (hHL : H + 1 ≤ G.natDegree) (κ : ℕ)
@@ -41,10 +41,10 @@ theorem curve_repair_level [FiniteDimensional k V] (A B : Module.End k V) (D : �
       ((X : k[X][X]).map (AdjoinRoot.mk G)))) :
     ∃ A' B' : Module.End k V, A' * B' = B' * A' ∧ (α → IsUnit A') ∧ (β → IsUnit B') ∧
       G.natDegree * rk (A - A') ≤ (1 + D * H) * finrank k V + G.natDegree *
-        (rk (ev2 (A - B ^ D) B P ^ J) + J * (seedBound J G.natDegree P.natDegree (H + P.natDegree) *
+        (rk (ev2 (A - B ^ D) B P ^ J) + J * (genBound J G.natDegree P.natDegree (H + P.natDegree) *
           rk (comm A B) + κ + G.natDegree * P.natDegree)) ∧
       G.natDegree * rk (B - B') ≤ (1 + D * H) * finrank k V + G.natDegree *
-        (rk (ev2 (A - B ^ D) B P ^ J) + J * (seedBound J G.natDegree P.natDegree (H + P.natDegree) *
+        (rk (ev2 (A - B ^ D) B P ^ J) + J * (genBound J G.natDegree P.natDegree (H + P.natDegree) *
           rk (comm A B) + κ + G.natDegree * P.natDegree)) := by
   classical
   obtain ⟨Bs, T', U', hc, hT', hU', hdim, hunit⟩ :=
@@ -61,14 +61,14 @@ theorem curve_repair_level [FiniteDimensional k V] (A B : Module.End k V) (D : �
   have g2 : ∀ F : Module.End k V, rk (F ∘ₗ (⊥ : Submodule k V).subtype -
       (⊥ : Submodule k V).subtype ∘ₗ (1 : Module.End k (⊥ : Submodule k V))) = 0 :=
     fun F => Nat.le_zero.1 ((rk_le_finrank_dom _).trans_eq (finrank_bot k V))
-  refine ⟨glue h₁ h₂ hC (T' + U' ^ D) 1, glue h₁ h₂ hC U' 1, glue_mul_comm h₁ h₂ hC hcomm rfl,
-    fun h => isUnit_glue h₁ h₂ hC (by
+  refine ⟨dsum h₁ h₂ hC (T' + U' ^ D) 1, dsum h₁ h₂ hC U' 1, dsum_mul_comm h₁ h₂ hC hcomm rfl,
+    fun h => isUnit_dsum h₁ h₂ hC (by
       have := hunit _ (hα h)
       rwa [ev2_shearX] at this) isUnit_one,
-    fun h => isUnit_glue h₁ h₂ hC (by
+    fun h => isUnit_dsum h₁ h₂ hC (by
       have := hunit _ (hβ h)
       rwa [ev2_X] at this) isUnit_one, ?_, ?_⟩
-  · have g1 := rk_sub_glue_le_comp h₁ h₂ hC A (T' + U' ^ D) 1
+  · have g1 := rk_sub_dsum_le_comp h₁ h₂ hC A (T' + U' ^ D) 1
     have e1 : A ∘ₗ Bs.subtype - Bs.subtype ∘ₗ (T' + U' ^ D) =
         ((A - B ^ D) ∘ₗ Bs.subtype - Bs.subtype ∘ₗ T') +
           ((B ^ D) ∘ₗ Bs.subtype - Bs.subtype ∘ₗ U' ^ D) :=
@@ -89,7 +89,7 @@ theorem curve_repair_level [FiniteDimensional k V] (A B : Module.End k V) (D : �
     have hBs := Submodule.finrank_le Bs
     have m3 := Nat.mul_le_mul_left (D * H) hBs
     have m4 := Nat.mul_le_mul_left G.natDegree (show finrank k C₀ ≤
-        rk (ev2 (A - B ^ D) B P ^ J) + J * (seedBound J G.natDegree P.natDegree (H + P.natDegree) *
+        rk (ev2 (A - B ^ D) B P ^ J) + J * (genBound J G.natDegree P.natDegree (H + P.natDegree) *
           rk (comm A B) + κ + G.natDegree * P.natDegree) by omega)
     have m5 := Nat.mul_le_mul_left G.natDegree (g1.trans (Nat.add_le_add_right
       (Nat.add_le_add_right g3 _) _))
@@ -106,7 +106,7 @@ theorem curve_repair_level [FiniteDimensional k V] (A B : Module.End k V) (D : �
     have e4 : (1 + D * H) * finrank k V = finrank k V + D * H * finrank k V := by ring
     have e5 : D * (H * finrank k Bs) = D * H * finrank k Bs := by ring
     omega
-  · have g1 := rk_sub_glue_le_comp h₁ h₂ hC B U' 1
+  · have g1 := rk_sub_dsum_le_comp h₁ h₂ hC B U' 1
     have g5 := g2 B
     have g6 : G.natDegree * rk (B ∘ₗ (⊥ : Submodule k V).subtype - (⊥ : Submodule k V).subtype ∘ₗ
         (1 : Module.End k (⊥ : Submodule k V))) = 0 := by rw [g5, mul_zero]
@@ -116,7 +116,7 @@ theorem curve_repair_level [FiniteDimensional k V] (A B : Module.End k V) (D : �
     have m3 := Nat.mul_le_mul_left H hBs
     have m3' : H * finrank k V ≤ (1 + D * H) * finrank k V := Nat.mul_le_mul_right _ (by nlinarith)
     have m4 := Nat.mul_le_mul_left G.natDegree (show finrank k C₀ ≤
-        rk (ev2 (A - B ^ D) B P ^ J) + J * (seedBound J G.natDegree P.natDegree (H + P.natDegree) *
+        rk (ev2 (A - B ^ D) B P ^ J) + J * (genBound J G.natDegree P.natDegree (H + P.natDegree) *
           rk (comm A B) + κ + G.natDegree * P.natDegree) by omega)
     have m5 := Nat.mul_le_mul_left G.natDegree g1
     have e2 : G.natDegree * (rk (B ∘ₗ Bs.subtype - Bs.subtype ∘ₗ U') +
@@ -138,14 +138,14 @@ theorem curve_blocks (D H Nd J : ℕ) (hD : 1 ≤ D) (γ : ℝ) (P : ∀ i, (σ.
       (∀ b, ((P i).coeff b).natDegree ≤ H) ∧ Irreducible (P i) ∧
       (σ.α → ¬ P i ∣ C Polynomial.X + Polynomial.X ^ D) ∧ (σ.β → ¬ P i ∣ Polynomial.X))
     (hPJ : σ.Negl fun i => (rk (ev2 (S.A i - S.B i ^ D) (S.B i) (P i) ^ J) : ℝ))
-    (hγ : ∀ h : σ.PolySeq1, S.kerLen1 D h ≤ γ) (L : ℕ)
+    (hγ : ∀ h : σ.PolySeq1, S.kerDensity1 D h ≤ γ) (L : ℕ)
     (hL : (2 * Nd + D + 1) * (H + 1) + 1 ≤ L) (ε : ℝ) (hε : 0 < ε) :
-    S.Repairable ((1 + D * H) / L + J * γ + (J + 1) * ε) := by
+    S.HasCommApprox ((1 + D * H) / L + J * γ + (J + 1) * ε) := by
   classical
   have hγ0 : 0 ≤ γ := by
     obtain ⟨one, -⟩ : ∃ one : σ.PolySeq1, ∀ i, one.1 i = 1 :=
       ⟨⟨fun _ => 1, ⟨0, Eventually.of_forall fun _ => ⟨by simp, one_ne_zero⟩⟩⟩, fun _ => rfl⟩
-    exact (S.kerLen1_mem_Icc D one).1.trans (hγ one)
+    exact (S.kerDensity1_mem_Icc D one).1.trans (hγ one)
   have hkersmall : ∀ᶠ i in (σ.ω : Filter ℕ), ∀ f : (σ.k i)[X][X], f ≠ 0 →
       f.natDegree < (P i).natDegree → (∀ b, (f.coeff b).natDegree < L) →
       (finrank (σ.k i) ↥(LinearMap.ker (ev2 (S.A i - S.B i ^ D) (S.B i) f) ⊓
@@ -168,7 +168,7 @@ theorem curve_blocks (D H Nd J : ℕ) (hD : 1 ≤ D) (γ : ℝ) (P : ∀ i, (σ.
           (fun b => (hfc b).le.trans (by omega))).trans (Nat.mul_le_mul_right _ (by omega)),
           resultant_ne_zero_of_irreducible (P i) (f i) hm hirr
             (not_dvd_of_natDegree_lt (P i) (f i) hm hf0 hfd)⟩⟩⟩, fun _ => rfl⟩
-    have hlt : S.kerLen1 D hh < γ + ε / 2 := by linarith [hγ hh]
+    have hlt : S.kerDensity1 D hh < γ + ε / 2 := by linarith [hγ hh]
     have hev := Setting.eventually_lt_of_limUnder_ratio_lt
       (x := fun i => finrank (σ.k i) (LinearMap.ker (aeval (S.A i - S.B i ^ D) (hh.1 i))))
       (fun i => S.finrank_le_n i _) hlt
@@ -264,53 +264,54 @@ theorem curve_blocks (D H Nd J : ℕ) (hD : 1 ≤ D) (γ : ℝ) (P : ∀ i, (σ.
     have e : (Nd + D) * (H + 1) + (Nd + 1) * (H + 1) = (2 * Nd + D + 1) * (H + 1) := by ring
     omega
   have hsmall := ((hPJ.add_fun (S.comm_negl.const_mul
-    ((J * seedBound J L Nd (H + Nd) : ℕ) : ℝ) (Nat.cast_nonneg _))).add_fun
+    ((J * genBound J L Nd (H + Nd) : ℕ) : ℝ) (Nat.cast_nonneg _))).add_fun
       (Setting.negl_const ((J * (L * Nd) : ℕ) : ℝ))) ε hε
   filter_upwards [hP, hkersmall, hbdeg, hsmall] with i hPi hKi h2i hsm
   obtain ⟨hm, hd1, hdN, hH, hirr, hα', hβ'⟩ := hPi
   obtain ⟨hb0, hbL⟩ := h2i
-  obtain ⟨hGm, hGd⟩ := bdry_monic_natDegree (hb i) hb0 L hbL
+  obtain ⟨hGm, hGd⟩ := padMonic_monic_natDegree (hb i) hb0 L hbL
   have hn : (0 : ℝ) ≤ σ.n i := Nat.cast_nonneg _
   have hκ : (⌊(γ + ε) * σ.n i⌋₊ : ℝ) ≤ (γ + ε) * σ.n i :=
     Nat.floor_le (mul_nonneg (by linarith) hn)
-  obtain ⟨A', B', hc, uA, uB, hA', hB'⟩ := curve_repair_level (S.A i) (S.B i) D hD (P i) hm hd1 H
-    hH J (bdry (hb i) L) hGm (by rw [hGd]; nlinarith) ⌊(γ + ε) * σ.n i⌋₊
-    (fun f hf0 hfd hfc => Nat.le_floor (hKi f hf0 hfd (by rwa [hGd] at hfc))) σ.α σ.β
-    (fun hα j _ _ => isUnit_model (hb i) L (P i) _ (by omega)
-      (by rw [hbdef, ite_eq_left hα]; exact dvd_mul_right _ _) j)
-    (fun hβ j _ _ => isUnit_model (hb i) L (P i) _ (by omega)
-      (by rw [hbdef, ite_eq_left hβ]; exact dvd_mul_left _ _) j)
+  obtain ⟨A', B', hc, uA, uB, hA', hB'⟩ :=
+    curve_commApprox_level (S.A i) (S.B i) D hD (P i) hm hd1 H hH J (padMonic (hb i) L) hGm
+      (by rw [hGd]; nlinarith) ⌊(γ + ε) * σ.n i⌋₊
+      (fun f hf0 hfd hfc => Nat.le_floor (hKi f hf0 hfd (by rwa [hGd] at hfc))) σ.α σ.β
+      (fun hα j _ _ => isUnit_adjoinRootPow (hb i) L (P i) _ (by omega)
+        (by rw [hbdef, ite_eq_left hα]; exact dvd_mul_right _ _) j)
+      (fun hβ j _ _ => isUnit_adjoinRootPow (hb i) L (P i) _ (by omega)
+        (by rw [hbdef, ite_eq_left hβ]; exact dvd_mul_left _ _) j)
   rw [hGd] at hA' hB'
-  have hsbound := seedBound_mono (J := J) (L := L) hdN (Nat.add_le_add_left hdN H)
+  have hsbound := genBound_mono (J := J) (L := L) hdN (Nat.add_le_add_left hdN H)
   have hLd : L * (P i).natDegree ≤ L * Nd := Nat.mul_le_mul_left _ hdN
   have hLpos : (0 : ℝ) < L := by exact_mod_cast (show 0 < L by omega)
   have hdim : (finrank (σ.k i) (S.X i) : ℝ) ≤ σ.n i := by exact_mod_cast S.dim_le i
   have key : ∀ r : ℕ, L * r ≤ (1 + D * H) * finrank (σ.k i) (S.X i) +
-      L * (rk (ev2 (S.A i - S.B i ^ D) (S.B i) (P i) ^ J) + J * (seedBound J L (P i).natDegree
+      L * (rk (ev2 (S.A i - S.B i ^ D) (S.B i) (P i) ^ J) + J * (genBound J L (P i).natDegree
         (H + (P i).natDegree) * rk (comm (S.A i) (S.B i)) + ⌊(γ + ε) * σ.n i⌋₊ +
           L * (P i).natDegree)) →
       (r : ℝ) ≤ ((1 + D * H) / L + J * γ + (J + 1) * ε) * σ.n i := by
     intro r hr
-    have hc1 : rk (ev2 (S.A i - S.B i ^ D) (S.B i) (P i) ^ J) + J * (seedBound J L (P i).natDegree
+    have hc1 : rk (ev2 (S.A i - S.B i ^ D) (S.B i) (P i) ^ J) + J * (genBound J L (P i).natDegree
         (H + (P i).natDegree) * rk (comm (S.A i) (S.B i)) + ⌊(γ + ε) * σ.n i⌋₊ +
           L * (P i).natDegree) ≤ rk (ev2 (S.A i - S.B i ^ D) (S.B i) (P i) ^ J) +
-        J * seedBound J L Nd (H + Nd) * rk (comm (S.A i) (S.B i)) + J * (L * Nd) +
+        J * genBound J L Nd (H + Nd) * rk (comm (S.A i) (S.B i)) + J * (L * Nd) +
           J * ⌊(γ + ε) * σ.n i⌋₊ := by
       have m1 := Nat.mul_le_mul_right (rk (comm (S.A i) (S.B i))) hsbound
       have m2 := Nat.mul_le_mul_left J (Nat.add_le_add (Nat.add_le_add_right m1
         ⌊(γ + ε) * σ.n i⌋₊) hLd)
-      have e : J * (seedBound J L Nd (H + Nd) * rk (comm (S.A i) (S.B i)) + ⌊(γ + ε) * σ.n i⌋₊ +
-          L * Nd) = J * seedBound J L Nd (H + Nd) * rk (comm (S.A i) (S.B i)) + J * (L * Nd) +
+      have e : J * (genBound J L Nd (H + Nd) * rk (comm (S.A i) (S.B i)) + ⌊(γ + ε) * σ.n i⌋₊ +
+          L * Nd) = J * genBound J L Nd (H + Nd) * rk (comm (S.A i) (S.B i)) + J * (L * Nd) +
             J * ⌊(γ + ε) * σ.n i⌋₊ := by ring
       omega
     have hr2 := hr.trans (Nat.add_le_add_left (Nat.mul_le_mul_left L hc1) _)
     have hr' : (L : ℝ) * r ≤ (1 + D * H) * finrank (σ.k i) (S.X i) + L *
         (rk (ev2 (S.A i - S.B i ^ D) (S.B i) (P i) ^ J) +
-          J * seedBound J L Nd (H + Nd) * rk (comm (S.A i) (S.B i)) + J * (L * Nd) +
+          J * genBound J L Nd (H + Nd) * rk (comm (S.A i) (S.B i)) + J * (L * Nd) +
             J * ⌊(γ + ε) * σ.n i⌋₊ : ℕ) := by exact_mod_cast hr2
     push_cast at hr' hsm
     have hX : (rk (ev2 (S.A i - S.B i ^ D) (S.B i) (P i) ^ J) : ℝ) +
-        J * seedBound J L Nd (H + Nd) * rk (comm (S.A i) (S.B i)) + J * (L * Nd) +
+        J * genBound J L Nd (H + Nd) * rk (comm (S.A i) (S.B i)) + J * (L * Nd) +
           J * (⌊(γ + ε) * σ.n i⌋₊ : ℝ) ≤ ε * σ.n i + J * ((γ + ε) * σ.n i) := by
       have hJ0 : (0 : ℝ) ≤ J := Nat.cast_nonneg _
       have := mul_le_mul_of_nonneg_left hκ hJ0

@@ -14,12 +14,12 @@ theorem erase_to (sub : H ⊆ G) (cap : (blocks G).card ≤ s) : Derive F s G H 
   | _ G ih =>
     by_cases eq : H = G
     · subst H
-      exact .idle cap
+      exact .refl cap
     obtain ⟨U, hu, away⟩ := exists_of_ssubset (Finset.ssubset_iff_subset_ne.mpr ⟨sub, eq⟩)
     have less : H ⊆ G.erase U := fun c hc => mem_erase.mpr ⟨fun h => away (h ▸ hc), sub hc⟩
     have le := (card_le_card (blocks_mono (erase_subset U G))).trans cap
     have first : Derive F s G (G.erase U) 0 0 :=
-      Trace.next (.idle cap) (.drop hu) le
+      Derivation.tail (.refl cap) (.forget hu) le
     exact first.append (ih _ (erase_ssubset hu) less le)
 
 theorem trim (cover : Covers G H) (cap : (blocks G).card ≤ s) :
@@ -34,7 +34,7 @@ theorem trim (cover : Covers G H) (cap : (blocks G).card ≤ s) :
     obtain ⟨C, hc, sub⟩ := (mem_filter.mp hu).2
     exact mem_blocks hc (sub hl)
 
-theorem discharge (h : Need G A C) (cap : V.card ≤ s) (named : Uses V (A ∪ C))
+theorem discharge (h : ResolvesTo G A C) (cap : V.card ≤ s) (named : Uses V (A ∪ C))
     (store : G ⊆ T) (space : blocks T ⊆ V) (present : R ∈ T) (part : R ⊆ A ∪ C) :
     ∃ E n, Derive F s T E 0 n ∧ n ≤ (R \ C).card ∧ T ⊆ E ∧
       blocks E ⊆ V ∧ Covered E C := by
@@ -45,17 +45,17 @@ theorem discharge (h : Need G A C) (cap : V.card ≤ s) (named : Uses V (A ∪ C
   induction b generalizing R T with
   | zero =>
     intro bound
-    exact ⟨T, 0, .idle ((card_le_card space).trans cap), le_rfl, Subset.refl _, space, R,
+    exact ⟨T, 0, .refl ((card_le_card space).trans cap), le_rfl, Subset.refl _, space, R,
       present, sdiff_eq_empty_iff_subset.mp (card_eq_zero.mp (Nat.le_zero.mp bound))⟩
   | succ b ih =>
     intro bound
     by_cases sub : R ⊆ C
-    · exact ⟨T, 0, .idle ((card_le_card space).trans cap), Nat.zero_le _, Subset.refl _,
+    · exact ⟨T, 0, .refl ((card_le_card space).trans cap), Nat.zero_le _, Subset.refl _,
         space, R, present, sub⟩
     obtain ⟨l, hl⟩ := nonempty_iff_ne_empty.mpr (mt sdiff_eq_empty_iff_subset.mp sub)
     obtain ⟨inside, absent⟩ := mem_sdiff.mp hl
     have ax := (mem_union.mp (part inside)).resolve_right absent
-    obtain ⟨B, hb, anti, le⟩ := h.reason l ax absent
+    obtain ⟨B, hb, anti, le⟩ := h.opposite_clause l ax absent
     let Z := R.erase l ∪ B.erase (opposite l)
     have rest : B.erase (opposite l) ⊆ C := fun x hx =>
       (mem_insert.mp (le (mem_erase.mp hx).2)).resolve_left (mem_erase.mp hx).1
@@ -71,23 +71,23 @@ theorem discharge (h : Need G A C) (cap : V.card ≤ s) (named : Uses V (A ∪ C
     have small : blocks (insert Z T) ⊆ V :=
       insert_vars space (fun x hx => named _ (inc hx))
     have step : Derive F s T (insert Z T) 0 1 :=
-      Trace.next (.idle ((card_le_card space).trans cap))
+      Derivation.tail (.refl ((card_le_card space).trans cap))
         (.infer (.pivot present (store hb) inside anti clean)) ((card_le_card small).trans cap)
-    obtain ⟨E, n, run, cost, kept, good, goal⟩ :=
+    obtain ⟨E, n, run, hlen, kept, good, goal⟩ :=
       ih (store.trans (subset_insert _ _)) small (mem_insert_self ..) inc (by omega)
     exact ⟨E, 1+n, step.append run, by omega, (subset_insert _ _).trans kept, good, goal⟩
 
 theorem derive_all (cap : V.card ≤ s) (named : Uses V A)
     (base : blocks (insert A G) ⊆ V) (targets : blocks H ⊆ V)
-    (reason : ∀ C ∈ H, Covered G C ∨ Need G A C) :
+    (reason : ∀ C ∈ H, Covered G C ∨ ResolvesTo G A C) :
     ∃ E n, Derive F s (insert A G) E 0 n ∧ n ≤ H.card * A.card ∧ insert A G ⊆ E ∧
       blocks E ⊆ V ∧ Covers E H := by
   induction H using Finset.induction_on with
   | empty =>
-    exact ⟨_, 0, .idle ((card_le_card base).trans cap), Nat.zero_le _, Subset.refl _, base,
+    exact ⟨_, 0, .refl ((card_le_card base).trans cap), Nat.zero_le _, Subset.refl _, base,
       fun _ h => (notMem_empty _ h).elim⟩
   | @insert C H fresh ih =>
-    obtain ⟨T, n, run, cost, old, space, prev⟩ := ih
+    obtain ⟨T, n, run, hlen, old, space, prev⟩ := ih
       ((blocks_mono (subset_insert _ _)).trans targets) (fun U h => reason U (mem_insert_of_mem h))
     have store : G ⊆ T := (subset_insert _ _).trans old
     rw [card_insert_of_notMem fresh, Nat.succ_mul]
@@ -108,7 +108,7 @@ theorem derive_all (cap : V.card ≤ s) (named : Uses V A)
       · exact last
       · exact covered_mono (prev _ member) kept
 
-theorem download {D E : Family} {read : Readout} {J : Finset Nat}
+theorem download {D E : Family} {read : BlockFunction} {J : Finset Nat}
     (tracks : Tracks G (projection D read J)) (ax : A ∈ F) (named : Uses J A)
     (add : ∀ a, Models D a → Hit read a A → Models E a)
     (cap : (blocks G ∪ blocks (projection E read J)).card ≤ s) :
@@ -123,15 +123,15 @@ theorem download {D E : Family} {read : Readout} {J : Finset Nat}
   unfold Covers at all
   push Not at all
   obtain ⟨C, hc, miss⟩ := all
-  have names : Uses V A := (need_of_download tracks.1 named add hc miss).support hc
+  have names : Uses V A := (resolvesTo_of_download tracks.1 named add hc miss).uses hc
   have base : blocks (insert A G) ⊆ V := insert_vars subset_union_left names
-  have load : Derive F s G (insert A G) 1 1 :=
-    Trace.next (.idle start) (.load ax) ((card_le_card base).trans cap)
-  have reason (Q : Clause) (hq : Q ∈ H) : Covered G Q ∨ Need G A Q :=
-    or_iff_not_imp_left.mpr (need_of_download tracks.1 named add hq)
+  have download : Derive F s G (insert A G) 1 1 :=
+    Derivation.tail (.refl start) (.download ax) ((card_le_card base).trans cap)
+  have reason (Q : Clause) (hq : Q ∈ H) : Covered G Q ∨ ResolvesTo G A Q :=
+    or_iff_not_imp_left.mpr (resolvesTo_of_download tracks.1 named add hq)
   obtain ⟨U, n, run, le, _, _, covered⟩ :=
     derive_all (F := F) cap names base subset_union_right reason
   obtain ⟨T, erase, done⟩ := trim (F := F) covered run.last
-  exact ⟨T, 1, 1+n, (load.append run).append erase, le_rfl, Nat.add_le_add_left le 1, done⟩
+  exact ⟨T, 1, 1+n, (download.append run).append erase, le_rfl, Nat.add_le_add_left le 1, done⟩
 
 end B0006

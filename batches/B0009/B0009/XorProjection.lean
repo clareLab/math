@@ -49,15 +49,15 @@ theorem parity_extend {S V : Finset Nat} (h : V.card < S.card) (a : Assignment) 
 
 abbrev Blocks := Nat → Finset Nat
 
-def xorRead (B : Blocks) : Readout := fun i => parity (B i)
+def xorSubst (B : Blocks) : SubstFn := fun i => parity (B i)
 
-structure NonAuthoritarian (k : Nat) (J : Finset Nat) (B : Blocks) (read : Readout) : Prop where
+structure NonAuthoritarian (k : Nat) (J : Finset Nat) (B : Blocks) (read : SubstFn) : Prop where
   locality : ∀ i ∈ J, ∀ a c, (∀ v ∈ B i, a v = c v) → read i a = read i c
   free : ∀ i ∈ J, ∀ (y : Bool) (V : Finset Nat), V ⊆ B i → V.card ≤ k →
     ∀ a : Assignment, ∃ c : Assignment, read i c = y ∧ ∀ v ∈ V, c v = a v
 
 theorem xor_free {J : Finset Nat} {B : Blocks} {k : Nat}
-    (size : ∀ i ∈ J, k < (B i).card) : NonAuthoritarian k J B (xorRead B) where
+    (size : ∀ i ∈ J, k < (B i).card) : NonAuthoritarian k J B (xorSubst B) where
   locality _ _ _ _ h := parity_local h
   free i hi b V _ le a := parity_extend (V := V) (le.trans_lt (size i hi)) a b
 
@@ -96,7 +96,7 @@ noncomputable def partition (disj : (J : Set Nat).PairwiseDisjoint B) : Partitio
         by_cases h : belongs J B x <;> simp [h]
       · by_cases h : belongs J B x <;> by_cases u : belongs J B j <;> simp [e, h, u]
 
-noncomputable def liftLabels {read : Readout} (disj : (J : Set Nat).PairwiseDisjoint B)
+noncomputable def liftLabels {read : SubstFn} (disj : (J : Set Nat).PairwiseDisjoint B)
     (h : NonAuthoritarian k J B read) : Labels (partition disj) k Value where
   read
     | .inl i => read i
@@ -129,7 +129,7 @@ end XOR
 
 variable {D : Family} {B : Blocks} {J : Finset Nat} {k : Nat}
 
-theorem label_projection {read : Readout} {r : Nat} (pos : 0 < r) (hk : 0 < k)
+theorem label_projection {read : SubstFn} {r : Nat} (pos : 0 < r) (hk : 0 < k)
     (width : ∀ d ∈ D, ∀ t ∈ d, t.card ≤ k)
     (disj : (J : Set Nat).PairwiseDisjoint B) (size : ∀ i ∈ J, (B i).card ≤ r)
     (free : NonAuthoritarian k J B read) :

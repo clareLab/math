@@ -15,7 +15,7 @@ private theorem window_card_le (n : ℕ) : (roughComposites n (n / 2)).card ≤ 
   rw [window, Nat.card_Ioo, show (n+1)^2 = n^2+2*n+1 by ring]
   omega
 
-theorem half_sieve_bound (n : ℕ) :
+theorem rough_composite_log_bound (n : ℕ) :
     (Nat.log 2 n)^2*(roughComposites n (n / 2)).card ≤ 3276*80^2*n := by
   by_cases small : Nat.log 2 n ≤ 3000
   · calc
@@ -24,12 +24,12 @@ theorem half_sieve_bound (n : ℕ) :
       _ ≤ _ := Nat.mul_le_mul_right _ (show 3000^2*2 ≤ 3276*80^2 by decide)
   have pn : n ≠ 0 := by intro e; simp [e] at small
   let h := (Nat.log 2 n-10)/72
-  have room : 2^(10*1+72*h) ≤ n :=
+  have hsize : 2^(10*1+72*h) ≤ n :=
     (Nat.pow_le_pow_right (by decide) (show 10*1+72*h ≤ Nat.log 2 n by unfold h; omega)).trans
       (Nat.pow_log_le_self _ pn)
   have size : Nat.log 2 n ≤ 80*h := by unfold h; omega
   have key : h^2*(roughComposites n (n / 2)).card ≤ 3276*1*n := by
-    simpa only [pow_one] using rough_composite_bound room
+    simpa only [pow_one] using rough_composite_bound hsize
   calc
     _ ≤ (80*h)^2*(roughComposites n (n / 2)).card :=
       Nat.mul_le_mul_right _ (Nat.pow_le_pow_left size _)

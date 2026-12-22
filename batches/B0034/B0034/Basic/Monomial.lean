@@ -51,11 +51,6 @@ theorem exists_perm_of_isMonomial {P : Matrix (Fin n) (Fin n) K} (hP : IsMonomia
     by_contra hne
     exact hj ((hP.1 i).unique hne (hf i))
 
-theorem isMonomial_iff (P : Matrix (Fin n) (Fin n) K) : IsMonomial P ↔
-    ∃ (σ : Equiv.Perm (Fin n)) (w : Fin n → K), (∀ i, w i ≠ 0) ∧
-      ∀ i j, P i j = if j = σ i then w i else 0 :=
-  ⟨exists_perm_of_isMonomial, fun ⟨σ, w, hw, hP⟩ => isMonomial_of_perm σ w hw P hP⟩
-
 theorem eq_diagonal_submatrix_of_perm (σ : Equiv.Perm (Fin n)) (w : Fin n → K)
     (P : Matrix (Fin n) (Fin n) K) (hP : ∀ i j, P i j = if j = σ i then w i else 0) :
     P = (Matrix.diagonal w).submatrix id σ.symm := by

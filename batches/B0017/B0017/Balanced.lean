@@ -40,11 +40,11 @@ theorem prune_rank (i : Fin 8) {h : SetFunction} (rep : IsRankFunction h) :
     have le : (s.erase i).sup v ≤ U := sup_mono (erase_subset_erase i (subset_univ s))
     have same : (v i ⊓ U) ⊓ (s.erase i).sup v = v i ⊓ (s.erase i).sup v := by
       rw [inf_assoc, inf_of_le_right le]
-    have trimmed : g i = v i ⊓ U := Function.update_self ..
-    have dim' := balance (v i ⊓ U) ((s.erase i).sup v)
+    have hg : g i = v i ⊓ U := Function.update_self ..
+    have dim' := dim_sup_add_dim_inf (v i ⊓ U) ((s.erase i).sup v)
     rw [same] at dim'
-    rw [all, shift v, shift g, trimmed, agree (s.erase i) (by simp), atom, ite_eq_left on_]
-    linarith only [balance (v i) U, balance (v i) ((s.erase i).sup v), dim']
+    rw [all, shift v, shift g, hg, agree (s.erase i) (by simp), atom, ite_eq_left on_]
+    linarith only [dim_sup_add_dim_inf (v i) U, dim_sup_add_dim_inf (v i) ((s.erase i).sup v), dim']
   rw [agree _ on_, atom, ite_eq_right on_, mul_zero, sub_zero]
 
 def balanced (f : SetFunction →ₗ[ℝ] ℝ) : SetFunction →ₗ[ℝ] ℝ where
@@ -79,16 +79,8 @@ theorem subtract (f : SetFunction →ₗ[ℝ] ℝ) (valid : ∀ h, IsRankFunctio
     linarith only [prev]
 
 theorem nonpos (f : SetFunction →ₗ[ℝ] ℝ) (valid : ∀ h, IsRankFunction h → f h ≤ 0) :
-    closedCone IsRankFunction ⊆ {h | balanced f h ≤ 0} := by
-  apply closure_minimal
-  · rintro _ ⟨n, a, h, cert, rfl⟩
-    change balanced f (∑ i, a i • h i) ≤ 0
-    rw [map_sum]
-    refine sum_nonpos fun i _ => ?_
-    rw [map_smul, smul_eq_mul]
-    exact mul_nonpos_of_nonneg_of_nonpos (cert i).1
-      (subtract f valid univ (h i) (cert i).2)
-  exact isClosed_le (balanced f).continuous_of_finiteDimensional continuous_const
+    closedCone IsRankFunction ⊆ {h | balanced f h ≤ 0} :=
+  closedCone_subset (balanced f) fun h rep => subtract f valid univ h rep
 
 open Witness
 
@@ -97,7 +89,7 @@ theorem drop_witness (i : Fin 8) : drop i witnessEntropy = 0 := by
   rw [drop, witnessEntropy_eq, witnessEntropy_eq, same i, sub_self]
 
 theorem balanced_witness : balanced functional witnessEntropy = 1 := by
-  change setScore witnessEntropy - ∑ i, functional (atom i) * drop i witnessEntropy = 1
+  change setIneqT witnessEntropy - ∑ i, functional (atom i) * drop i witnessEntropy = 1
   simp [drop_witness, separated.1]
 
 def BalancedTests : Set SetFunction :=
@@ -105,8 +97,8 @@ def BalancedTests : Set SetFunction :=
     (∀ v ∈ closedCone IsRankFunction, f v ≤ 0) → f h ≤ 0}
 
 theorem outside : witnessEntropy ∉ BalancedTests := by
-  intro hit
-  have lower := hit (balanced functional) (on_atom functional)
+  intro hmem
+  have lower := hmem (balanced functional) (on_atom functional)
     (fun v hv => nonpos functional (fun _ rep => rank_function_nonpos rep) hv)
   rw [balanced_witness] at lower
   exact one_pos.not_ge lower

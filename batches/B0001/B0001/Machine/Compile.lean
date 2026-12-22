@@ -5,16 +5,12 @@ noncomputable section
 
 namespace B0001.Univ
 
-open Turing B0001.FragLib
+open Turing B0001.TM2Block
 
 attribute [local instance] FinTM2.kFin FinTM2.ΛFin FinTM2.σFin FinTM2.Γk₀Fin
 
 theorem uc_getD_ofFn {α : Type} {n : ℕ} (g : Fin n → α) (i : ℕ) (h : i < n) (d : α) :
     (List.ofFn g).getD i d = g ⟨i, h⟩ := by simp_all
-
-theorem uc_iter_trans {α : Type} {f : α → α} {a b c : α} {m n : ℕ} (h1 : f^[m] a = b)
-    (h2 : f^[n] b = c) : f^[n + m] a = c := by
-  rw [Function.iterate_add_apply, h1, h2]
 
 theorem uc_iter_one {α : Type} {f : α → α} {a b : α} (h : f a = b) : f^[1] a = b := h
 
@@ -210,9 +206,6 @@ theorem uc_prog_getD (pad : ℕ) (w : uc_V D) :
   rw [uc_addrW, uc_prog, List.getD_cons_succ, List.getD_append _ _ _ _ hlt,
     List.getD_eq_getElem _ _ hlt]
   simp only [uc_core, List.getElem_ofFn, Fin.eta, Equiv.symm_apply_apply]
-
-theorem uc_prog_getD0 (pad : ℕ) :
-    (uc_prog D pad).getD 0 .halt = .jump (uc_addr D (tm.m tm.main) tm.initialState) := by rfl
 
 theorem uc_getD_main (pad : ℕ) {q : TM2.Stmt tm.Γ tm.Λ tm.σ} (hq : q ∈ uc_Ss tm) (v : tm.σ) :
     (uc_prog D pad).getD (uc_addr D q v) .halt = uc_main D v q := by
@@ -440,7 +433,7 @@ theorem uc_run (hD : uc_Ok D) (pad : ℕ) (c₀ : TM2.Cfg tm.Γ tm.Λ tm.σ) (st
                 (Set.subset_iUnion (fun l => uc_syms tm (tm.m l)) l) v' S' stk' hrel
               have hB : uc_cost (tm.m l) ≤ uc_B tm :=
                 Finset.le_sup (f := fun l => uc_cost (tm.m l)) (Finset.mem_univ l)
-              refine ⟨n₂ + n, stk'', ?_, uc_iter_trans hrun hrun₂, hrel₂⟩
+              refine ⟨n₂ + n, stk'', ?_, iterate_trans hrun hrun₂, hrel₂⟩
               grind
 
 theorem uc_loopA (hD : uc_Ok D) (pad : ℕ) : ∀ (l acc : List ℕ) (stk : ℕ → List ℕ),
@@ -512,15 +505,13 @@ theorem uc_out (hD : uc_Ok D) (pad : ℕ) (l : List ℕ) (stk : ℕ → List ℕ
   refine ⟨sB, ?_, ?_⟩
   · have e : 4 * l.length + 3 = 1 + (1 + (2 * l.length + (1 + 2 * l.length))) := by omega
     rw [e]
-    exact uc_iter_trans (uc_iter_trans (uc_iter_trans (uc_iter_trans hA (uc_iter_one hB0)) hB)
+    exact iterate_trans (iterate_trans (iterate_trans (iterate_trans hA (uc_iter_one hB0)) hB)
       (uc_iter_one hH0)) (uc_iter_one hH1)
   · rw [hB1, List.append_nil, List.map_reverse, List.reverse_reverse]
 
 end Sim
 
 def uc_stk0 (e : List ℕ) : ℕ → List ℕ := fun k => if k = 0 then e else []
-
-theorem uc_init_eq (e : List ℕ) : init e = ⟨some 0, uc_stk0 e⟩ := rfl
 
 theorem uc_initStk_k0 (tm : FinTM2) (s : List (tm.Γ tm.k₀)) :
     (TMComp.initCfg tm s).stk tm.k₀ = s := by
@@ -563,7 +554,7 @@ theorem uc_correct_gen {tm : FinTM2} {D : uc_Data tm} (hD : uc_Ok D) {E F : Type
     hk1 hrel₁.2.2.2 hrel₁.2.2.1 (fun s hs => by
       obtain ⟨γ, hγ, rfl⟩ := List.mem_map.1 hs
       exact hD.lt _ γ (hg1 γ hγ))
-  have htot := uc_iter_trans (uc_iter_trans (uc_iter_one hs0) hrun₁) hrun₂
+  have htot := iterate_trans (iterate_trans (uc_iter_one hs0) hrun₁) hrun₂
   have hy : stk₂ 1 = y.map fi := by simp_all
   have hHW : HaltsWithin (uc_prog D (uc_c tm)) (x.map ei)
       (4 * ((y.map eOut.symm).map (D.code tm.k₁)).length + 3 + (n₁ + 1)) (y.map fi) := by

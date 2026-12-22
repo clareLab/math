@@ -4,8 +4,8 @@ noncomputable section
 
 namespace B0001.CL
 
-open Turing Computability B0001.Statements.PNP B0001.Statements.Logic Classical B0001.FragLib
-open B0001.FragLib.Cmd
+open Turing Computability B0001.Statements.PNP B0001.Statements.Logic Classical B0001.TM2Block
+open B0001.TM2Block.Cmd
 
 attribute [local instance] Turing.FinTM2.kFin Turing.FinTM2.ΛFin Turing.FinTM2.σFin
   Turing.FinTM2.Γk₀Fin
@@ -38,7 +38,7 @@ theorem ch_first (x : List Bool) :
   simp
 
 theorem ch_main (hX : OutInitX M) (hW : OutInitW M) (hR : OutInitR M) (hO : OutInitO M)
-    (hD : OutDeepP M) (hT : OutTransP M) (hF : OutFinalP M) (x : List Bool) (Q T H : ℕ)
+    (hD : OutBoundaryP M) (hT : OutTransP M) (hF : OutFinalP M) (x : List Bool) (Q T H : ℕ)
     (hQ : q.eval x.length = Q) (hTT : M.time.eval (x.length + Q) = T)
     (hH : x.length + Q + TMComp.maxPush M.tm * T + (slack M.tm + 1) = H) :
     (eval (genP M q) ⟨fun _ => 0, x, []⟩).outr.reverse =
@@ -57,7 +57,7 @@ theorem ch_main (hX : OutInitX M) (hW : OutInitW M) (hR : OutInitR M) (hO : OutI
   have ht3 : s3.regs .t = T := by rw [c2, x4, hQ, hTT]
   have hh3 : s3.regs .h = H := by rw [c3, x4, hQ, hTT]; exact hH
   have hw3 : s3.regs .w = Wd M.tm H := by rw [c4, hh3, Wd, Nat.mul_comm (cK M.tm) H]
-  have hd3 : s3.regs .dp = (H - slack M.tm) * cK M.tm := by grind
+  have hd3 : s3.regs .bd = (H - slack M.tm) * cK M.tm := by grind
   obtain ⟨w1, w2, w3, w4⟩ := hW x H Q s3 (by rw [c7, x3]) hq3
   generalize eval (initW M) s3 = s4 at w1 w2 w3 w4 ⊢
   obtain ⟨r1, r2, r3⟩ := hR x H Q s4 w3 (by rw [w4 .n (by decide) (by decide), c6, x4])
@@ -69,8 +69,8 @@ theorem ch_main (hX : OutInitX M) (hW : OutInitW M) (hR : OutInitR M) (hO : OutI
   obtain ⟨d1, d2, d3⟩ := hD T H s6
     (by rw [p3 .t (by decide) (by decide), e5 .t (by decide) (by decide) (by decide), ht3])
     (by rw [p3 .w (by decide) (by decide), e5 .w (by decide) (by decide) (by decide), hw3])
-    (by rw [p3 .dp (by decide) (by decide), e5 .dp (by decide) (by decide) (by decide), hd3]) hsl
-  generalize eval (deepP M) s6 = s7 at d1 d2 d3 ⊢
+    (by rw [p3 .bd (by decide) (by decide), e5 .bd (by decide) (by decide) (by decide), hd3]) hsl
+  generalize eval (boundaryP M) s6 = s7 at d1 d2 d3 ⊢
   have e7 : ∀ r : GR, r ≠ .cg → r ≠ .c1 → r ≠ .c2 → r ≠ .base → s7.regs r = s3.regs r := by simp_all
   obtain ⟨t1, t2, t3, t4⟩ := hT T H s7
     (by rw [e7 .t (by decide) (by decide) (by decide) (by decide), ht3])
@@ -86,7 +86,7 @@ theorem ch_main (hX : OutInitX M) (hW : OutInitW M) (hR : OutInitR M) (hO : OutI
     List.reverse_reverse, List.append_assoc]
 
 theorem genP_out (hX : OutInitX M) (hW : OutInitW M) (hR : OutInitR M) (hO : OutInitO M)
-    (hD : OutDeepP M) (hT : OutTransP M) (hF : OutFinalP M) (x : List Bool) :
+    (hD : OutBoundaryP M) (hT : OutTransP M) (hF : OutFinalP M) (x : List Bool) :
     (eval (genP M q) ⟨fun _ => 0, x, []⟩).outr.reverse =
       encCNF (rename (ν M.tm (HH M q x)) (theTab M q x)) := by
   rw [encCNF_rename_ν]

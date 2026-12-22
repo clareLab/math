@@ -8,8 +8,8 @@ public import B0032.Statements.Main
 namespace B0032
 open B0025.Statements B0032.Statements
 
-theorem sat_of_lower {M B : ℕ} (pos : 0 < M)
-    (lower : ∀ N k : ℕ, B ≤ N → HasScheme M N k → 2 * (M / 2) + 1 ≤ k) : Sat M B :=
+theorem works_of_lower {M B : ℕ} (pos : 0 < M)
+    (lower : ∀ N k : ℕ, B ≤ N → HasScheme M N k → 2 * (M / 2) + 1 ≤ k) : Works M B :=
   fun N k large => ⟨lower N k large, fun le => B0025.Compression.mono le (B0025.upper pos)⟩
 
 theorem two_cases (j : Fin 2) : j = 0 ∨ j = 1 := by

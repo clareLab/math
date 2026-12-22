@@ -35,7 +35,7 @@ def groupCSP (H : SAT3) (b : ℕ) : CSP where
   w := 3 * groupSize H.clauses.length b
   cons := (List.finRange b).map fun i : Fin b => (groupScope H b i, groupWords H b i)
 
-def reduceGrouped (H : SAT3) (b : ℕ) : CNF (daSystem (groupCSP H b)
+def reduceGrouped (H : SAT3) (b : ℕ) : CNF (addrSystem (groupCSP H b)
     (6 * groupSize H.clauses.length b)).Var :=
   reduceCSP (groupCSP H b) (6 * groupSize H.clauses.length b)
 

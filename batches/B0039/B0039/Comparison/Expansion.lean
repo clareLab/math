@@ -1,6 +1,6 @@
 module
 
-public import B0039.Comparison.Realisation
+public import B0039.Comparison.Realization
 public import B0039.Info.EntropyMix
 
 @[expose] public section
@@ -268,13 +268,13 @@ theorem cell_move (P : Matrix Ω Ω ℝ) (c : Fin r) (u : Fin r → Ω) (s : Fin
   · intro h
     exact absurd (Finset.mem_univ _) h
 
-theorem physK_eq (P : Matrix Ω Ω ℝ) (κ : (Fin r → Ω) → LampVal k) :
-    physK P κ = wCell r • ∑ c, cellOp (m := m) P (Pi.single c 1) +
+theorem lampKernel_eq (P : Matrix Ω Ω ℝ) (κ : (Fin r → Ω) → LampVal k) :
+    lampKernel P κ = wCell r • ∑ c, cellOp (m := m) P (Pi.single c 1) +
       wLamp r m • ∑ J, lampOp κ J := by
   ext p q
   rw [Matrix.add_apply, Matrix.smul_apply, Matrix.smul_apply, Matrix.sum_apply, Matrix.sum_apply,
     smul_eq_mul, smul_eq_mul]
-  unfold physK lampOp
+  unfold lampKernel lampOp
   congr 2
   exact Finset.sum_congr rfl fun c _ => cell_move P c p.1 p.2 q
 
@@ -336,12 +336,12 @@ theorem sum_resW (hr : 1 ≤ r) : ∑ x : Option (Fin r), resW r x = 1 := by
   ring
 
 theorem lazy_eq (P : Matrix Ω Ω ℝ) (κ : (Fin r → Ω) → LampVal k) (hr : 1 ≤ r) :
-    lazyK (physK P κ) =
+    lazyK (lampKernel P κ) =
       (1 - thetaL r) • resK (m := m) P + thetaL r • lampK κ := by
   have h := thetaL_le hr
   have h1 : (1 : ℝ) - thetaL r ≠ 0 := by linarith
   ext p q
-  rw [lazyK_apply, physK_eq]
+  rw [lazyK_apply, lampKernel_eq]
   unfold resK lampK
   simp only [Matrix.add_apply, Matrix.smul_apply, Matrix.sum_apply, smul_eq_mul,
     Fintype.sum_option, resW, dOpt, cellOp_zero, Matrix.one_apply]

@@ -62,7 +62,7 @@ theorem plans {r : Nat} (hk : 0 < k) (small : ∀ b, (d.cells b).card ≤ r)
   choose G H ok using roots
   let J := Σ i : ι, ↥(H i)
   let U (j : J) := j.2.val
-  obtain ⟨P, S, sub, cap, grant, sep⟩ := protect_buckets U (univ.biUnion G)
+  obtain ⟨P, S, sub, cap, grant, sep⟩ := exists_separating_set U (univ.biUnion G)
   let R (i : ι) := univ.biUnion (fun u : ↥(H i) => S ⟨i, u⟩)
   refine ⟨P, R, ?_, ?_, ?_⟩
   · have size : Fintype.card J = ∑ i, (H i).card := by simp [J]
@@ -102,7 +102,7 @@ theorem select {P : Finset β} {R : ι → Finset β} {a : Assignment}
       ∃ s, good i s ∧ s.card ≤ k ∧ ∀ b ∈ s, b ∈ used → b ∈ base i := by
     obtain ⟨t, ht, ok, agree, fresh⟩ := (info i).2.2 used le
     exact ⟨_, ⟨t, ht, ok, agree, rfl⟩, (d.support_le _).trans (width i t ht), fresh⟩
-  obtain ⟨X, hX, overlap⟩ := allocate k base (fun i => (info i).1) good pick
+  obtain ⟨X, hX, overlap⟩ := exists_disjoint_choice k base (fun i => (info i).1) good pick
   choose t sel using hX
   refine ⟨t, fun i => ⟨(sel i).1, (sel i).2.1⟩, ?_⟩
   intro i j ne l hl hj

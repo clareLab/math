@@ -10,24 +10,24 @@ open B0009.Statements
 namespace B0009
 open Finset
 
-abbrev Readout := Nat → Assignment → Bool
+abbrev SubstFn := Nat → Assignment → Bool
 
-def Hit (read : Readout) (a : Assignment) (C : Finset Literal) : Prop :=
+def Sat (read : SubstFn) (a : Assignment) (C : Finset Literal) : Prop :=
   ∃ l ∈ C, read l.1 a = l.2
 
-def Implies (D : Family) (read : Readout) (G : BlockCNF) : Prop :=
-  ∀ a, Models D a → ∀ C ∈ G, Hit read a C
+def Implies (D : Family) (read : SubstFn) (G : BlockCNF) : Prop :=
+  ∀ a, Models D a → ∀ C ∈ G, Sat read a C
 
-def Precise (D : Family) (read : Readout) (G : BlockCNF) : Prop :=
+def Precise (D : Family) (read : SubstFn) (G : BlockCNF) : Prop :=
   Implies D read G ∧ ∀ C ∈ G, ∀ l ∈ C,
     ¬ Implies D read (insert (C.erase l) (G.erase C))
 
-def Private (D : Family) (read : Readout) (C : Finset Literal) (l : Literal) : Prop :=
+def UniquelySatisfied (D : Family) (read : SubstFn) (C : Finset Literal) (l : Literal) : Prop :=
   ∃ a, Models D a ∧ read l.1 a = l.2 ∧ ∀ q ∈ C, q ≠ l → read q.1 a ≠ q.2
 
 def blocks (G : BlockCNF) : Finset Nat := G.biUnion fun C => C.image Prod.fst
 
-variable {D : Family} {read : Readout} {G : BlockCNF} {C : Finset Literal} {l : Literal}
+variable {D : Family} {read : SubstFn} {G : BlockCNF} {C : Finset Literal} {l : Literal}
 
 theorem proper_iff (C : Finset Literal) :
     ProperClause C ↔ ∃ v : Assignment, ∀ l ∈ C, v l.1 ≠ l.2 := by
@@ -47,7 +47,7 @@ theorem proper_iff_disjoint (C : Finset Literal) :
   · exact h b hb
 
 theorem deletion_iff (h : Implies D read G) (hc : C ∈ G) (_hl : l ∈ C) :
-    ¬ Implies D read (insert (C.erase l) (G.erase C)) ↔ Private D read C l := by
+    ¬ Implies D read (insert (C.erase l) (G.erase C)) ↔ UniquelySatisfied D read C l := by
   constructor
   · intro no
     unfold Implies at no
@@ -65,14 +65,14 @@ theorem deletion_iff (h : Implies D read G) (hc : C ∈ G) (_hl : l ∈ C) :
     exact off q (mem_erase.mp hq).2 (mem_erase.mp hq).1 on
 
 theorem precise_iff :
-    Precise D read G ↔ Implies D read G ∧ ∀ C ∈ G, ∀ l ∈ C, Private D read C l := by
+    Precise D read G ↔ Implies D read G ∧ ∀ C ∈ G, ∀ l ∈ C, UniquelySatisfied D read C l := by
   refine and_congr_right (fun h => ?_)
   exact ⟨fun del C hc l hl => (deletion_iff h hc hl).mp (del C hc l hl),
     fun priv C hc l hl => (deletion_iff h hc hl).mpr (priv C hc l hl)⟩
 
 theorem precise_iff_subclauses :
     Precise D read G ↔ Implies D read G ∧
-      ∀ C ∈ G, ∀ U, U ⊂ C → ¬ ∀ a, Models D a → Hit read a U := by
+      ∀ C ∈ G, ∀ U, U ⊂ C → ¬ ∀ a, Models D a → Sat read a U := by
   rw [precise_iff]
   refine and_congr_right fun h => ⟨?_, ?_⟩
   · intro priv C hc U hu implied
@@ -95,7 +95,7 @@ theorem Precise.pair (h : Precise D read G) (hc : C ∈ G) (hl : l ∈ C)
   have wrong := off l hl (Ne.symm miss.1)
   exact off _ anti (Ne.symm miss.2) (Bool.eq_not_of_ne wrong)
 
-def Flippable (D : Family) (read : Readout) (G : BlockCNF) (b : Nat) : Prop :=
+def Flippable (D : Family) (read : SubstFn) (G : BlockCNF) (b : Nat) : Prop :=
   ∀ a, Models D a → ∃ x, Models D x ∧ ∀ j ∈ blocks G,
     read j x = if j = b then !read j a else read j a
 

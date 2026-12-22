@@ -24,12 +24,12 @@ theorem trace_conj_idem {m : Type*} [Fintype m] {Q : Matrix m m ℂ} (hQ : Q * Q
   rw [trace_mul_comm, ← Matrix.mul_assoc, hQ]
 
 theorem trace_qh_mul (X : Matrix (I3 n) (I3 n) ℂ) :
-    trace (qh n * X) = trace ((wm n)ᴴ * X * wm n) := by
+    trace (qh n * X) = trace ((wmh n)ᴴ * X * wmh n) := by
   rw [qh, Matrix.mul_assoc, trace_mul_comm]
 
 theorem trace_qv_mul (X : Matrix (I3 n) (I3 n) ℂ) :
-    trace (qv n * X) = trace X - trace ((wm' n)ᴴ * X * wm' n) := by
-  rw [qv, Matrix.sub_mul, Matrix.one_mul, trace_sub, Matrix.mul_assoc, trace_mul_comm (wm' n)]
+    trace (qv n * X) = trace X - trace ((wmv n)ᴴ * X * wmv n) := by
+  rw [qv, Matrix.sub_mul, Matrix.one_mul, trace_sub, Matrix.mul_assoc, trace_mul_comm (wmv n)]
 
 theorem re_trace_smul_sum (c : ℝ) (Y : Fin 3 → Mat n) :
     (trace ((c : ℂ) • ∑ k, Y k)).re = c * ∑ k, (trace (Y k)).re := by
@@ -111,7 +111,7 @@ theorem trace_gB_mul_qh_sq (T : Fin 3 → Mat n) :
       = qh n * ((blockDiagonal fun w => gB (T w))ᴴ * blockDiagonal fun w => gB (T w)) * qh n := by
     rw [conjTranspose_mul, qh_isHermitian.eq]
     simp only [Matrix.mul_assoc]
-  rw [e, hK, trace_conj_idem hQh, trace_qh_mul, wm_conj, inv_three_complex, re_trace_smul_sum]
+  rw [e, hK, trace_conj_idem hQh, trace_qh_mul, wmh_conj, inv_three_complex, re_trace_smul_sum]
 
 theorem trace_offdiag_sq_le (T : Fin 3 → Mat n) :
     (trace ((qm n * po T * qm n) * (qm n * po T * qm n))).re ≤
@@ -169,7 +169,7 @@ theorem three_point_round (T : Fin 3 → Mat n) :
   have htr : (trace (qm n * Kh * qm n)).re = 2 * ∑ w, (trace (gK (T w))).re := by
     rw [trace_conj_idem hQm, hKh, qm, fromBlocks_multiply]
     simp only [Matrix.zero_mul, Matrix.mul_zero, zero_add, add_zero]
-    rw [trace_fromBlocks, trace_qh_mul, trace_qv_mul, wm_conj, wm'_conj, inv_three_complex,
+    rw [trace_fromBlocks, trace_qh_mul, trace_qv_mul, wmh_conj, wmv_conj, inv_three_complex,
       trace_blockDiagonal]
     rw [Complex.add_re, Complex.sub_re, re_trace_smul_sum, re_trace_smul_sum, Complex.re_sum]
     simp only [trace_smul, smul_eq_mul, Complex.mul_re, Complex.re_ofNat, Complex.im_ofNat,

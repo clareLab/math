@@ -53,21 +53,21 @@ def exist : List Block → Finset ℕ
 def vars (K : ClauseSet) : Finset ℕ :=
   K.biUnion fun c => (c.map Prod.fst).toFinset
 
-def Miss (K : ClauseSet) (a : Assignment) : Prop :=
+def Falsified (K : ClauseSet) (a : Assignment) : Prop :=
   ∃ c ∈ K, ¬ Holds c a
 
 def Lose (K : ClauseSet) : List Block → Assignment → Prop
-  | [], a => Miss K a
+  | [], a => Falsified K a
   | p :: ps, a => ∃ y, ∀ x, Lose K ps (step a p y x)
 
 def bound (k d : ℕ) : ℕ → ℕ
   | 0 => 1
   | t + 1 => (2 * (k + d * bound k d t) + 1) ^ d
 
-def Plain (c : List Literal) : Prop :=
+def NonTautological (c : List Literal) : Prop :=
   ∀ l ∈ c, (l.1, !l.2) ∉ c
 
-instance (c : List Literal) : Decidable (Plain c) :=
+instance (c : List Literal) : Decidable (NonTautological c) :=
   inferInstanceAs (Decidable (∀ l ∈ c, (l.1, !l.2) ∉ c))
 
 def accept (d h : ℕ) (K : ClauseSet) (c : List Literal) : Prop :=
@@ -79,7 +79,8 @@ instance (d h : ℕ) (K : ClauseSet) (c : List Literal) : Decidable (accept d h 
 
 def pack (d h : ℕ) : CNF → ClauseSet
   | [] => ∅
-  | c :: f => if Plain c ∧ accept d h (pack d h f) c then insert c (pack d h f) else pack d h f
+  | c :: f =>
+    if NonTautological c ∧ accept d h (pack d h f) c then insert c (pack d h f) else pack d h f
 
 def reduce (f : CNF) (k d t : ℕ) : ClauseSet :=
   pack d (2 * (k + d * bound k d t)) f
@@ -100,7 +101,7 @@ def Fails (X : Finset ℕ) (q : Block) (K : ClauseSet) (a : Assignment) : Prop :
 def Ordered (Y X : Finset ℕ) (q : Block) : Prop :=
   Disjoint Y (remaining X q) ∧ Disjoint X (q.1 ∪ q.2) ∧ Disjoint q.1 q.2
 
-def Suffices (k s : ℕ) : Prop :=
+def CertificateBound (k s : ℕ) : Prop :=
   ∀ (f : CNF) (Y X : Finset ℕ) (q : Block) (a : Assignment),
     Width f 3 → Ordered Y X q → vars f.toFinset ⊆ Y ∪ remaining X q →
     (X ∪ q.2).card ≤ k → Fails X q f.toFinset a →
@@ -149,8 +150,8 @@ def FailedMoves : Prop :=
       ∃ I ⊆ vars f.toFinset, Disjoint I (remaining X q) ∧
         I.card ≤ (1 + 2 * (2 * d + 3) ^ (d - 2)) * d * (k + 1) ^ (1 + (d - 1) * (d - 2)) ∧
         ∀ b : Assignment, (∀ i ∈ I, b i = a i) → Fails X q f.toFinset b) ∧
-  (∀ k, Suffices k (57 * (k + 1) ^ 3)) ∧
-  ∀ k s, 36 ≤ k → 22 ^ 3 * s < k ^ 3 → ¬ Suffices k s
+  (∀ k, CertificateBound k (57 * (k + 1) ^ 3)) ∧
+  ∀ k s, 36 ≤ k → 22 ^ 3 * s < k ^ 3 → ¬ CertificateBound k s
 
 /-- R0040 OR encodings with one more alternation: for every m some CNF of width 3 with all its
   variables among m^3 inputs and blocks ∃X ∀U ∃V, the four sets pairwise disjoint and |X|+|V|

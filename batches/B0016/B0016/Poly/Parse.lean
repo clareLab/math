@@ -511,8 +511,8 @@ section Stream
 
 variable {R Q : Type} [DecidableEq R] [DecidableEq Q]
 
-theorem serInstr_shift_ask (k δ N : ℕ) (body : List (Clause × ℕ)) (r : ℕ) :
-    serInstr (shiftInstr k δ (.ask N body r)) =
+theorem serInstr_shift_oracle (k δ N : ℕ) (body : List (Clause × ℕ)) (r : ℕ) :
+    serInstr (shiftInstr k δ (.oracle N body r)) =
       3 :: N :: body.length :: (body.flatMap (fun e => serClause e.1 ++ [shiftIdx k δ e.2]) ++
         [shiftIdx k δ r]) := by
   simp [serInstr, shiftInstr, List.flatMap_map]

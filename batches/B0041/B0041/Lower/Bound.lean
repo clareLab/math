@@ -54,15 +54,15 @@ section Lines
 
 variable (t : Fin d → Equiv.Perm (Punct d k))
 
-def CleanLine (i : Fin d) (z : Fin d → ZMod k) : Prop :=
+def AgreesOnLine (i : Fin d) (z : Fin d → ZMod k) : Prop :=
   ∀ c : ZMod k, ∃ h : Function.update z i c ≠ 0,
     shift d k i ⟨Function.update z i c, h⟩ = t i ⟨Function.update z i c, h⟩
 
-theorem cleanLine_update {i : Fin d} {z : Fin d → ZMod k} (c : ZMod k) :
-    CleanLine t i (Function.update z i c) ↔ CleanLine t i z := by
-  simp only [CleanLine, Function.update_idem]
+theorem agreesOnLine_update {i : Fin d} {z : Fin d → ZMod k} (c : ZMod k) :
+    AgreesOnLine t i (Function.update z i c) ↔ AgreesOnLine t i z := by
+  simp only [AgreesOnLine, Function.update_idem]
 
-theorem clean_step {i : Fin d} {z : Fin d → ZMod k} (hz : CleanLine t i z) (w : Punct d k)
+theorem agreesOnLine_step {i : Fin d} {z : Fin d → ZMod k} (hz : AgreesOnLine t i z) (w : Punct d k)
     (c : ZMod k) (hw : w.1 = Function.update z i c) :
     (t i w).1 = Function.update z i (c + 1) := by
   obtain ⟨h, he⟩ := hz c
@@ -74,30 +74,32 @@ theorem clean_step {i : Fin d} {z : Fin d → ZMod k} (hz : CleanLine t i z) (w 
   show skipShift i (Function.update z i c) = _
   rw [skipShift_of_ne i h1, update_add_uvec]
 
-theorem clean_pow {i : Fin d} {z : Fin d → ZMod k} (hz : CleanLine t i z) (w : Punct d k)
+theorem agreesOnLine_pow {i : Fin d} {z : Fin d → ZMod k} (hz : AgreesOnLine t i z) (w : Punct d k)
     (c : ZMod k) (hw : w.1 = Function.update z i c) (n : ℕ) :
     ((t i ^ n) w).1 = Function.update z i (c + n) := by
   induction n with
   | zero => simpa using hw
   | succ n ih =>
-    rw [pow_succ', Equiv.Perm.mul_apply, clean_step t hz _ (c + n) ih]
+    rw [pow_succ', Equiv.Perm.mul_apply, agreesOnLine_step t hz _ (c + n) ih]
     congr 1
     push_cast
     ring
 
-theorem clean_pow_k {i : Fin d} {x : Punct d k} (hx : CleanLine t i x.1) : (t i ^ k) x = x := by
+theorem agreesOnLine_pow_k {i : Fin d} {x : Punct d k} (hx : AgreesOnLine t i x.1) :
+    (t i ^ k) x = x := by
   apply Subtype.ext
-  rw [clean_pow t hx x (x.1 i) (Function.update_eq_self i x.1).symm k, ZMod.natCast_self, add_zero,
+  rw [agreesOnLine_pow t hx x (x.1 i) (Function.update_eq_self i x.1).symm k,
+      ZMod.natCast_self, add_zero,
     Function.update_eq_self]
 
 variable [NeZero k]
 
-instance (i : Fin d) : DecidablePred (CleanLine t i) := fun z => by
-  unfold CleanLine
+instance (i : Fin d) : DecidablePred (AgreesOnLine t i) := fun z => by
+  unfold AgreesOnLine
   infer_instance
 
-theorem card_unclean_le (i : Fin d) :
-    ((univ : Finset (Fin d → ZMod k)).filter fun b => ¬ CleanLine t i b ∧ b i = 0).card ≤
+theorem card_lines_disagree_le (i : Fin d) :
+    ((univ : Finset (Fin d → ZMod k)).filter fun b => ¬ AgreesOnLine t i b ∧ b i = 0).card ≤
       (univ.filter fun x : Punct d k => shift d k i x ≠ t i x).card + 1 := by
   calc _ ≤ (insert 0 ((univ.filter fun x : Punct d k => shift d k i x ≠ t i x).image
         fun x => Function.update x.1 i 0)).card := by
@@ -105,7 +107,7 @@ theorem card_unclean_le (i : Fin d) :
         intro b hb
         simp only [mem_filter, mem_univ, true_and] at hb
         obtain ⟨hb, hb0⟩ := hb
-        simp only [CleanLine, not_forall, not_exists] at hb
+        simp only [AgreesOnLine, not_forall, not_exists] at hb
         obtain ⟨c, hc⟩ := hb
         have hbase : Function.update (Function.update b i c) i 0 = b := by
           rw [Function.update_idem, ← hb0, Function.update_eq_self]
@@ -121,16 +123,16 @@ theorem card_unclean_le (i : Fin d) :
           exact hc h0
     _ ≤ _ := (card_insert_le _ _).trans (Nat.add_le_add_right card_image_le 1)
 
-theorem card_bad_points_le (i : Fin d) :
-    (univ.filter fun x : Punct d k => ¬ CleanLine t i x.1).card ≤
+theorem card_points_disagree_le (i : Fin d) :
+    (univ.filter fun x : Punct d k => ¬ AgreesOnLine t i x.1).card ≤
       k * ((univ.filter fun x : Punct d k => shift d k i x ≠ t i x).card + 1) := by
-  calc _ ≤ (((univ : Finset (Fin d → ZMod k)).filter fun b => ¬ CleanLine t i b ∧ b i = 0) ×ˢ
+  calc _ ≤ (((univ : Finset (Fin d → ZMod k)).filter fun b => ¬ AgreesOnLine t i b ∧ b i = 0) ×ˢ
         (univ : Finset (ZMod k))).card := by
         apply card_le_card_of_injOn (fun x : Punct d k => (Function.update x.1 i 0, x.1 i))
         · intro x hx
-          have hx' : ¬ CleanLine t i x.1 := (mem_filter.1 (mem_coe.1 hx)).2
+          have hx' : ¬ AgreesOnLine t i x.1 := (mem_filter.1 (mem_coe.1 hx)).2
           exact mem_coe.2 (mem_product.2 ⟨mem_filter.2 ⟨mem_univ _,
-            fun h => hx' ((cleanLine_update t 0).1 h), by simp⟩, mem_univ _⟩)
+            fun h => hx' ((agreesOnLine_update t 0).1 h), by simp⟩, mem_univ _⟩)
         · intro x _ y _ hxy
           simp only [Prod.mk.injEq] at hxy
           apply Subtype.ext
@@ -141,7 +143,7 @@ theorem card_bad_points_le (i : Fin d) :
     _ ≤ _ := by
         rw [card_product, card_univ, ZMod.card]
         calc _ ≤ ((univ.filter fun x : Punct d k => shift d k i x ≠ t i x).card + 1) * k :=
-              Nat.mul_le_mul_right _ (card_unclean_le t i)
+              Nat.mul_le_mul_right _ (card_lines_disagree_le t i)
           _ = _ := by ring
 
 end Lines
@@ -152,7 +154,7 @@ section Stair
 
 variable (t : Fin d → Equiv.Perm (Punct d k)) (ht : PairwiseCommuting t)
 
-theorem stair_mem_orbit (x y : Punct d k) (hc : ∀ i : Fin d, CleanLine t i (stair x.1 y.1 i)) :
+theorem stair_mem_orbit (x y : Punct d k) (hc : ∀ i : Fin d, AgreesOnLine t i (stair x.1 y.1 i)) :
     y ∈ orbitFin t ht x := by
   have key : ∀ m : ℕ, m ≤ d → ∃ h : stair x.1 y.1 m ≠ 0,
       (⟨stair x.1 y.1 m, h⟩ : Punct d k) ∈ orbitFin t ht x := by
@@ -167,7 +169,7 @@ theorem stair_mem_orbit (x y : Punct d k) (hc : ∀ i : Fin d, CleanLine t i (st
       intro hm
       obtain ⟨h0, hmem⟩ := ih (by omega)
       obtain ⟨i, rfl⟩ : ∃ i : Fin d, (i : ℕ) = m := ⟨⟨m, by omega⟩, rfl⟩
-      have hval := clean_pow t (hc i) ⟨stair x.1 y.1 i, h0⟩ (x.1 i)
+      have hval := agreesOnLine_pow t (hc i) ⟨stair x.1 y.1 i, h0⟩ (x.1 i)
         (update_stair_self x.1 y.1 i).symm (y.1 i - x.1 i).val
       rw [ZMod.natCast_zmod_val, add_sub_cancel, ← stair_succ] at hval
       refine ⟨?_, ?_⟩
@@ -179,19 +181,19 @@ theorem stair_mem_orbit (x y : Punct d k) (hc : ∀ i : Fin d, CleanLine t i (st
   convert hmem using 1
   exact Subtype.ext (stair_top x.1 y.1).symm
 
-theorem card_bad_pairs_le (i : Fin d) :
+theorem card_pairs_disagree_le (i : Fin d) :
     ((univ : Finset (Punct d k × Punct d k)).filter fun p =>
-        ¬ CleanLine t i (stair p.1.1 p.2.1 i)).card ≤
+        ¬ AgreesOnLine t i (stair p.1.1 p.2.1 i)).card ≤
       k ^ (d + 1) * ((univ.filter fun x : Punct d k => shift d k i x ≠ t i x).card + 1) := by
-  calc _ ≤ (((univ : Finset (Fin d → ZMod k)).filter fun b => ¬ CleanLine t i b ∧ b i = 0) ×ˢ
+  calc _ ≤ (((univ : Finset (Fin d → ZMod k)).filter fun b => ¬ AgreesOnLine t i b ∧ b i = 0) ×ˢ
         ((univ : Finset (Fin d → ZMod k)) ×ˢ (univ : Finset (ZMod k)))).card := by
         apply card_le_card_of_injOn (fun p : Punct d k × Punct d k =>
           (Function.update (stair p.1.1 p.2.1 i) i 0,
             (fun j => if j ≤ i then p.1.1 j else p.2.1 j), p.2.1 i))
         · intro p hp
-          have hp' : ¬ CleanLine t i (stair p.1.1 p.2.1 i) := (mem_filter.1 (mem_coe.1 hp)).2
+          have hp' : ¬ AgreesOnLine t i (stair p.1.1 p.2.1 i) := (mem_filter.1 (mem_coe.1 hp)).2
           exact mem_coe.2 (mem_product.2 ⟨mem_filter.2 ⟨mem_univ _,
-            fun h => hp' ((cleanLine_update t 0).1 h), by simp⟩,
+            fun h => hp' ((agreesOnLine_update t 0).1 h), by simp⟩,
             mem_product.2 ⟨mem_univ _, mem_univ _⟩⟩)
         · intro p _ q _ hpq
           simp only [Prod.mk.injEq] at hpq
@@ -216,23 +218,24 @@ theorem card_bad_pairs_le (i : Fin d) :
         rw [card_product, card_product, card_univ, card_univ, Fintype.card_fun, ZMod.card,
           Fintype.card_fin, pow_succ]
         calc _ ≤ ((univ.filter fun x : Punct d k => shift d k i x ≠ t i x).card + 1) *
-              (k ^ d * k) := Nat.mul_le_mul_right _ (card_unclean_le t i)
+              (k ^ d * k) := Nat.mul_le_mul_right _ (card_lines_disagree_le t i)
           _ = _ := by ring
 
 theorem pairs_count :
     Fintype.card (Punct d k) * Fintype.card (Punct d k) ≤
       ∑ x : Punct d k, (orbitFin t ht x).card +
       ∑ i : Fin d, ((univ : Finset (Punct d k × Punct d k)).filter fun p =>
-        ¬ CleanLine t i (stair p.1.1 p.2.1 i)).card := by
+        ¬ AgreesOnLine t i (stair p.1.1 p.2.1 i)).card := by
   have hx : ∀ x : Punct d k, Fintype.card (Punct d k) ≤ (orbitFin t ht x).card +
-      ∑ i : Fin d, (univ.filter fun y : Punct d k => ¬ CleanLine t i (stair x.1 y.1 i)).card := by
+      ∑ i : Fin d,
+          (univ.filter fun y : Punct d k => ¬ AgreesOnLine t i (stair x.1 y.1 i)).card := by
     intro x
     calc Fintype.card (Punct d k) = (univ : Finset (Punct d k)).card := card_univ.symm
       _ ≤ (orbitFin t ht x ∪ univ.biUnion fun i : Fin d =>
-            univ.filter fun y : Punct d k => ¬ CleanLine t i (stair x.1 y.1 i)).card := by
+            univ.filter fun y : Punct d k => ¬ AgreesOnLine t i (stair x.1 y.1 i)).card := by
           apply card_le_card
           intro y _
-          by_cases hcl : ∀ i, CleanLine t i (stair x.1 y.1 i)
+          by_cases hcl : ∀ i, AgreesOnLine t i (stair x.1 y.1 i)
           · exact mem_union_left _ (stair_mem_orbit t ht x y hcl)
           · push Not at hcl
             obtain ⟨i, hi⟩ := hcl
@@ -241,7 +244,7 @@ theorem pairs_count :
   calc Fintype.card (Punct d k) * Fintype.card (Punct d k)
       = ∑ _x : Punct d k, Fintype.card (Punct d k) := by rw [sum_const, card_univ, smul_eq_mul]
     _ ≤ ∑ x : Punct d k, ((orbitFin t ht x).card + ∑ i : Fin d,
-          (univ.filter fun y : Punct d k => ¬ CleanLine t i (stair x.1 y.1 i)).card) :=
+          (univ.filter fun y : Punct d k => ¬ AgreesOnLine t i (stair x.1 y.1 i)).card) :=
         sum_le_sum fun x _ => hx x
     _ = _ := by
         rw [sum_add_distrib, sum_comm]
@@ -331,19 +334,19 @@ theorem lower_bound (hd : 2 ≤ d) (t : Fin d → Equiv.Perm (Punct d k)) (ht : 
         _ = Fintype.card (Punct d k) * M := by rw [sum_const, card_univ, smul_eq_mul]
     · calc _ ≤ ∑ i : Fin d,
             k ^ (d + 1) * ((univ.filter fun x : Punct d k => shift d k i x ≠ t i x).card + 1) :=
-            sum_le_sum fun i _ => card_bad_pairs_le t i
+            sum_le_sum fun i _ => card_pairs_disagree_le t i
         _ = k * k ^ d * (E + d) := by
             rw [← mul_sum, sum_add_distrib, ← hE, sum_const, card_univ, Fintype.card_fin,
               smul_eq_mul, mul_one, pow_succ, mul_comm (k ^ d) k]
-  obtain ⟨hM2, hMbad⟩ := lower_arith hk hE1 hA hA4 hN hlt hNN
+  obtain ⟨hM2, hMlt⟩ := lower_arith hk hE1 hA hA4 hN hlt hNN
   have hfix : ∀ i, (t i ^ k) x0 = x0 := by
     intro i
-    have hlt' : (univ.filter fun x : Punct d k => ¬ CleanLine t i x.1).card < M := by
+    have hlt' : (univ.filter fun x : Punct d k => ¬ AgreesOnLine t i x.1).card < M := by
       calc _ ≤ k * ((univ.filter fun x : Punct d k => shift d k i x ≠ t i x).card + 1) :=
-            card_bad_points_le t i
+            card_points_disagree_le t i
         _ ≤ k * (E + d) := Nat.mul_le_mul_left k (by have := hEi i; omega)
-        _ < M := hMbad
-    obtain ⟨xi, hxi, hxi'⟩ : ∃ xi ∈ orbitFin t ht x0, CleanLine t i xi.1 := by
+        _ < M := hMlt
+    obtain ⟨xi, hxi, hxi'⟩ : ∃ xi ∈ orbitFin t ht x0, AgreesOnLine t i xi.1 := by
       by_contra hno
       push Not at hno
       refine absurd hlt' (not_lt.mpr (card_le_card fun y hy => ?_))
@@ -352,13 +355,13 @@ theorem lower_bound (hd : 2 ≤ d) (t : Fin d → Equiv.Perm (Punct d k)) (ht : 
       rw [orbitFin_eq_of_mem t ht hxi]
       exact self_mem_orbitFin t ht x0
     obtain ⟨m, hm⟩ := (mem_orbitFin t ht).1 hx0i
-    rw [← hm, zAct_pow_comm, clean_pow_k t hxi']
+    rw [← hm, zAct_pow_comm, agreesOnLine_pow_k t hxi']
   have hdvd : M ∣ k ^ d := card_orbitFin_dvd t ht k x0 hfix
   have hMN : M ≤ Fintype.card (Punct d k) := card_le_univ _
   have := two_mul_le_of_dvd_of_lt hdvd (by omega)
   omega
 
-theorem lower_clause : ∀ d k : ℕ, 2 ≤ d → 2 ≤ k →
+theorem stability_lower : ∀ d k : ℕ, 2 ≤ d → 2 ≤ k →
     ∃ s : Fin d → Equiv.Perm {x : Fin d → ZMod k // x ≠ 0},
       (∀ i x, (s i x).1 = skipShift i x.1) ∧
       defectCount s = 3 * d.choose 2 ∧

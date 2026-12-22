@@ -4,7 +4,7 @@ public import B0017.SixSubgroups
 
 @[expose] public section
 
-namespace B0017.Threshold
+namespace B0017.Z4Cube
 open B0017.Statements
 open Finset
 noncomputable section
@@ -40,18 +40,18 @@ theorem third {i j k v : Label} (ij : i ≠ j) (ik : i ≠ k) (jk : j ≠ k)
   rw [line_size]
   simp [ij, ik, jk]
 
-def Accept (keep : Label → Bool) (i j k : Label) : Prop :=
+def Admissible (keep : Label → Bool) (i j k : Label) : Prop :=
   k = i ∨ k = j ∨ (k ∈ line (point i j) ∧ keep (point i j))
 
-instance (keep : Label → Bool) (i j k : Label) : Decidable (Accept keep i j k) := by
-  unfold Accept
+instance (keep : Label → Bool) (i j k : Label) : Decidable (Admissible keep i j k) := by
+  unfold Admissible
   infer_instance
 
 theorem outside : ∀ i j : Label, i ≠ j → ∃ k, k ∉ line (point i j) := by
   decide +kernel
 
-theorem reject (keep : Label → Bool) {i j : Label} (ne : i ≠ j) :
-    ∃ k, ¬ Accept keep i j k := by
+theorem exists_not_admissible (keep : Label → Bool) {i j : Label} (ne : i ≠ j) :
+    ∃ k, ¬ Admissible keep i j k := by
   obtain ⟨k, hk⟩ := outside i j ne
   obtain ⟨hi, hj⟩ := on_line i j ne
   refine ⟨k, fun h => ?_⟩
@@ -61,4 +61,4 @@ theorem reject (keep : Label → Bool) {i j : Label} (ne : i ≠ j) :
   · exact hk h.1
 
 end
-end B0017.Threshold
+end B0017.Z4Cube

@@ -15,9 +15,10 @@ def arc (n : ℕ) (i u : ZMod n) : ℤ := lift n (u - i)
 
 def hd (n : ℕ) (i u : ZMod n) : ℤ := (i.val : ℤ) + arc n i u
 
-def wd (n : ℕ) (i u : ZMod n) : ℤ := (hd n i u - u.val) / n
+def winding (n : ℕ) (i u : ZMod n) : ℤ := (hd n i u - u.val) / n
 
-def flowJ (n : ℕ) [NeZero n] (Q : Matrix (ZMod n) (ZMod n) ℝ) : ℝ := ∑ i, ∑ u, Q i u * wd n i u
+def windingSum (n : ℕ) [NeZero n] (Q : Matrix (ZMod n) (ZMod n) ℝ) : ℝ :=
+  ∑ i, ∑ u, Q i u * winding n i u
 
 def cr (n : ℕ) (y : ℤ) (j v : ZMod n) : ℤ := ncnt n y j.val (hd n j v)
 
@@ -36,15 +37,15 @@ theorem hd_cast (i u : ZMod n) : ((hd n i u : ℤ) : ZMod n) = u := by
 theorem hd_dvd (i u : ZMod n) : (n : ℤ) ∣ hd n i u - u.val := by
   rw [← ZMod.intCast_zmod_eq_zero_iff_dvd, Int.cast_sub, hd_cast, cast_val, sub_self]
 
-theorem hd_eq (i u : ZMod n) : hd n i u = u.val + n * wd n i u := by
-  unfold wd
+theorem hd_eq (i u : ZMod n) : hd n i u = u.val + n * winding n i u := by
+  unfold winding
   rw [Int.mul_ediv_cancel' (hd_dvd i u)]
   ring
 
 theorem cr_eq (y : ℤ) (j v : ZMod n) :
-    cr n y j v = wd n j v + ((v.val : ℤ) - y) / n - ((j.val : ℤ) - y) / n := by
+    cr n y j v = winding n j v + ((v.val : ℤ) - y) / n - ((j.val : ℤ) - y) / n := by
   unfold cr ncnt
-  rw [hd_eq, show (v.val : ℤ) + n * wd n j v - y = (v.val - y) + n * wd n j v by ring,
+  rw [hd_eq, show (v.val : ℤ) + n * winding n j v - y = (v.val - y) + n * winding n j v by ring,
     Int.add_mul_ediv_left _ _ (npos (n := n)).ne']
   ring
 
@@ -61,9 +62,9 @@ theorem sum_mul_row (hQ : Q ∈ doublyStochastic ℝ (ZMod n)) (g : ZMod n → �
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [← Finset.sum_mul, sum_row_of_mem_doublyStochastic hQ, one_mul]
 
-theorem flow_identity (hQ : Q ∈ doublyStochastic ℝ (ZMod n)) (y : ℤ) :
-    ∑ j, ∑ v, Q j v * (cr n y j v : ℝ) = flowJ n Q := by
-  have e : ∀ j v, Q j v * (cr n y j v : ℝ) = Q j v * (wd n j v : ℝ)
+theorem sum_mul_cr_eq_windingSum (hQ : Q ∈ doublyStochastic ℝ (ZMod n)) (y : ℤ) :
+    ∑ j, ∑ v, Q j v * (cr n y j v : ℝ) = windingSum n Q := by
+  have e : ∀ j v, Q j v * (cr n y j v : ℝ) = Q j v * (winding n j v : ℝ)
       + Q j v * ((((v.val : ℤ) - y) / n : ℤ) : ℝ) - Q j v * ((((j.val : ℤ) - y) / n : ℤ) : ℝ) := by
     intro j v
     rw [cr_eq]
@@ -72,7 +73,7 @@ theorem flow_identity (hQ : Q ∈ doublyStochastic ℝ (ZMod n)) (y : ℤ) :
   simp only [e, Finset.sum_add_distrib, Finset.sum_sub_distrib]
   rw [sum_mul_col hQ (fun v => ((((v.val : ℤ) - y) / n : ℤ) : ℝ)),
     sum_mul_row hQ (fun j => ((((j.val : ℤ) - y) / n : ℤ) : ℝ))]
-  unfold flowJ
+  unfold windingSum
   ring
 
 theorem head_shift (hQ : Q ∈ doublyStochastic ℝ (ZMod n)) (y ρ : ℤ) :
@@ -82,13 +83,14 @@ theorem head_shift (hQ : Q ∈ doublyStochastic ℝ (ZMod n)) (y ρ : ℤ) :
       ((v.val : ℤ) + (ρ - y)) / n - ((v.val : ℤ) + -y) / n := by
     intro j v
     unfold ncnt
-    rw [hd_eq, show (v.val : ℤ) + n * wd n j v + ρ - y = (v.val + (ρ - y)) + n * wd n j v by ring,
-      show (v.val : ℤ) + n * wd n j v - y = (v.val + -y) + n * wd n j v by ring,
+    rw [hd_eq,
+      show (v.val : ℤ) + n * winding n j v + ρ - y = (v.val + (ρ - y)) + n * winding n j v by ring,
+      show (v.val : ℤ) + n * winding n j v - y = (v.val + -y) + n * winding n j v by ring,
       Int.add_mul_ediv_left _ _ hn, Int.add_mul_ediv_left _ _ hn]
     ring
   simp only [e]
   rw [sum_mul_col hQ (fun v => (((((v.val : ℤ) + (ρ - y)) / n - ((v.val : ℤ) + -y) / n : ℤ)) : ℝ)),
-    ← Int.cast_sum, Finset.sum_sub_distrib, hermite, hermite]
+    ← Int.cast_sum, Finset.sum_sub_distrib, hermite_identity, hermite_identity]
   push_cast
   ring
 
@@ -113,9 +115,9 @@ theorem npair_split_col (c : ℤ) (i u j v : ZMod n) :
   ring
 
 theorem row_identity (hQ : Q ∈ doublyStochastic ℝ (ZMod n)) (c : ℤ) (i u : ZMod n) :
-    ∑ j, ∑ v, Q j v * (npair n c i u j v : ℝ) = flowJ n Q + arc n i u - 1 := by
+    ∑ j, ∑ v, Q j v * (npair n c i u j v : ℝ) = windingSum n Q + arc n i u - 1 := by
   simp only [npair_split_row c i u, Int.cast_add, mul_add, Finset.sum_add_distrib]
-  rw [flow_identity hQ, head_shift hQ]
+  rw [sum_mul_cr_eq_windingSum hQ, head_shift hQ]
   push_cast
   ring
 

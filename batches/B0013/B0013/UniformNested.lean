@@ -1,6 +1,6 @@
 module
 
-public import B0013.UniformOn
+public import B0013.UniformPolyFrom
 public import B0013.WideIndex
 public import B0013.PolyLists
 
@@ -19,26 +19,27 @@ variable {I A B : Type} [Binary A] [Binary B] {e : I → A}
 def child (e : I → A) (F : I → Type) [∀ i, Numbered (F i)] (p : Sigma F) :=
   (e p.1, unary (tag p.2))
 
-theorem On.down {f : I → B} (h : On e f) (F : I → Type) [∀ i, Numbered (F i)] :
-    On (child e F) (fun p => f p.1) :=
-  On.usingEnv (j := Sigma.fst) h ⟨_, Poly.fst, fun _ => rfl⟩
+theorem PolyFrom.down {f : I → B} (h : PolyFrom e f) (F : I → Type) [∀ i, Numbered (F i)] :
+    PolyFrom (child e F) (fun p => f p.1) :=
+  PolyFrom.usingEnv (j := Sigma.fst) h ⟨_, Poly.fst, fun _ => rfl⟩
 
-theorem Small.down {f : I → Nat} (h : Small e f) (F : I → Type) [∀ i, Numbered (F i)] :
-    Small (child e F) (fun p => f p.1) :=
-  On.down h F
+theorem PolyUnaryFrom.down {f : I → Nat} (h : PolyUnaryFrom e f) (F : I → Type)
+    [∀ i, Numbered (F i)] :
+    PolyUnaryFrom (child e F) (fun p => f p.1) :=
+  PolyFrom.down h F
 
 theorem counter (e : I → A) (F : I → Type) [∀ i, Numbered (F i)] :
-    Small (child e F) (fun p => tag p.2) :=
-  (On.input (child e F)).map Poly.snd
+    PolyUnaryFrom (child e F) (fun p => tag p.2) :=
+  (PolyFrom.input (child e F)).map Poly.snd
 
 private theorem vals (n) : (List.finRange n).map Fin.val = List.range n := by
   apply List.ext_getElem <;> simp
 
-theorem On.loop {f : (i : I) → F i → List B} (len : Small e (fun i => size (F i)))
-    (body : On (child e F) (fun x => f x.1 x.2)) :
-    On e (fun i => (entries (F i)).flatMap (f i)) := by
+theorem PolyFrom.loop {f : (i : I) → F i → List B} (len : PolyUnaryFrom e (fun i => size (F i)))
+    (body : PolyFrom (child e F) (fun x => f x.1 x.2)) :
+    PolyFrom e (fun i => (entries (F i)).flatMap (f i)) := by
   obtain ⟨step, fast, spec⟩ := body
-  have work := ((On.input e).pair (On.map len enumeration)).map duplicate
+  have work := ((PolyFrom.input e).pair (PolyFrom.map len enumeration)).map duplicate
   refine (work.map fast.flatMap).congr ?_
   intro i
   simp only [length_unary, List.flatMap_map, entries]
@@ -48,14 +49,15 @@ theorem On.loop {f : (i : I) → F i → List B} (len : Small e (fun i => size (
   simpa only [child, tag, Equiv.apply_symm_apply, Function.comp_apply] using
     spec ⟨i, key.symm j⟩
 
-theorem On.lookup {xs : I → List B} {j : I → Nat} (d : B) (h : On e xs) (i : Small e j) :
-    On e (fun a => ((xs a).drop (j a)).headD d) :=
-  (((On.pair i h).map Poly.drop).map (Bits.Poly.head d)).congr (by simp)
+theorem PolyFrom.lookup {xs : I → List B} {j : I → Nat} (d : B) (h : PolyFrom e xs)
+    (i : PolyUnaryFrom e j) :
+    PolyFrom e (fun a => ((xs a).drop (j a)).headD d) :=
+  (((PolyFrom.pair i h).map Poly.drop).map (Bits.Poly.head d)).congr (by simp)
 
-theorem On.atIndex {x : I → Nat} (f : (i : I) → Fin (x i) → B)
-    (h : On e (fun i => (List.finRange (x i)).map (f i)))
-    (j : ∀ i, Fin (x i)) (small : Small e (fun i => (j i).val)) (d : B) :
-    On e (fun i => f i (j i)) := by
+theorem PolyFrom.atIndex {x : I → Nat} (f : (i : I) → Fin (x i) → B)
+    (h : PolyFrom e (fun i => (List.finRange (x i)).map (f i)))
+    (j : ∀ i, Fin (x i)) (small : PolyUnaryFrom e (fun i => (j i).val)) (d : B) :
+    PolyFrom e (fun i => f i (j i)) := by
   refine (h.lookup d small).congr ?_
   intro i
   rw [List.headD_eq_head?_getD, List.head?_drop, List.getElem?_eq_getElem (by simp)]
@@ -83,15 +85,15 @@ private theorem cut (n q : Nat) (le : q ≤ n) :
     rw [same, ih n le_rfl]
     simp [unary, List.replicate_add]
 
-theorem Small.cutoff {n q : I → Nat} (len : Small e n) (le : ∀ i, q i ≤ n i)
-    (test : On (child e (fun i => Fin (n i))) (fun p => decide (p.2.val < q p.1))) :
-    Small e q := by
+theorem PolyUnaryFrom.cutoff {n q : I → Nat} (len : PolyUnaryFrom e n) (le : ∀ i, q i ≤ n i)
+    (test : PolyFrom (child e (fun i => Fin (n i))) (fun p => decide (p.2.val < q p.1))) :
+    PolyUnaryFrom e q := by
   let f (i) (j : Fin (n i)) : Word := if j.val < q i then [false] else []
-  have body : On (child e (fun i => Fin (n i))) (fun p => f p.1 p.2) := by
-    refine (test.ite (On.const [false]) (On.const [])).congr ?_
+  have body : PolyFrom (child e (fun i => Fin (n i))) (fun p => f p.1 p.2) := by
+    refine (test.ite (PolyFrom.const [false]) (PolyFrom.const [])).congr ?_
     intro p
     simp [f]
-  have h := On.loop (f := f) len body
+  have h := PolyFrom.loop (f := f) len body
   refine h.congr ?_
   intro i
   rw [← cut _ _ (le i), ← vals (n i), List.flatMap_map]

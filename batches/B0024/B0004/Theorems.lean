@@ -1,4 +1,4 @@
-import B0004.Front
+import B0004.Instances
 import B0004.Statements.Main
 
 namespace B0004

@@ -86,7 +86,7 @@ theorem mean_eq (D : ℕ) :
       rw [← multiples hk, sq, ← mul_assoc]
       simp only [← mul_sum, ← sum_mul, layer]
 
-theorem mean_bounds (D : ℕ) : 0 ≤ mean D ∧ mean D ≤ mass D := by
+theorem mean_bounds (D : ℕ) : 0 ≤ mean D ∧ mean D ≤ squarefreeHarmonic D := by
   rw [mean_eq]
   constructor
   · exact sum_nonneg fun k _ => mul_nonneg (Nat.cast_nonneg _) (sq_nonneg _)

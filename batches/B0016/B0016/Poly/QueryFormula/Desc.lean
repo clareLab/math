@@ -10,7 +10,7 @@ open B0016.Statements B0016
 
 def ncode : Node → ℕ
   | .var i => Nat.pair 0 i
-  | .mask => Nat.pair 1 0
+  | .sign => Nat.pair 1 0
   | .chk c => Nat.pair 2 c
   | .acc k i => Nat.pair 3 (Nat.pair k i)
   | .lor k i => Nat.pair 4 (Nat.pair k i)
@@ -29,7 +29,7 @@ theorem ncode_inj : Function.Injective ncode := by
 
 inductive NodeD : Type
   | var (i : Ex)
-  | mask
+  | sign
   | chk (c : Ex)
   | acc (k i : Ex)
   | lor (k i : Ex)
@@ -45,7 +45,7 @@ inductive NodeD : Type
 
 def NodeD.val (L : ℕ → List ℕ) (β : List ℕ) : NodeD → Node
   | .var i => .var (i.sem L β)
-  | .mask => .mask
+  | .sign => .sign
   | .chk c => .chk (c.sem L β)
   | .acc k i => .acc (k.sem L β) (i.sem L β)
   | .lor k i => .lor (k.sem L β) (i.sem L β)
@@ -61,7 +61,7 @@ def NodeD.val (L : ℕ → List ℕ) (β : List ℕ) : NodeD → Node
 
 def NodeD.code : NodeD → Ex
   | .var i => pairE (.num 0) i
-  | .mask => pairE (.num 1) (.num 0)
+  | .sign => pairE (.num 1) (.num 0)
   | .chk c => pairE (.num 2) c
   | .acc k i => pairE (.num 3) (pairE k i)
   | .lor k i => pairE (.num 4) (pairE k i)
@@ -77,7 +77,7 @@ def NodeD.code : NodeD → Ex
 
 def NodeD.Ok : NodeD → Prop
   | .var i | .chk i => i.Gd
-  | .mask | .pad => True
+  | .sign | .pad => True
   | .acc k i | .lor k i | .land k i | .ind k i | .fst k i | .snd k i => k.Gd ∧ i.Gd
   | .hot e l r | .vtx e l r => e.Gd ∧ l.Gd ∧ r.Gd
   | .sel e G l t => e.Gd ∧ G.Gd ∧ l.Gd ∧ t.Gd
@@ -88,13 +88,13 @@ theorem NodeD.sem_code (L : ℕ → List ℕ) (β : List ℕ) :
   | .ite c a b => by
       simp only [NodeD.code, Ex.sem, NodeD.val, NodeD.sem_code L β a, NodeD.sem_code L β b]
       split_ifs <;> rfl
-  | .var _ | .mask | .chk _ | .acc _ _ | .lor _ _ | .land _ _ | .ind _ _ | .fst _ _ | .snd _ _
+  | .var _ | .sign | .chk _ | .acc _ _ | .lor _ _ | .land _ _ | .ind _ _ | .fst _ _ | .snd _ _
   | .hot _ _ _ | .sel _ _ _ _ | .vtx _ _ _ | .pad => by
       simp [NodeD.code, NodeD.val, ncode, Ex.sem]
 
 theorem NodeD.gd_code : ∀ nd : NodeD, nd.Ok → nd.code.Gd
   | .var _, h | .chk _, h => gd_pairE (gd_num _) h
-  | .mask, _ | .pad, _ => gd_pairE (gd_num _) (gd_num _)
+  | .sign, _ | .pad, _ => gd_pairE (gd_num _) (gd_num _)
   | .acc _ _, h | .lor _ _, h | .land _ _, h | .ind _ _, h | .fst _ _, h | .snd _ _, h =>
       gd_pairE (gd_num _) (gd_pairE h.1 h.2)
   | .hot _ _ _, h | .vtx _ _ _, h =>
@@ -112,9 +112,9 @@ def LitD.Ok (l : LitD) : Prop := l.1.Ok ∧ l.2.Gd
 
 def negD (l : LitD) : LitD := (l.1, notE l.2)
 
-def zeroLD : LitD := (.mask, .num 1)
+def zeroLD : LitD := (.sign, .num 1)
 
-def oneLD : LitD := (.mask, .num 0)
+def oneLD : LitD := (.sign, .num 0)
 
 theorem val_negD (L : ℕ → List ℕ) (β : List ℕ) (l : LitD) :
     (negD l).val L β = nneg (l.val L β) := by

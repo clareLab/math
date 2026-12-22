@@ -9,7 +9,7 @@ open Statements Finset
 
 variable {m : ℕ} {y : Addr m → Bool}
 
-def point (i : Fin m) : Track m → Bool :=
+def point (i : Fin m) : SelectorVar m → Bool :=
   Sum.elim (fun j => decide (i = j)) (fun j => decide (j.val ≤ i.val))
 
 theorem chosen (i : Fin m) : select (point i) := by
@@ -17,13 +17,13 @@ theorem chosen (i : Fin m) : select (point i) := by
   simp [point]
   omega
 
-theorem has_point {z : Track m → Bool} (h : select z) : ∃ i, z (.inl i) = true :=
+theorem has_point {z : SelectorVar m → Bool} (h : select z) : ∃ i, z (.inl i) = true :=
   reach (c := fun i => z (.inr i)) h.1 h.2.1 h.2.2
 
-def location (g i j : Fin m) : Early m → Bool := fun (l, t) =>
+def location (g i j : Fin m) : XVar m → Bool := fun (l, t) =>
   if l = 0 then point g t else if l = 1 then point i t else point j t
 
-theorem loc (g i j : Fin m) : early (location g i j) := by
+theorem loc (g i j : Fin m) : selectsAll (location g i j) := by
   intro l
   unfold location
   by_cases a : l = 0
@@ -32,16 +32,16 @@ theorem loc (g i j : Fin m) : early (location g i j) := by
   · simpa only [ite_eq_right a, ite_eq_left b] using chosen i
   simpa only [a, b, ↓reduceIte] using chosen j
 
-def normal (g : Fin m) : Late m → Bool :=
+def normal (g : Fin m) : VVar m → Bool :=
   Sum.elim (Sum.elim (fun h => decide (h ≠ g)) (fun _ => false)) (fun _ => false)
 
-def bypass (a b : Fin m) (dim : Bool) : Late m → Bool :=
+def selectCell (a b : Fin m) (dim : Bool) : VVar m → Bool :=
   Sum.elim (Sum.elim (fun _ => true) (fun (l, t) => if l then point b t else point a t))
     (fun flag => if flag then dim else true)
 
-theorem bypass_ok (g i j a b : Fin m) (u : Cell m → Bool)
+theorem check_selectCell (g i j a b : Fin m) (u : Cell m → Bool)
     (hit : u (a, b) = true) (outside : (a, b) ≠ (i, j)) :
-    check y (location g i j) u (bypass a b (decide (i = a))) := by
+    check y (location g i j) u (selectCell a b (decide (i = a))) := by
   refine ⟨loc g i j, ⟨?_, ?_, ?_, ?_⟩, ?_, ?_⟩
   · intro l
     cases l
@@ -51,26 +51,26 @@ theorem bypass_ok (g i j a b : Fin m) (u : Cell m → Bool)
     by_cases first : a = s
     · by_cases second : b = t
       · exact Or.inr (Or.inr (by rwa [← first, ← second]))
-      exact Or.inr (Or.inl (by simp [bypass, request, point, second]))
-    exact Or.inl (by simp [bypass, request, point, first])
+      exact Or.inr (Or.inl (by simp [selectCell, selector, point, second]))
+    exact Or.inl (by simp [selectCell, selector, point, first])
   · intro s
-    simp [bypass, request, point, location, axis]
+    simp [selectCell, selector, point, location, axis]
     grind
   · intro t
-    simp [bypass, request, point, location, axis]
+    simp [selectCell, selector, point, location, axis]
     grind
   · exact fun _ => Or.inr (Or.inl rfl)
   exact fun _ _ _ => Or.inr (Or.inr rfl)
 
-theorem yes (win : ∃ z, y z = true) :
+theorem strategy_of_input (win : ∃ z, y z = true) :
     ∃ x, ∀ u, ∃ v, check y x u v := by
   obtain ⟨⟨g, i, j⟩, good⟩ := win
   refine ⟨location g i j, fun u => ?_⟩
   by_cases other : ∃ z, u z = true ∧ z ≠ (i, j)
   · obtain ⟨⟨a, b⟩, hit, outside⟩ := other
-    exact ⟨_, bypass_ok _ _ _ _ _ _ hit outside⟩
+    exact ⟨_, check_selectCell _ _ _ _ _ _ hit outside⟩
   refine ⟨normal g, loc g i j, ⟨?_, ?_, ?_, ?_⟩, ?_, ?_⟩
-  · simp [normal, extra, chain, request]
+  · simp [normal, extra, chain, selector]
   · exact fun _ _ => Or.inl rfl
   · exact fun _ => Or.inl rfl
   · exact fun _ => Or.inl rfl
@@ -85,18 +85,18 @@ theorem yes (win : ∃ z, y z = true) :
     exact Or.inr (Or.inl (by simp [hit]))
   exact Or.inr (Or.inr (by simp [normal, marked, eq]))
 
-theorem only (win : ∃ x, ∀ u, ∃ v, check y x u v) : ∃ z, y z = true := by
+theorem input_of_strategy (win : ∃ x, ∀ u, ∃ v, check y x u v) : ∃ z, y z = true := by
   obtain ⟨x, all⟩ := win
   obtain ⟨_, first, _, _, _⟩ := all (fun _ => false)
   obtain ⟨g, hg⟩ := has_point (first 0)
   obtain ⟨i, hi⟩ := has_point (first 1)
   obtain ⟨j, hj⟩ := has_point (first 2)
   let u (z : Cell m) := decide (z = (i, j))
-  obtain ⟨v, _, ⟨req, tab, row, col⟩, gate, data⟩ := all u
+  obtain ⟨v, _, ⟨req, tab, row, col⟩, hmark, data⟩ := all u
   have off : v extra ≠ true := by
     intro on
-    have find (l) : ∃ a : Fin m, v (request l (.inl a)) = true :=
-      has_point (z := fun t => v (request l t))
+    have find (l) : ∃ a : Fin m, v (selector l (.inl a)) = true :=
+      has_point (z := fun t => v (selector l t))
         ⟨(req l).1.resolve_left (by simp [on]), (req l).2⟩
     obtain ⟨a, ma⟩ := find false
     obtain ⟨b, mb⟩ := find true
@@ -105,7 +105,7 @@ theorem only (win : ∃ x, ∀ u, ∃ v, check y x u v) : ∃ z, y z = true := b
     have one := ((row a).resolve_left (by simp [ma])).resolve_left (by simp [hi])
     have zero := ((col b).resolve_left (by simp [mb])).resolve_left (by simp [hj])
     exact Bool.false_ne_true (zero.symm.trans one)
-  have shut := ((gate g).resolve_left (by simp [hg])).resolve_left off
+  have shut := ((hmark g).resolve_left (by simp [hg])).resolve_left off
   exact ⟨(g, i, j), (data g i j).resolve_right (by simp [u, shut])⟩
 
 end B0012.Address

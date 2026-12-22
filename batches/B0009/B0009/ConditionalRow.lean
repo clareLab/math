@@ -7,7 +7,7 @@ public import B0009.LocalBatch
 open B0009.Statements
 
 namespace B0009.Pebbling.Repeated
-open Finset Resolution Replay
+open Finset Resolution XorPebbling
 
 namespace Batch
 
@@ -18,10 +18,10 @@ def conditional (V : Finset Nat) (v : Nat) : Clause :=
 
 variable {a : Assignment} {V : Finset Nat} {v i j k l m : Nat} {p : Shape} {D : BlockCNF}
 
-@[simp] theorem fact_iff : Hit raw a (fact v) ↔ a v = true := by simp [Hit, fact, raw]
+@[simp] theorem fact_iff : Sat idSubst a (fact v) ↔ a v = true := by simp [Sat, fact, idSubst]
 
 theorem conditional_iff :
-    Hit raw a (conditional V v) ↔ ((∀ u ∈ V, a u = true) → a v = true) := by
+    Sat idSubst a (conditional V v) ↔ ((∀ u ∈ V, a u = true) → a v = true) := by
   constructor
   · rintro ⟨x, hx, on⟩ yes
     rcases mem_insert.mp hx with rfl | mem
@@ -35,7 +35,7 @@ theorem conditional_iff :
     obtain ⟨u, hu, off⟩ := ok
     exact ⟨(u,false), mem_insert_of_mem (mem_image_of_mem _ hu), Bool.eq_false_iff.mpr off⟩
 
-theorem fact_of_hits (sub : facts V ⊆ D) (yes : ∀ A ∈ D, Hit raw a A) :
+theorem fact_of_hits (sub : facts V ⊆ D) (yes : ∀ A ∈ D, Sat idSubst a A) :
     ∀ v ∈ V, a v = true :=
   fun _ hv => fact_iff.mp (yes _ (sub (mem_image_of_mem _ hv)))
 
@@ -72,7 +72,7 @@ theorem Run.anchor (h : Run p k m D l) (fits : D.card + 1 ≤ m)
   rwa [Nat.sub_add_cancel p.depth] at done
 
 theorem Run.finish (h : Run p k m D l) (fits : D.card ≤ m) (done : fact p.graph.target ∈ D) :
-    ∃ d t, Refutes (problem p.graph k) 1 (capacity k m) Syntax d t ∧ t ≤ (l+1) * charge k := by
+    ∃ d t, Refutes (problem p.graph k) 1 (capacity k m) Syntax d t ∧ t ≤ (l+1) * stepLength k := by
   let N : Clause := {(p.graph.target, false)}
   let P := insert (fact p.graph.target) ({N} : BlockCNF)
   have both : P ⊆ D ∪ formula p.graph :=
@@ -83,7 +83,7 @@ theorem Run.finish (h : Run p k m D l) (fits : D.card ≤ m) (done : fact p.grap
     intro a yes
     have on := fact_iff.mp (yes _ (mem_insert_self ..))
     have off : a p.graph.target = false := by
-      simpa [N, Hit, raw] using yes N (mem_insert_of_mem (mem_singleton_self _))
+      simpa [N, Sat, idSubst] using yes N (mem_insert_of_mem (mem_singleton_self _))
     exact (Bool.false_ne_true (off.symm.trans on)).elim)
   exact last.close (mem_insert_self ..)
 
@@ -102,7 +102,8 @@ theorem line_card (p : Shape) (j i : Nat) : (line p j i).card ≤ 1 := by
   unfold line
   split <;> simp
 
-theorem line_sound (yes : ∀ A ∈ line p j i, Hit raw a A) (input : ∀ u ∈ p.prior j 0, a u = true) :
+theorem line_sound (yes : ∀ A ∈ line p j i, Sat idSubst a A)
+    (input : ∀ u ∈ p.prior j 0, a u = true) :
     ∀ u ∈ p.prior j i, a u = true := by
   cases i with
   | zero => exact input

@@ -20,9 +20,9 @@ theorem restrict_mono_mul (X : Set (Point n)) (j : Fin n) (C : Finset (Fin n)) :
   rw [Pi.mul_apply, ← insert_eq] at h
   exact h
 
-theorem retainedOn_of_insert (X : Set (Point n)) {A : Finset (Fin n)} {j : Fin n} (hj : j ∉ A)
-    (h : RetainedOn X (insert j A)) : RetainedOn X A := by
-  unfold RetainedOn retained at h ⊢
+theorem standardOn_of_insert (X : Set (Point n)) {A : Finset (Fin n)} {j : Fin n} (hj : j ∉ A)
+    (h : StandardOn X (insert j A)) : StandardOn X A := by
+  unfold StandardOn NotInLowerSpan at h ⊢
   intro hA
   apply h
   have hm := Submodule.mem_map_of_mem
@@ -39,9 +39,9 @@ theorem retainedOn_of_insert (X : Set (Point n)) {A : Finset (Fin n)} {j : Fin n
     · exact monoKey_insert_lt hjC hj hC'
   · rw [LinearMap.mulLeft_apply, restrict_mono_mul]
 
-theorem retainedOn_of_subset (X : Set (Point n)) {A B : Finset (Fin n)} (hAB : A ⊆ B)
-    (hB : RetainedOn X B) : RetainedOn X A := by
-  suffices h : ∀ k, ∀ A : Finset (Fin n), (B \ A).card = k → A ⊆ B → RetainedOn X A from
+theorem standardOn_of_subset (X : Set (Point n)) {A B : Finset (Fin n)} (hAB : A ⊆ B)
+    (hB : StandardOn X B) : StandardOn X A := by
+  suffices h : ∀ k, ∀ A : Finset (Fin n), (B \ A).card = k → A ⊆ B → StandardOn X A from
     h _ A rfl hAB
   intro k
   induction k with
@@ -55,7 +55,7 @@ theorem retainedOn_of_subset (X : Set (Point n)) {A B : Finset (Fin n)} (hAB : A
     obtain ⟨j, hj⟩ : (B \ A).Nonempty := card_pos.1 (by omega)
     have hjB : j ∈ B := (mem_sdiff.1 hj).1
     have hjA : j ∉ A := (mem_sdiff.1 hj).2
-    refine retainedOn_of_insert X hjA (ih (insert j A) ?_ (insert_subset hjB hA))
+    refine standardOn_of_insert X hjA (ih (insert j A) ?_ (insert_subset hjB hA))
     rw [sdiff_insert, card_erase_of_mem hj, hk]
     rfl
 
@@ -91,12 +91,12 @@ theorem mulLeft_eq_comp (v : BoolFun n) :
 
 theorem restrictRank_eq (v : BoolFun n) (j : ℕ) :
     restrictRank v j = ((univ : Finset (Finset (Fin n))).filter
-      fun A => A.card ≤ j ∧ RetainedOn {x | v x = 1} A).card := by
+      fun A => A.card ≤ j ∧ StandardOn {x | v x = 1} A).card := by
   set T : Finset (Finset (Fin n)) := (univ : Finset (Finset (Fin n))).filter
-    fun A => A.card ≤ j ∧ RetainedOn {x | v x = 1} A with hT
+    fun A => A.card ≤ j ∧ StandardOn {x | v x = 1} A with hT
   have hli : LinearIndependent (ZMod 2)
       (fun A : T => fun x : ({x | v x = 1} : Set (Point n)) => mono A.1 x) := by
-    have h0 := linearIndependent_retained (K := ZMod 2) (monoKey n) (monoKey_injective n)
+    have h0 := linearIndependent_notInLowerSpan (K := ZMod 2) (monoKey n) (monoKey_injective n)
       (fun B : Finset (Fin n) => fun x : ({x | v x = 1} : Set (Point n)) => mono B x)
     refine h0.comp (fun A : T => ⟨A.1, (mem_filter.1 A.2).2.2⟩) ?_
     intro A A' h
@@ -109,7 +109,7 @@ theorem restrictRank_eq (v : BoolFun n) (j : ℕ) :
     rw [Submodule.map_span, Set.image_image]
     refine le_antisymm (Submodule.span_le.2 ?_) (Submodule.span_mono ?_)
     · rintro _ ⟨A, hA, rfl⟩
-      refine Submodule.span_mono ?_ (mem_span_retained (K := ZMod 2) (monoKey n)
+      refine Submodule.span_mono ?_ (mem_span_notInLowerSpan (K := ZMod 2) (monoKey n)
         (fun B : Finset (Fin n) => fun x : ({x | v x = 1} : Set (Point n)) => mono B x) A)
       rintro _ ⟨B, hB, rfl⟩
       have hBA : B.card ≤ A.card := by
@@ -270,11 +270,11 @@ theorem downset_ratio_antitone (D : Finset (Finset (Fin n))) (hD : ∀ A ∈ D, 
 theorem restrictRank_ratio_antitone (v : BoolFun n) {i j : ℕ} (hij : i ≤ j) :
     (restrictRank v j : ℝ) / binomSum n j ≤ (restrictRank v i : ℝ) / binomSum n i := by
   set D : Finset (Finset (Fin n)) := (univ : Finset (Finset (Fin n))).filter
-    fun A => RetainedOn {x | v x = 1} A with hD
+    fun A => StandardOn {x | v x = 1} A with hD
   have hdown : ∀ A ∈ D, ∀ B ⊆ A, B ∈ D := by
     intro A hA B hBA
     rw [hD, mem_filter] at hA ⊢
-    exact ⟨mem_univ B, retainedOn_of_subset _ hBA hA.2⟩
+    exact ⟨mem_univ B, standardOn_of_subset _ hBA hA.2⟩
   have hk : ∀ k, restrictRank v k = (D.filter fun A => A.card ≤ k).card := by
     intro k
     rw [restrictRank_eq, hD, filter_filter]

@@ -2,7 +2,7 @@ module
 
 public import B0040.Analysis.Operator
 public import B0040.Basic.Dense
-public import B0040.Gadget.Template
+public import B0040.CubeSystem.Solutions
 public import B0040.Statements.Lin
 
 @[expose] public section

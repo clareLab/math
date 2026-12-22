@@ -1,7 +1,7 @@
 module
 
 public import B0009.RepeatedTime
-public import B0009.ProjectionLimits
+public import B0009.XorBlocks
 
 @[expose] public section
 
@@ -23,8 +23,8 @@ theorem Built.empty : Built Q k s ∅ 0 rule :=
   ⟨0, 0, .idle (by simp [Within]), le_rfl⟩
 
 theorem Built.mono (h : Built Q k s D l rule) (le : l ≤ n) : Built Q k s D n rule := by
-  obtain ⟨u, v, run, price⟩ := h
-  exact ⟨u, v, run, price.trans le⟩
+  obtain ⟨u, v, run, hcard⟩ := h
+  exact ⟨u, v, run, hcard.trans le⟩
 
 theorem Built.add_with (h : Built Q k s D l rule) (valid : Within k s (D ∪ E))
     (lift : ∀ {D D' X}, D ⊆ D' → rule D X → rule D' X)

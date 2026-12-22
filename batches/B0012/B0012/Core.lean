@@ -12,8 +12,8 @@ open Statements Finset
 variable {K L : ClauseSet} {ps : List Block} {a b : Assignment}
   {c : Clause} {l : Literal} {d : ℕ}
 
-theorem bunch {ι α : Type} [DecidableEq α] (I : Finset ι) (A B : ι → Finset α)
-    (p h : ℕ) (small : ∀ i ∈ I, (A i).card ≤ p) (budget : ∀ i ∈ I, (B i).card ≤ h)
+theorem card_le_pow_of_cross {ι α : Type} [DecidableEq α] (I : Finset ι) (A B : ι → Finset α)
+    (p h : ℕ) (small : ∀ i ∈ I, (A i).card ≤ p) (hB : ∀ i ∈ I, (B i).card ≤ h)
     (own : ∀ i ∈ I, Disjoint (A i) (B i))
     (cross : ∀ i ∈ I, ∀ j ∈ I, j ≠ i → ∃ l ∈ B i, l ∈ A j) :
     I.card ≤ (h+1)^p := by
@@ -39,7 +39,7 @@ theorem bunch {ι α : Type} [DecidableEq α] (I : Finset ι) (A B : ι → Fins
         have := card_erase_add_one m.2
         have := small j m.1
         omega
-      · exact fun j hj => budget j (mem_filter.mp hj).1
+      · exact fun j hj => hB j (mem_filter.mp hj).1
       · exact fun j hj => (own j (mem_filter.mp hj).1).mono_left (erase_subset ..)
       intro j hj k hk ne
       obtain ⟨t, mt, kt⟩ := cross j (mem_filter.mp hj).1 k (mem_filter.mp hk).1 ne
@@ -51,7 +51,7 @@ theorem bunch {ι α : Type} [DecidableEq α] (I : Finset ι) (A B : ι → Fins
       obtain ⟨l, ml, jl⟩ := cross i hi j mem ne
       exact mem_biUnion.mpr ⟨l, ml, mem_filter.mpr ⟨mem, jl⟩⟩
     have le := (card_le_card sub).trans ((card_biUnion_le_card_mul _ _ _ each).trans
-      (Nat.mul_le_mul_right _ (budget _ hi)))
+      (Nat.mul_le_mul_right _ (hB _ hi)))
     have pos : 0 < (h+1)^p := Nat.pow_pos (by omega)
     rw [pow_succ', Nat.add_mul, one_mul]
     have := card_erase_add_one hi
@@ -67,7 +67,7 @@ def front (p : Block) (ps : List Block) (c : Clause) :=
 def base (p : Block) (ps : List Block) (R : ClauseSet) :=
   (p.2 ∪ exist ps) ∪ vars R
 
-def barrier (p : Block) (ps : List Block) (R : ClauseSet) (c : Clause) :=
+def blockers (p : Block) (ps : List Block) (R : ClauseSet) (c : Clause) :=
   ((base p ps R) ×ˢ (univ : Finset Bool)) \ front p ps c
 
 theorem vars_bound (h : ∀ c ∈ K, c.length ≤ d) : (vars K).card ≤ d * K.card := by
@@ -76,29 +76,29 @@ theorem vars_bound (h : ∀ c ∈ K, c.length ≤ d) : (vars K).card ≤ d * K.c
   intro c hc
   exact (List.toFinset_card_le _).trans (by rw [List.length_map];exact h c hc)
 
-theorem barrier_bound {p : Block} {R : ClauseSet} {n : ℕ}
+theorem card_blockers_le {p : Block} {R : ClauseSet} {n : ℕ}
     (width : ∀ e ∈ R, e.length ≤ d) (little : R.card ≤ n) :
-    (barrier p ps R c).card ≤ 2 * ((exist (p :: ps)).card + d * n) := by
+    (blockers p ps R c).card ≤ 2 * ((exist (p :: ps)).card + d * n) := by
   apply (card_le_card sdiff_subset).trans
   rw [card_product, card_univ, Fintype.card_bool, Nat.mul_comm]
   apply Nat.mul_le_mul_left
   exact (card_union_le _ _).trans (Nat.add_le_add_left
     ((vars_bound width).trans (Nat.mul_le_mul_left _ little)) _)
 
-theorem private_barrier {p : Block} {y x : Assignment} {R : ClauseSet}
+theorem exists_blocker {p : Block} {y x : Assignment} {R : ClauseSet}
     (small : R ⊆ K) (loss : Lose R ps (step a p y x))
     (good : ¬ Lose (K.erase c) ps (step a p y x))
-    (kill : ∀ e ∈ K, ∃ z, ¬ Holds e z ∧ AgreeOff (· ∈ p.2 ∪ scope ps) (put a p.1 y) z)
+    (hfalse : ∀ e ∈ K, ∃ z, ¬ Holds e z ∧ AgreeOff (· ∈ p.2 ∪ scope ps) (put a p.1 y) z)
     (e : Clause) (he : e ∈ K) (ne : e ≠ c) :
-    ∃ l ∈ barrier p ps R c, l ∈ front p ps e := by
+    ∃ l ∈ blockers p ps R c, l ∈ front p ps e := by
   by_contra! no
-  obtain ⟨z, dead, agree⟩ := kill e he
+  obtain ⟨z, dead, agree⟩ := hfalse e he
   let D := scope ps \ base p ps R
   have free : Disjoint D (exist ps) :=
     disjoint_left.mpr fun i hi inside => (mem_sdiff.mp hi).2
       (mem_union_left _ (mem_union_right _ inside))
   apply good
-  refine mask ps D z free (fun _ _ => rfl)
+  refine lose_transfer ps D z free (fun _ _ => rfl)
     (fun _ h out => (out (mem_sdiff.mp h).1).elim) ?_ loss
   rintro f frozen ⟨q, hq, bad⟩
   by_cases same : q = c
@@ -152,19 +152,19 @@ theorem extend_core {p : Block} {n : ℕ} (prev : CoreBound ps d n) :
       ⟨mem_powerset.mpr ((erase_subset ..).trans subK), ⟨y, all⟩⟩
     exact (not_le_of_gt (card_lt_card (erase_ssubset hc))) (mini _ smaller)
   choose! x wins using pick
-  have kill (e) (he : e ∈ K) :
+  have hfalse (e) (he : e ∈ K) :
       ∃ z, ¬ Holds e z ∧ AgreeOff (· ∈ p.2 ∪ scope ps) (put a p.1 y) z := by
     obtain ⟨z, eq, miss⟩ := witness (hy (x e)) (wins e he)
     refine ⟨z, miss, fun i hi => ?_⟩
     simp only [mem_union, not_or] at hi
     simpa only [step, put, hi.1, ↓reduceIte] using eq i hi.2
   choose R subR tiny bad using (fun c => prev K _ localWidth (hy (x c)))
-  apply bunch K (front p ps) (fun c => barrier p ps (R c) c)
+  apply card_le_pow_of_cross K (front p ps) (fun c => blockers p ps (R c) c)
   · intro c hc
     exact (card_filter_le _ _).trans ((List.toFinset_card_le _).trans (localWidth c hc))
-  · exact fun c _ => barrier_bound (fun e he => localWidth e (subR c he)) (tiny c)
+  · exact fun c _ => card_blockers_le (fun e he => localWidth e (subR c he)) (tiny c)
   · exact fun c _ => disjoint_left.mpr fun _ l r => (mem_sdiff.mp r).2 l
-  exact fun c hc => private_barrier (subR c) (bad c) (wins c hc) kill
+  exact fun c hc => exists_blocker (subR c) (bad c) (wins c hc) hfalse
 
 theorem small_core (ps : List Block) (d k : ℕ) (cap : (exist ps).card ≤ k) :
     CoreBound ps d (bound k d ps.length) := by
@@ -182,7 +182,7 @@ theorem small_core (ps : List Block) (d k : ℕ) (cap : (exist ps).card ≤ k) :
     rw [List.length_cons, bound]
     exact Nat.pow_le_pow_left (by omega) _
 
-theorem shared_pins {k : ℕ} {p : Block} {y : Assignment}
+theorem wins_on_subcube {k : ℕ} {p : Block} {y : Assignment}
     (width : ∀ c ∈ K, c.length ≤ d) (cap : (exist (p :: ps)).card ≤ k)
     (bad : ∀ x, Lose K ps (step a p y x)) :
     ∃ I ⊆ p.1, I.card ≤ d * bound k d (ps.length + 1) ∧
@@ -207,6 +207,6 @@ theorem shared_pins {k : ℕ} {p : Block} {y : Assignment}
 
 theorem small_cores : SmallCores :=
   ⟨fun _ ps d k _ width cap loss => small_core ps d k cap _ _ width loss,
-    fun _ _ _ _ _ _ _ width cap bad => shared_pins width cap bad⟩
+    fun _ _ _ _ _ _ _ width cap bad => wins_on_subcube width cap bad⟩
 
 end B0012

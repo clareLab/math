@@ -12,51 +12,51 @@ open B0010.Statements
 
 variable {t N : ℕ}
 
-noncomputable def representative (t : ℕ) (G : TwoCycle N) (i : Fin (t + 1)) (v : Fin N) :
+noncomputable def representative (t : ℕ) (G : CycleUnion N) (i : Fin (t + 1)) (v : Fin N) :
     Option (Fin (numVars t G)) :=
   firstSlot t G (.inl (.flag i v))
 
-def MomentStep (t : ℕ) (G : TwoCycle N) (k : ℕ) : Prop :=
+def MomentStep (t : ℕ) (G : CycleUnion N) (k : ℕ) : Prop :=
   ∀ (i : Fin t) (j : Fin N) (S : Family (numVars t G)) (r : System (numVars t G)),
     Consistent 3 S → Subfamily S (rounds (formula t G) k 0) →
     (∀ v x, representative t G i.castSucc v = some x → Forces S x true) →
     (∃ x, representative t G i.succ j = some x ∧ Forces S x false) →
     Supported S r → Compatible 3 r → ¬ Normalized r
 
-def UnitsForced (t : ℕ) (G : TwoCycle N) (k : ℕ) : Prop :=
+def UnitsForced (t : ℕ) (G : CycleUnion N) (k : ℕ) : Prop :=
   (∀ v x, representative t G 0 v = some x → Forces (rounds (formula t G) k 0) x true) ∧
     ∃ x, representative t G (Fin.last t) (root G) = some x ∧
       Forces (rounds (formula t G) k 0) x false
 
-noncomputable def baseEmb (t : ℕ) (G : TwoCycle N) :
+noncomputable def baseEmb (t : ℕ) (G : CycleUnion N) :
     Fin (numVars t G) ↪ Fin (numVars t G + t * N) :=
   ⟨Fin.castAdd (t * N), Fin.castAdd_injective _ _⟩
 
-noncomputable def baseVar (t : ℕ) (G : TwoCycle N) (x : Fin (numVars t G)) :
+noncomputable def baseVar (t : ℕ) (G : CycleUnion N) (x : Fin (numVars t G)) :
     Fin (numVars t G + t * N) :=
   baseEmb t G x
 
-noncomputable def andVar (t : ℕ) (G : TwoCycle N) (i : Fin t) (v : Fin N) :
+noncomputable def andVar (t : ℕ) (G : CycleUnion N) (i : Fin t) (v : Fin N) :
     Fin (numVars t G + t * N) :=
   Fin.natAdd (numVars t G) (finProdFinEquiv (i, v))
 
 def prev (q : ℕ) (v : Fin N) : Option (Fin N) :=
   if h : q ≤ v.val then some ⟨v.val - q, by have := v.isLt; omega⟩ else none
 
-noncomputable def leaves (q : ℕ) (G : TwoCycle N) (i : Fin t) (v : Fin N) :
+noncomputable def leaves (q : ℕ) (G : CycleUnion N) (i : Fin t) (v : Fin N) :
     Finset (Fin (numVars t G)) :=
   (Finset.univ.filter fun u : Fin N => u.val ≤ v.val ∧ u.val % q = v.val % q).biUnion
     fun u => (representative t G i.castSucc u).toFinset
 
-noncomputable def andValue (q : ℕ) (G : TwoCycle N) (i : Fin t) (v : Fin N)
+noncomputable def andValue (q : ℕ) (G : CycleUnion N) (i : Fin t) (v : Fin N)
     (x : Fin (numVars t G) → Bool) : Bool :=
   decide (∀ y ∈ leaves q G i v, x y = true)
 
-noncomputable def andAssignment (t q : ℕ) (G : TwoCycle N) (x : Fin (numVars t G) → Bool) :
+noncomputable def andAssignment (t q : ℕ) (G : CycleUnion N) (x : Fin (numVars t G) → Bool) :
     Fin (t * N) → Bool :=
   fun j => andValue q G (finProdFinEquiv.symm j).1 (finProdFinEquiv.symm j).2 x
 
-noncomputable def children (q : ℕ) (G : TwoCycle N) (i : Fin t) (v : Fin N) :
+noncomputable def children (q : ℕ) (G : CycleUnion N) (i : Fin t) (v : Fin N) :
     List (Fin (numVars t G + t * N)) :=
   (representative t G i.castSucc v).toList.map (baseVar t G) ++
     (prev q v).toList.map (andVar t G i)
@@ -64,14 +64,15 @@ noncomputable def children (q : ℕ) (G : TwoCycle N) (i : Fin t) (v : Fin N) :
 def andClauses {m : ℕ} (y : Fin m) (ch : List (Fin m)) : CNF m :=
   ((ch.map fun c => (c, false)) ++ [(y, true)]) :: ch.map fun c => [(y, false), (c, true)]
 
-noncomputable def andFormula (q t : ℕ) (G : TwoCycle N) : CNF (numVars t G + t * N) :=
+noncomputable def andFormula (q t : ℕ) (G : CycleUnion N) : CNF (numVars t G + t * N) :=
   (List.finRange t).flatMap fun i =>
     (List.finRange N).flatMap fun v => andClauses (andVar t G i v) (children q G i v)
 
-noncomputable def tops (q : ℕ) (G : TwoCycle N) (i : Fin t) : Finset (Fin (numVars t G + t * N)) :=
+noncomputable def tops (q : ℕ) (G : CycleUnion N) (i : Fin t) :
+    Finset (Fin (numVars t G + t * N)) :=
   (Finset.univ.filter fun v : Fin N => N ≤ v.val + q).image (andVar t G i)
 
-noncomputable def pinScope (q : ℕ) (G : TwoCycle N) (i : Fin t) (x : Fin (numVars t G)) :
+noncomputable def pinScope (q : ℕ) (G : CycleUnion N) (i : Fin t) (x : Fin (numVars t G)) :
     Finset (Fin (numVars t G + t * N)) :=
   insert (baseVar t G x) (tops q G i)
 
@@ -97,7 +98,7 @@ theorem prev_spec {q : ℕ} {v u : Fin N} : prev q v = some u ↔ q ≤ v.val �
     · rintro ⟨h1, -⟩
       exact absurd h1 h
 
-theorem mem_leaves {q : ℕ} {G : TwoCycle N} {i : Fin t} {v : Fin N}
+theorem mem_leaves {q : ℕ} {G : CycleUnion N} {i : Fin t} {v : Fin N}
     {y : Fin (numVars t G)} :
     y ∈ leaves q G i v ↔ ∃ u : Fin N, u.val ≤ v.val ∧ u.val % q = v.val % q ∧
       representative t G i.castSucc u = some y := by
@@ -105,7 +106,7 @@ theorem mem_leaves {q : ℕ} {G : TwoCycle N} {i : Fin t} {v : Fin N}
   simp only [Finset.mem_biUnion, Finset.mem_filter, Finset.mem_univ, true_and,
     Option.mem_toFinset, Option.mem_def, and_assoc]
 
-theorem andValue_iff {q : ℕ} (hq : 0 < q) (G : TwoCycle N) (i : Fin t) (v : Fin N)
+theorem andValue_iff {q : ℕ} (hq : 0 < q) (G : CycleUnion N) (i : Fin t) (v : Fin N)
     (x : Fin (numVars t G) → Bool) :
     andValue q G i v x = true ↔
       (∀ g, representative t G i.castSucc v = some g → x g = true) ∧
@@ -136,7 +137,7 @@ theorem andValue_iff {q : ℕ} (hq : 0 < q) (G : TwoCycle N) (i : Fin t) (v : Fi
       rw [Nat.sub_add_cancel hqv] at e
       rw [hw2, e]
 
-theorem mem_children {q : ℕ} {G : TwoCycle N} {i : Fin t} {v : Fin N}
+theorem mem_children {q : ℕ} {G : CycleUnion N} {i : Fin t} {v : Fin N}
     {c : Fin (numVars t G + t * N)} :
     c ∈ children q G i v ↔
       (∃ g, representative t G i.castSucc v = some g ∧ baseVar t G g = c) ∨
@@ -144,7 +145,7 @@ theorem mem_children {q : ℕ} {G : TwoCycle N} {i : Fin t} {v : Fin N}
   unfold children
   simp only [List.mem_append, List.mem_map, Option.mem_toList]
 
-theorem length_children_le (q : ℕ) (G : TwoCycle N) (i : Fin t) (v : Fin N) :
+theorem length_children_le (q : ℕ) (G : CycleUnion N) (i : Fin t) (v : Fin N) :
     (children q G i v).length ≤ 2 := by
   unfold children
   rw [List.length_append, List.length_map, List.length_map]
@@ -154,11 +155,11 @@ theorem length_children_le (q : ℕ) (G : TwoCycle N) (i : Fin t) (v : Fin N) :
     cases prev q v <;> simp
   omega
 
-theorem append_baseVar (q : ℕ) (G : TwoCycle N) (x : Fin (numVars t G) → Bool)
+theorem append_baseVar (q : ℕ) (G : CycleUnion N) (x : Fin (numVars t G) → Bool)
     (y : Fin (numVars t G)) : Fin.append x (andAssignment t q G x) (baseVar t G y) = x y :=
   Fin.append_left x _ y
 
-theorem append_andVar (q : ℕ) (G : TwoCycle N) (x : Fin (numVars t G) → Bool) (i : Fin t)
+theorem append_andVar (q : ℕ) (G : CycleUnion N) (x : Fin (numVars t G) → Bool) (i : Fin t)
     (v : Fin N) : Fin.append x (andAssignment t q G x) (andVar t G i v) = andValue q G i v x := by
   unfold andVar
   rw [Fin.append_right]
@@ -180,7 +181,7 @@ theorem andClauses_sat {m : ℕ} (X : Fin m → Bool) (y : Fin m) (ch : List (Fi
     · exact ⟨(c, true), by simp, h.1 hy c hc⟩
     · exact ⟨(y, false), by simp, by simpa using hy⟩
 
-theorem andFormula_sat {q : ℕ} (hq : 0 < q) (G : TwoCycle N) (x : Fin (numVars t G) → Bool) :
+theorem andFormula_sat {q : ℕ} (hq : 0 < q) (G : CycleUnion N) (x : Fin (numVars t G) → Bool) :
     Satisfies (Fin.append x (andAssignment t q G x)) (andFormula q t G) := by
   intro cl hcl
   obtain ⟨i, -, hcl⟩ := List.mem_flatMap.1 hcl
@@ -221,7 +222,7 @@ theorem card_residue_le (q : ℕ) (hq : 0 < q) (c : ℕ) :
           rw [← Nat.div_add_mod a.val q, ← Nat.div_add_mod b.val q, hab', ha.2, hb.2]
     _ = (N + q - 1) / q := Finset.card_range _
 
-theorem card_leaves_le {q : ℕ} (hq : 0 < q) (G : TwoCycle N) (i : Fin t) (v : Fin N) :
+theorem card_leaves_le {q : ℕ} (hq : 0 < q) (G : CycleUnion N) (i : Fin t) (v : Fin N) :
     (leaves q G i v).card ≤ (N + q - 1) / q := by
   have hs : leaves q G i v =
       (Finset.univ.filter fun u : Fin N => u.val ≤ v.val ∧ u.val % q = v.val % q).biUnion
@@ -241,7 +242,7 @@ theorem card_leaves_le {q : ℕ} (hq : 0 < q) (G : TwoCycle N) (i : Fin t) (v : 
         exact ⟨hu.1, hu.2.2⟩
     _ ≤ _ := card_residue_le q hq _
 
-theorem andFormula_definitions {q : ℕ} (hq : 0 < q) (t : ℕ) (G : TwoCycle N) :
+theorem andFormula_definitions {q : ℕ} (hq : 0 < q) (t : ℕ) (G : CycleUnion N) :
     BoundedDefinitions (numVars t G) (t * N) ((N + q - 1) / q) (andFormula q t G) := by
   refine ⟨fun j => leaves q G (finProdFinEquiv.symm j).1 (finProdFinEquiv.symm j).2,
     fun j x => andAssignment t q G x j, ?_, ?_, ?_⟩
@@ -269,14 +270,14 @@ theorem card_filter_top_le (q : ℕ) :
           omega
     _ = q := Finset.card_range q
 
-theorem card_pinScope_le (q : ℕ) (G : TwoCycle N) (i : Fin t) (x : Fin (numVars t G)) :
+theorem card_pinScope_le (q : ℕ) (G : CycleUnion N) (i : Fin t) (x : Fin (numVars t G)) :
     (pinScope q G i x).card ≤ q + 1 := by
   have h1 := Finset.card_insert_le (baseVar t G x) (tops q G i)
   have h2 : (tops q G i).card ≤ q := Finset.card_image_le.trans (card_filter_top_le q)
   unfold pinScope
   omega
 
-theorem mem_tops {q : ℕ} {G : TwoCycle N} (i : Fin t) {v : Fin N} (h : N ≤ v.val + q) :
+theorem mem_tops {q : ℕ} {G : CycleUnion N} (i : Fin t) {v : Fin N} (h : N ≤ v.val + q) :
     andVar t G i v ∈ tops q G i :=
   Finset.mem_image_of_mem _ (Finset.mem_filter.2 ⟨Finset.mem_univ _, h⟩)
 
@@ -287,18 +288,18 @@ theorem card_scope_le {m : ℕ} (y : Fin m) (c : Clause m) :
   rw [List.length_map] at h2
   omega
 
-theorem mem_extend_base (q : ℕ) (G : TwoCycle N) {c : Clause (numVars t G)}
+theorem mem_extend_base (q : ℕ) (G : CycleUnion N) {c : Clause (numVars t G)}
     (hc : c ∈ formula t G) :
     c.map (fun l => (baseEmb t G l.1, l.2)) ∈ extend (formula t G) (andFormula q t G) :=
   List.mem_append_left _ (List.mem_map.2 ⟨c, hc, rfl⟩)
 
-theorem mem_extend_and {q : ℕ} {G : TwoCycle N} {i : Fin t} {v : Fin N}
+theorem mem_extend_and {q : ℕ} {G : CycleUnion N} {i : Fin t} {v : Fin N}
     {cl : Clause (numVars t G + t * N)} (h : cl ∈ andClauses (andVar t G i v) (children q G i v)) :
     cl ∈ extend (formula t G) (andFormula q t G) :=
   List.mem_append_right _
     (List.mem_flatMap.2 ⟨i, List.mem_finRange i, List.mem_flatMap.2 ⟨v, List.mem_finRange v, h⟩⟩)
 
-theorem forces_child {q w : ℕ} {G : TwoCycle N} {S : Family (numVars t G + t * N)}
+theorem forces_child {q w : ℕ} {G : CycleUnion N} {S : Family (numVars t G + t * N)}
     (hS : Consistent w S) (hw : 3 ≤ w)
     (hF : ∀ U s, S U s → PartialSatisfies (extend (formula t G) (andFormula q t G)) U s)
     {i : Fin t} {v : Fin N} {c : Fin (numVars t G + t * N)} (hc : c ∈ children q G i v)
@@ -316,7 +317,7 @@ theorem forces_child {q w : ℕ} {G : TwoCycle N} {S : Family (numVars t G + t *
     · exact Or.inr h
     · exact Or.inl rfl
 
-theorem forces_parent {q w : ℕ} {G : TwoCycle N} {S : Family (numVars t G + t * N)}
+theorem forces_parent {q w : ℕ} {G : CycleUnion N} {S : Family (numVars t G + t * N)}
     (hS : Consistent w S) (hw : 4 ≤ w)
     (hF : ∀ U s, S U s → PartialSatisfies (extend (formula t G) (andFormula q t G)) U s)
     {i : Fin t} {v : Fin N} (h : ∀ c ∈ children q G i v, Forces S c true) :
@@ -337,7 +338,7 @@ theorem forces_parent {q w : ℕ} {G : TwoCycle N} {S : Family (numVars t G + t 
     · rw [List.mem_singleton] at hl
       exact Or.inl hl
 
-theorem not_extendable {k q : ℕ} (hq : 0 < q) (hqk : q + 4 ≤ k) {G : TwoCycle N}
+theorem not_extendable {k q : ℕ} (hq : 0 < q) (hqk : q + 4 ≤ k) {G : CycleUnion N}
     (hm : MomentStep t G k) (i : Fin t) (j : Fin N) {x : Fin (numVars t G)}
     (hx : representative t G i.succ j = some x) (α : Partial (pinScope q G i x))
     (hα : ∀ y (hy : y ∈ tops q G i), α ⟨y, Finset.mem_insert_of_mem hy⟩ = true)
@@ -406,7 +407,7 @@ theorem not_extendable {k q : ℕ} (hq : 0 < q) (hqk : q + 4 ≤ k) {G : TwoCycl
   exact pullback_rounds (baseEmb t G) (fun c hc => mem_extend_base q G hc) U s
     (pullback_mono (baseEmb t G) hSR U s hs)
 
-theorem layer_step {k q : ℕ} (hq : 0 < q) (hqk : q + 4 ≤ k) {G : TwoCycle N}
+theorem layer_step {k q : ℕ} (hq : 0 < q) (hqk : q + 4 ≤ k) {G : CycleUnion N}
     (hm : MomentStep t G k) (i : Fin t)
     (h : ∀ v x, representative t G i.castSucc v = some x →
       Forces (rounds (extend (formula t G) (andFormula q t G)) k 1) (baseVar t G x) true) :
@@ -456,7 +457,7 @@ theorem layer_step {k q : ℕ} (hq : 0 < q) (hqk : q + 4 ≤ k) {G : TwoCycle N}
       (pinScope q G i x) α := closure_sub k _ _ α hαT
   exact not_extendable hq hqk hm i j hx α hαtops hα0 hfilt.2
 
-theorem rejects_one {k : ℕ} (hk : 5 ≤ k) (G : TwoCycle N) (hm : MomentStep t G k)
+theorem rejects_one {k : ℕ} (hk : 5 ≤ k) (G : CycleUnion N) (hm : MomentStep t G k)
     (hu : UnitsForced t G k) :
     RejectsWithin (extend (formula t G) (andFormula (k - 4) t G)) k 1 := by
   intro U0 s0 hs0
@@ -500,7 +501,7 @@ theorem rejects_one {k : ℕ} (hk : 5 ≤ k) (G : TwoCycle N) (hm : MomentStep t
   rw [e1] at e2
   cases e2
 
-theorem collapse (t : ℕ) (G : TwoCycle N) {k : ℕ} (hk : 5 ≤ k) (hm : MomentStep t G k)
+theorem collapse (t : ℕ) (G : CycleUnion N) {k : ℕ} (hk : 5 ≤ k) (hm : MomentStep t G k)
     (hu : UnitsForced t G k) :
     ∃ (m : ℕ) (G' : CNF (numVars t G + m)),
       BoundedDefinitions (numVars t G) m ((N + (k - 4) - 1) / (k - 4)) G' ∧

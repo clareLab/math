@@ -18,8 +18,8 @@ theorem refutes_mono {a a' t t' : ℕ} {Rep Rep' : BoolFun n → Prop} (ha : a �
   · exact Or.inl h1
   · exact Or.inr ⟨hRep _ hR, P, Q, hP.trans ha, hQ.trans ht, hlt, himp⟩
 
-theorem scalarSpan_coefficientSpan {core : Finset (BoolFun n)} {f : BoolFun n} (u : ℕ)
-    (h : ScalarSpan core f) : CoefficientSpan u core f := by
+theorem scalarSpan_coefficientSpan {products : Finset (BoolFun n)} {f : BoolFun n} (u : ℕ)
+    (h : ScalarSpan products f) : CoefficientSpan u products f := by
   obtain ⟨c, hc⟩ := h
   refine ⟨fun T => fun _ => c T, fun T _ => ?_, ?_⟩
   · exact (degree_const (c T)).le.trans (Nat.zero_le u)
@@ -28,8 +28,9 @@ theorem scalarSpan_coefficientSpan {core : Finset (BoolFun n)} {f : BoolFun n} (
     funext x
     rfl
 
-theorem BinaryScalarRefutation.toShared {d : ℕ} {core : Finset (BoolFun n)} (a t u : ℕ)
-    (ha : 2 ≤ a) (h : BinaryScalarRefutation ax d core) : SharedRefutation ax a t d u core :=
+theorem ScalarSpanRefutation.toCoefficientSpan {d : ℕ} {products : Finset (BoolFun n)} (a t u : ℕ)
+    (ha : 2 ≤ a) (h : ScalarSpanRefutation ax d products) :
+    CoefficientSpanRefutation ax a t d u products :=
   ⟨h.1, refutes_mono ha (Nat.zero_le t) (fun _ hf => scalarSpan_coefficientSpan u hf) h.2⟩
 
 end B0014

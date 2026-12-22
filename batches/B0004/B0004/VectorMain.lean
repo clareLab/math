@@ -69,9 +69,9 @@ lemma bool_of_zmod {b : Bool} {P : Prop} [Decidable P]
     · simp [hP]
     · simp at h
 
-lemma vencode_logOK (A : Fin k → Fin (I.cols.length + 1))
+lemma vencode_eqsOK (A : Fin k → Fin (I.cols.length + 1))
     (htgt : ∀ i, xorL (fun a => cval I (A a) i) (List.finRange k) = I.target i) :
-    LogOK (vecSystem I k) (vencode I k A) := by
+    EqsOK (vecSystem I k) (vencode I k A) := by
   intro q hq
   rcases veqs_cases I k q hq with rfl | ⟨a, p, rfl⟩ | ⟨a, rfl⟩ | ⟨i, rfl⟩
   · rfl
@@ -79,16 +79,17 @@ lemma vencode_logOK (A : Fin k → Fin (I.cols.length + 1))
     split_ifs with h0
     · show (decide (A a ≤ p) ^^ (decide (p = A a) ^^ false)) = false
       have e1 : decide (A a ≤ p) = decide (p = A a) := by
-        apply dec_congr
+        apply decide_eq_decide.mpr
         rw [Fin.le_iff_val_le_val, Fin.ext_iff, h0]
         omega
       rw [e1]
       cases decide (p = A a) <;> rfl
     · show (decide (A a ≤ p) ^^ (decide (A a ≤ predPos p) ^^ (decide (p = A a) ^^ false))) = false
-      have e1 : decide (A a ≤ p) = decide ((A a).val ≤ p.val) := dec_congr Fin.le_iff_val_le_val
+      have e1 : decide (A a ≤ p) = decide ((A a).val ≤ p.val) :=
+        decide_eq_decide.mpr Fin.le_iff_val_le_val
       have e2 : decide (A a ≤ predPos p) = decide ((A a).val ≤ p.val - 1) :=
-        dec_congr Fin.le_iff_val_le_val
-      have e3 : decide (p = A a) = decide (p.val = (A a).val) := dec_congr Fin.ext_iff
+        decide_eq_decide.mpr Fin.le_iff_val_le_val
+      have e3 : decide (p = A a) = decide (p.val = (A a).val) := decide_eq_decide.mpr Fin.ext_iff
       rw [e1, e2, e3]
       exact chain_nat _ _ (by omega)
   · show (decide (A a ≤ Fin.last _) ^^ (true ^^ false)) = false
@@ -98,11 +99,11 @@ lemma vencode_logOK (A : Fin k → Fin (I.cols.length + 1))
     show (true ^^ I.target i) = !I.target i
     cases I.target i <;> rfl
 
-lemma vencode_gateOK (A : Fin k → Fin (I.cols.length + 1)) :
-    GateOK (vecSystem I k) (vencode I k A) := by
+lemma vencode_condOK (A : Fin k → Fin (I.cols.length + 1)) :
+    CondOK (vecSystem I k) (vencode I k A) := by
   intro γ hγ hact
-  obtain ⟨a, p, rfl⟩ := vgates_cases I k γ hγ
-  simp only [vPrefixGate] at hact ⊢
+  obtain ⟨a, p, rfl⟩ := vconds_cases I k γ hγ
+  simp only [vPrefixCond] at hact ⊢
   have hp : p = A a := by simpa [vencode] using hact
   split_ifs with h0
   · rfl
@@ -113,8 +114,8 @@ lemma vencode_gateOK (A : Fin k → Fin (I.cols.length + 1)) :
       simp only [predPos]
       omega
 
-lemma vdecode_side (l : VS I k → Bool) (hl : LogOK (vecSystem I k) l)
-    (hg : GateOK (vecSystem I k) l) (a : Fin k) :
+lemma vdecode_side (l : VS I k → Bool) (hl : EqsOK (vecSystem I k) l)
+    (hg : CondOK (vecSystem I k) l) (a : Fin k) :
     ∃ A : Fin (I.cols.length + 1), ∀ p : Fin (I.cols.length + 1),
       l (.sel a p) = decide (p = A) ∧ l (.pre a p) = decide (A ≤ p) := by
   have hQ : 0 < I.cols.length + 1 := by omega
@@ -154,38 +155,38 @@ lemma vdecode_side (l : VS I k → Bool) (hl : LogOK (vecSystem I k) l)
     rw [hc (Fin.last I.cols.length)]
     revert h
     cases l (.pre a (Fin.last _)) <;> simp
-  have hgate : ∀ p, p + 1 < I.cols.length + 1 → s (p + 1) = true → c p = false := by
+  have hcond : ∀ p, p + 1 < I.cols.length + 1 → s (p + 1) = true → c p = false := by
     intro p hp hsp
     rw [hs ⟨p + 1, hp⟩] at hsp
-    have h := hg _ (vmem_gate I k a ⟨p + 1, hp⟩) hsp
+    have h := hg _ (vmem_cond I k a ⟨p + 1, hp⟩) hsp
     have hne : ((⟨p + 1, hp⟩ : Fin (I.cols.length + 1)) : ℕ) ≠ 0 := by simp
-    simp only [vPrefixGate, if_neg hne, xorL_cons, xorL_nil, Bool.xor_false] at h
+    simp only [vPrefixCond, if_neg hne, xorL_cons, xorL_nil, Bool.xor_false] at h
     have hpred : predPos (⟨p + 1, hp⟩ : Fin (I.cols.length + 1)) = ⟨p, by omega⟩ := by
       apply Fin.ext; simp [predPos]
     rw [hpred] at h
     rw [hc ⟨p, by omega⟩]
     exact h
-  obtain ⟨p0, hp0, hall⟩ := one_hot hQ s c h0 hstep hlast hgate
+  obtain ⟨p0, hp0, hall⟩ := one_hot hQ s c h0 hstep hlast hcond
   refine ⟨⟨p0, hp0⟩, fun p => ?_⟩
   obtain ⟨h1, h2⟩ := hall p p.isLt
   rw [hs p] at h1
   rw [hc p] at h2
-  refine ⟨h1.trans (dec_congr (Fin.ext_iff (a := p) (b := ⟨p0, hp0⟩))).symm,
-    h2.trans (dec_congr (Fin.le_iff_val_le_val (a := (⟨p0, hp0⟩ : Fin (I.cols.length + 1)))
-      (b := p))).symm⟩
+  refine ⟨h1.trans (decide_eq_decide.mpr (Fin.ext_iff (a := p) (b := ⟨p0, hp0⟩))).symm,
+    h2.trans (decide_eq_decide.mpr
+      (Fin.le_iff_val_le_val (a := (⟨p0, hp0⟩ : Fin (I.cols.length + 1))) (b := p))).symm⟩
 
-lemma vlog_one (l : VS I k → Bool) (hl : LogOK (vecSystem I k) l) : l .one = true := by
+lemma veqsOK_one (l : VS I k → Bool) (hl : EqsOK (vecSystem I k) l) : l .one = true := by
   have := hl _ (vmem_one I k)
   simpa [xorL] using this
 
-theorem vec_logSol_iff : (LogSol (vecSystem I k)).Nonempty ↔ I.Yes k := by
+theorem vec_symSol_iff : (SymSol (vecSystem I k)).Nonempty ↔ I.Yes k := by
   constructor
   · rintro ⟨l, hl⟩
-    simp only [LogSol, mem_filter, mem_univ, true_and] at hl
+    simp only [SymSol, mem_filter, mem_univ, true_and] at hl
     obtain ⟨hlo, hgo⟩ := hl
     have hside := vdecode_side I k l hlo hgo
     choose A hA using hside
-    have hone := vlog_one I k l hlo
+    have hone := veqsOK_one I k l hlo
     have htgt : ∀ i, xorL (fun a => cval I (A a) i) (List.finRange k) = I.target i := by
       intro i
       have h : (true ^^ xorL (fun a => cval I (A a) i) (List.finRange k)) = !I.target i := by
@@ -271,8 +272,8 @@ theorem vec_logSol_iff : (LogSol (vecSystem I k)).Nonempty ↔ I.Yes k := by
       rw [bool_of_zmod hg]
       exact hxor i
     refine ⟨vencode I k A, ?_⟩
-    simp only [LogSol, mem_filter, mem_univ, true_and]
-    exact ⟨vencode_logOK I k A htgt, vencode_gateOK I k A⟩
+    simp only [SymSol, mem_filter, mem_univ, true_and]
+    exact ⟨vencode_eqsOK I k A htgt, vencode_condOK I k A⟩
 
 lemma card_filter_get {α : Type} (l : List α) (P : α → Bool) :
     (univ.filter fun g : Fin l.length => P (l.get g) = true).card =
@@ -280,21 +281,22 @@ lemma card_filter_get {α : Type} (l : List α) (P : α → Bool) :
   rw [card_filter, ← Fin.sum_univ_fun_getElem l (fun x => if P x = true then 1 else 0)]
   rfl
 
-theorem vec_active (l : VS I k → Bool) (hl : l ∈ LogSol (vecSystem I k)) :
-    (univ.filter fun g : Fin (vecSystem I k).gates.length =>
-      l ((vecSystem I k).gates.get g).act = true).card = k := by
-  simp only [LogSol, mem_filter, mem_univ, true_and] at hl
+theorem vec_cond_count (l : VS I k → Bool) (hl : l ∈ SymSol (vecSystem I k)) :
+    (univ.filter fun g : Fin (vecSystem I k).conds.length =>
+      l ((vecSystem I k).conds.get g).cond = true).card = k := by
+  simp only [SymSol, mem_filter, mem_univ, true_and] at hl
   have hside := vdecode_side I k l hl.1 hl.2
   choose A hA using hside
-  rw [card_filter_get (vecSystem I k).gates (fun γ => l γ.act), vgates_def, sum_map_flatMap]
-  have h1 : ∀ a : Fin k, (((List.finRange (I.cols.length + 1)).map (vPrefixGate a)).map
-      fun γ : Gate (VS I k) => if l γ.act = true then 1 else 0).sum = 1 := by
+  rw [card_filter_get (vecSystem I k).conds (fun γ => l γ.cond), vconds_def, sum_map_flatMap]
+  have h1 : ∀ a : Fin k, (((List.finRange (I.cols.length + 1)).map (vPrefixCond a)).map
+      fun γ : CondXor (VS I k) => if l γ.cond = true then 1 else 0).sum = 1 := by
     intro a
     rw [List.map_map, ← Fin.sum_univ_def]
-    have : ∀ p, (((fun γ : Gate (VS I k) => if l γ.act = true then 1 else 0) ∘ vPrefixGate a) p) =
-        if p = A a then 1 else 0 := by
+    have : ∀ p,
+        (((fun γ : CondXor (VS I k) => if l γ.cond = true then 1 else 0) ∘ vPrefixCond a) p) =
+          if p = A a then 1 else 0 := by
       intro p
-      simp only [Function.comp, vPrefixGate, (hA a p).1, decide_eq_true_eq]
+      simp only [Function.comp, vPrefixCond, (hA a p).1, decide_eq_true_eq]
     simp only [this, sum_ite_eq', mem_univ, if_true]
   rw [List.map_congr_left (fun a _ => h1 a), List.map_const', List.sum_replicate,
     List.length_finRange, smul_eq_mul, mul_one]

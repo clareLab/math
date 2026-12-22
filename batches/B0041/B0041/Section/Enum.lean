@@ -27,7 +27,7 @@ theorem one_le_tau (i : ℕ) : 1 ≤ tau i := by
 theorem ms_mul_cl_le {i : ℕ} (hout : ∀ m < i + 1, Out Λ (chainSpan Λ m)) :
     ms Λ i * cl Λ i ≤ muB d * ms Λ (i + 1) := by
   have hid : i + 1 ≤ d := by have := lt_d_of_out Λ (hout i (Nat.lt_succ_self i)); omega
-  have h1 := ms_le Λ (secOK Λ i fun m hm => hout m (by omega))
+  have h1 := ms_le Λ (isSection Λ i fun m hm => hout m (by omega))
   have h2 := prod_le_ms Λ hout
   have hcl : ∀ j < i + 1, 1 ≤ cl Λ j := fun j hj => one_le_cl Λ (hout j hj)
   have h3 : ms Λ i ≤ (2 * tau d) ^ i * ∏ j ∈ range i, cl Λ j := by
@@ -90,10 +90,10 @@ theorem eps_le {i : ℕ} (ho : Out Λ (chainSpan Λ i)) : eps Λ i ≤ 2 ^ d * t
 
 section Enum
 
-variable {Λ} {i : ℕ} (h : SecOK Λ i) (ho : Out Λ (chainSpan Λ i))
+variable {Λ} {i : ℕ} (h : IsSection Λ i) (ho : Out Λ (chainSpan Λ i))
 include h ho
 
-theorem SecOK.exists_redS_succ (y : Fin d → ℤ) :
+theorem IsSection.exists_redS_succ (y : Fin d → ℤ) :
     ∃ k : ℤ, redS Λ (i + 1) y = redS Λ i (y + k • hv Λ i) := by
   have h' := h.succ ho
   obtain ⟨k, hk0, hkmin⟩ := h.exists_kstar ho y
@@ -115,11 +115,11 @@ theorem SecOK.exists_redS_succ (y : Fin d → ℤ) :
       (chainGroup_mono Λ (Nat.le_succ i) (h.red_sub _))
       ((chainGroup Λ (i + 1)).zsmul_mem (hv_spec ho).1 k)) (h'.red_sub y)
 
-theorem SecOK.orbit_unique (y : Fin d → ℤ) {k k' : ℤ}
+theorem IsSection.orbit_unique (y : Fin d → ℤ) {k k' : ℤ}
     (hk : redS Λ i (y + k • hv Λ i) ∈ canS Λ (i + 1))
     (hk' : redS Λ i (y + k' • hv Λ i) ∈ canS Λ (i + 1)) : k = k' := by
   have h' := h.succ ho
-  have hg : Good (cv Λ) i := (good_succ ho).mono _ (Nat.le_succ i)
+  have hg : HasPivots (cv Λ) i := (hasPivots_succ ho).mono _ (Nat.le_succ i)
   have e1 : redS Λ i (y + k • hv Λ i) = redS Λ i (y + k' • hv Λ i) := by
     refine h'.uniq _ _ hk hk' ?_
     have e : redS Λ i (y + k' • hv Λ i) - redS Λ i (y + k • hv Λ i) =
@@ -148,12 +148,12 @@ theorem SecOK.orbit_unique (y : Fin d → ℤ) {k k' : ℤ}
     omega
   · exact absurd h1 (ht_pos ho).ne'
 
-theorem SecOK.abs_k_le {y : Fin d → ℤ} {Y : ℚ}
+theorem IsSection.abs_k_le {y : Fin d → ℤ} {Y : ℚ}
     (hy : ∀ j ≤ i, |(y (pv (cv Λ) j) : ℚ)| ≤ Y) {k : ℤ}
     (hk : redS Λ i (y + k • hv Λ i) ∈ canS Λ (i + 1)) :
     |(k : ℚ)| * ht Λ i ≤ tau i * cl Λ i + 2 ^ i * Y + eps Λ i := by
   have h' := h.succ ho
-  have hg : Good (cv Λ) (i + 1) := good_succ ho
+  have hg : HasPivots (cv Λ) (i + 1) := hasPivots_succ ho
   obtain ⟨hw0, hw1⟩ := h'.piv _ hk i (Nat.lt_succ_self i)
   have hor := h.orbit ho y k
   have hl := abs_lam_le (cv Λ) i (hg.mono _ (Nat.le_succ i)) (toQ y) Y (fun j hj => by
@@ -169,7 +169,7 @@ theorem SecOK.abs_k_le {y : Fin d → ℤ} {Y : ℚ}
   rw [abs_le]
   constructor <;> nlinarith
 
-theorem SecOK.mem_succ_iff_finite {z : Fin d → ℤ} (hz : z ∈ canS Λ i)
+theorem IsSection.mem_succ_iff_finite {z : Fin d → ℤ} (hz : z ∈ canS Λ i)
     (hz0 : 0 ≤ z (pv (cv Λ) i)) (hz1 : (z (pv (cv Λ) i) : ℚ) ≤ tau d * cl Λ i) :
     z ∈ canS Λ (i + 1) ↔ ∀ q : ℕ, 1 ≤ q → q ≤ qB d →
       redS Λ i (z + (-(q : ℤ)) • hv Λ i) (pv (cv Λ) i) < 0 := by

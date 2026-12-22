@@ -18,20 +18,20 @@ theorem nodes_pos (n : Nat) : 0 < nodes n := by cases n <;> simp [nodes]
 variable {Q : BlockCNF} {D H : Family} {k s l d n : Nat} {C : Clause}
 
 theorem Built.line (prev : Built Q 1 s H l Syntax)
-    (room : (insert (asDNF C) H).card ≤ s)
+    (hspace : (insert (asDNF C) H).card ≤ s)
     (why : asDNF C ∈ Q.image asDNF ∨ Syntax H (asDNF C)) :
     Built Q 1 s (insert (asDNF C) H) (l+1) Syntax := by
-  obtain ⟨a, b, path, price⟩ := prev
+  obtain ⟨a, b, path, hcard⟩ := prev
   have good : Within 1 s (insert (asDNF C) H) := by
-    refine ⟨room, ?_⟩
+    refine ⟨hspace, ?_⟩
     intro X hx t ht
     rcases mem_insert.mp hx with rfl | old
     · obtain ⟨i, _, rfl⟩ := mem_image.mp ht
       exact (card_singleton _).le
     · exact path.last.2 X old t ht
   rcases why with load | infer
-  · exact ⟨_, _, path.next (.load load) good, Nat.succ_le_succ price⟩
-  · exact ⟨_, _, path.next (.infer infer) good, Nat.succ_le_succ price⟩
+  · exact ⟨_, _, path.next (.load load) good, Nat.succ_le_succ hcard⟩
+  · exact ⟨_, _, path.next (.infer infer) good, Nat.succ_le_succ hcard⟩
 
 theorem binary_cut (i : Nat)
     (pos : asDNF (insert (i, true) C) ∈ H)
@@ -81,7 +81,7 @@ theorem resolve_local_with {P : Family → Nat → Prop} (allow : Nat → Prop)
     (entails : Semantic D (asDNF C)) (clean : ProperClause C)
     (scope : Scoped D (V ∪ C.image Prod.fst)) (sub : D ⊆ H)
     (safe : ∀ i ∈ V, allow i) (goal : ∀ x ∈ C, allow x.1)
-    (prev : P H l) (room : H.card + 2*n + 1 ≤ s) :
+    (prev : P H l) (hspace : H.card + 2*n + 1 ≤ s) :
     P (insert (asDNF C) H) (l + nodes n) := by
   induction n generalizing V C H l with
   | zero =>
@@ -135,11 +135,11 @@ theorem resolve_local_with {P : Family → Nat → Prop} (allow : Nat → Prop)
 theorem resolve_local (n : Nat) (V : Finset Nat) (size : V.card ≤ n)
     (entails : Semantic D (asDNF C)) (clean : ProperClause C)
     (scope : Scoped D (V ∪ C.image Prod.fst)) (sub : D ⊆ H)
-    (prev : Built Q 1 s H l Syntax) (room : H.card + 2*n + 1 ≤ s) :
+    (prev : Built Q 1 s H l Syntax) (hspace : H.card + 2*n + 1 ≤ s) :
     Built Q 1 s (insert (asDNF C) H) (l + nodes n) Syntax := by
   exact resolve_local_with (P := fun H l => Built Q 1 s H l Syntax) (fun _ => True)
     (fun h le why _ => h.line le (.inr why)) (fun h sub => h.erase sub)
-    (fun h le => h.mono le) n V size entails clean scope sub (by simp) (by simp) prev room
+    (fun h le => h.mono le) n V size entails clean scope sub (by simp) (by simp) prev hspace
 
 theorem raise_bounds {s' k' : Nat} (hs : s ≤ s') (hk : k ≤ k')
     (h : Refutes Q k s Syntax d l) : Refutes Q k' s' Syntax d l := by

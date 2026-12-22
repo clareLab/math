@@ -13,7 +13,7 @@ public import B0014.Finite
 public import B0014.Main
 public import B0014.Monotone
 public import B0014.NormalForm
-public import B0014.RankBudget
+public import B0014.RankBound
 public import B0014.Reduction
 public import B0014.Statements.Basic
 public import B0014.Statements.Main

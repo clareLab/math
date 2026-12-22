@@ -6,11 +6,11 @@ public import B0013.PolyLists
 
 namespace B0013.Machine.Stack
 
-abbrev Banks (A : Type) := A × A × A × A
-abbrev State := Banks Word
-abbrev Tops := Banks (Option Bool)
+abbrev Stacks (A : Type) := A × A × A × A
+abbrev State := Stacks Word
+abbrev Tops := Stacks (Option Bool)
 abbrev Edit := Bool × Word
-abbrev Action := Banks Edit
+abbrev Action := Stacks Edit
 
 def heads (s : State) : Tops := (s.1.head?, s.2.1.head?, s.2.2.1.head?, s.2.2.2.head?)
 

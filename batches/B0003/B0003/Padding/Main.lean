@@ -1,5 +1,5 @@
 import B0003.Padding.Clip
-import B0003.TheoremA
+import B0003.HalfRadius
 
 namespace B0003
 
@@ -124,7 +124,7 @@ theorem paddedDecoderThm : PaddedDecoder := by
     · have hn1 : 1 ≤ n := by omega
       rw [hdec] at hlog ⊢
       apply (decodeWith_spec n M _ (side n F.length) F (fun p q => padded n F p q M)
-        (clipCompress (gadgetSize n F.length) M) hD O).2.2.2 x Legal
+        (clipCompress (gadgetSize n F.length) M) hD O).2.2.2 x HalfRadiusAnswer
         (fun p q j => liftN n F p q x
           (if j.val < gadgetSize n F.length - 1 then j.val else gadgetSize n F.length - 1)) hx
       · intro p q j hj

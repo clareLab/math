@@ -162,7 +162,7 @@ theorem rankS_ee : rankS K (Mat.map (rho K) ⟨0, 0, of1 (ee K)⟩) = 1 / 2 := b
 
 theorem rankS_eB {a b : ℕ} (B : Matrix (Fin (a + 1)) (Fin (b + 1)) (RR K)) :
     rankS K (Mat.map (rho K) ⟨a, b, B * Matrix.diagonal fun _ => ee K⟩) =
-      1 / 2 * rinf K (Mat.map (phi0 K) ⟨a, b, B.map Prod.snd⟩) := by
+      1 / 2 * rinf K (Mat.map (kronRegHom K) ⟨a, b, B.map Prod.snd⟩) := by
   have h1 : ((B * Matrix.diagonal fun _ => ee K).map (rho K)).map Prod.fst = 0 := by
     refine Matrix.ext fun i j => ?_
     simp [Matrix.mul_diagonal, ee, rho_apply]
@@ -175,26 +175,27 @@ theorem rankS_eB {a b : ℕ} (B : Matrix (Fin (a + 1)) (Fin (b + 1)) (RR K)) :
 
 theorem matAct_kmodR (k : ℕ) {a b : ℕ} (B : Matrix (Fin (a + 1)) (Fin (b + 1)) (RR K)) :
     matAct (K := K) (kmodR (expMats K k)).carrier B =
-      matAct (K := K) (endMod K k).carrier (((B.map Prod.snd).map (phi0 K)).map (evk K k)) := by
+      matAct (K := K) (endMod K k).carrier
+        (((B.map Prod.snd).map (kronRegHom K)).map (evk K k)) := by
   refine LinearMap.ext fun x => funext fun i => ?_
   have h1 := matAct_apply (K := K) (M := (kmodR (expMats K k)).carrier) B x i
   have h2 := matAct_apply (K := K) (M := (endMod K k).carrier)
-    (((B.map Prod.snd).map (phi0 K)).map (evk K k)) x i
+    (((B.map Prod.snd).map (kronRegHom K)).map (evk K k)) x i
   refine (h1.trans ?_).trans h2.symm
   rfl
 
 theorem normRank_kmodR (k : ℕ) {a b : ℕ} (B : Matrix (Fin (a + 1)) (Fin (b + 1)) (RR K)) :
     normRank (kmodR (expMats K k)) ⟨a, b, B⟩ =
-      nu K k (Mat.map (phi0 K) ⟨a, b, B.map Prod.snd⟩) := by
+      nu K k (Mat.map (kronRegHom K) ⟨a, b, B.map Prod.snd⟩) := by
   show (finrank K ↥(LinearMap.range (matAct (K := K) (kmodR (expMats K k)).carrier B)) : ℝ) /
       (kmodR (expMats K k)).dim = (finrank K ↥(LinearMap.range (matAct (K := K) (endMod K k).carrier
-        (((B.map Prod.snd).map (phi0 K)).map (evk K k)))) : ℝ) / (endMod K k).dim
+        (((B.map Prod.snd).map (kronRegHom K)).map (evk K k)))) : ℝ) / (endMod K k).dim
   rw [matAct_kmodR]
   rfl
 
 theorem tendsto_kmodR {a b : ℕ} (B : Matrix (Fin (a + 1)) (Fin (b + 1)) (RR K)) :
     Tendsto (fun i => normRank (kmodR (expMats K (subseq K i))) ⟨a, b, B⟩) atTop
-      (𝓝 (rinf K (Mat.map (phi0 K) ⟨a, b, B.map Prod.snd⟩))) :=
+      (𝓝 (rinf K (Mat.map (kronRegHom K) ⟨a, b, B.map Prod.snd⟩))) :=
   (tendsto_nu K _).congr fun i => (normRank_kmodR K (subseq K i) B).symm
 
 end Limits
@@ -299,12 +300,12 @@ theorem no_hyperfinite_limit (N : ℕ → FinMod.{u, u, w} K (RR K)) (hN : ∀ n
     rw [rankS_eB] at hnum
     have hden := (tendsto_add_atTop_iff_nat n₂).mpr he
     have h1 := hnum.div hden (by norm_num)
-    have heq : 1 / 2 * rinf K (Mat.map (phi0 K) ⟨a, b, B.map Prod.snd⟩) / (1 / 2) =
-        rinf K (Mat.map (phi0 K) ⟨a, b, B.map Prod.snd⟩) := by
+    have heq : 1 / 2 * rinf K (Mat.map (kronRegHom K) ⟨a, b, B.map Prod.snd⟩) / (1 / 2) =
+        rinf K (Mat.map (kronRegHom K) ⟨a, b, B.map Prod.snd⟩) := by
       field_simp
     rw [heq] at h1
     have h1' : Tendsto (fun n => normRank (eMod (N' n)) ⟨a, b, B⟩) atTop
-        (𝓝 (rinf K (Mat.map (phi0 K) ⟨a, b, B.map Prod.snd⟩))) :=
+        (𝓝 (rinf K (Mat.map (kronRegHom K) ⟨a, b, B.map Prod.snd⟩))) :=
       h1.congr fun n => (normRank_eMod (N' n) (hN (n + n₂)) B).symm
     have h2 := h1'.sub (tendsto_kmodR K B)
     rwa [sub_self] at h2
@@ -319,7 +320,7 @@ theorem amenable_rank_algebra_counterexample :
     Statements.AmenableRankAlgebraCounterexample.{u, w} := by
   intro K _ _
   refine ⟨prodRankAlg K, rho K, ⟨wSpace K, fun n => finiteDimensional_wSpace K n, wSpace_mono K,
-    one_mem_wSpace K, exists_mem_wSpace K, tendsto_ratio K⟩, ?_⟩
+    one_mem_wSpace K, exists_mem_wSpace K, tendsto_finrank_wSpace_sup_div K⟩, ?_⟩
   intro N hN hH hlim
   exact no_hyperfinite_limit K N hN hH hlim
 

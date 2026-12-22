@@ -1,6 +1,6 @@
 module
 
-public import B0006.Batch
+public import B0006.Derivable
 public import B0006.Step
 public import B0006.Statements.Gap
 
@@ -17,21 +17,21 @@ theorem nodes_pos (n : Nat) : 0 < nodes n := by cases n <;> simp [nodes]
 
 variable {Q : BlockCNF} {D H : Family} {k w s l d n : Nat} {C : Clause}
 
-theorem Built.line (prev : Built Q 1 s H l Syntactic)
-    (room : (insert (asDNF C) H).card ≤ s)
+theorem Derivable.line (prev : Derivable Q 1 s H l Syntactic)
+    (hspace : (insert (asDNF C) H).card ≤ s)
     (why : asDNF C ∈ Q.image asDNF ∨ Syntactic H (asDNF C)) :
-    Built Q 1 s (insert (asDNF C) H) (l+1) Syntactic := by
-  obtain ⟨a, b, path, price⟩ := prev
+    Derivable Q 1 s (insert (asDNF C) H) (l+1) Syntactic := by
+  obtain ⟨a, b, path, hlen⟩ := prev
   have good : Within 1 s (insert (asDNF C) H) := by
-    refine ⟨room, ?_⟩
+    refine ⟨hspace, ?_⟩
     intro X hx t ht
     rcases mem_insert.mp hx with rfl | old
     · obtain ⟨i, _, rfl⟩ := mem_image.mp ht
       exact (card_singleton _).le
     · exact path.last.2 X old t ht
-  rcases why with load | infer
-  · exact ⟨_, _, path.next (.load load) good, Nat.succ_le_succ price⟩
-  · exact ⟨_, _, path.next (.infer infer) good, Nat.succ_le_succ price⟩
+  rcases why with download | infer
+  · exact ⟨_, _, path.tail (.download download) good, Nat.succ_le_succ hlen⟩
+  · exact ⟨_, _, path.tail (.infer infer) good, Nat.succ_le_succ hlen⟩
 
 theorem binary_cut (i : Nat)
     (pos : asDNF (insert (i, true) C) ∈ H)
@@ -75,8 +75,8 @@ theorem base_case (entails : Semantic D (asDNF C)) (clean : ProperClause C)
 theorem resolve_local (n : Nat) (V : Finset Nat) (size : V.card ≤ n)
     (entails : Semantic D (asDNF C)) (clean : ProperClause C)
     (scope : Scoped D (V ∪ C.image Prod.fst)) (sub : D ⊆ H)
-    (prev : Built Q 1 s H l Syntactic) (room : H.card + 2*n + 1 ≤ s) :
-    Built Q 1 s (insert (asDNF C) H) (l + nodes n) Syntactic := by
+    (prev : Derivable Q 1 s H l Syntactic) (hspace : H.card + 2*n + 1 ≤ s) :
+    Derivable Q 1 s (insert (asDNF C) H) (l + nodes n) Syntactic := by
   induction n generalizing V C H l with
   | zero =>
     have hv := card_eq_zero.mp (Nat.eq_zero_of_le_zero size)
@@ -95,8 +95,8 @@ theorem resolve_local (n : Nat) (V : Finset Nat) (size : V.card ≤ n)
     · have h := ih _ fewer entails clean (scope.mono (by grind)) sub prev (by omega)
       exact h.mono (by rw [nodes]; omega)
     have branch (b : Bool) {G : Family} {t : Nat} (inc : D ⊆ G)
-        (hp : Built Q 1 s G t Syntactic) (le : G.card + 2*n + 1 ≤ s) :
-        Built Q 1 s (insert (asDNF (insert (i, b) C)) G) (t + nodes n) Syntactic := by
+        (hp : Derivable Q 1 s G t Syntactic) (le : G.card + 2*n + 1 ≤ s) :
+        Derivable Q 1 s (insert (asDNF (insert (i, b) C)) G) (t + nodes n) Syntactic := by
       refine ih _ fewer ?_ ?_ (scope.mono ?_) inc hp le
       · intro a ha
         obtain ⟨u, hu, fit⟩ := entails a ha
@@ -139,14 +139,14 @@ theorem small_scope (cap : D.card ≤ s) (h : ∀ X ∈ D, Short w X) :
 def syntaxSpace (s w : Nat) := s + 2*(s*w) + 1
 
 theorem compile_clausal (width : ∀ A ∈ Q, ProperClause A ∧ A.card ≤ w)
-    (path : Source Q k s (Clausal w) ∅ D d l) :
-    (∀ X ∈ D, Short w X) ∧ Built Q 1 (syntaxSpace s w) D (l * nodes (s*w)) Syntactic := by
+    (path : DNFDerivation Q k s (Clausal w) ∅ D d l) :
+    (∀ X ∈ D, Short w X) ∧ Derivable Q 1 (syntaxSpace s w) D (l * nodes (s*w)) Syntactic := by
   induction path with
-  | idle => exact ⟨by simp, by rw [Nat.zero_mul]; exact Built.empty⟩
-  | next prev step valid ih =>
+  | refl => exact ⟨by simp, by rw [Nat.zero_mul]; exact Derivable.empty⟩
+  | tail prev step valid ih =>
     obtain ⟨hold, built⟩ := ih
     cases step with
-    | load src =>
+    | download src =>
       obtain ⟨A, ha, rfl⟩ := mem_image.mp src
       refine ⟨?_, ?_⟩
       · intro X hx
@@ -168,10 +168,10 @@ theorem compile_clausal (width : ∀ A ∈ Q, ProperClause A ∧ A.card ≤ w)
         rw [Nat.add_mul, Nat.one_mul]
         exact resolve_local _ _ cap sem clean (scope.mono subset_union_left) (Subset.refl _)
           built (by have := prev.last.1; unfold syntaxSpace; omega)
-    | drop _ =>
+    | forget _ =>
       exact ⟨fun _ h => hold _ (mem_erase.mp h).2, built.erase (erase_subset ..)⟩
 
-theorem syntactic_replay (width : ∀ A ∈ Q, ProperClause A ∧ A.card ≤ w)
+theorem syntactic_of_clausal (width : ∀ A ∈ Q, ProperClause A ∧ A.card ≤ w)
     (source : Refutes Q k s (Clausal w) d l) :
     ∃ a b, Refutes Q 1 (syntaxSpace s w) Syntactic a b ∧ b ≤ l * nodes (s*w) := by
   obtain ⟨D, path, done⟩ := source
@@ -185,7 +185,7 @@ theorem raise_bounds {s' k' : Nat} (hs : s ≤ s') (hk : k ≤ k')
   refine ⟨D, ?_, last⟩
   clear last
   induction path with
-  | idle ok => exact .idle (relax ok)
-  | next _ step ok ih => exact ih.next step (relax ok)
+  | refl ok => exact .refl (relax ok)
+  | tail _ step ok ih => exact ih.tail step (relax ok)
 
 end B0006

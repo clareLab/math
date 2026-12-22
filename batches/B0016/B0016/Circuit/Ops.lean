@@ -253,10 +253,10 @@ theorem coinWord_insW (A : Approximator) (N : ℕ) (H : CNF) (k δ : ℕ) (u x :
   funext i
   rw [shiftIdx_add k δ r i hr, bitAt_insW k δ u x hu hx]
 
-theorem askAt_nil (k : ℕ) : AskAt k [] := fun _ _ _ h => absurd h List.not_mem_nil
+theorem oracleAt_nil (k : ℕ) : OracleAt k [] := fun _ _ _ h => absurd h List.not_mem_nil
 
-theorem askAt_cons {k : ℕ} {a : Instr} {gs : List Instr} :
-    AskAt k (a :: gs) ↔ (∀ N body r, a = Instr.ask N body r → k ≤ r) ∧ AskAt k gs := by
+theorem oracleAt_cons {k : ℕ} {a : Instr} {gs : List Instr} :
+    OracleAt k (a :: gs) ↔ (∀ N body r, a = Instr.oracle N body r → k ≤ r) ∧ OracleAt k gs := by
   constructor
   · intro h
     refine ⟨fun N body r e => h N body r ?_, fun N body r hm => h N body r ?_⟩
@@ -268,8 +268,8 @@ theorem askAt_cons {k : ℕ} {a : Instr} {gs : List Instr} :
     · exact h₁ N body r e.symm
     · exact h₂ N body r hm
 
-theorem askAt_append {k : ℕ} {gs hs : List Instr} :
-    AskAt k (gs ++ hs) ↔ AskAt k gs ∧ AskAt k hs := by
+theorem oracleAt_append {k : ℕ} {gs hs : List Instr} :
+    OracleAt k (gs ++ hs) ↔ OracleAt k gs ∧ OracleAt k hs := by
   constructor
   · intro h
     exact ⟨fun N body r hm => h N body r (List.mem_append_left hs hm),
@@ -279,32 +279,34 @@ theorem askAt_append {k : ℕ} {gs hs : List Instr} :
     · exact h₁ N body r hm
     · exact h₂ N body r hm
 
-theorem askAt_mono {j k : ℕ} (hjk : j ≤ k) {gs : List Instr} (h : AskAt k gs) : AskAt j gs :=
+theorem oracleAt_mono {j k : ℕ} (hjk : j ≤ k) {gs : List Instr} (h : OracleAt k gs) :
+    OracleAt j gs :=
   fun N body r hm => hjk.trans (h N body r hm)
 
-theorem askAt_map_shift (k j δ : ℕ) {gs : List Instr} (h : AskAt j gs) :
-    AskAt j (gs.map (shiftInstr k δ)) := by
+theorem oracleAt_map_shift (k j δ : ℕ) {gs : List Instr} (h : OracleAt j gs) :
+    OracleAt j (gs.map (shiftInstr k δ)) := by
   intro N body r hm
   obtain ⟨g, hg, he⟩ := List.mem_map.1 hm
   rcases g with _ | b | ⟨i₁, i₂⟩ | ⟨N', body', r'⟩
   · simp [shiftInstr] at he
   · simp [shiftInstr] at he
   · simp [shiftInstr] at he
-  · simp only [shiftInstr, Instr.ask.injEq] at he
+  · simp only [shiftInstr, Instr.oracle.injEq] at he
     obtain ⟨-, -, rfl⟩ := he
     exact (h N' body' r' hg).trans (le_shiftIdx k δ r')
 
-theorem askAt_of_deterministic (k : ℕ) {gs : List Instr} (h : Deterministic gs) : AskAt k gs := by
+theorem oracleAt_of_deterministic (k : ℕ) {gs : List Instr} (h : Deterministic gs) :
+    OracleAt k gs := by
   intro N body r hm
   have := h _ hm
   simp [detInstr] at this
 
-theorem askAt_replicate_coin (k j : ℕ) : AskAt k (List.replicate j Instr.coin) := by
+theorem oracleAt_replicate_coin (k j : ℕ) : OracleAt k (List.replicate j Instr.coin) := by
   intro N body r hm
   simp [List.mem_replicate] at hm
 
 theorem expect_shift (A : Approximator) (k δ : ℕ) (u : Word) (hu : u.length = δ)
-    (hs : List Instr) (ha : AskAt k hs) (x : Word) (hx : k ≤ x.length) (F : Word → ℝ) :
+    (hs : List Instr) (ha : OracleAt k hs) (x : Word) (hx : k ≤ x.length) (F : Word → ℝ) :
     expect A (hs.map (shiftInstr k δ)) (insW k u x) F =
       expect A hs x (fun v => F (insW k u v)) := by
   revert ha
@@ -312,7 +314,7 @@ theorem expect_shift (A : Approximator) (k δ : ℕ) (u : Word) (hu : u.length =
   | nil => intro _; rfl
   | cons a hs ih =>
     intro ha
-    have ha' : AskAt k hs := (askAt_cons.1 ha).2
+    have ha' : OracleAt k hs := (oracleAt_cons.1 ha).2
     have hl : ∀ l : Word, k ≤ (x ++ l).length := fun l => by
       rw [List.length_append]
       omega
@@ -327,8 +329,8 @@ theorem expect_shift (A : Approximator) (k δ : ℕ) (u : Word) (hu : u.length =
     | nand i j =>
       simp only [List.map_cons, shiftInstr, expect, bitAt_insW k δ u x hu hx]
       rw [← insW_append k u x _ hx, ih _ (hl _) ha']
-    | ask N body r =>
-      have hr : k ≤ r := (askAt_cons.1 ha).1 N body r rfl
+    | oracle N body r =>
+      have hr : k ≤ r := (oracleAt_cons.1 ha).1 N body r rfl
       simp only [List.map_cons, shiftInstr, expect]
       rw [query_shift (insW k u x) x (shiftIdx k δ) (bitAt_insW k δ u x hu hx),
         coinWord_insW A N _ k δ u x hu hx r hr, ← insW_append k u x _ hx, ih _ (hl _) ha']
@@ -343,7 +345,7 @@ theorem prob_fixS (A : Approximator) (σ : Word) (C : Sampler) (y : Word) :
   rfl
 
 def CoinPrefixed (k : ℕ) (C : Sampler) : Prop :=
-  C.instrs.take k = List.replicate k Instr.coin ∧ AskAt k (C.instrs.drop k)
+  C.instrs.take k = List.replicate k Instr.coin ∧ OracleAt k (C.instrs.drop k)
 
 def OutBound (C : Sampler) : Prop := ∀ j ∈ C.out, j < instrsWidth C.instrs
 
@@ -372,7 +374,8 @@ theorem CoinPrefixed.width {k : ℕ} {C : Sampler} (h : CoinPrefixed k C) :
   rw [instrsWidth_append, instrsWidth_replicate_coin]
 
 theorem coinPrefixed_of_instrs {k : ℕ} {C : Sampler} (gs : List Instr)
-    (hC : C.instrs = List.replicate k Instr.coin ++ gs) (ha : AskAt k gs) : CoinPrefixed k C := by
+    (hC : C.instrs = List.replicate k Instr.coin ++ gs) (ha : OracleAt k gs) :
+    CoinPrefixed k C := by
   have hl : (List.replicate k Instr.coin).length = k := List.length_replicate
   refine ⟨?_, ?_⟩
   · rw [hC, List.take_left' hl]
@@ -420,8 +423,8 @@ theorem coinPrefixed_prodS {k : ℕ} {C D : Sampler} (hC : CoinPrefixed k C) (hD
   · simp only [prodS]
     rw [List.take_append_of_le_length hC.length_le]
     exact hC.1
-  · rw [prodS_instrs_drop D hC, askAt_append]
-    exact ⟨hC.2, askAt_map_shift k k _ hD.2⟩
+  · rw [prodS_instrs_drop D hC, oracleAt_append]
+    exact ⟨hC.2, oracleAt_map_shift k k _ hD.2⟩
 
 theorem outBound_prodS {k : ℕ} {C D : Sampler} (hC : CoinPrefixed k C) (hD : CoinPrefixed k D)
     (oC : OutBound C) (oD : OutBound D) : OutBound (prodS k C D) := by
@@ -494,7 +497,7 @@ theorem copiesS_succ (k r : ℕ) (C : Sampler) :
     copiesS k (r + 1) C = prodS k (copiesS k r C) C := rfl
 
 theorem coinPrefixed_randS (k : ℕ) : CoinPrefixed k (randS k) :=
-  coinPrefixed_of_instrs [] (List.append_nil _).symm (askAt_nil k)
+  coinPrefixed_of_instrs [] (List.append_nil _).symm (oracleAt_nil k)
 
 theorem coinPrefixed_copiesS (k r : ℕ) {C : Sampler} (hC : CoinPrefixed k C) : CoinPrefixed k
     (copiesS k r C) := by
@@ -542,7 +545,7 @@ theorem bitsS_out_length (k r : ℕ) : (bitsS k r).out.length = r := by
 theorem coinPrefixed_bitsS (k r : ℕ) : CoinPrefixed k (bitsS k r) :=
   coinPrefixed_of_instrs (List.replicate r Instr.coin)
     (show List.replicate (k + r) Instr.coin = _ by rw [List.replicate_add])
-    (askAt_replicate_coin k r)
+    (oracleAt_replicate_coin k r)
 
 theorem bits_out (σ : Word) (r : ℕ) (f : Fin r → Bool) :
     ((List.range r).map (σ.length + ·)).map (bitAt (σ ++ List.ofFn f)) = List.ofFn f := by
@@ -664,7 +667,7 @@ theorem forall₂_serInstr_shift (k δ : ℕ) (g : Instr) :
   | nand i j =>
     exact .cons (Nat.le_add_right 2 δ)
       (.cons (shiftIdx_le k δ i) (.cons (shiftIdx_le k δ j) .nil))
-  | ask N body r =>
+  | oracle N body r =>
     simp only [shiftInstr, serInstr, List.length_map]
     refine forall₂_bump_append δ (forall₂_bump_append δ (forall₂_bump_refl δ _) ?_)
       (.cons (shiftIdx_le k δ r) .nil)
@@ -696,7 +699,7 @@ theorem instrsWidth_le_instrsSize (gs : List Instr) : instrsWidth gs ≤ instrsS
       | nand i j =>
         simp only [instrWidth, serInstr, encNats_cons_length, encNats_nil_length]
         omega
-      | ask N body r =>
+      | oracle N body r =>
         simp only [instrWidth, serInstr, List.cons_append, encNats_cons_length]
         omega
     omega

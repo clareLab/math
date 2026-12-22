@@ -4,18 +4,18 @@ noncomputable section
 
 namespace B0001.CL
 
-open Turing Computability B0001.Statements.PNP B0001.Statements.Logic Classical B0001.FragLib
-open B0001.FragLib.Cmd (cseq lit clause)
+open Turing Computability B0001.Statements.PNP B0001.Statements.Logic Classical B0001.TM2Block
+open B0001.TM2Block.Cmd (cseq lit clause)
 
 attribute [local instance] Turing.FinTM2.kFin Turing.FinTM2.ΛFin Turing.FinTM2.σFin
   Turing.FinTM2.Γk₀Fin
 
 inductive GR
-  | n | cg | sg | base | w | q | t | h | dp | m | c1 | c2 | pw | nw | pc
+  | n | cg | sg | base | w | q | t | h | bd | m | c1 | c2 | pw | nw | pc
   deriving DecidableEq
 
 instance : Fintype GR :=
-  ⟨{.n, .cg, .sg, .base, .w, .q, .t, .h, .dp, .m, .c1, .c2, .pw, .nw, .pc},
+  ⟨{.n, .cg, .sg, .base, .w, .q, .t, .h, .bd, .m, .c1, .c2, .pw, .nw, .pc},
     fun x => by cases x <;> simp⟩
 
 def copyR (dst src : GR) : Cmd GR := .seq (.clr dst) (.add dst src)
@@ -47,7 +47,7 @@ def compPrm : Cmd GR := cseq [
   polyP M.time .m .t,
   copyR .h .n, .add .h .q, mulC .h .t (TMComp.maxPush M.tm), .addC .h (slack M.tm + 1),
   .clr .w, .addC .w (NC M.tm), mulC .w .h (cK M.tm),
-  copyR .c1 .h, .subC .c1 (slack M.tm), .clr .dp, mulC .dp .c1 (cK M.tm)]
+  copyR .c1 .h, .subC .c1 (slack M.tm), .clr .bd, mulC .bd .c1 (cK M.tm)]
 
 def initW : Cmd GR := cseq [copyR .c1 .q, .rep .c1 (cseq [
   clause [([.cg], cOff M.tm M.tm.k₀ none, true),
@@ -64,11 +64,12 @@ def initO : Cmd GR := cseq (((kList M.tm).filter (· ≠ M.tm.k₀)).map fun k =
   cseq [.clr .cg, copyR .c1 .h,
     .rep .c1 (cseq [clause [([.cg], cOff M.tm k none, true)], .addC .cg (cK M.tm)])])
 
-def deepK (k : M.tm.K) : Cmd GR := cseq [copyR .cg .dp, cseq ((List.range (slack M.tm)).map fun _ =>
+def boundaryK (k : M.tm.K) : Cmd GR :=
+  cseq [copyR .cg .bd, cseq ((List.range (slack M.tm)).map fun _ =>
   cseq [clause [([.base, .cg], cOff M.tm k none, true)], .addC .cg (cK M.tm)])]
 
-def deepP : Cmd GR := cseq [.clr .base, copyR .c1 .t, .addC .c1 1,
-  .rep .c1 (cseq [cseq ((kList M.tm).map (deepK M)), .add .base .w])]
+def boundaryP : Cmd GR := cseq [.clr .base, copyR .c1 .t, .addC .c1 1,
+  .rep .c1 (cseq [cseq ((kList M.tm).map (boundaryK M)), .add .base .w])]
 
 def hypL (θ : Win M.tm) : List (List GR × ℕ × Bool) :=
   ([.base], idxC M.tm θ.1, false) :: (kList M.tm).flatMap fun k =>
@@ -107,13 +108,13 @@ def finalP : Cmd GR := cseq [
 
 def genP : Cmd GR := cseq [
   clause [([], idxC M.tm (some M.tm.main, M.tm.initialState), true)],
-  initX M, compPrm M q, initW M, initR M, initO M, deepP M, transP M, finalP M]
+  initX M, compPrm M q, initW M, initR M, initO M, boundaryP M, transP M, finalP M]
 
 end Program
 
 section WF
 
-open B0001.FragLib.Cmd
+open B0001.TM2Block.Cmd
 
 variable {V : List Bool × List Bool → Bool}
   (M : TM2ComputableInPolyTime (encodingProd (encodingList Bool) (encodingList Bool)).encode
@@ -231,7 +232,7 @@ theorem WF_genP : WF (genP M q) := by
     · trivial
     · exact WF_copyR (by decide)
     · trivial
-    · have hk : ∀ k, WF (deepK M k) ∧ ¬ touches GR.c1 (deepK M k) := by
+    · have hk : ∀ k, WF (boundaryK M k) ∧ ¬ touches GR.c1 (boundaryK M k) := by
         intro k
         refine ⟨WF_cseq _ ?_, not_touch_cseq ?_⟩
         · simp only [List.mem_cons, List.not_mem_nil, or_false]
@@ -386,7 +387,7 @@ end WF
 
 section Meaning
 
-open B0001.FragLib.Cmd
+open B0001.TM2Block.Cmd
 
 theorem encLit_bits (l : Lit) : encLit l = litBits l.1 l.2 := by
   obtain ⟨v, b⟩ := l
@@ -510,7 +511,7 @@ theorem St.ext' {s t : St GR} (h1 : s.regs = t.regs) (h2 : s.inp = t.inp) (h3 : 
 
 section Phases
 
-open B0001.FragLib.Cmd
+open B0001.TM2Block.Cmd
 
 variable {V : List Bool × List Bool → Bool}
   (M : TM2ComputableInPolyTime (encodingProd (encodingList Bool) (encodingList Bool)).encode
@@ -568,7 +569,7 @@ end Phases
 
 section CompPrm
 
-open B0001.FragLib.Cmd
+open B0001.TM2Block.Cmd
 
 variable {V : List Bool × List Bool → Bool}
   (M : TM2ComputableInPolyTime (encodingProd (encodingList Bool) (encodingList Bool)).encode
@@ -579,7 +580,7 @@ def cpL2 : List (Cmd GR) := [copyR .m .n, .add .m .q]
 def cpL4 : List (Cmd GR) :=
   [copyR .h .n, .add .h .q, mulC .h .t (TMComp.maxPush M.tm), .addC .h (slack M.tm + 1),
     .clr .w, .addC .w (NC M.tm), mulC .w .h (cK M.tm),
-    copyR .c1 .h, .subC .c1 (slack M.tm), .clr .dp, mulC .dp .c1 (cK M.tm)]
+    copyR .c1 .h, .subC .c1 (slack M.tm), .clr .bd, mulC .bd .c1 (cK M.tm)]
 
 theorem compPrm_split (s : St GR) :
     eval (compPrm M q) s = (cpL4 M).foldl (fun t c => eval c t)
@@ -597,9 +598,9 @@ theorem fold_cpL4 (u : St GR) :
     let v := (cpL4 M).foldl (fun t c => eval c t) u
     v.regs .h = u.regs .n + u.regs .q + TMComp.maxPush M.tm * u.regs .t + (slack M.tm + 1) ∧
       v.regs .w = NC M.tm + cK M.tm * v.regs .h ∧
-      v.regs .dp = cK M.tm * (v.regs .h - slack M.tm) ∧
+      v.regs .bd = cK M.tm * (v.regs .h - slack M.tm) ∧
       v.inp = u.inp ∧ v.outr = u.outr ∧
-      ∀ r, r ≠ .h → r ≠ .w → r ≠ .c1 → r ≠ .dp → v.regs r = u.regs r := by
+      ∀ r, r ≠ .h → r ≠ .w → r ≠ .c1 → r ≠ .bd → v.regs r = u.regs r := by
   simp only [cpL4, List.foldl_cons, List.foldl_nil]
   rw [eval_copyR (by decide)]
   simp only [eval]
@@ -622,7 +623,7 @@ theorem eval_compPrm (s : St GR) (hq : s.regs .q = 0) (ht : s.regs .t = 0) :
       s'.regs .h = s.regs .n + q.eval (s.regs .n) +
         TMComp.maxPush M.tm * M.time.eval (s.regs .n + q.eval (s.regs .n)) + (slack M.tm + 1) ∧
       s'.regs .w = NC M.tm + cK M.tm * s'.regs .h ∧
-      s'.regs .dp = cK M.tm * (s'.regs .h - slack M.tm) ∧
+      s'.regs .bd = cK M.tm * (s'.regs .h - slack M.tm) ∧
       s'.regs .n = s.regs .n ∧ s'.regs .cg = s.regs .cg ∧ s'.regs .base = s.regs .base ∧
       s'.inp = s.inp ∧ s'.outr = s.outr := by
   intro s'

@@ -21,27 +21,27 @@ theorem mono {X Y : Submodule K V} (h : X ≤ Y) : dim X ≤ dim Y := by
 
 variable (X Y Z U W : Submodule K V)
 
-theorem balance : dim (X ⊔ Y) + dim (X ⊓ Y) = dim X + dim Y := by
+theorem dim_sup_add_dim_inf : dim (X ⊔ Y) + dim (X ⊓ Y) = dim X + dim Y := by
   unfold dim
   exact_mod_cast finrank_sup_add_finrank_inf_eq X Y
 
 theorem mutualDim_eq : mutualDim X Y = dim (X ⊓ Y) := by
   unfold mutualDim
-  linarith only [balance X Y]
+  linarith only [dim_sup_add_dim_inf X Y]
 
 theorem condDim_eq : condDim X Y = dim X - dim (X ⊓ Y) := by
   unfold condDim
-  linarith only [balance X Y]
+  linarith only [dim_sup_add_dim_inf X Y]
 
-theorem nn : 0 ≤ condDim X Y := sub_nonneg.mpr (mono le_sup_right)
-theorem mutualDim_nn : 0 ≤ mutualDim X Y := by rw [mutualDim_eq]; exact Nat.cast_nonneg _
+theorem condDim_nonneg : 0 ≤ condDim X Y := sub_nonneg.mpr (mono le_sup_right)
+theorem mutualDim_nonneg : 0 ≤ mutualDim X Y := by rw [mutualDim_eq]; exact Nat.cast_nonneg _
 
 theorem cond_eq : cond X Y Z = condDim ((Y ⊔ Z) ⊓ (X ⊔ Z)) Z := by
   have inside : Z ≤ (Y ⊔ Z) ⊓ (X ⊔ Z) := le_inf le_sup_right le_sup_right
   have id : (Y ⊔ Z) ⊔ (X ⊔ Z) = X ⊔ Y ⊔ Z := by rw [sup_sup_sup_comm, sup_idem, sup_comm Y X]
   unfold cond condDim
   rw [sup_eq_left.mpr inside, ← id]
-  linarith only [balance (Y ⊔ Z) (X ⊔ Z)]
+  linarith only [dim_sup_add_dim_inf (Y ⊔ Z) (X ⊔ Z)]
 
 theorem left {X Y : Submodule K V} (h : X ≤ Y) : condDim X Z ≤ condDim Y Z :=
   sub_le_sub_right (mono (sup_le_sup_right h Z)) (dim Z)
@@ -57,7 +57,7 @@ theorem triangle : condDim X Z ≤ condDim X Y + condDim Y Z := by
   rw [sup_assoc] at he
   linarith only [h, he]
 
-theorem triangle_nn : 0 ≤ triangleSlack X Y Z := sub_nonneg.mpr (triangle X Y Z)
+theorem triangleSlack_nonneg : 0 ≤ triangleSlack X Y Z := sub_nonneg.mpr (triangle X Y Z)
 
 theorem join_bound : condDim (X ⊔ Y) Z ≤ condDim X Z + condDim Y Z := by
   have h := right X (show Z ≤ Y ⊔ Z from le_sup_right)
@@ -82,20 +82,20 @@ theorem meet_move : condDim (X ⊓ Z) (Y ⊓ Z) ≤ condDim X Y := by
 omit [FiniteDimensional K V] in
 theorem condDim_self : condDim X X = 0 := by simp [condDim]
 
-theorem trim : condDim X (X ⊓ Y ⊓ Z) ≤ condDim X Y + condDim X Z := by
+theorem condDim_inf_inf_le : condDim X (X ⊓ Y ⊓ Z) ≤ condDim X Y + condDim X Z := by
   apply (meet_bound _ _ _).trans
   simp only [condDim_eq, ← inf_assoc, inf_idem]
   exact le_rfl
 
-theorem stay : condDim X (X ⊓ Z) = condDim X Z := by
+theorem condDim_inf_self : condDim X (X ⊓ Z) = condDim X Z := by
   simp only [condDim_eq, ← inf_assoc, inf_idem]
 
-theorem split_nn : 0 ≤ splitSlack X U W := by
+theorem splitSlack_nonneg : 0 ≤ splitSlack X U W := by
   have h := mono (show X ⊓ U ⊔ X ⊓ W ≤ X from sup_le inf_le_left inf_le_left)
   have e := mono (show (X ⊓ U) ⊓ (X ⊓ W) ≤ U ⊓ W from
     inf_le_inf inf_le_right inf_le_right)
   rw [splitSlack, condDim_eq, condDim_eq, mutualDim_eq]
-  linarith only [h, e, balance (X ⊓ U) (X ⊓ W)]
+  linarith only [h, e, dim_sup_add_dim_inf (X ⊓ U) (X ⊓ W)]
 
 end
 end B0017

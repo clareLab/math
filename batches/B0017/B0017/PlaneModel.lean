@@ -6,7 +6,7 @@ import Mathlib.Tactic.Ring
 
 @[expose] public section
 
-namespace B0017.Threshold
+namespace B0017.Z4Cube
 open B0017.Statements
 open Finset
 noncomputable section
@@ -22,7 +22,7 @@ def det (u v w : Triple K) :=
   u.2.1 * (v.2.2*w.1 - v.1*w.2.2) + u.2.2 * (v.1*w.2.1 - v.2.1*w.1)
 
 def Model (keep : Label → Bool) (v : Label → Triple K) :=
-  ∀ i j, i ≠ j → ∀ k, det (v i) (v j) (v k) = 0 ↔ Accept keep i j k
+  ∀ i j, i ≠ j → ∀ k, det (v i) (v j) (v k) = 0 ↔ Admissible keep i j k
 
 instance [DecidableEq K] (keep : Label → Bool) (v : Label → Triple K) :
     Decidable (Model keep v) := by unfold Model; infer_instance
@@ -66,11 +66,11 @@ variable {keep : Label → Bool} {v : Label → Triple K}
 
 theorem Model.basis (ok : Model keep v) {i j : Label} (ne : i ≠ j) :
     ∃ k, det (v i) (v j) (v k) ≠ 0 := by
-  obtain ⟨k, h⟩ := reject keep ne
+  obtain ⟨k, h⟩ := exists_not_admissible keep ne
   exact ⟨k, fun hz => h ((ok i j ne k).mp hz)⟩
 
 theorem Model.follows (ok : Model keep v) {i j k : Label} (ne : i ≠ j)
-    (take : Accept keep i j k) {x : Triple K} (hi : x ∈ zeros v i) (hj : x ∈ zeros v j) :
+    (take : Admissible keep i j k) {x : Triple K} (hi : x ∈ zeros v i) (hj : x ∈ zeros v j) :
     x ∈ zeros v k := by
   obtain ⟨l, d⟩ := ok.basis ne
   rw [mem_zeros] at hi hj ⊢
@@ -79,4 +79,4 @@ theorem Model.follows (ok : Model keep v) {i j k : Label} (ne : i ≠ j)
   simp
 
 end
-end B0017.Threshold
+end B0017.Z4Cube

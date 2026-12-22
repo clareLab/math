@@ -9,10 +9,10 @@ open B0009.Statements
 namespace B0009
 open Finset
 
-variable {D : Family} {read : Readout} {J P : Finset Nat} {C : Finset Literal}
+variable {D : Family} {read : SubstFn} {J P : Finset Nat} {C : Finset Literal}
 
 open scoped Classical in
-noncomputable def projection (D : Family) (read : Readout) (J : Finset Nat) : BlockCNF :=
+noncomputable def projection (D : Family) (read : SubstFn) (J : Finset Nat) : BlockCNF :=
   (J ×ˢ (univ : Finset Bool)).powerset.filter fun C =>
     ProperClause C ∧ Precise D read {C}
 
@@ -36,7 +36,7 @@ theorem projection_precise : Precise D read (projection D read J) := by
   · intro C hc
     exact (precise_iff.mp (mem_projection.mp hc).2.2).2 C (mem_singleton_self _)
 
-def Realizable (D : Family) (read : Readout) (J : Finset Nat) (y : Assignment) : Prop :=
+def Realizable (D : Family) (read : SubstFn) (J : Finset Nat) (y : Assignment) : Prop :=
   ∃ x, Models D x ∧ ∀ i ∈ J, read i x = y i
 
 theorem projection_spec (y : Assignment) :
@@ -47,17 +47,17 @@ theorem projection_spec (y : Assignment) :
   · rintro ⟨x, hx, eq⟩ C hc
     obtain ⟨l, hl, on⟩ := projection_precise.1 x hx C hc
     exact ⟨l, hl, (eq _ ((mem_projection.mp hc).1 l hl)).symm.trans on⟩
-  · intro live
+  · intro hsat
     by_contra absent
     let bad := J.image (fun i => (i, !y i))
-    have cover : ∀ a, Models D a → Hit read a bad := by
+    have cover : ∀ a, Models D a → Sat read a bad := by
       intro a ha
       by_contra miss
       apply absent
       refine ⟨a, ha, fun i hi => ?_⟩
       by_contra ne
       exact miss ⟨(i, !y i), mem_image_of_mem _ hi, Bool.eq_not_of_ne ne⟩
-    let options := bad.powerset.filter (fun C => ∀ a, Models D a → Hit read a C)
+    let options := bad.powerset.filter (fun C => ∀ a, Models D a → Sat read a C)
     obtain ⟨U, hu, minimal⟩ := options.exists_min_image card
       ⟨bad, mem_filter.mpr ⟨mem_powerset.mpr (Subset.refl _), cover⟩⟩
     obtain ⟨subset, implied⟩ := mem_filter.mp hu
@@ -78,10 +78,10 @@ theorem projection_spec (y : Assignment) :
     have hU : U ∈ projection D read J := mem_projection.mpr
       ⟨fun l hl => (inside l hl).1,
        (proper_iff U).mpr ⟨y, fun l hl => (inside l hl).2⟩, prime⟩
-    obtain ⟨l, hl, on⟩ := live U hU
+    obtain ⟨l, hl, on⟩ := hsat U hU
     exact (inside l hl).2 on
 
-def Protects (D : Family) (read : Readout) (J P : Finset Nat) : Prop :=
+def Protects (D : Family) (read : SubstFn) (J P : Finset Nat) : Prop :=
   ∀ a, Models D a → ∀ y : Assignment, (∀ i ∈ P, y i = read i a) → Realizable D read J y
 
 theorem protects_iff :
@@ -111,7 +111,7 @@ theorem projection_support {B : Blocks} {k r : Nat} (hk : 0 < k) (pos : 0 < r)
 theorem proper_iff_falsifiable {B : Blocks} {k r : Nat} (hk : 0 < k) (pos : 0 < r)
     (disj : (J : Set Nat).PairwiseDisjoint B) (size : ∀ i ∈ J, (B i).card ≤ r)
     (free : NonAuthoritarian k J B read) (inside : ∀ l ∈ C, l.1 ∈ J) :
-    ProperClause C ↔ ∃ a : Assignment, ¬Hit read a C := by
+    ProperClause C ↔ ∃ a : Assignment, ¬Sat read a C := by
   rw [proper_iff]
   constructor
   · rintro ⟨v, hv⟩

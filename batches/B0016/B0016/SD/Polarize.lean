@@ -167,12 +167,6 @@ theorem bitAt_append_of_lt {w : Word} {i : ℕ} (h : i < w.length) (u : Word) :
     bitAt (w ++ u) i = bitAt w i :=
   bitAt_append_left w u i h
 
-theorem bitAt_append_length (w u : Word) : bitAt (w ++ u) w.length = bitAt u 0 := by
-  simpa using bitAt_append_right w u 0
-
-theorem bitAt_cons_zero (b : Bool) (l : Word) : bitAt (b :: l) 0 = b := by
-  simp [bitAt]
-
 theorem bitAt_cons_succ (b : Bool) (l : Word) (i : ℕ) : bitAt (b :: l) (i + 1) = bitAt l i := by
   simp [bitAt]
 
@@ -320,11 +314,11 @@ theorem muxTail_snd_lt (w L₁ L₂ : ℕ) (o : List ℕ) (flip : Bool) :
     simp only [List.length_map, List.length_range, muxFold_fst_length] at this
     omega
 
-theorem askAt_muxTail (k w L₁ L₂ : ℕ) (o : List ℕ) (flip : Bool) :
-    AskAt k (muxTail w L₁ L₂ o flip).1 := by
+theorem oracleAt_muxTail (k w L₁ L₂ : ℕ) (o : List ℕ) (flip : Bool) :
+    OracleAt k (muxTail w L₁ L₂ o flip).1 := by
   simp only [muxTail]
-  refine askAt_append.2 ⟨askAt_append.2 ⟨?_, askAt_of_deterministic k
-    (deterministic_muxFold _ _ _)⟩, askAt_of_deterministic k (deterministic_muxFold _ _ _)⟩
+  refine oracleAt_append.2 ⟨oracleAt_append.2 ⟨?_, oracleAt_of_deterministic k
+    (deterministic_muxFold _ _ _)⟩, oracleAt_of_deterministic k (deterministic_muxFold _ _ _)⟩
   intro N body r hm
   simp at hm
 
@@ -332,7 +326,7 @@ theorem coinPrefixed_muxS {k : ℕ} {Z : Sampler} (h : CoinPrefixed k Z) (L₁ L
     CoinPrefixed k (muxS Z L₁ L₂ flip) := by
   refine coinPrefixed_of_instrs (Z.instrs.drop k ++ (muxTail (instrsWidth Z.instrs) L₁ L₂ Z.out
       flip).1)
-    ?_ (askAt_append.2 ⟨h.2, askAt_muxTail k _ _ _ _ _⟩)
+    ?_ (oracleAt_append.2 ⟨h.2, oracleAt_muxTail k _ _ _ _ _⟩)
   show Z.instrs ++ _ = _
   rw [← List.append_assoc, ← h.instrs_eq]
 
@@ -504,7 +498,7 @@ theorem instrsWidth_map_const (σ : Word) : instrsWidth (σ.map Instr.const) = �
 
 theorem coinPrefixed_padS {k : ℕ} {C : Sampler} (h : CoinPrefixed k C) (L : ℕ) : CoinPrefixed k
     (padS L C) := by
-  refine coinPrefixed_of_instrs (C.instrs.drop k ++ [Instr.const false]) ?_ (askAt_append.2 ⟨h.2,
+  refine coinPrefixed_of_instrs (C.instrs.drop k ++ [Instr.const false]) ?_ (oracleAt_append.2 ⟨h.2,
       ?_⟩)
   · show C.instrs ++ _ = _
     rw [← List.append_assoc, ← h.instrs_eq]

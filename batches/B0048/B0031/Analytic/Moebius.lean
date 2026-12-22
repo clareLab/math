@@ -18,11 +18,11 @@ def zq (z : ℂ) : ℂ := Complex.exp (4 * Real.pi * I * z)
 
 def wq (z : ℂ) : ℂ := zq z + (1 / 1000000 : ℝ) * I
 
-def mob (z : ℂ) : ℂ := (wq z - 65536) / (wq z - 16)
+def moebius (z : ℂ) : ℂ := (wq z - 65536) / (wq z - 16)
 
-theorem mob_eq (z : ℂ) :
-    mob z = (wq z - ((65536 : ℝ) : ℂ)) / (wq z - ((16 : ℝ) : ℂ)) := by
-  simp only [mob, Complex.ofReal_ofNat]
+theorem moebius_eq (z : ℂ) :
+    moebius z = (wq z - ((65536 : ℝ) : ℂ)) / (wq z - ((16 : ℝ) : ℂ)) := by
+  simp only [moebius, Complex.ofReal_ofNat]
 
 theorem re_wq (z : ℂ) : (wq z).re = (zq z).re := by
   simp only [wq, Complex.add_re, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
@@ -85,25 +85,25 @@ theorem sub_real_ne_zero {w : ℂ} (s : ℝ) (hw : 0 < w.im) : w - s ≠ 0 := by
   rw [Complex.sub_im, Complex.ofReal_im, sub_zero, Complex.zero_im] at h'
   linarith
 
-private theorem mob_im_mul {w : ℂ} {s₁ s₂ : ℝ} (hw : 0 < w.im) :
+private theorem moebius_im_mul {w : ℂ} {s₁ s₂ : ℝ} (hw : 0 < w.im) :
     ((w - s₂) / (w - s₁)).im * ‖w - s₁‖ ^ 2 = (s₂ - s₁) * w.im := by
   have hN : Complex.normSq (w - s₁) ≠ 0 := (Complex.normSq_pos.mpr (sub_real_ne_zero s₁ hw)).ne'
   rw [Complex.sq_norm, Complex.div_im, sub_mul, div_mul_cancel₀ _ hN, div_mul_cancel₀ _ hN]
   simp only [Complex.sub_re, Complex.sub_im, Complex.ofReal_re, Complex.ofReal_im, sub_zero]
   ring
 
-private theorem mob_re_mul {w : ℂ} {s₁ s₂ : ℝ} (hw : 0 < w.im) :
+private theorem moebius_re_mul {w : ℂ} {s₁ s₂ : ℝ} (hw : 0 < w.im) :
     ((w - s₂) / (w - s₁)).re * ‖w - s₁‖ ^ 2 = (w.re - s₁) * (w.re - s₂) + w.im ^ 2 := by
   have hN : Complex.normSq (w - s₁) ≠ 0 := (Complex.normSq_pos.mpr (sub_real_ne_zero s₁ hw)).ne'
   rw [Complex.sq_norm, Complex.div_re, add_mul, div_mul_cancel₀ _ hN, div_mul_cancel₀ _ hN]
   simp only [Complex.sub_re, Complex.sub_im, Complex.ofReal_re, Complex.ofReal_im, sub_zero]
   ring
 
-private theorem mob_norm_mul {w : ℂ} {s₁ s₂ : ℝ} (hw : 0 < w.im) :
+private theorem moebius_norm_mul {w : ℂ} {s₁ s₂ : ℝ} (hw : 0 < w.im) :
     ‖(w - s₂) / (w - s₁)‖ * ‖w - s₁‖ = ‖w - s₂‖ := by
   rw [Complex.norm_div, div_mul_cancel₀ _ (norm_ne_zero_iff.mpr (sub_real_ne_zero s₁ hw))]
 
-private theorem mob_arg_ge_aux {Q : ℂ} {A B X : ℝ} (hA : 0 < A) (hB : 0 < B)
+private theorem moebius_arg_ge_aux {Q : ℂ} {A B X : ℝ} (hA : 0 < A) (hB : 0 < B)
     (hn : ‖Q‖ * A = B) (hi : Q.im * A ^ 2 = X) (hθ : 0 ≤ arg Q) :
     X / (A * B) ≤ arg Q := by
   have hsin := Complex.norm_mul_sin_arg Q
@@ -113,7 +113,7 @@ private theorem mob_arg_ge_aux {Q : ℂ} {A B X : ℝ} (hA : 0 < A) (hB : 0 < B)
         linear_combination (-A ^ 2) * hsin + (Real.sin (arg Q) * A) * hn - hi
     _ ≤ arg Q * (A * B) := mul_le_mul_of_nonneg_right hle (mul_pos hA hB).le
 
-private theorem mob_arg_le_aux {Q : ℂ} {A X R : ℝ} (hA : 0 < A) (hR : 0 < R)
+private theorem moebius_arg_le_aux {Q : ℂ} {A X R : ℝ} (hA : 0 < A) (hR : 0 < R)
     (hi : Q.im * A ^ 2 = X) (hr : Q.re * A ^ 2 = R) (hθ : 0 ≤ arg Q) :
     arg Q ≤ X / R := by
   have hre : 0 < Q.re := by
@@ -131,7 +131,7 @@ private theorem mob_arg_le_aux {Q : ℂ} {A X R : ℝ} (hA : 0 < A) (hR : 0 < R)
 
 theorem im_moebius_pos {w : ℂ} {s₁ s₂ : ℝ} (hw : 0 < w.im) (hs : s₁ < s₂) :
     0 < ((w - s₂) / (w - s₁)).im := by
-  have h := mob_im_mul (s₁ := s₁) (s₂ := s₂) hw
+  have h := moebius_im_mul (s₁ := s₁) (s₂ := s₂) hw
   have hA : 0 < ‖w - s₁‖ ^ 2 := pow_pos (norm_pos_iff.mpr (sub_real_ne_zero s₁ hw)) 2
   have hX : 0 < (s₂ - s₁) * w.im := mul_pos (sub_pos.mpr hs) hw
   by_contra hneg
@@ -143,22 +143,22 @@ theorem arg_moebius_ge {w : ℂ} {s₁ s₂ : ℝ} (hw : 0 < w.im) (hs : s₁ < 
     (s₂ - s₁) * w.im / (‖w - s₁‖ * ‖w - s₂‖) ≤ arg ((w - s₂) / (w - s₁)) := by
   have hA : 0 < ‖w - s₁‖ := norm_pos_iff.mpr (sub_real_ne_zero s₁ hw)
   have hB : 0 < ‖w - s₂‖ := norm_pos_iff.mpr (sub_real_ne_zero s₂ hw)
-  have hn := mob_norm_mul (s₁ := s₁) (s₂ := s₂) hw
-  have hi := mob_im_mul (s₁ := s₁) (s₂ := s₂) hw
+  have hn := moebius_norm_mul (s₁ := s₁) (s₂ := s₂) hw
+  have hi := moebius_im_mul (s₁ := s₁) (s₂ := s₂) hw
   have hθ : 0 ≤ arg ((w - s₂) / (w - s₁)) :=
     Complex.arg_nonneg_iff.mpr (im_moebius_pos hw hs).le
-  exact mob_arg_ge_aux hA hB hn hi hθ
+  exact moebius_arg_ge_aux hA hB hn hi hθ
 
 theorem arg_moebius_le {w : ℂ} {s₁ s₂ : ℝ} (hw : 0 < w.im) (hs : s₁ < s₂)
     (hre : 0 < (w.re - s₁) * (w.re - s₂) + w.im ^ 2) :
     arg ((w - s₂) / (w - s₁)) ≤
       (s₂ - s₁) * w.im / ((w.re - s₁) * (w.re - s₂) + w.im ^ 2) := by
   have hA : 0 < ‖w - s₁‖ := norm_pos_iff.mpr (sub_real_ne_zero s₁ hw)
-  have hi := mob_im_mul (s₁ := s₁) (s₂ := s₂) hw
-  have hr := mob_re_mul (s₁ := s₁) (s₂ := s₂) hw
+  have hi := moebius_im_mul (s₁ := s₁) (s₂ := s₂) hw
+  have hr := moebius_re_mul (s₁ := s₁) (s₂ := s₂) hw
   have hθ : 0 ≤ arg ((w - s₂) / (w - s₁)) :=
     Complex.arg_nonneg_iff.mpr (im_moebius_pos hw hs).le
-  exact mob_arg_le_aux hA hre hi hr hθ
+  exact moebius_arg_le_aux hA hre hi hr hθ
 
 end
 

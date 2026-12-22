@@ -11,13 +11,13 @@ variable {d h : ℕ} {f : CNF} {K : ClauseSet} {A B : Finset Literal} {c : Claus
 
 def supersets (K : ClauseSet) (A : Finset Literal) := K.filter fun e => A ⊆ e.toFinset
 
-def Cap (d h : ℕ) (K : ClauseSet) :=
+def SupersetBound (d h : ℕ) (K : ClauseSet) :=
   ∀ A, (supersets K A).card ≤ (h+1)^(d-A.card)
 
 def narrow (K : ClauseSet) (d : ℕ) := ∀ c ∈ K, c.length ≤ d
 
-theorem Cap.inserted (ok : Cap d h K) (yes : accept d h K c) :
-    Cap d h (insert c K) := by
+theorem SupersetBound.inserted (ok : SupersetBound d h K) (yes : accept d h K c) :
+    SupersetBound d h (insert c K) := by
   intro A
   rw [supersets, filter_insert]
   split
@@ -26,10 +26,10 @@ theorem Cap.inserted (ok : Cap d h K) (yes : accept d h K c) :
     exact (card_insert_le ..).trans lt
   exact ok A
 
-theorem Cap.size (ok : Cap d h K) : K.card ≤ (h+1)^d := by
+theorem SupersetBound.size (ok : SupersetBound d h K) : K.card ≤ (h+1)^d := by
   simpa [supersets] using ok ∅
 
-theorem Cap.free (ok : Cap d h K) (width : narrow K d)
+theorem SupersetBound.free (ok : SupersetBound d h K) (width : narrow K d)
     (sat : (h+1)^(d-A.card) ≤ (supersets K A).card)
     (small : B.card ≤ h) (away : Disjoint A B) :
     ∃ c ∈ K, Disjoint c.toFinset B := by
@@ -59,7 +59,7 @@ theorem Cap.free (ok : Cap d h K) (width : narrow K d)
   rw [← pow_succ', show d-(A.card+1)+1 = d-A.card by omega] at conflict
   exact lt_irrefl _ conflict
 
-theorem discarded (ok : Cap d h K) (width : narrow K d)
+theorem discarded (ok : SupersetBound d h K) (width : narrow K d)
     (skip : ¬ accept d h K c) (small : B.card ≤ h) (away : Disjoint c.toFinset B) :
     ∃ e ∈ K, Disjoint e.toFinset B := by
   unfold accept at skip
@@ -67,7 +67,7 @@ theorem discarded (ok : Cap d h K) (width : narrow K d)
   obtain ⟨A, sub, sat⟩ := skip
   exact ok.free width sat small (away.mono_left (mem_powerset.mp sub))
 
-theorem plain_iff : Plain c ↔ ∃ z, ¬ Holds c z := by
+theorem nonTautological_iff : NonTautological c ↔ ∃ z, ¬ Holds c z := by
   constructor
   · intro ok
     refine ⟨fun i => decide ((i, false) ∈ c), fun yes => ?_⟩
@@ -87,9 +87,9 @@ theorem plain_iff : Plain c ↔ ∃ z, ¬ Holds c z := by
 
 structure Represents (d h : ℕ) (f : CNF) (K : ClauseSet) : Prop where
   sub : K ⊆ f.toFinset
-  live : ∀ c ∈ K, ∃ z, ¬ Holds c z
-  count : Cap d h K
-  replace : ∀ c ∈ f, Plain c → ∀ B : Finset Literal, B.card ≤ h →
+  falsifiable : ∀ c ∈ K, ∃ z, ¬ Holds c z
+  count : SupersetBound d h K
+  replace : ∀ c ∈ f, NonTautological c → ∀ B : Finset Literal, B.card ≤ h →
     Disjoint c.toFinset B → ∃ e ∈ K, Disjoint e.toFinset B
 
 theorem represents (h : ℕ) (width : Width f d) : Represents d h f (pack d h f) := by
@@ -112,8 +112,8 @@ theorem represents (h : ℕ) (width : Width f d) : Represents d h f (pack d h f)
         ?_, rep.count.inserted r, ?_⟩
       · intro e he
         rcases mem_insert.mp he with rfl|a
-        · exact plain_iff.mp l
-        exact rep.live e a
+        · exact nonTautological_iff.mp l
+        exact rep.falsifiable e a
       intro e he ok B small away
       rcases List.mem_cons.mp he with rfl|a
       · exact ⟨_, mem_insert_self .., away⟩
@@ -121,7 +121,7 @@ theorem represents (h : ℕ) (width : Width f d) : Represents d h f (pack d h f)
       exact ⟨v, mem_insert_of_mem hv, free⟩
     rename_i drop
     refine ⟨rep.sub.trans (by rw [List.toFinset_cons]; exact subset_insert ..),
-      rep.live, rep.count, ?_⟩
+      rep.falsifiable, rep.count, ?_⟩
     intro e he ok B small away
     rcases List.mem_cons.mp he with rfl|a
     · exact discarded rep.count size (fun yes => drop ⟨ok, yes⟩) small away

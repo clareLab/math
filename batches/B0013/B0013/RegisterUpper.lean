@@ -26,7 +26,7 @@ theorem scale_poly (P : Polynomial Nat) :
       ((p b x pos).trans (Nat.mul_le_mul_right _ (Nat.pow_le_pow_right pos (by omega))))
       ((q b x pos).trans (Nat.mul_le_mul_right _ (Nat.pow_le_pow_right pos (by omega))))
 
-private theorem digits (n : Nat) : 2^n.size ≤ 2*(n+1) := by
+theorem two_pow_size_le (n : Nat) : 2^n.size ≤ 2*(n+1) := by
   cases h : n.size with
   | zero => simp; omega
   | succ a =>
@@ -34,11 +34,11 @@ private theorem digits (n : Nat) : 2^n.size ≤ 2*(n+1) := by
     rw [pow_succ]
     omega
 
-noncomputable def overhead : Polynomial Nat := X + 8*(X+3)^2
+noncomputable def sizePoly : Polynomial Nat := X + 8*(X+3)^2
 
 private theorem scale_word (w : Word) (d : Nat) :
     w.length + 2^depth d (load w).2 ≤
-      2^strength d (Raw.budget (load w).2) * overhead.eval w.length := by
+      2^universalRadius d (Raw.existCount (load w).2) * sizePoly.eval w.length := by
   let p := (load w).2
   have small : p.1.length ≤ w.length+2 := by
     have le : width p ≤ w.length+2 := load_width w
@@ -47,9 +47,9 @@ private theorem scale_word (w : Word) (d : Nat) :
   have size : 2^width p.1.length ≤ 8*(w.length+3)^2 := by
     rw [width_nat, pow_succ, mul_comm 2 (Nat.size _), pow_mul]
     have cap : 2^p.1.length.size ≤ 2*(w.length+3) :=
-      (digits _).trans (by omega)
+      (two_pow_size_le _).trans (by omega)
     exact (Nat.mul_le_mul_right _ (Nat.pow_le_pow_left cap 2)).trans_eq (by ring)
-  simp only [depth, pow_add, overhead, eval_add, eval_mul, eval_ofNat, eval_pow, eval_X]
+  simp only [depth, pow_add, sizePoly, eval_add, eval_mul, eval_ofNat, eval_pow, eval_X]
   rw [mul_add]
   exact Nat.add_le_add (Nat.le_mul_of_pos_left _ (Nat.pow_pos (by decide)))
     (Nat.mul_le_mul_left _ size)
@@ -57,11 +57,11 @@ private theorem scale_word (w : Word) (d : Nat) :
 theorem upper (d : Nat) (wide : 3 ≤ d) :
     ∃ t, ∃ C : Nat, ∃ P : Polynomial Nat,
       Runs (solve d) t ∧ (∀ w, solve d w = true ↔ Raw.Language d w) ∧
-      ∀ w, t w ≤ 2^(C * (Raw.budget (load w).2 + 1)^exponent d) * P.eval w.length := by
-  obtain ⟨t, P, program, paid⟩ := run d
+      ∀ w, t w ≤ 2^(C * (Raw.existCount (load w).2 + 1)^exponent d) * P.eval w.length := by
+  obtain ⟨t, P, program, htime⟩ := run d
   obtain ⟨a, stretch⟩ := scale_poly P
-  refine ⟨t, a*(coefficient d+d+1), P.comp overhead, program, solve_iff wide, fun w => ?_⟩
-  apply (paid w).trans
+  refine ⟨t, a*(coefficient d+d+1), P.comp sizePoly, program, solve_iff wide, fun w => ?_⟩
+  apply (htime w).trans
   apply (Bits.eval_mono _ (scale_word w d)).trans
   rw [eval_comp, mul_assoc, mul_comm a, pow_mul]
   exact stretch _ _ (Nat.pow_pos (by decide))

@@ -176,7 +176,7 @@ theorem hyperfinite_dim2 :
 
 variable [Infinite K]
 
-theorem finite_test_fails (t : ℕ) (T : Fin t → Mat ↥(kronecker K 2)) :
+theorem exists_not_epsClose_normRank_eq (t : ℕ) (T : Fin t → Mat ↥(kronecker K 2)) :
     ∃ M N : FinMod.{u, u, u} K ↥(kronecker K 2), M.dim = 2 ∧ N.dim = 2 ∧
       (∀ i, normRank M (T i) = normRank N (T i)) ∧ ¬ EpsClose (1 / 4) M N := by
   let f : K → ∀ i : Fin t, Fin (((T i).1 + 1) * 2 + 1) := fun x i =>
@@ -190,7 +190,7 @@ theorem finite_test_fails (t : ℕ) (T : Fin t → Mat ↥(kronecker K 2)) :
   have h' : rankOn K (kmod2 x).carrier (T i).2.2 = rankOn K (kmod2 y).carrier (T i).2.2 := h
   rw [normRank_eq, normRank_eq, kmod2_dim, kmod2_dim, h']
 
-theorem metric_fails (d : MetricSpace (Syl ↥(kronecker K 2)))
+theorem exists_not_epsClose_dist_lt (d : MetricSpace (Syl ↥(kronecker K 2)))
     (hd : d.toUniformSpace.toTopologicalSpace =
       (inferInstance : TopologicalSpace (Syl ↥(kronecker K 2))))
     (δ : ℝ) (hδ : 0 < δ) :

@@ -1,6 +1,6 @@
 module
 
-public import B0040.Gadget.CubeTop
+public import B0040.CubeSystem.CubeTop
 
 @[expose] public section
 

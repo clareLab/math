@@ -8,11 +8,6 @@ namespace B0016
 
 open B0016.Statements
 
-theorem bitAt_cons_zero (b : Bool) (u : Word) : bitAt (b :: u) 0 = b := rfl
-
-theorem bitAt_append_length (w u : Word) : bitAt (w ++ u) w.length = bitAt u 0 := by
-  simpa using bitAt_append_right w u 0
-
 theorem detVals_append (gs hs : List Instr) (w : Word) (h : Deterministic gs) :
     detVals (gs ++ hs) w = detVals gs w ++ detVals hs (w ++ detVals gs w) := by
   induction gs generalizing w with
@@ -24,7 +19,7 @@ theorem detVals_append (gs hs : List Instr) (w : Word) (h : Deterministic gs) :
     | coin => simp [detInstr] at ha
     | const b => simp [detVals, ih _ hgs]
     | nand i j => simp [detVals, ih _ hgs]
-    | ask N body r => simp [detInstr] at ha
+    | oracle N body r => simp [detInstr] at ha
 
 theorem instrsWidth_det (gs : List Instr) (h : Deterministic gs) : instrsWidth gs = gs.length := by
   induction gs with
@@ -37,7 +32,7 @@ theorem instrsWidth_det (gs : List Instr) (h : Deterministic gs) : instrsWidth g
     | coin => simp [detInstr] at ha
     | const b => simp [instrWidth, add_comm]
     | nand i j => simp [instrWidth, add_comm]
-    | ask N body r => simp [detInstr] at ha
+    | oracle N body r => simp [detInstr] at ha
 
 theorem detVals_length_eq (gs : List Instr) (w : Word) (h : Deterministic gs) :
     (detVals gs w).length = gs.length := by

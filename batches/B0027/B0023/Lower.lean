@@ -22,7 +22,7 @@ variable {I X : Type} [Fintype X] [DecidableEq X]
 
 def Possible (s : Sample I X) := ∀ i, ∃ x, x ∉ s i
 
-structure Protects (keep : Sample I X → Sample I X) (answer : Sample I X → I → X) : Prop where
+structure IsStableScheme (keep : Sample I X → Sample I X) (answer : Sample I X → I → X) : Prop where
   subset : ∀ s, Possible s → ∀ i, keep s i ⊆ s i
   correct : ∀ s, Possible s → ∀ i, answer s i ∉ s i
   stays : ∀ s t, Possible s → (∀ i, keep s i ⊆ t i) → (∀ i, t i ⊆ s i) → answer s = answer t
@@ -30,7 +30,7 @@ structure Protects (keep : Sample I X → Sample I X) (answer : Sample I X → I
 structure Scheme (I X : Type) [Fintype I] (k : ℕ) where
   keep : Sample I X → Sample I X
   answer : Sample I X → I → X
-  safe : Protects keep answer
+  spec : IsStableScheme keep answer
   bound : ∀ s, Possible s → ∑ i, (keep s i).card ≤ k
 
 def except (p : I → X) : Sample I X := fun i => univ.erase (p i)
@@ -40,11 +40,13 @@ theorem possible (p : I → X) : Possible (except p) :=
 
 variable {keep : Sample I X → Sample I X} {answer : Sample I X → I → X}
 
-theorem Protects.forced (h : Protects keep answer) (p : I → X) : answer (except p) = p := by
+theorem IsStableScheme.answer_except (h : IsStableScheme keep answer) (p : I → X) :
+    answer (except p) = p := by
   funext i
   exact by_contradiction fun e => h.correct _ (possible p) i (mem_erase.mpr ⟨e, mem_univ _⟩)
 
-theorem Protects.no_clash (h : Protects keep answer) {p q : I → X} (ne : p ≠ q) :
+theorem IsStableScheme.exists_mem_keep_of_ne (h : IsStableScheme keep answer) {p q : I → X}
+    (ne : p ≠ q) :
     (∃ i, q i ∈ keep (except p) i) ∨ (∃ i, p i ∈ keep (except q) i) := by
   by_contra! no
   let common : Sample I X := fun i => except p i ∩ except q i
@@ -56,26 +58,26 @@ theorem Protects.no_clash (h : Protects keep answer) {p q : I → X} (ne : p ≠
     h.stays _ _ (possible q) (fun i => subset_inter
       (fun x hx => mem_erase.mpr ⟨fun e => no.2 i (e ▸ hx), mem_univ _⟩)
       (h.subset _ (possible q) i)) (fun _ => inter_subset_right)
-  exact ne ((h.forced p).symm.trans (a.trans (b.symm.trans (h.forced q))))
+  exact ne ((h.answer_except p).symm.trans (a.trans (b.symm.trans (h.answer_except q))))
 
 variable [DecidableEq I]
 
-private def flip (i : I) (z : (I → X) × X) : (I → X) × X :=
+private def swapAt (i : I) (z : (I → X) × X) : (I → X) × X :=
   (Function.update z.1 i z.2, z.1 i)
 
 omit [Fintype X] [DecidableEq X] in
-private theorem again (i : I) : Function.Involutive (flip (X := X) i) := by
+private theorem swapAt_involutive (i : I) : Function.Involutive (swapAt (X := X) i) := by
   rintro ⟨p, x⟩
-  simp [flip, Function.update_idem]
+  simp [swapAt, Function.update_idem]
 
-private theorem Protects.charge (h : Protects keep answer) (p : I → X) (i : I) (x : X)
-    (diff : x ≠ p i) :
+private theorem IsStableScheme.mem_keep_or_update (h : IsStableScheme keep answer) (p : I → X)
+    (i : I) (x : X) (diff : x ≠ p i) :
     x ∈ keep (except p) i ∨ p i ∈ keep (except (Function.update p i x)) i := by
   let q := Function.update p i x
   have at_i : q i = x := Function.update_self ..
   have off (j : I) (ne : j ≠ i) : q j = p j := Function.update_of_ne ne ..
   have ne : p ≠ q := fun eq => diff (at_i.symm.trans (congrFun eq.symm i))
-  rcases h.no_clash ne with ⟨j, hj⟩ | ⟨j, hj⟩
+  rcases h.exists_mem_keep_of_ne ne with ⟨j, hj⟩ | ⟨j, hj⟩
   · have j_eq : j = i := by
       by_contra e
       exact (mem_erase.mp (h.subset _ (possible p) j hj)).1 (off j e)
@@ -89,30 +91,31 @@ private theorem Protects.charge (h : Protects keep answer) (p : I → X) (i : I)
 
 variable [Fintype I]
 
-private theorem Protects.row (h : Protects keep answer) (i : I) :
+private theorem IsStableScheme.row (h : IsStableScheme keep answer) (i : I) :
     Fintype.card (I → X) * (Fintype.card X - 1) ≤
       2 * ∑ p : I → X, (keep (except p) i).card := by
   let edge (z : (I → X) × X) : ℕ := if z.2 ≠ z.1 i then 1 else 0
-  let cost (z : (I → X) × X) : ℕ := if z.2 ∈ keep (except z.1) i then 1 else 0
-  have le : ∑ z, edge z ≤ ∑ z, (cost z + cost (flip i z)) := by
+  let inKeep (z : (I → X) × X) : ℕ := if z.2 ∈ keep (except z.1) i then 1 else 0
+  have le : ∑ z, edge z ≤ ∑ z, (inKeep z + inKeep (swapAt i z)) := by
     refine sum_le_sum ?_
     rintro ⟨p, x⟩ _
     by_cases ne : x ≠ p i
-    · rcases h.charge p i x ne with a | b
-      · simp [cost, edge, a, ne]
-      simp [cost, edge, flip, b, ne]
+    · rcases h.mem_keep_or_update p i x ne with a | b
+      · simp [inKeep, edge, a, ne]
+      simp [inKeep, edge, swapAt, b, ne]
     simp [edge, not_not.mp ne]
-  have equal : (∑ z, cost (flip i z)) = ∑ z, cost z :=
-    Fintype.sum_equiv ⟨flip i, flip i, again i, again i⟩ _ _ (fun _ => rfl)
-  rw [sum_add_distrib, equal, ← two_mul, Fintype.sum_prod_type, Fintype.sum_prod_type cost] at le
-  simp only [edge, cost, sum_boole, filter_ne', filter_mem_eq_inter] at le
+  have equal : (∑ z, inKeep (swapAt i z)) = ∑ z, inKeep z :=
+    Fintype.sum_equiv ⟨swapAt i, swapAt i, swapAt_involutive i, swapAt_involutive i⟩ _ _
+      (fun _ => rfl)
+  rw [sum_add_distrib, equal, ← two_mul, Fintype.sum_prod_type, Fintype.sum_prod_type inKeep] at le
+  simp only [edge, inKeep, sum_boole, filter_ne', filter_mem_eq_inter] at le
   simpa [card_erase_of_mem] using le
 
-theorem Protects.lower [Nonempty X] (h : Protects keep answer) {k : ℕ}
-    (cap : ∀ s, Possible s → ∑ i, (keep s i).card ≤ k) :
+theorem IsStableScheme.lower [Nonempty X] (h : IsStableScheme keep answer) {k : ℕ}
+    (hk : ∀ s, Possible s → ∑ i, (keep s i).card ≤ k) :
     Fintype.card I * (Fintype.card X - 1) ≤ 2*k := by
   have bound : ∑ p : I → X, ∑ i, (keep (except p) i).card ≤ Fintype.card (I → X) * k := by
-    simpa using sum_le_sum (s := (univ : Finset (I → X))) (fun p _ => cap _ (possible p))
+    simpa using sum_le_sum (s := (univ : Finset (I → X))) (fun p _ => hk _ (possible p))
   have all := sum_le_sum (s := (univ : Finset I)) (fun i _ => h.row i)
   rw [← mul_sum, ← mul_sum, sum_comm] at all
   have le := all.trans (Nat.mul_le_mul_left 2 bound)

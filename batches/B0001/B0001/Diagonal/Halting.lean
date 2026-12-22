@@ -1,7 +1,7 @@
 import Mathlib
 import B0001.Statements.Halting
 import B0001.Machine.Compile
-import B0001.Machine.Bridge
+import B0001.Machine.StackEq
 
 namespace B0001.Halting
 
@@ -71,8 +71,6 @@ theorem hw_cfg_out {L : ℕ} {c : Cfg} (h : ∀ n, c.pc = some n → L ≤ n) :
   | some n =>
       show (⟨some (min n L), stk⟩ : Cfg) = ⟨some L, stk⟩
       rw [Nat.min_eq_right (h n rfl)]
-
-theorem hw_cfg_init (L : ℕ) (e : List ℕ) : hw_cfg L (init e) = init e := by rfl
 
 theorem hw_step_sim (P : Prog) {n : ℕ} (stk : ℕ → List ℕ) (h : n < P.length) :
     step (hw_flip P) ⟨some n, stk⟩ = hw_cfg P.length (step P ⟨some n, stk⟩) := by
@@ -169,7 +167,7 @@ theorem hw_flip_halts {P : Prog} {e : List ℕ} {t : ℕ} (h : HaltsWithin P e t
     ∃ (t' : ℕ) (o : List ℕ), HaltsWithin (hw_flip P) e t' o := by
   obtain ⟨t', ht'⟩ := hw_reach P e h.1
   have h3 : runFor (hw_flip P) e (2 + t') = ⟨none, Function.update (runFor P e t).stk 1 []⟩ :=
-    uc_iter_trans ht' (hw_tail_halts P (stk := (runFor P e t).stk) h.2)
+    iterate_trans ht' (hw_tail_halts P (stk := (runFor P e t).stk) h.2)
   exact ⟨2 + t', _, congrArg Cfg.pc h3, rfl⟩
 
 theorem hw_flip_loops {P : Prog} {e : List ℕ} {t : ℕ} (h : HaltsWithin P e t [1]) :
@@ -178,7 +176,7 @@ theorem hw_flip_loops {P : Prog} {e : List ℕ} {t : ℕ} (h : HaltsWithin P e t
   obtain ⟨t', ht'⟩ := hw_reach P e h.1
   have h3 : runFor (hw_flip P) e (s + 1 + t') =
       ⟨some (P.length + 2), Function.update (runFor P e t).stk 1 []⟩ :=
-    uc_iter_trans ht' (hw_tail_loops P (stk := (runFor P e t).stk) h.2 s)
+    iterate_trans ht' (hw_tail_loops P (stk := (runFor P e t).stk) h.2 s)
   have h4 : (runFor (hw_flip P) e (s + 1 + t')).pc = none := by
     rw [runFor_halted (hw_flip P) e hs (s + 1 + t') (by omega)]
     exact hs
@@ -190,7 +188,7 @@ theorem hw_halts_code (D : Prog) (x : Word) :
       B0001.Statements.Stack.HaltsWithin (B0001.Statements.Stack.ofWord (toWord D))
         (x.map B0001.Statements.Stack.bitCode) t o ↔ HaltsWithin D (x.map bitCode) t o := by
     intro t o
-    have h := stackBridge (toWord D) (x.map bitCode) t o
+    have h := haltsWithin_iff (toWord D) (x.map bitCode) t o
     rw [ofWord_toWord] at h
     exact h
   constructor

@@ -17,7 +17,7 @@ noncomputable section
 def ebar (n a : ℕ) [NeZero n] (Q : Matrix (ZMod n) (ZMod n) ℝ) (i u : ZMod n) : ℝ :=
   ∑ j, ∑ v, Q j v * |(abar n a i j : ℝ) - bbar n a u v|
 
-def win (n : ℕ) (w : ℤ) (ℓ : ℕ) (j : ZMod n) : ℝ := if (w - (j.val : ℤ)) % n < ℓ then 1 else 0
+def windowInd (n : ℕ) (w : ℤ) (ℓ : ℕ) (j : ZMod n) : ℝ := if (w - (j.val : ℤ)) % n < ℓ then 1 else 0
 
 end
 
@@ -52,10 +52,10 @@ theorem min_abs_sub_one_ge (r a : ℤ) : min |r| a - 1 ≤ min |r - 1| a := by
   · rw [min_eq_right h1]; linarith [min_le_right |r| a]
 
 omit [NeZero n] in
-theorem win_nonneg (w : ℤ) (ℓ : ℕ) (j : ZMod n) : 0 ≤ win n w ℓ j := by
-  unfold win; split_ifs <;> norm_num
+theorem windowInd_nonneg (w : ℤ) (ℓ : ℕ) (j : ZMod n) : 0 ≤ windowInd n w ℓ j := by
+  unfold windowInd; split_ifs <;> norm_num
 
-theorem sum_win (w : ℤ) (ℓ : ℕ) (hℓ : ℓ ≤ n) : ∑ j : ZMod n, win n w ℓ j = ℓ :=
+theorem sum_windowInd (w : ℤ) (ℓ : ℕ) (hℓ : ℓ ≤ n) : ∑ j : ZMod n, windowInd n w ℓ j = ℓ :=
   count_sub_int w ℓ hℓ
 
 theorem abs_ncnt_le_sym (c z ρ : ℤ) (hρ : |ρ| ≤ L) (hLn : 2 * L ≤ n) :
@@ -69,7 +69,7 @@ theorem abs_ncnt_le_sym (c z ρ : ℤ) (hρ : |ρ| ≤ L) (hLn : 2 * L ≤ n) :
 theorem abs_fZ_jump_le (h : ℤ) (j : ZMod n) (ρ : ℤ) (hρ : |ρ| ≤ L)
     (hLn : 2 * L ≤ n) :
     |(fZ n a (h + j.val) : ℝ) - fZ n a (h + j.val + ρ)|
-      ≤ win n (0 - h - 1 + L) (2 * L) j + win n (a - h - 1 + L) (2 * L) j := by
+      ≤ windowInd n (0 - h - 1 + L) (2 * L) j + windowInd n (a - h - 1 + L) (2 * L) j := by
   have e : (fZ n a (h + j.val) : ℝ) - fZ n a (h + j.val + ρ)
       = (ncnt n a (h + j.val) (h + j.val + ρ) : ℝ) - ncnt n 0 (h + j.val) (h + j.val + ρ) := by
     have h0 := fZ_sub (n := n) a (h + j.val) (h + j.val + ρ)
@@ -118,8 +118,8 @@ theorem ebar_ge (P : Params n a) (hQ : Q ∈ doublyStochastic ℝ (ZMod n)) (hLn
     2 * ((min |arc n i u| a : ℤ) : ℝ) - 2 - 4 * L - wl n L Q ≤ ebar n a Q i u := by
   have hpt : ∀ j v : ZMod n,
       Q j v * |(fZ n a ((i.val : ℤ) + j.val + 1) : ℝ) - fZ n a (hd n i u + j.val)|
-        - (Q j v * (win n (0 - hd n i u - 1 + L) (2 * L) j
-            + win n (a - hd n i u - 1 + L) (2 * L) j) + ql n L Q j v)
+        - (Q j v * (windowInd n (0 - hd n i u - 1 + L) (2 * L) j
+            + windowInd n (a - hd n i u - 1 + L) (2 * L) j) + ql n L Q j v)
       ≤ Q j v * |(abar n a i j : ℝ) - bbar n a u v| := by
     intro j v
     have hq : 0 ≤ Q j v := nonneg_of_mem_doublyStochastic hQ
@@ -131,8 +131,8 @@ theorem ebar_ge (P : Params n a) (hQ : Q ∈ doublyStochastic ℝ (ZMod n)) (hLn
     have htri := abs_sub_le ((fZ n a ((i.val : ℤ) + j.val + 1) : ℝ))
       (fZ n a (hd n i u + j.val + arc n j v) : ℝ) (fZ n a (hd n i u + j.val) : ℝ)
     have hjump : Q j v * |(fZ n a (hd n i u + j.val + arc n j v) : ℝ) - fZ n a (hd n i u + j.val)|
-        ≤ Q j v * (win n (0 - hd n i u - 1 + L) (2 * L) j
-            + win n (a - hd n i u - 1 + L) (2 * L) j) + ql n L Q j v := by
+        ≤ Q j v * (windowInd n (0 - hd n i u - 1 + L) (2 * L) j
+            + windowInd n (a - hd n i u - 1 + L) (2 * L) j) + ql n L Q j v := by
       rw [abs_sub_comm]
       by_cases hs : |arc n j v| ≤ L
       · have hw := abs_fZ_jump_le (L := L) (a := a) (hd n i u) j (arc n j v) hs hLn
@@ -140,8 +140,8 @@ theorem ebar_ge (P : Params n a) (hQ : Q ∈ doublyStochastic ℝ (ZMod n)) (hLn
         exact mul_le_mul_of_nonneg_left hw hq
       · have hw := abs_fZ_sub_le_one P (hd n i u + j.val) (hd n i u + j.val + arc n j v)
         have hl : ql n L Q j v = Q j v := by unfold ql; rw [ite_eq_right hs]
-        have hwin := add_nonneg (win_nonneg (n := n) (0 - hd n i u - 1 + L) (2 * L) j)
-          (win_nonneg (n := n) (a - hd n i u - 1 + L) (2 * L) j)
+        have hwin := add_nonneg (windowInd_nonneg (n := n) (0 - hd n i u - 1 + L) (2 * L) j)
+          (windowInd_nonneg (n := n) (a - hd n i u - 1 + L) (2 * L) j)
         rw [hl]
         nlinarith [mul_le_mul_of_nonneg_left hw hq, mul_nonneg hq hwin]
     have h1 := mul_le_mul_of_nonneg_left htri hq
@@ -153,11 +153,11 @@ theorem ebar_ge (P : Params n a) (hQ : Q ∈ doublyStochastic ℝ (ZMod n)) (hLn
       (fun j => |(fZ n a ((i.val : ℤ) + j.val + 1) : ℝ) - fZ n a (hd n i u + j.val)|)]
     have := sum_abs_shift_arc P i u
     exact_mod_cast this
-  have s2 : ∑ j, ∑ v, Q j v * (win n (0 - hd n i u - 1 + L) (2 * L) j
-      + win n (a - hd n i u - 1 + L) (2 * L) j) = 2 * L + 2 * L := by
-    rw [sum_mul_row hQ (fun j => win n (0 - hd n i u - 1 + L) (2 * L) j
-      + win n (a - hd n i u - 1 + L) (2 * L) j), Finset.sum_add_distrib, sum_win _ _ hLn,
-      sum_win _ _ hLn]
+  have s2 : ∑ j, ∑ v, Q j v * (windowInd n (0 - hd n i u - 1 + L) (2 * L) j
+      + windowInd n (a - hd n i u - 1 + L) (2 * L) j) = 2 * L + 2 * L := by
+    rw [sum_mul_row hQ (fun j => windowInd n (0 - hd n i u - 1 + L) (2 * L) j
+      + windowInd n (a - hd n i u - 1 + L) (2 * L) j), Finset.sum_add_distrib,
+      sum_windowInd _ _ hLn, sum_windowInd _ _ hLn]
     push_cast; ring
   have s3 : ∑ j, ∑ v, ql n L Q j v = wl n L Q := rfl
   have hsum := Finset.sum_le_sum fun j (_ : j ∈ (Finset.univ : Finset (ZMod n))) =>

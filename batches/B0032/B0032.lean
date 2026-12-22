@@ -8,7 +8,7 @@ public import B0032.Restrict
 public import B0032.Small
 public import B0032.Four.Data
 public import B0032.Four
-public import B0032.Rup
+public import B0032.UnitPropagation
 public import B0032.Five
 public import B0032.Five.Data.Tables
 public import B0032.Five.Data.Blocks0

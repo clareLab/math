@@ -177,11 +177,11 @@ theorem isSofic_of_residuallyFinite (Γ : Type*) [Group Γ] [Group.ResiduallyFin
     rw [h2]
     linarith
 
-section Models
+section Approximations
 
 variable {Γ : Type*} [Group Γ]
 
-theorem exists_sofic_models [Countable Γ] (hΓ : IsSofic Γ) {ι : Type*} [Countable ι]
+theorem exists_sofic_approximations [Countable Γ] (hΓ : IsSofic Γ) {ι : Type*} [Countable ι]
     (s : ι → Γ) :
     ∃ (m : ℕ → ℕ) (σ : ∀ n, FreeGroup ι →* Equiv.Perm (Fin (m n + 1))) (I : ℕ → Finset ι),
       (∀ n i, i ∉ I n → σ n (FreeGroup.of i) = 1) ∧
@@ -270,7 +270,7 @@ theorem exists_sofic_models [Countable Γ] (hΓ : IsSofic Γ) {ι : Type*} [Coun
     have h2 := permDist_one_sub_le (σ n w) (σ' n (FreeGroup.lift s w))
     linarith
 
-end Models
+end Approximations
 
 end
 

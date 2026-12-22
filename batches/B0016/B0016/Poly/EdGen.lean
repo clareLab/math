@@ -2,7 +2,7 @@ module
 
 public import B0016.Poly.SamGen
 public import B0016.Circuit.Logic
-public import B0016.Poly.Pipe
+public import B0016.Poly.Compose
 public import B0016.Main.Value
 
 @[expose] public section
@@ -40,7 +40,7 @@ def gcode : Instr → ℕ
   | .coin => 0
   | .const _ => 1
   | .nand _ _ => 2
-  | .ask _ _ _ => 3
+  | .oracle _ _ _ => 3
 
 theorem getD_serInstr (g : Instr) (R : List ℕ) : (serInstr g ++ R).getD 0 0 = gcode g := by
   cases g <;> rfl
@@ -778,7 +778,7 @@ theorem gd_edStages : ∀ g ∈ edStages, g.Gd := by
     EdGen.gd_stage6, EdGen.gd_stage7]
 
 theorem sem_edStages (k : ℕ) (P : Sampler × Sampler) (rest : List ℕ) (c : ℕ) :
-    (pipeLists edStages (k :: serSampler P.1 ++ serSampler P.2 ++ rest) c).getLastD [] =
+    (composeLists edStages (k :: serSampler P.1 ++ serSampler P.2 ++ rest) c).getLastD [] =
       serSampler (edOf k P).1 ++ serSampler (edOf k P).2 := by
   obtain ⟨M, hM⟩ : ∃ M, M = P.1.out.length + P.2.out.length + (coinBits k P.1).length +
       (coinBits k P.2).length := ⟨_, rfl⟩
@@ -818,7 +818,7 @@ theorem sem_edStages (k : ℕ) (P : Sampler × Sampler) (rest : List ℕ) (c : �
       serSampler (EdGen.edBody Z V.out.length xs (coinBits k W).length).1 ++
         serSampler (EdGen.edBody Z V.out.length xs (coinBits k W).length).2 :=
     EdGen.sem_stage7 _ _ V Z xs (serSampler W) [] _ rfl (List.append_nil _).symm rfl rfl hv
-  simp only [pipeLists, edStages, List.foldl_cons, List.foldl_nil, List.cons_append,
+  simp only [composeLists, edStages, List.foldl_cons, List.foldl_nil, List.cons_append,
     List.nil_append]
   rw [s1, s2, s3, s4, s5, s6, s7,
     show ∀ a b d e f g h i : List ℕ, [a, b, d, e, f, g, h, i].getLastD [] = i from

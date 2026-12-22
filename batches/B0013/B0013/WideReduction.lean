@@ -34,7 +34,7 @@ theorem padding {M : Nat} (h : Nat) (pos : 0 < M) :
 
 variable {n M : Nat} [NeZero M]
 
-def index (h M : Nat) [NeZero M] (z : Key h (side h M)) : Fin M :=
+def index (h M : Nat) [NeZero M] (z : TermIndex h (side h M)) : Fin M :=
   ⟨(addr h _ z).val % M, Nat.mod_lt _ (NeZero.pos _)⟩
 
 theorem onto (h M : Nat) [NeZero M] : Function.Surjective (index h M) := by
@@ -42,7 +42,7 @@ theorem onto (h M : Nat) [NeZero M] : Function.Surjective (index h M) := by
   refine ⟨(addr h _).symm ⟨i.val, i.isLt.trans_le (capacity h M)⟩, ?_⟩
   exact Fin.ext (by simp [index, Nat.mod_eq_of_lt i.isLt])
 
-def negate (h : Nat) (f : Three n M) : Payload h (side h M) n := fun z l =>
+def negate (h : Nat) (f : Three n M) : ThreeDNF h (side h M) n := fun z l =>
   let t := f (index h M z) l
   (t.1, !t.2)
 

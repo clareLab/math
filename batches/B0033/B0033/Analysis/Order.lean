@@ -20,9 +20,9 @@ def ntr (X : Mat n) : ℝ := (trace X).re / n
 
 def hs (X : Mat n) : ℝ := ntr (Xᴴ * X)
 
-def IsContr (Z : Matrix ι ι ℂ) : Prop := Zᴴ * Z ≤ 1
+def IsContraction (Z : Matrix ι ι ℂ) : Prop := Zᴴ * Z ≤ 1
 
-theorem spec_cont (A : Matrix ι ι ℂ) (f : ℝ → ℝ) : ContinuousOn f (spectrum ℝ A) :=
+theorem continuousOn_spectrum (A : Matrix ι ι ℂ) (f : ℝ → ℝ) : ContinuousOn f (spectrum ℝ A) :=
   Matrix.finite_real_spectrum.continuousOn f
 
 omit [DecidableEq ι] in
@@ -50,7 +50,8 @@ theorem conj_le {X Y : Matrix ι ι ℂ} (h : X ≤ Y) (B : Matrix ι κ ℂ) :
   rwa [Matrix.mul_sub, Matrix.sub_mul] at h'
 
 omit [DecidableEq ι] [Fintype κ] [DecidableEq κ] in
-theorem conj_nonneg' {X : Matrix ι ι ℂ} (hX : 0 ≤ X) (B : Matrix ι κ ℂ) : 0 ≤ Bᴴ * X * B :=
+theorem conjTranspose_conj_nonneg {X : Matrix ι ι ℂ} (hX : 0 ≤ X) (B : Matrix ι κ ℂ) :
+    0 ≤ Bᴴ * X * B :=
   ((nonneg_iff_posSemidef.mp hX).conjTranspose_mul_mul_same B).nonneg
 
 theorem trace_mul_nonneg {P Y : Matrix ι ι ℂ} (hP : 0 ≤ P) (hY : 0 ≤ Y) :
@@ -70,14 +71,15 @@ theorem mul_self_le_self {H : Matrix ι ι ℂ} (h0 : 0 ≤ H) (h1 : H ≤ 1) : 
   rw [← sub_nonneg, e]
   exact add_nonneg a b
 
-theorem isContr_of_nonneg_le_one {H : Matrix ι ι ℂ} (h0 : 0 ≤ H) (h1 : H ≤ 1) : IsContr H := by
-  unfold IsContr
+theorem isContraction_of_nonneg_le_one {H : Matrix ι ι ℂ} (h0 : 0 ≤ H) (h1 : H ≤ 1) :
+    IsContraction H := by
+  unfold IsContraction
   rw [(isHermitian_of_nonneg h0).eq]
   exact (mul_self_le_self h0 h1).trans h1
 
-theorem IsContr.smul {Z : Matrix ι ι ℂ} (hZ : IsContr Z) {u : ℂ} (hu : ‖u‖ = 1) :
-    IsContr (u • Z) := by
-  unfold IsContr at *
+theorem IsContraction.smul {Z : Matrix ι ι ℂ} (hZ : IsContraction Z) {u : ℂ} (hu : ‖u‖ = 1) :
+    IsContraction (u • Z) := by
+  unfold IsContraction at *
   have hu' : star u * u = 1 := by
     rw [show star u = (starRingEnd ℂ) u from rfl, Complex.conj_mul', hu]
     simp
@@ -171,7 +173,7 @@ theorem re_trace_mul_conjTranspose {P Z : Matrix ι ι ℂ} (hP : P.IsHermitian)
   rw [e, trace_conjTranspose, trace_mul_comm Z P]
   exact Complex.conj_re _
 
-theorem re_trace_mul_le_of_contr {P Z : Matrix ι ι ℂ} (hP : 0 ≤ P) (hZ : IsContr Z) :
+theorem re_trace_mul_le_of_isContraction {P Z : Matrix ι ι ℂ} (hP : 0 ≤ P) (hZ : IsContraction Z) :
     (trace (P * Z)).re ≤ (trace P).re := by
   have hH := isHermitian_of_nonneg hP
   have h1 : 0 ≤ (1 - Z)ᴴ * (1 - Z) + (1 - Zᴴ * Z) :=
@@ -200,14 +202,14 @@ theorem exists_phase (t : ℂ) : ∃ u : ℂ, ‖u‖ = 1 ∧ u * t = ‖t‖ :=
     _ = ‖t‖ := by
         rw [Complex.ofReal_neg, neg_mul, neg_add_cancel, Complex.exp_zero, mul_one]
 
-theorem norm_trace_mul_le_of_nonneg {P Z : Matrix ι ι ℂ} (hP : 0 ≤ P) (hZ : IsContr Z) :
+theorem norm_trace_mul_le_of_nonneg {P Z : Matrix ι ι ℂ} (hP : 0 ≤ P) (hZ : IsContraction Z) :
     ‖trace (P * Z)‖ ≤ (trace P).re := by
   obtain ⟨u, hu, hut⟩ := exists_phase (trace (P * Z))
-  have h := re_trace_mul_le_of_contr hP (hZ.smul hu)
+  have h := re_trace_mul_le_of_isContraction hP (hZ.smul hu)
   rw [Matrix.mul_smul, trace_smul, smul_eq_mul, hut] at h
   simpa using h
 
-theorem norm_trace_mul_le {K D Z : Matrix ι ι ℂ} (h₁ : -K ≤ D) (h₂ : D ≤ K) (hZ : IsContr Z) :
+theorem norm_trace_mul_le {K D Z : Matrix ι ι ℂ} (h₁ : -K ≤ D) (h₂ : D ≤ K) (hZ : IsContraction Z) :
     ‖trace (D * Z)‖ ≤ (trace K).re := by
   have hp : 0 ≤ K + D := by
     have h := sub_nonneg.mpr h₁

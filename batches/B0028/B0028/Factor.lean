@@ -12,31 +12,31 @@ noncomputable section
 variable {K I J L M N : Type*} [Field K] [Fintype I] [Fintype J] [Fintype L]
 
 theorem factor_through (C : Matrix J J K) (A : Matrix M L K) (B : Matrix L N K)
-    (room : Fintype.card L ≤ C.rank) :
+    (hcard : Fintype.card L ≤ C.rank) :
     ∃ (X : Matrix M J K) (Y : Matrix J N K), A * B = X * C * Y := by
   classical
-  obtain ⟨_, U, V, _, one⟩ := support C
+  obtain ⟨_, U, V, _, hUCV⟩ := exists_rank_factorization C
   obtain ⟨e⟩ := Function.Embedding.nonempty_of_card_le
-    (room.trans_eq (Fintype.card_fin C.rank).symm)
+    (hcard.trans_eq (Fintype.card_fin C.rank).symm)
   let P := U.submatrix e id
   let Q := V.submatrix id e
-  have unit : P * C * Q = 1 := by
+  have hPCQ : P * C * Q = 1 := by
     ext a b
     change (U * C * V) (e a) (e b) = _
-    rw [one]
+    rw [hUCV]
     simp [Matrix.one_apply, e.injective.eq_iff]
   refine ⟨A * P, Q * B, ?_⟩
-  rw [← Matrix.mul_assoc, Matrix.mul_assoc A P, Matrix.mul_assoc A, unit, Matrix.mul_one]
+  rw [← Matrix.mul_assoc, Matrix.mul_assoc A P, Matrix.mul_assoc A, hPCQ, Matrix.mul_one]
 
-def Acts (S T : Quad I K) (F : Matrix (I × I) (I × I) K) :=
+def Acts (S T : Tensor4 I K) (F : Matrix (I × I) (I × I) K) :=
   ∀ a b c d, T a b c d = ∑ x, ∑ y, F (a, x) (b, y) * S x y c d
 
-theorem project (S : Quad I K) {P : Matrix I L K} {U : Matrix L I K}
-    (h : P * (U * flat S) = flat S) (a b c d : I) :
+theorem project (S : Tensor4 I K) {P : Matrix I L K} {U : Matrix L I K}
+    (h : P * (U * flattening S) = flattening S) (a b c d : I) :
     S a b c d = ∑ l, P a l * ∑ x, U l x * S x b c d :=
   congrArg (fun M => M a (b, c, d)) h.symm
 
-abbrev RankPair (S T : Quad I K) := Fin (flat T).rank × Fin (flat S).rank
+abbrev RankPair (S T : Tensor4 I K) := Fin (flattening T).rank × Fin (flattening S).rank
 
 private theorem rearrange {A B : Type*} [Fintype A] [Fintype B]
     (f : A → I → I → I → B → I → K) :
@@ -49,12 +49,12 @@ private theorem rearrange {A B : Type*} [Fintype A] [Fintype B]
     (fun (x, y, i, j, z, p) => f i z p y j x) (fun _ => rfl)
   simpa only [Fintype.sum_prod_type] using h
 
-theorem split {S T : Quad I K} (go : Paired S T) :
+theorem exists_factor_of_paired {S T : Tensor4 I K} (hP : Paired S T) :
     ∃ (A : Matrix (I × I) (RankPair S T) K) (B : Matrix (RankPair S T) (I × I) K),
       Acts S T (A * B) := by
-  obtain ⟨H, eq⟩ := go
-  obtain ⟨P, U, _, left, _⟩ := support (flat S)
-  obtain ⟨Q, V, _, right, _⟩ := support (flat T)
+  obtain ⟨H, eq⟩ := hP
+  obtain ⟨P, U, _, left, _⟩ := exists_rank_factorization (flattening S)
+  obtain ⟨Q, V, _, right, _⟩ := exists_rank_factorization (flattening T)
   let A : Matrix (I × I) (RankPair S T) K := Matrix.of fun ax l => Q ax.1 l.1 * U l.2 ax.2
   let B : Matrix (RankPair S T) (I × I) K := Matrix.of fun l bx =>
     ∑ z, ∑ p, V l.1 z * H z bx.1 p bx.2 * P p l.2

@@ -103,7 +103,7 @@ theorem avg_le_of_frac {L : ℕ} (f : (Fin L → Bool) → ℝ) (P : (Fin L → 
 
 theorem tv_red_ge (A : Approximator) (q : Polynomial ℕ) (s₀ N₀ L₀ : ℕ) (G : CNF)
     (h : ¬ ((encCNF G).length < L₀ ∨ G = [] ∨ [] ∈ G))
-    (P : (Fin (planOf s₀ N₀ G).len → Bool) → Prop) (hP : 98 / 100 ≤ cfrac P)
+    (P : (Fin (paramsOf s₀ N₀ G).len → Bool) → Prop) (hP : 98 / 100 ≤ cfrac P)
     (hs : ∀ σ, P σ → 99 / 100 ≤ tvS A (List.ofFn σ) (coreOf q s₀ N₀ G)) :
     97 / 100 ≤ tv A (red q s₀ N₀ L₀ G).1 (red q s₀ N₀ L₀ G).2 := by
   rw [tv_red A q s₀ N₀ L₀ G h]
@@ -113,7 +113,7 @@ theorem tv_red_ge (A : Approximator) (q : Polynomial ℕ) (s₀ N₀ L₀ : ℕ)
 
 theorem tv_red_le (A : Approximator) (q : Polynomial ℕ) (s₀ N₀ L₀ : ℕ) (G : CNF)
     (h : ¬ ((encCNF G).length < L₀ ∨ G = [] ∨ [] ∈ G))
-    (P : (Fin (planOf s₀ N₀ G).len → Bool) → Prop) (hP : 999 / 1000 ≤ cfrac P)
+    (P : (Fin (paramsOf s₀ N₀ G).len → Bool) → Prop) (hP : 999 / 1000 ≤ cfrac P)
     (hs : ∀ σ, P σ → tvS A (List.ofFn σ) (coreOf q s₀ N₀ G) ≤ 1 / 100) :
     tv A (red q s₀ N₀ L₀ G).1 (red q s₀ N₀ L₀ G).2 ≤ 3 / 100 := by
   rw [tv_red A q s₀ N₀ L₀ G h]
@@ -182,13 +182,13 @@ theorem varCount_pos {G : CNF} (hG : G ≠ []) (hc : [] ∉ G) : 0 < varCount G 
   exact lt_of_le_of_lt (Nat.zero_le _) (lt_varCount hcG hl)
 
 theorem leaves_lt (s₀ N₀ : ℕ) (G : CNF) (hG : G ≠ []) (hc : [] ∉ G) :
-    ∀ i ∈ (fmlOf s₀ N₀ G).leaves, i < (planOf s₀ N₀ G).leafCount := by
+    ∀ i ∈ (fmlOf s₀ N₀ G).leaves, i < (paramsOf s₀ N₀ G).leafCount := by
   intro i hi
-  have hn : 0 < (planOf s₀ N₀ G).n₀ := varCount_pos hG hc
-  have hq : 0 < 2 ^ deg (planOf s₀ N₀ G).s := Nat.two_pow_pos _
+  have hn : 0 < (paramsOf s₀ N₀ G).n₀ := varCount_pos hG hc
+  have hq : 0 < 2 ^ deg (paramsOf s₀ N₀ G).s := Nat.two_pow_pos _
   have hT := rounds_pos s₀ N₀ G
-  rcases leaves_decodeFml G (planOf s₀ N₀ G).n₀ (2 ^ deg (planOf s₀ N₀ G).s)
-      (planOf s₀ N₀ G).rounds i hi with rfl | ⟨τ, hτ, u, hu, v, hv, c, hcG, l, hl, rfl⟩
+  rcases leaves_decodeFml G (paramsOf s₀ N₀ G).n₀ (2 ^ deg (paramsOf s₀ N₀ G).s)
+      (paramsOf s₀ N₀ G).rounds i hi with rfl | ⟨τ, hτ, u, hu, v, hv, c, hcG, l, hl, rfl⟩
   · exact Nat.mul_pos (Nat.mul_pos (Nat.mul_pos hT hq) hq) hn
   · exact leafIdx_lt hτ hu hv (lt_varCount hcG hl)
 
@@ -199,45 +199,45 @@ theorem div_mod_mul_add {X j n : ℕ} (hj : j < n) :
   · rw [Nat.add_comm, Nat.add_mul_div_right _ _ hn, Nat.div_eq_of_lt hj, zero_add]
   · rw [Nat.add_comm, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hj]
 
-theorem leafOf_leafIdx (p : Plan) (q : Polynomial ℕ) {τ u v j : ℕ} (hu : u < 2 ^ deg p.s)
+theorem leafOf_leafIdx (p : Params) (q : Polynomial ℕ) {τ u v j : ℕ} (hu : u < 2 ^ deg p.s)
     (hv : v < 2 ^ deg p.s) (hj : j < p.n₀) :
     p.leafOf q (leafIdx p.n₀ (2 ^ deg p.s) τ u v j) = p.edLeaf q τ j u v := by
   obtain ⟨a1, a2⟩ := div_mod_mul_add (X := (τ * 2 ^ deg p.s + u) * 2 ^ deg p.s + v) hj
   obtain ⟨b1, b2⟩ := div_mod_mul_add (X := τ * 2 ^ deg p.s + u) hv
   obtain ⟨c1, c2⟩ := div_mod_mul_add (X := τ) hu
-  unfold Plan.leafOf leafIdx
+  unfold Params.leafOf leafIdx
   rw [a1, a2, b1, b2, c1, c2]
 
-theorem edLeaf_eq (p : Plan) (q : Polynomial ℕ) {τ i : ℕ} (u v : ℕ)
+theorem edLeaf_eq (p : Params) (q : Polynomial ℕ) {τ i : ℕ} (u v : ℕ)
     (hi : i < (roundOf p.n p.F τ).1) :
     p.edLeaf q τ i u v =
       (leafS q (p.layout τ) p.s (roundOf p.n p.F τ).1 (roundOf p.n p.F τ).2.1
           (roundOf p.n p.F τ).2.2 ⟨i, hi⟩ (natBits (deg p.s) u) (natBits (deg p.s) v) false,
         leafS q (p.layout τ) p.s (roundOf p.n p.F τ).1 (roundOf p.n p.F τ).2.1
           (roundOf p.n p.F τ).2.2 ⟨i, hi⟩ (natBits (deg p.s) u) (natBits (deg p.s) v) true) := by
-  simp only [Plan.edLeaf]
+  simp only [Params.edLeaf]
   rw [dite_eq_left hi]
 
-theorem rand_bounds (p : Plan) (τ B : ℕ) (hτ : randOff (deg p.s) p.n p.F (τ + 1) ≤ B) :
-    (p.layout τ).piv0 + (roundOf p.n p.F τ).1 * deg p.s ≤ B ∧
-      (p.layout τ).piv1 + (roundOf p.n p.F τ).1 * deg p.s ≤ B ∧
+theorem rand_bounds (p : Params) (τ B : ℕ) (hτ : randOff (deg p.s) p.n p.F (τ + 1) ≤ B) :
+    (p.layout τ).vec0 + (roundOf p.n p.F τ).1 * deg p.s ≤ B ∧
+      (p.layout τ).vec1 + (roundOf p.n p.F τ).1 * deg p.s ≤ B ∧
       (p.layout τ).pin + (roundOf p.n p.F τ).2.2.length ≤ B := by
   rw [randOff_add_one] at hτ
   unfold roundRand at hτ
-  simp only [Plan.layout]
+  simp only [Params.layout]
   have e : 2 * (roundOf p.n p.F τ).1 * deg p.s =
       (roundOf p.n p.F τ).1 * deg p.s + (roundOf p.n p.F τ).1 * deg p.s := by ring
   omega
 
-theorem round_room (s₀ N₀ : ℕ) (G : CNF) {τ : ℕ} (hτ : τ < (planOf s₀ N₀ G).rounds) :
-    randOff (deg (planOf s₀ N₀ G).s) (planOf s₀ N₀ G).n (planOf s₀ N₀ G).F (τ + 1) ≤
-      (planOf s₀ N₀ G).base :=
+theorem round_le_base (s₀ N₀ : ℕ) (G : CNF) {τ : ℕ} (hτ : τ < (paramsOf s₀ N₀ G).rounds) :
+    randOff (deg (paramsOf s₀ N₀ G).s) (paramsOf s₀ N₀ G).n (paramsOf s₀ N₀ G).F (τ + 1) ≤
+      (paramsOf s₀ N₀ G).base :=
   randOff_mono _ _ _ hτ
 
-theorem base_le_len (p : Plan) : p.base ≤ p.len := Nat.le_add_right _ _
+theorem base_le_len (p : Params) : p.base ≤ p.len := Nat.le_add_right _ _
 
 theorem n₀_le_round (s₀ N₀ : ℕ) (G : CNF) (τ : ℕ) :
-    (planOf s₀ N₀ G).n₀ ≤ (roundOf (planOf s₀ N₀ G).n (planOf s₀ N₀ G).F τ).1 :=
+    (paramsOf s₀ N₀ G).n₀ ≤ (roundOf (paramsOf s₀ N₀ G).n (paramsOf s₀ N₀ G).F τ).1 :=
   le_trans (varCount_le_norm3 G) (iso_le_size _ _)
 
 theorem idx_parts {T q n idx : ℕ} (h : idx < T * q * q * n) :
@@ -249,14 +249,14 @@ theorem idx_parts {T q n idx : ℕ} (h : idx < T * q * q * n) :
   exact h
 
 theorem leafOf_eq (q : Polynomial ℕ) (s₀ N₀ : ℕ) (G : CNF) {idx : ℕ}
-    (h : idx < (planOf s₀ N₀ G).leafCount) :
-    ∃ τ < (planOf s₀ N₀ G).rounds, ∃ i,
-      i < (roundOf (planOf s₀ N₀ G).n (planOf s₀ N₀ G).F τ).1 ∧ ∃ u v : ℕ,
-        (planOf s₀ N₀ G).leafOf q idx = (planOf s₀ N₀ G).edLeaf q τ i u v := by
+    (h : idx < (paramsOf s₀ N₀ G).leafCount) :
+    ∃ τ < (paramsOf s₀ N₀ G).rounds, ∃ i,
+      i < (roundOf (paramsOf s₀ N₀ G).n (paramsOf s₀ N₀ G).F τ).1 ∧ ∃ u v : ℕ,
+        (paramsOf s₀ N₀ G).leafOf q idx = (paramsOf s₀ N₀ G).edLeaf q τ i u v := by
   obtain ⟨hi, hτ⟩ := idx_parts h
   exact ⟨_, hτ, _, lt_of_lt_of_le hi (n₀_le_round s₀ N₀ G _), _, _, rfl⟩
 
-theorem rand_len (p : Plan) (τ : ℕ) : (p.layout τ).len = p.len := rfl
+theorem rand_len (p : Params) (τ : ℕ) : (p.layout τ).len = p.len := rfl
 
 theorem seqBlocks_out_lt {β : Type} (g : ℕ → β → List Instr × List ℕ)
     (hg : ∀ w t, ∀ o ∈ (g w t).2, o < w + instrsWidth (g w t).1) :
@@ -277,33 +277,34 @@ theorem seqBlocks_out_lt {β : Type} (g : ℕ → β → List Instr × List ℕ)
     · have := ih _ o ho
       omega
 
-theorem askAt_seqBlocks {β : Type} (g : ℕ → β → List Instr × List ℕ)
-    (hg : ∀ w t, AskAt w (g w t).1) :
-    ∀ (ts : List β) (w : ℕ), AskAt w (seqBlocks g ts w).1 := by
+theorem oracleAt_seqBlocks {β : Type} (g : ℕ → β → List Instr × List ℕ)
+    (hg : ∀ w t, OracleAt w (g w t).1) :
+    ∀ (ts : List β) (w : ℕ), OracleAt w (seqBlocks g ts w).1 := by
   intro ts
   induction ts with
   | nil =>
     intro w
-    exact askAt_nil w
+    exact oracleAt_nil w
   | cons t ts ih =>
     intro w
     simp only [seqBlocks]
-    exact askAt_append.2 ⟨hg w t, askAt_mono (Nat.le_add_right _ _) (ih _)⟩
+    exact oracleAt_append.2 ⟨hg w t, oracleAt_mono (Nat.le_add_right _ _) (ih _)⟩
 
-theorem askAt_leafBlock (q : Polynomial ℕ) (S : RandLayout) (s n : ℕ) (G : CNF) (pins : List ℕ)
+theorem oracleAt_leafBlock (q : Polynomial ℕ) (S : RandLayout) (s n : ℕ) (G : CNF) (pins : List ℕ)
     (i : ℕ) (u v : Bits (deg s)) (b : Bool) (w : ℕ) (t : Bits (deg s)) :
-    AskAt w (leafBlock q S s n G pins i u v b w t).1 := by
+    OracleAt w (leafBlock q S s n G pins i u v b w t).1 := by
   rw [leafBlock_eq]
   dsimp only
-  refine askAt_append.2 ⟨askAt_append.2 ⟨askAt_append.2 ⟨askAt_append.2 ⟨askAt_append.2
-    ⟨askAt_of_deterministic _ (rowsG_det _ _), askAt_of_deterministic _ ?_⟩,
-    askAt_replicate_coin _ _⟩, askAt_of_deterministic _ (guardG_det _)⟩,
-    askAt_replicate_coin _ _⟩, ?_⟩
+  refine oracleAt_append.2 ⟨oracleAt_append.2 ⟨oracleAt_append.2 ⟨oracleAt_append.2
+    ⟨oracleAt_append.2
+    ⟨oracleAt_of_deterministic _ (rowsG_det _ _), oracleAt_of_deterministic _ ?_⟩,
+    oracleAt_replicate_coin _ _⟩, oracleAt_of_deterministic _ (guardG_det _)⟩,
+    oracleAt_replicate_coin _ _⟩, ?_⟩
   · intro g hg
     rw [List.mem_singleton.1 hg]
     rfl
   · intro N body r hm
-    obtain ⟨-, -, rfl⟩ := Instr.ask.inj (List.mem_singleton.1 hm)
+    obtain ⟨-, -, rfl⟩ := Instr.oracle.inj (List.mem_singleton.1 hm)
     have := Nat.two_pow_pos (deg s)
     omega
 
@@ -312,7 +313,7 @@ theorem coinPrefixed_leafS (q : Polynomial ℕ) (S : RandLayout) (s n : ℕ) (G 
     CoinPrefixed S.len (leafS q S s n G pins i u v b) := by
   rw [leafS_eq]
   exact coinPrefixed_of_instrs _ rfl
-    (askAt_seqBlocks _ (fun w t => askAt_leafBlock q S s n G pins i.val u v b w t) _ _)
+    (oracleAt_seqBlocks _ (fun w t => oracleAt_leafBlock q S s n G pins i.val u v b w t) _ _)
 
 theorem outBound_leafS (q : Polynomial ℕ) (S : RandLayout) (s n : ℕ) (G : CNF) (pins : List ℕ)
     (i : Fin n) (u v : Bits (deg s)) (b : Bool) : OutBound (leafS q S s n G pins i u v b) := by
@@ -329,24 +330,24 @@ theorem leafReg_leafS (q : Polynomial ℕ) (S : RandLayout) (s n : ℕ) (G : CNF
     outBound_leafS q S s n G pins i u v false, outBound_leafS q S s n G pins i u v true⟩
 
 theorem leafReg_leafOf (q : Polynomial ℕ) (s₀ N₀ : ℕ) (G : CNF) {idx : ℕ}
-    (h : idx < (planOf s₀ N₀ G).leafCount) :
-    LeafReg (planOf s₀ N₀ G).len ((planOf s₀ N₀ G).leafOf q idx) := by
+    (h : idx < (paramsOf s₀ N₀ G).leafCount) :
+    LeafReg (paramsOf s₀ N₀ G).len ((paramsOf s₀ N₀ G).leafOf q idx) := by
   obtain ⟨τ, -, i, hi, u, v, e⟩ := leafOf_eq q s₀ N₀ G h
   rw [e, edLeaf_eq _ q u v hi, ← rand_len _ τ]
   exact leafReg_leafS _ _ _ _ _ _ _ _ _
 
-theorem gapS_edLeaf (A : Approximator) (q : Polynomial ℕ) (hq : A.coins = q) (p : Plan)
+theorem gapS_edLeaf (A : Approximator) (q : Polynomial ℕ) (hq : A.coins = q) (p : Params)
     {τ i : ℕ} (u v : ℕ)
     (hi : i < (roundOf p.n p.F τ).1) (hτ : randOff (deg p.s) p.n p.F (τ + 1) ≤ p.len)
     (ρ : Word) (hρ : ρ.length = p.len) :
     gapS A ρ (p.edLeaf q τ i u v) =
       score A p.s (roundOf p.n p.F τ).1 (roundOf p.n p.F τ).2.1 (roundOf p.n p.F τ).2.2
-          (pivotOf ρ (p.layout τ).piv0 (deg p.s) (roundOf p.n p.F τ).1)
-          (pivotOf ρ (p.layout τ).piv1 (deg p.s) (roundOf p.n p.F τ).1) (p.pinOf τ ρ) ⟨i, hi⟩
+          (vecOf ρ (p.layout τ).vec0 (deg p.s) (roundOf p.n p.F τ).1)
+          (vecOf ρ (p.layout τ).vec1 (deg p.s) (roundOf p.n p.F τ).1) (p.pinOf τ ρ) ⟨i, hi⟩
           (natBits (deg p.s) u) (natBits (deg p.s) v) true -
         score A p.s (roundOf p.n p.F τ).1 (roundOf p.n p.F τ).2.1 (roundOf p.n p.F τ).2.2
-          (pivotOf ρ (p.layout τ).piv0 (deg p.s) (roundOf p.n p.F τ).1)
-          (pivotOf ρ (p.layout τ).piv1 (deg p.s) (roundOf p.n p.F τ).1) (p.pinOf τ ρ) ⟨i, hi⟩
+          (vecOf ρ (p.layout τ).vec0 (deg p.s) (roundOf p.n p.F τ).1)
+          (vecOf ρ (p.layout τ).vec1 (deg p.s) (roundOf p.n p.F τ).1) (p.pinOf τ ρ) ⟨i, hi⟩
           (natBits (deg p.s) u) (natBits (deg p.s) v) false := by
   obtain ⟨h₀, h₁, h₂⟩ := rand_bounds p τ p.len hτ
   rw [edLeaf_eq p q u v hi]
@@ -360,50 +361,50 @@ theorem gapS_edLeaf (A : Approximator) (q : Polynomial ℕ) (hq : A.coins = q) (
 
 theorem gapS_leafOf_congr (A : Approximator) (q : Polynomial ℕ) (hq : A.coins = q) (s₀ N₀ : ℕ)
     (G : CNF) {idx : ℕ}
-    (h : idx < (planOf s₀ N₀ G).leafCount) (ρ ρ' : Word) (hρ : ρ.length = (planOf s₀ N₀ G).len)
-    (hρ' : ρ'.length = (planOf s₀ N₀ G).len)
-    (hw : ∀ q < (planOf s₀ N₀ G).base, bitAt ρ q = bitAt ρ' q) :
-    gapS A ρ ((planOf s₀ N₀ G).leafOf q idx) = gapS A ρ' ((planOf s₀ N₀ G).leafOf q idx) := by
+    (h : idx < (paramsOf s₀ N₀ G).leafCount) (ρ ρ' : Word) (hρ : ρ.length = (paramsOf s₀ N₀ G).len)
+    (hρ' : ρ'.length = (paramsOf s₀ N₀ G).len)
+    (hw : ∀ q < (paramsOf s₀ N₀ G).base, bitAt ρ q = bitAt ρ' q) :
+    gapS A ρ ((paramsOf s₀ N₀ G).leafOf q idx) = gapS A ρ' ((paramsOf s₀ N₀ G).leafOf q idx) := by
   obtain ⟨τ, hτ, i, hi, u, v, e⟩ := leafOf_eq q s₀ N₀ G h
-  have hroom := round_room s₀ N₀ G hτ
-  have hlen := base_le_len (planOf s₀ N₀ G)
-  rw [e, gapS_edLeaf A q hq _ u v hi (hroom.trans hlen) ρ hρ,
-    gapS_edLeaf A q hq _ u v hi (hroom.trans hlen) ρ' hρ']
-  obtain ⟨h₀, h₁, h₂⟩ := rand_bounds _ τ _ hroom
-  have ha0 : pivotOf ρ ((planOf s₀ N₀ G).layout τ).piv0 (deg (planOf s₀ N₀ G).s)
-      (roundOf (planOf s₀ N₀ G).n (planOf s₀ N₀ G).F τ).1 =
-      pivotOf ρ' ((planOf s₀ N₀ G).layout τ).piv0 (deg (planOf s₀ N₀ G).s)
-        (roundOf (planOf s₀ N₀ G).n (planOf s₀ N₀ G).F τ).1 := by
+  have hoff := round_le_base s₀ N₀ G hτ
+  have hlen := base_le_len (paramsOf s₀ N₀ G)
+  rw [e, gapS_edLeaf A q hq _ u v hi (hoff.trans hlen) ρ hρ,
+    gapS_edLeaf A q hq _ u v hi (hoff.trans hlen) ρ' hρ']
+  obtain ⟨h₀, h₁, h₂⟩ := rand_bounds _ τ _ hoff
+  have ha0 : vecOf ρ ((paramsOf s₀ N₀ G).layout τ).vec0 (deg (paramsOf s₀ N₀ G).s)
+      (roundOf (paramsOf s₀ N₀ G).n (paramsOf s₀ N₀ G).F τ).1 =
+      vecOf ρ' ((paramsOf s₀ N₀ G).layout τ).vec0 (deg (paramsOf s₀ N₀ G).s)
+        (roundOf (paramsOf s₀ N₀ G).n (paramsOf s₀ N₀ G).F τ).1 := by
     funext l k
     have := mul_add_lt l.2 k.2
     exact hw _ (by omega)
-  have ha1 : pivotOf ρ ((planOf s₀ N₀ G).layout τ).piv1 (deg (planOf s₀ N₀ G).s)
-      (roundOf (planOf s₀ N₀ G).n (planOf s₀ N₀ G).F τ).1 =
-      pivotOf ρ' ((planOf s₀ N₀ G).layout τ).piv1 (deg (planOf s₀ N₀ G).s)
-        (roundOf (planOf s₀ N₀ G).n (planOf s₀ N₀ G).F τ).1 := by
+  have ha1 : vecOf ρ ((paramsOf s₀ N₀ G).layout τ).vec1 (deg (paramsOf s₀ N₀ G).s)
+      (roundOf (paramsOf s₀ N₀ G).n (paramsOf s₀ N₀ G).F τ).1 =
+      vecOf ρ' ((paramsOf s₀ N₀ G).layout τ).vec1 (deg (paramsOf s₀ N₀ G).s)
+        (roundOf (paramsOf s₀ N₀ G).n (paramsOf s₀ N₀ G).F τ).1 := by
     funext l k
     have := mul_add_lt l.2 k.2
     exact hw _ (by omega)
-  have hpin : ∀ k < (roundOf (planOf s₀ N₀ G).n (planOf s₀ N₀ G).F τ).2.2.length,
-      (planOf s₀ N₀ G).pinOf τ ρ k = (planOf s₀ N₀ G).pinOf τ ρ' k :=
+  have hpin : ∀ k < (roundOf (paramsOf s₀ N₀ G).n (paramsOf s₀ N₀ G).F τ).2.2.length,
+      (paramsOf s₀ N₀ G).pinOf τ ρ k = (paramsOf s₀ N₀ G).pinOf τ ρ' k :=
     fun k hk => hw _ (by omega)
   rw [ha0, ha1, score_pin_congr hpin, score_pin_congr hpin]
 
 noncomputable def leafGap (A : Approximator) (q : Polynomial ℕ) (s₀ N₀ : ℕ) (G : CNF) (idx : ℕ)
     (w : Word) : ℝ :=
-  if idx < (planOf s₀ N₀ G).leafCount then
-    gapS A (List.ofFn fun j : Fin (planOf s₀ N₀ G).len => bitAt w j)
-      ((planOf s₀ N₀ G).leafOf q idx)
+  if idx < (paramsOf s₀ N₀ G).leafCount then
+    gapS A (List.ofFn fun j : Fin (paramsOf s₀ N₀ G).len => bitAt w j)
+      ((paramsOf s₀ N₀ G).leafOf q idx)
   else 0
 
 theorem leafGap_prefix (A : Approximator) (q : Polynomial ℕ) (hq : A.coins = q) (s₀ N₀ : ℕ)
     (G : CNF) :
-    ∀ idx w w', (∀ j < (planOf s₀ N₀ G).base, bitAt w j = bitAt w' j) →
+    ∀ idx w w', (∀ j < (paramsOf s₀ N₀ G).base, bitAt w j = bitAt w' j) →
       leafGap A q s₀ N₀ G idx w = leafGap A q s₀ N₀ G idx w' := by
   intro idx w w' hw
   unfold leafGap
   split_ifs with h
-  · have hlen := base_le_len (planOf s₀ N₀ G)
+  · have hlen := base_le_len (paramsOf s₀ N₀ G)
     refine gapS_leafOf_congr A q hq s₀ N₀ G h _ _ List.length_ofFn List.length_ofFn
       fun j hj => ?_
     rw [bitAt_ofFn_lt _ (lt_of_lt_of_le hj hlen), bitAt_ofFn_lt _ (lt_of_lt_of_le hj hlen)]
@@ -414,16 +415,16 @@ theorem ofFn_bitAt_ofFn {L : ℕ} (σ : Fin L → Bool) :
     List.ofFn (fun q : Fin L => bitAt (List.ofFn σ) q) = List.ofFn σ :=
   congrArg List.ofFn (funext fun q => bitAt_ofFn_lt σ q.2)
 
-theorem prom_of_not_gray (A : Approximator) (q : Polynomial ℕ) (s₀ N₀ : ℕ) (G : CNF)
-    (hG : G ≠ []) (hc : [] ∉ G) (σ : Fin (planOf s₀ N₀ G).len → Bool)
-    (hg : ¬ (planOf s₀ N₀ G).Gray (leafGap A q s₀ N₀ G) (List.ofFn σ)) :
+theorem prom_of_not_nearThreshold (A : Approximator) (q : Polynomial ℕ) (s₀ N₀ : ℕ) (G : CNF)
+    (hG : G ≠ []) (hc : [] ∉ G) (σ : Fin (paramsOf s₀ N₀ G).len → Bool)
+    (hg : ¬ (paramsOf s₀ N₀ G).NearThreshold (leafGap A q s₀ N₀ G) (List.ofFn σ)) :
     ∀ i ∈ (fmlOf s₀ N₀ G).leaves,
-      1 ≤ |gapS A (List.ofFn σ) ((planOf s₀ N₀ G).edPair q i)| := by
+      1 ≤ |gapS A (List.ofFn σ) ((paramsOf s₀ N₀ G).edPair q i)| := by
   intro i hi
   have hlt := leaves_lt s₀ N₀ G hG hc i hi
-  have hng := gray_free_gap _ _ _ hg i hlt
+  have hng := gap_of_not_nearThreshold _ _ _ hg i hlt
   have e : leafGap A q s₀ N₀ G i (List.ofFn σ) =
-      gapS A (List.ofFn σ) ((planOf s₀ N₀ G).leafOf q i) := by
+      gapS A (List.ofFn σ) ((paramsOf s₀ N₀ G).leafOf q i) := by
     unfold leafGap
     rw [ite_eq_left hlt, ofFn_bitAt_ofFn]
   rw [e] at hng
@@ -432,35 +433,35 @@ theorem prom_of_not_gray (A : Approximator) (q : Polynomial ℕ) (s₀ N₀ : �
 
 theorem valS_leafIdx (A : Approximator) (q : Polynomial ℕ) (hq : A.coins = q) (s₀ N₀ : ℕ)
     (G : CNF)
-    (σ : Fin (planOf s₀ N₀ G).len → Bool) {τ i u v : ℕ} (hτ : τ < (planOf s₀ N₀ G).rounds)
-    (hu : u < 2 ^ deg (planOf s₀ N₀ G).s) (hv : v < 2 ^ deg (planOf s₀ N₀ G).s)
-    (hi : i < (planOf s₀ N₀ G).n₀)
-    (hit : i < (roundOf (planOf s₀ N₀ G).n (planOf s₀ N₀ G).F τ).1) (b : Bool)
-    (hgap : 2 < score A (planOf s₀ N₀ G).s (roundOf (planOf s₀ N₀ G).n (planOf s₀ N₀ G).F τ).1
-        (roundOf (planOf s₀ N₀ G).n (planOf s₀ N₀ G).F τ).2.1
-        (roundOf (planOf s₀ N₀ G).n (planOf s₀ N₀ G).F τ).2.2
-        (pivotOf (List.ofFn σ) ((planOf s₀ N₀ G).layout τ).piv0 (deg (planOf s₀ N₀ G).s)
-          (roundOf (planOf s₀ N₀ G).n (planOf s₀ N₀ G).F τ).1)
-        (pivotOf (List.ofFn σ) ((planOf s₀ N₀ G).layout τ).piv1 (deg (planOf s₀ N₀ G).s)
-          (roundOf (planOf s₀ N₀ G).n (planOf s₀ N₀ G).F τ).1)
-        ((planOf s₀ N₀ G).pinOf τ (List.ofFn σ)) ⟨i, hit⟩
-        (natBits (deg (planOf s₀ N₀ G).s) u) (natBits (deg (planOf s₀ N₀ G).s) v) b -
-      score A (planOf s₀ N₀ G).s (roundOf (planOf s₀ N₀ G).n (planOf s₀ N₀ G).F τ).1
-        (roundOf (planOf s₀ N₀ G).n (planOf s₀ N₀ G).F τ).2.1
-        (roundOf (planOf s₀ N₀ G).n (planOf s₀ N₀ G).F τ).2.2
-        (pivotOf (List.ofFn σ) ((planOf s₀ N₀ G).layout τ).piv0 (deg (planOf s₀ N₀ G).s)
-          (roundOf (planOf s₀ N₀ G).n (planOf s₀ N₀ G).F τ).1)
-        (pivotOf (List.ofFn σ) ((planOf s₀ N₀ G).layout τ).piv1 (deg (planOf s₀ N₀ G).s)
-          (roundOf (planOf s₀ N₀ G).n (planOf s₀ N₀ G).F τ).1)
-        ((planOf s₀ N₀ G).pinOf τ (List.ofFn σ)) ⟨i, hit⟩
-        (natBits (deg (planOf s₀ N₀ G).s) u) (natBits (deg (planOf s₀ N₀ G).s) v) (!b)) :
-    valS A (List.ofFn σ) ((planOf s₀ N₀ G).edPair q)
-      (leafIdx (planOf s₀ N₀ G).n₀ (2 ^ deg (planOf s₀ N₀ G).s) τ u v i) = b := by
+    (σ : Fin (paramsOf s₀ N₀ G).len → Bool) {τ i u v : ℕ} (hτ : τ < (paramsOf s₀ N₀ G).rounds)
+    (hu : u < 2 ^ deg (paramsOf s₀ N₀ G).s) (hv : v < 2 ^ deg (paramsOf s₀ N₀ G).s)
+    (hi : i < (paramsOf s₀ N₀ G).n₀)
+    (hit : i < (roundOf (paramsOf s₀ N₀ G).n (paramsOf s₀ N₀ G).F τ).1) (b : Bool)
+    (hgap : 2 < score A (paramsOf s₀ N₀ G).s (roundOf (paramsOf s₀ N₀ G).n (paramsOf s₀ N₀ G).F τ).1
+        (roundOf (paramsOf s₀ N₀ G).n (paramsOf s₀ N₀ G).F τ).2.1
+        (roundOf (paramsOf s₀ N₀ G).n (paramsOf s₀ N₀ G).F τ).2.2
+        (vecOf (List.ofFn σ) ((paramsOf s₀ N₀ G).layout τ).vec0 (deg (paramsOf s₀ N₀ G).s)
+          (roundOf (paramsOf s₀ N₀ G).n (paramsOf s₀ N₀ G).F τ).1)
+        (vecOf (List.ofFn σ) ((paramsOf s₀ N₀ G).layout τ).vec1 (deg (paramsOf s₀ N₀ G).s)
+          (roundOf (paramsOf s₀ N₀ G).n (paramsOf s₀ N₀ G).F τ).1)
+        ((paramsOf s₀ N₀ G).pinOf τ (List.ofFn σ)) ⟨i, hit⟩
+        (natBits (deg (paramsOf s₀ N₀ G).s) u) (natBits (deg (paramsOf s₀ N₀ G).s) v) b -
+      score A (paramsOf s₀ N₀ G).s (roundOf (paramsOf s₀ N₀ G).n (paramsOf s₀ N₀ G).F τ).1
+        (roundOf (paramsOf s₀ N₀ G).n (paramsOf s₀ N₀ G).F τ).2.1
+        (roundOf (paramsOf s₀ N₀ G).n (paramsOf s₀ N₀ G).F τ).2.2
+        (vecOf (List.ofFn σ) ((paramsOf s₀ N₀ G).layout τ).vec0 (deg (paramsOf s₀ N₀ G).s)
+          (roundOf (paramsOf s₀ N₀ G).n (paramsOf s₀ N₀ G).F τ).1)
+        (vecOf (List.ofFn σ) ((paramsOf s₀ N₀ G).layout τ).vec1 (deg (paramsOf s₀ N₀ G).s)
+          (roundOf (paramsOf s₀ N₀ G).n (paramsOf s₀ N₀ G).F τ).1)
+        ((paramsOf s₀ N₀ G).pinOf τ (List.ofFn σ)) ⟨i, hit⟩
+        (natBits (deg (paramsOf s₀ N₀ G).s) u) (natBits (deg (paramsOf s₀ N₀ G).s) v) (!b)) :
+    valS A (List.ofFn σ) ((paramsOf s₀ N₀ G).edPair q)
+      (leafIdx (paramsOf s₀ N₀ G).n₀ (2 ^ deg (paramsOf s₀ N₀ G).s) τ u v i) = b := by
   have hidx := leafIdx_lt hτ hu hv hi
   have hreg := leafReg_leafOf q s₀ N₀ G hidx
   have hg := gapS_edPair A q s₀ N₀ G _ (List.ofFn σ) List.length_ofFn hreg
   rw [leafOf_leafIdx _ q hu hv hi,
-    gapS_edLeaf A q hq _ u v hit ((round_room s₀ N₀ G hτ).trans (base_le_len _)) _
+    gapS_edLeaf A q hq _ u v hit ((round_le_base s₀ N₀ G hτ).trans (base_le_len _)) _
       List.length_ofFn] at hg
   have hr := readBits_jw_lt s₀ N₀ G (List.ofFn σ)
   unfold valS
@@ -474,25 +475,25 @@ theorem valS_leafIdx (A : Approximator) (q : Polynomial ℕ) (hq : A.coins = q) 
     refine lt_trans one_pos (gap_pos hr ?_)
     linarith
 
-theorem good_of_hit (A : Approximator) (q : Polynomial ℕ) (hq : A.coins = q) (s₀ N₀ : ℕ)
+theorem good_of_roundResolved (A : Approximator) (q : Polynomial ℕ) (hq : A.coins = q) (s₀ N₀ : ℕ)
     (G : CNF)
-    (σ : Fin (planOf s₀ N₀ G).len → Bool) {τ : ℕ} (hτ : τ < (planOf s₀ N₀ G).rounds)
-    (hhit : (planOf s₀ N₀ G).Hit A τ (List.ofFn σ)) :
-    ∃ τ < (planOf s₀ N₀ G).rounds, ∃ u < 2 ^ deg (planOf s₀ N₀ G).s,
-      ∃ w < 2 ^ deg (planOf s₀ N₀ G).s,
-        holds (fun i => valS A (List.ofFn σ) ((planOf s₀ N₀ G).edPair q)
-          (leafIdx (planOf s₀ N₀ G).n₀ (2 ^ deg (planOf s₀ N₀ G).s) τ u w i)) G = true := by
-  obtain ⟨x, hux, hgap⟩ := hhit
+    (σ : Fin (paramsOf s₀ N₀ G).len → Bool) {τ : ℕ} (hτ : τ < (paramsOf s₀ N₀ G).rounds)
+    (hres : (paramsOf s₀ N₀ G).RoundResolved A τ (List.ofFn σ)) :
+    ∃ τ < (paramsOf s₀ N₀ G).rounds, ∃ u < 2 ^ deg (paramsOf s₀ N₀ G).s,
+      ∃ w < 2 ^ deg (paramsOf s₀ N₀ G).s,
+        holds (fun i => valS A (List.ofFn σ) ((paramsOf s₀ N₀ G).edPair q)
+          (leafIdx (paramsOf s₀ N₀ G).n₀ (2 ^ deg (paramsOf s₀ N₀ G).s) τ u w i)) G = true := by
+  obtain ⟨x, hux, hgap⟩ := hres
   refine ⟨τ, hτ,
-    bitsNat (tag (pivotOf (List.ofFn σ) ((planOf s₀ N₀ G).layout τ).piv0 (deg (planOf s₀ N₀ G).s)
-      (roundOf (planOf s₀ N₀ G).n (planOf s₀ N₀ G).F τ).1) x), bitsNat_lt _,
-    bitsNat (tag (pivotOf (List.ofFn σ) ((planOf s₀ N₀ G).layout τ).piv1 (deg (planOf s₀ N₀ G).s)
-      (roundOf (planOf s₀ N₀ G).n (planOf s₀ N₀ G).F τ).1) x), bitsNat_lt _, ?_⟩
-  have h1 : holds (ext x) (roundOf (planOf s₀ N₀ G).n (planOf s₀ N₀ G).F τ).2.1 = true := hux.1
-  have hsol : holds (ext x) (planOf s₀ N₀ G).F = true := by
+    bitsNat (tag (vecOf (List.ofFn σ) ((paramsOf s₀ N₀ G).layout τ).vec0 (deg (paramsOf s₀ N₀ G).s)
+      (roundOf (paramsOf s₀ N₀ G).n (paramsOf s₀ N₀ G).F τ).1) x), bitsNat_lt _,
+    bitsNat (tag (vecOf (List.ofFn σ) ((paramsOf s₀ N₀ G).layout τ).vec1 (deg (paramsOf s₀ N₀ G).s)
+      (roundOf (paramsOf s₀ N₀ G).n (paramsOf s₀ N₀ G).F τ).1) x), bitsNat_lt _, ?_⟩
+  have h1 : holds (ext x) (roundOf (paramsOf s₀ N₀ G).n (paramsOf s₀ N₀ G).F τ).2.1 = true := hux.1
+  have hsol : holds (ext x) (paramsOf s₀ N₀ G).F = true := by
     simp only [roundOf, isoForm_snd, holds, List.all_append, Bool.and_eq_true] at h1
     exact h1.1
-  have hle : (planOf s₀ N₀ G).n ≤ (roundOf (planOf s₀ N₀ G).n (planOf s₀ N₀ G).F τ).1 :=
+  have hle : (paramsOf s₀ N₀ G).n ≤ (roundOf (paramsOf s₀ N₀ G).n (paramsOf s₀ N₀ G).F τ).1 :=
     iso_le_size _ _
   let y : Fin (norm3 G).1 → Bool := fun k => x ⟨k.1, lt_of_lt_of_le k.2 hle⟩
   have hy : Solution (norm3 G).1 (norm3 G).2 y := by
@@ -500,11 +501,11 @@ theorem good_of_hit (A : Approximator) (q : Polynomial ℕ) (hq : A.coins = q) (
     have hl' : l.1 < (norm3 G).1 := ((norm3_exact3 G) c hc).2.2 l hl
     rw [ext_of_lt _ hl', ext_of_lt _ (lt_of_lt_of_le hl' hle)]
   refine (holds_congr fun c hc l hl => ?_).trans (norm3_restrict_bitAt hy)
-  have hl' : l.1 < (planOf s₀ N₀ G).n₀ := lt_varCount hc hl
-  have hit : l.1 < (roundOf (planOf s₀ N₀ G).n (planOf s₀ N₀ G).F τ).1 :=
+  have hl' : l.1 < (paramsOf s₀ N₀ G).n₀ := lt_varCount hc hl
+  have hit : l.1 < (roundOf (paramsOf s₀ N₀ G).n (paramsOf s₀ N₀ G).F τ).1 :=
     lt_of_lt_of_le hl' (n₀_le_round s₀ N₀ G τ)
-  show valS A (List.ofFn σ) ((planOf s₀ N₀ G).edPair q)
-      (leafIdx (planOf s₀ N₀ G).n₀ (2 ^ deg (planOf s₀ N₀ G).s) τ _ _ l.1) =
+  show valS A (List.ofFn σ) ((paramsOf s₀ N₀ G).edPair q)
+      (leafIdx (paramsOf s₀ N₀ G).n₀ (2 ^ deg (paramsOf s₀ N₀ G).s) τ _ _ l.1) =
     bitAt (List.ofFn y) l.1
   rw [bitAt_ofFn, ext_of_lt _ (lt_of_lt_of_le hl' (varCount_le_norm3 G))]
   refine valS_leafIdx A q hq s₀ N₀ G σ hτ (bitsNat_lt _) (bitsNat_lt _) hl' hit _ ?_
@@ -512,9 +513,9 @@ theorem good_of_hit (A : Approximator) (q : Polynomial ℕ) (hq : A.coins = q) (
   exact hgap ⟨l.1, hit⟩
 
 def LeafSound (q : Polynomial ℕ) (A : Approximator) (s₀ N₀ : ℕ) (G : CNF) : Prop :=
-  ∀ σ : Word, σ.length = (planOf s₀ N₀ G).len → ∀ i ∈ (fmlOf s₀ N₀ G).leaves,
-    EdSound A (planOf s₀ N₀ G).len σ ((planOf s₀ N₀ G).edPair q i) ∧
-      EdSound A (planOf s₀ N₀ G).len σ (swapS ((planOf s₀ N₀ G).edPair q i))
+  ∀ σ : Word, σ.length = (paramsOf s₀ N₀ G).len → ∀ i ∈ (fmlOf s₀ N₀ G).leaves,
+    EdSound A (paramsOf s₀ N₀ G).len σ ((paramsOf s₀ N₀ G).edPair q i) ∧
+      EdSound A (paramsOf s₀ N₀ G).len σ (swapS ((paramsOf s₀ N₀ G).edPair q i))
 
 theorem red_yes (c : ℝ) (hc : √(Real.log 2) < c) (N₀ : ℕ) :
     ∃ s₀ : ℕ, ∀ (q : Polynomial ℕ) (L₀ : ℕ) (A : Approximator) (G : CNF), A.coins = q →
@@ -530,11 +531,11 @@ theorem red_yes (c : ℝ) (hc : √(Real.log 2) < c) (N₀ : ℕ) :
     have hc0 : [] ∉ G := fun e => hsm (Or.inr (Or.inr e))
     refine tv_red_ge A q s₀ N₀ L₀ G hsm _
       (hsf s₀ G A (leafGap A q s₀ N₀ G) le_rfl hA hS (leafGap_prefix A q hq s₀ N₀ G)) ?_
-    rintro σ ⟨⟨τ, hτ, hhit⟩, hng⟩
+    rintro σ ⟨⟨τ, hτ, hres⟩, hng⟩
     exact tvS_coreOf_sat A q s₀ N₀ G (List.ofFn σ) List.length_ofFn hG hc0
       (fun i hi => leafReg_leafOf q s₀ N₀ G (leaves_lt s₀ N₀ G hG hc0 i hi))
-      (hed hG hc0 _ List.length_ofFn) (prom_of_not_gray A q s₀ N₀ G hG hc0 σ hng)
-      (good_of_hit A q hq s₀ N₀ G σ hτ hhit)
+      (hed hG hc0 _ List.length_ofFn) (prom_of_not_nearThreshold A q s₀ N₀ G hG hc0 σ hng)
+      (good_of_roundResolved A q hq s₀ N₀ G σ hτ hres)
 
 theorem red_no (q : Polynomial ℕ) (s₀ N₀ L₀ : ℕ) (A : Approximator) (G : CNF)
     (hq : A.coins = q) (hS : ¬ Sat G) (hed : G ≠ [] → [] ∉ G → LeafSound q A s₀ N₀ G) :
@@ -549,6 +550,6 @@ theorem red_no (q : Polynomial ℕ) (s₀ N₀ L₀ : ℕ) (A : Approximator) (G
     rintro σ ⟨hng, -⟩
     exact tvS_coreOf_unsat A q s₀ N₀ G (List.ofFn σ) List.length_ofFn hc0 hS
       (fun i hi => leafReg_leafOf q s₀ N₀ G (leaves_lt s₀ N₀ G hG hc0 i hi))
-      (hed hG hc0 _ List.length_ofFn) (prom_of_not_gray A q s₀ N₀ G hG hc0 σ hng)
+      (hed hG hc0 _ List.length_ofFn) (prom_of_not_nearThreshold A q s₀ N₀ G hG hc0 σ hng)
 
 end B0016

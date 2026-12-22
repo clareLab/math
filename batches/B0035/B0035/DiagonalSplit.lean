@@ -12,15 +12,15 @@ open Statements
 
 noncomputable section
 
-def grow (n a : ℕ) [NeZero n] (Q : Matrix (ZMod n) (ZMod n) ℝ) : ℝ :=
+def gRow (n a : ℕ) [NeZero n] (Q : Matrix (ZMod n) (ZMod n) ℝ) : ℝ :=
   ∑ i, ∑ u, ∑ v, if u = v then 0 else
     Q i u * Q i v * ((fV n a (2 * i + 1) : ℝ) * (2 * fV n a (u + v) - 1))
 
-def gcol (n a : ℕ) [NeZero n] (Q : Matrix (ZMod n) (ZMod n) ℝ) : ℝ :=
+def gCol (n a : ℕ) [NeZero n] (Q : Matrix (ZMod n) (ZMod n) ℝ) : ℝ :=
   ∑ i, ∑ j, if i = j then 0 else
     ∑ u, Q i u * Q j u * ((fV n a (2 * u) : ℝ) * (2 * fV n a (i + j + 1) - 1))
 
-def gdd (n a : ℕ) [NeZero n] (Q : Matrix (ZMod n) (ZMod n) ℝ) : ℝ :=
+def gDiag (n a : ℕ) [NeZero n] (Q : Matrix (ZMod n) (ZMod n) ℝ) : ℝ :=
   ∑ i, ∑ u, Q i u * Q i u * |(fV n a (2 * i + 1) : ℝ) - fV n a (2 * u)|
 
 end
@@ -62,7 +62,7 @@ theorem sum_sum_ite_diag [Fintype (ZMod n)] (F : ZMod n → ℝ) (G : ZMod n →
     ite_eq_left (Finset.mem_univ _)]
 
 theorem cost_decomp (P : Params n a) (Q : Matrix (ZMod n) (ZMod n) ℝ) :
-    cost n a Q = costBar n a Q + grow n a Q + gcol n a Q - gdd n a Q := by
+    cost n a Q = costBar n a Q + gRow n a Q + gCol n a Q - gDiag n a Q := by
   have hpt : ∀ i j u v, Q i u * Q j v * |(aadj n a i j : ℝ) - badj n a u v|
       = Q i u * Q j v * |(abar n a i j : ℝ) - bbar n a u v|
         + (if i = j then (if u = v then
@@ -104,7 +104,7 @@ theorem cost_decomp (P : Params n a) (Q : Matrix (ZMod n) (ZMod n) ℝ) :
   rw [show ∀ G : ZMod n → ZMod n → ℝ, ∀ F : ZMod n → ℝ,
       ∑ i, ∑ j, (if i = j then F i else G i j)
         = ∑ i, F i + ∑ i, ∑ j, (if i = j then 0 else G i j) from fun G F => sum_sum_ite_diag F G]
-  unfold grow gcol gdd
+  unfold gRow gCol gDiag
   simp only [Finset.sum_add_distrib, Finset.sum_neg_distrib]
   ring
 

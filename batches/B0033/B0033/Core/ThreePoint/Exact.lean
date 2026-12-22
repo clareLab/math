@@ -70,10 +70,10 @@ theorem qm_pt_qm (T : Fin 3 → Mat n) :
 
 theorem trace_g0_horizontal (T : Fin 3 → Mat n) :
     trace (g0 (qh n * (blockDiagonal fun w => rnd (gA (T w))) * qh n)) = trace (g0 (ma T)) := by
-  have e : qh n * (blockDiagonal fun w => rnd (gA (T w))) * qh n = wm n * ma T * (wm n)ᴴ := by
-    rw [ma, ← wm_conj, qh]
+  have e : qh n * (blockDiagonal fun w => rnd (gA (T w))) * qh n = wmh n * ma T * (wmh n)ᴴ := by
+    rw [ma, ← wmh_conj, qh]
     simp only [Matrix.mul_assoc]
-  rw [e, trace_g0_conj _ wm_unit]
+  rw [e, trace_g0_conj _ wmh_unit]
 
 theorem trace_g0_vertical (T : Fin 3 → Mat n) :
     trace (g0 (qv n * pv T * qv n)) = trace (pv T) - n + trace (g0 (mb T)) := by
@@ -86,18 +86,18 @@ theorem trace_g0_vertical (T : Fin 3 → Mat n) :
     rw [show qv n * pv T * (pv T * qv n) = qv n * (pv T * pv T) * qv n by
       simp only [Matrix.mul_assoc], hcc]
   have e2 : (qv n * pv T)ᴴ * (qv n * pv T) =
-      pv T - (pv T * wm' n) * (pv T * wm' n)ᴴ := by
+      pv T - (pv T * wmv n) * (pv T * wmv n)ᴴ := by
     rw [conjTranspose_mul, conjTranspose_mul, hch, qv_isHermitian.eq]
     rw [show pv T * qv n * (qv n * pv T) = pv T * (qv n * qv n) * pv T by
       simp only [Matrix.mul_assoc], hQv2, qv]
     rw [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_one, hcc]
     simp only [Matrix.mul_assoc]
-  have hEZ : pv T * (pv T * wm' n) = pv T * wm' n := by
+  have hEZ : pv T * (pv T * wmv n) = pv T * wmv n := by
     rw [← Matrix.mul_assoc, hcc]
-  have hZZ : (pv T * wm' n)ᴴ * (pv T * wm' n) = 1 - mb T := by
-    rw [conjTranspose_mul, hch, show (wm' n)ᴴ * pv T * (pv T * wm' n) =
-      (wm' n)ᴴ * (pv T * pv T) * wm' n by simp only [Matrix.mul_assoc], hcc, pv,
-      wm'_conj, mb, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+  have hZZ : (pv T * wmv n)ᴴ * (pv T * wmv n) = 1 - mb T := by
+    rw [conjTranspose_mul, hch, show (wmv n)ᴴ * pv T * (pv T * wmv n) =
+      (wmv n)ᴴ * (pv T * pv T) * wmv n by simp only [Matrix.mul_assoc], hcc, pv,
+      wmv_conj, mb, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
       ← Nat.cast_smul_eq_nsmul ℂ]
     module
   rw [e1, trace_g0_mul_conjTranspose, e2, trace_g0_proj_sub hc hEZ, hZZ, sub_sub_cancel,

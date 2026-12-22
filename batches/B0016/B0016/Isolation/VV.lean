@@ -12,15 +12,15 @@ open Finset
 
 def dotB {n : ℕ} (c x : Fin n → Bool) : Bool := ∑ i, (c i && x i)
 
-def Survives {n k : ℕ} (c : Fin k → Fin n → Bool) (b : Fin k → Bool) (x : Fin n → Bool) :
+def SatisfiesLin {n k : ℕ} (c : Fin k → Fin n → Bool) (b : Fin k → Bool) (x : Fin n → Bool) :
     Prop :=
   ∀ j, dotB (c j) x = b j
 
 instance {n k : ℕ} (c : Fin k → Fin n → Bool) (b : Fin k → Bool) (x : Fin n → Bool) :
-    Decidable (Survives c b x) :=
+    Decidable (SatisfiesLin c b x) :=
   inferInstanceAs (Decidable (∀ j, dotB (c j) x = b j))
 
-abbrev Checks (n k : ℕ) : Type := (Fin k → Fin n → Bool) × (Fin k → Bool)
+abbrev LinSystem (n k : ℕ) : Type := (Fin k → Fin n → Bool) × (Fin k → Bool)
 
 theorem bool_add_and (u v w : Bool) : ((u + v) && w) = ((u && w) + (v && w)) := by
   cases u <;> cases v <;> cases w <;> rfl
@@ -104,7 +104,7 @@ theorem card_row_two {n : ℕ} (x y : Fin n → Bool) (hxy : x ≠ y) :
   cases dotB c x <;> cases dotB c y <;> rfl
 
 theorem card_rowwise {n k : ℕ} (P : (Fin n → Bool) × Bool → Prop) [DecidablePred P]
-    (Q : Checks n k → Prop) [DecidablePred Q] (hQ : ∀ ω, Q ω ↔ ∀ j, P (ω.1 j, ω.2 j)) :
+    (Q : LinSystem n k → Prop) [DecidablePred Q] (hQ : ∀ ω, Q ω ↔ ∀ j, P (ω.1 j, ω.2 j)) :
     #(univ.filter Q) = #(univ.filter P) ^ k := by
   have hmap : univ.filter Q = (Fintype.piFinset fun _ : Fin k => univ.filter P).map
       (Equiv.arrowProdEquivProdArrow (Fin k) (fun _ => Fin n → Bool)
@@ -114,22 +114,23 @@ theorem card_rowwise {n k : ℕ} (P : (Fin n → Bool) × Bool → Prop) [Decida
     simp
   rw [hmap, card_map, Fintype.card_piFinset_const]
 
-theorem card_checks (n k : ℕ) : Fintype.card (Checks n k) = (2 * 2 ^ n) ^ k := by
+theorem card_linSystem (n k : ℕ) : Fintype.card (LinSystem n k) = (2 * 2 ^ n) ^ k := by
   rw [Fintype.card_prod, Fintype.card_fun, Fintype.card_fun, Fintype.card_fun,
     Fintype.card_bool, Fintype.card_fin, Fintype.card_fin, mul_pow, mul_comm]
 
-theorem card_survives {n k : ℕ} (x : Fin n → Bool) :
-    #(univ.filter fun ω : Checks n k => Survives ω.1 ω.2 x) * 2 ^ k = (2 * 2 ^ n) ^ k := by
+theorem card_satisfiesLin {n k : ℕ} (x : Fin n → Bool) :
+    #(univ.filter fun ω : LinSystem n k => SatisfiesLin ω.1 ω.2 x) * 2 ^ k = (2 * 2 ^ n) ^ k := by
   rw [card_rowwise (fun r : (Fin n → Bool) × Bool => dotB r.1 x = r.2)
-    (fun ω : Checks n k => Survives ω.1 ω.2 x) (fun ω => Iff.rfl),
+    (fun ω : LinSystem n k => SatisfiesLin ω.1 ω.2 x) (fun ω => Iff.rfl),
     card_row_one, ← mul_pow, mul_comm]
 
-theorem card_survives_pair {n k : ℕ} (x y : Fin n → Bool) (hxy : x ≠ y) :
-    #(univ.filter fun ω : Checks n k => Survives ω.1 ω.2 x ∧ Survives ω.1 ω.2 y) * 4 ^ k =
+theorem card_satisfiesLin_pair {n k : ℕ} (x y : Fin n → Bool) (hxy : x ≠ y) :
+    #(univ.filter fun ω : LinSystem n k => SatisfiesLin ω.1 ω.2 x ∧ SatisfiesLin ω.1 ω.2 y) *
+      4 ^ k =
       (2 * 2 ^ n) ^ k := by
   rw [card_rowwise (fun r : (Fin n → Bool) × Bool => dotB r.1 x = r.2 ∧ dotB r.1 y = r.2)
-    (fun ω : Checks n k => Survives ω.1 ω.2 x ∧ Survives ω.1 ω.2 y)
-    (fun ω => by simp only [Survives, forall_and]), ← mul_pow, ← card_row_two x y hxy]
+    (fun ω : LinSystem n k => SatisfiesLin ω.1 ω.2 x ∧ SatisfiesLin ω.1 ω.2 y)
+    (fun ω => by simp only [SatisfiesLin, forall_and]), ← mul_pow, ← card_row_two x y hxy]
   ring
 
 theorem card_filter_eq_one_iff {α : Type*} (S : Finset α) (p : α → Prop) [DecidablePred p] :
@@ -165,51 +166,53 @@ theorem le_one_add_offDiag (m : ℕ) : m ≤ (if m = 1 then 1 else 0) + (m * m -
     generalize m * m = t at *
     omega
 
-theorem sum_card_survivors {n k : ℕ} (S : Finset (Fin n → Bool)) :
-    (∑ ω : Checks n k, #(S.filter (Survives ω.1 ω.2))) * 2 ^ k = #S * (2 * 2 ^ n) ^ k := by
-  have h : (∑ ω : Checks n k, #(S.filter (Survives ω.1 ω.2))) =
-      ∑ x ∈ S, #(univ.filter fun ω : Checks n k => Survives ω.1 ω.2 x) := by
+theorem sum_card_satisfiesLin {n k : ℕ} (S : Finset (Fin n → Bool)) :
+    (∑ ω : LinSystem n k, #(S.filter (SatisfiesLin ω.1 ω.2))) * 2 ^ k = #S * (2 * 2 ^ n) ^ k := by
+  have h : (∑ ω : LinSystem n k, #(S.filter (SatisfiesLin ω.1 ω.2))) =
+      ∑ x ∈ S, #(univ.filter fun ω : LinSystem n k => SatisfiesLin ω.1 ω.2 x) := by
     simp only [card_filter]
     exact Finset.sum_comm
-  rw [h, sum_mul, sum_congr rfl fun x _ => card_survives x, sum_const, smul_eq_mul]
+  rw [h, sum_mul, sum_congr rfl fun x _ => card_satisfiesLin x, sum_const, smul_eq_mul]
 
-theorem sum_card_survivor_pairs {n k : ℕ} (S : Finset (Fin n → Bool)) :
-    (∑ ω : Checks n k, #(S.filter (Survives ω.1 ω.2)).offDiag) * 4 ^ k =
+theorem sum_card_satisfiesLin_pairs {n k : ℕ} (S : Finset (Fin n → Bool)) :
+    (∑ ω : LinSystem n k, #(S.filter (SatisfiesLin ω.1 ω.2)).offDiag) * 4 ^ k =
       #S.offDiag * (2 * 2 ^ n) ^ k := by
-  have hset : ∀ ω : Checks n k, (S.filter (Survives ω.1 ω.2)).offDiag =
-      S.offDiag.filter (fun p => Survives ω.1 ω.2 p.1 ∧ Survives ω.1 ω.2 p.2) := by
+  have hset : ∀ ω : LinSystem n k, (S.filter (SatisfiesLin ω.1 ω.2)).offDiag =
+      S.offDiag.filter (fun p => SatisfiesLin ω.1 ω.2 p.1 ∧ SatisfiesLin ω.1 ω.2 p.2) := by
     intro ω
     ext ⟨a, b⟩
     simp only [mem_offDiag, mem_filter]
     tauto
-  have h : (∑ ω : Checks n k, #(S.filter (Survives ω.1 ω.2)).offDiag) =
+  have h : (∑ ω : LinSystem n k, #(S.filter (SatisfiesLin ω.1 ω.2)).offDiag) =
       ∑ p ∈ S.offDiag,
-        #(univ.filter fun ω : Checks n k => Survives ω.1 ω.2 p.1 ∧ Survives ω.1 ω.2 p.2) := by
+        #(univ.filter fun ω : LinSystem n k =>
+          SatisfiesLin ω.1 ω.2 p.1 ∧ SatisfiesLin ω.1 ω.2 p.2) := by
     simp only [hset, card_filter]
     exact Finset.sum_comm
   rw [h, sum_mul,
-    sum_congr rfl fun p hp => card_survives_pair p.1 p.2 (mem_offDiag.1 hp).2.2,
+    sum_congr rfl fun p hp => card_satisfiesLin_pair p.1 p.2 (mem_offDiag.1 hp).2.2,
     sum_const, smul_eq_mul]
 
 theorem card_isolating {n k : ℕ} (S : Finset (Fin n → Bool)) (hs : 1 ≤ #S)
     (hlo : 2 * #S ≤ 2 ^ k) (hhi : 2 ^ k < 4 * #S) :
-    Fintype.card (Checks n k) ≤
-      8 * #(univ.filter fun ω : Checks n k => #(S.filter (Survives ω.1 ω.2)) = 1) := by
-  rw [card_checks]
-  have hpt : ∑ ω : Checks n k, #(S.filter (Survives ω.1 ω.2)) ≤
-      #(univ.filter fun ω : Checks n k => #(S.filter (Survives ω.1 ω.2)) = 1) +
-        ∑ ω : Checks n k, #(S.filter (Survives ω.1 ω.2)).offDiag := by
-    rw [card_filter (fun ω : Checks n k => #(S.filter (Survives ω.1 ω.2)) = 1),
+    Fintype.card (LinSystem n k) ≤
+      8 * #(univ.filter fun ω : LinSystem n k => #(S.filter (SatisfiesLin ω.1 ω.2)) = 1) := by
+  rw [card_linSystem]
+  have hpt : ∑ ω : LinSystem n k, #(S.filter (SatisfiesLin ω.1 ω.2)) ≤
+      #(univ.filter fun ω : LinSystem n k => #(S.filter (SatisfiesLin ω.1 ω.2)) = 1) +
+        ∑ ω : LinSystem n k, #(S.filter (SatisfiesLin ω.1 ω.2)).offDiag := by
+    rw [card_filter (fun ω : LinSystem n k => #(S.filter (SatisfiesLin ω.1 ω.2)) = 1),
       ← sum_add_distrib]
     refine sum_le_sum fun ω _ => ?_
     rw [offDiag_card]
     exact le_one_add_offDiag _
-  have hX := sum_card_survivors (k := k) S
-  have hY := sum_card_survivor_pairs (k := k) S
+  have hX := sum_card_satisfiesLin (k := k) S
+  have hY := sum_card_satisfiesLin_pairs (k := k) S
   rw [offDiag_card] at hY
-  generalize ∑ ω : Checks n k, #(S.filter (Survives ω.1 ω.2)) = X at hpt hX
-  generalize ∑ ω : Checks n k, #(S.filter (Survives ω.1 ω.2)).offDiag = Y at hpt hY
-  generalize #(univ.filter fun ω : Checks n k => #(S.filter (Survives ω.1 ω.2)) = 1) = U at hpt ⊢
+  generalize ∑ ω : LinSystem n k, #(S.filter (SatisfiesLin ω.1 ω.2)) = X at hpt hX
+  generalize ∑ ω : LinSystem n k, #(S.filter (SatisfiesLin ω.1 ω.2)).offDiag = Y at hpt hY
+  generalize #(univ.filter fun ω : LinSystem n k => #(S.filter (SatisfiesLin ω.1 ω.2)) = 1) = U
+    at hpt ⊢
   generalize (2 * 2 ^ n) ^ k = T at hX hY ⊢
   have h4 : (4 : ℕ) ^ k = 2 ^ k * 2 ^ k := by
     rw [← mul_pow]
@@ -236,15 +239,15 @@ theorem card_isolating {n k : ℕ} (S : Finset (Fin n → Bool)) (hs : 1 ≤ #S)
 theorem prob_isolating {n k : ℕ} (S : Finset (Fin n → Bool)) (hs : 1 ≤ #S)
     (hlo : 2 * #S ≤ 2 ^ k) (hhi : 2 ^ k < 4 * #S) :
     (1 : ℝ) / 8 ≤
-      (#(univ.filter fun ω : Checks n k => #(S.filter (Survives ω.1 ω.2)) = 1) : ℝ) /
-        Fintype.card (Checks n k) := by
+      (#(univ.filter fun ω : LinSystem n k => #(S.filter (SatisfiesLin ω.1 ω.2)) = 1) : ℝ) /
+        Fintype.card (LinSystem n k) := by
   have h := card_isolating S hs hlo hhi
-  have hpos : (0 : ℝ) < Fintype.card (Checks n k) := by
-    rw [card_checks]
+  have hpos : (0 : ℝ) < Fintype.card (LinSystem n k) := by
+    rw [card_linSystem]
     positivity
   rw [le_div_iff₀ hpos]
-  have h' : (Fintype.card (Checks n k) : ℝ) ≤
-      8 * (#(univ.filter fun ω : Checks n k => #(S.filter (Survives ω.1 ω.2)) = 1) : ℝ) := by
+  have h' : (Fintype.card (LinSystem n k) : ℝ) ≤
+      8 * (#(univ.filter fun ω : LinSystem n k => #(S.filter (SatisfiesLin ω.1 ω.2)) = 1) : ℝ) := by
     exact_mod_cast h
   linarith
 

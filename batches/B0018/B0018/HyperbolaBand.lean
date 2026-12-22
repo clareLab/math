@@ -1,6 +1,6 @@
 module
 
-public import B0018.RationalTangent
+public import B0018.DirichletApprox
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
@@ -39,10 +39,10 @@ theorem BandPoint.height (h : BandPoint n C r s) : s ≤ 3*C*n := by
     _ ≤ C*(3*n*n) := Nat.mul_le_mul_left _ up
     _ = _ := by ring
 
-theorem BandPoint.scale (h : BandPoint n C r s) (room : C^2*Q^4 ≤ n) : C*Q^4 ≤ r := by
+theorem BandPoint.scale (h : BandPoint n C r s) (hsize : C^2*Q^4 ≤ n) : C*Q^4 ≤ r := by
   apply Nat.le_of_mul_le_mul_left _ h.cpos
   rw [← mul_assoc, ← sq]
-  exact room.trans h.low.le
+  exact hsize.trans h.low.le
 
 private theorem product_gap (h : BandPoint n C r s) (g : BandPoint n C x y) :
     |(x:ℤ)*y - (r:ℤ)*s| ≤ 2*(n:ℤ) := by
@@ -54,13 +54,13 @@ private theorem product_gap (h : BandPoint n C r s) (g : BandPoint n C x y) :
   constructor <;> linarith
 
 private theorem curvature {W : ℕ} (h : BandPoint n C r s) (g : BandPoint n C x y)
-    (room : C*W^2 ≤ x) (small : |(x:ℤ)-r| ≤ W) (gap : |(x:ℤ)*y-r*s| ≤ 2*n) :
+    (hsize : C*W^2 ≤ x) (small : |(x:ℤ)-r| ≤ W) (gap : |(x:ℤ)*y-r*s| ≤ 2*n) :
     |((x:ℤ)-r)*(y-s)| ≤ 5*(n:ℤ) := by
-  have cx : (C:ℤ)*W^2 ≤ x := by exact_mod_cast room
+  have cx : (C:ℤ)*W^2 ≤ x := by exact_mod_cast hsize
   have height : (s:ℤ) ≤ 3*C*(n:ℤ) := by exact_mod_cast h.height
   have wx : (W:ℤ) ≤ x := by
     exact_mod_cast (Nat.le_self_pow (by decide : 2 ≠ 0) W).trans
-      ((Nat.le_mul_of_pos_left _ h.cpos).trans room)
+      ((Nat.le_mul_of_pos_left _ h.cpos).trans hsize)
   have pos : (0:ℤ) < x := by exact_mod_cast g.rpos
   have major : |(x:ℤ)*((y:ℤ)-s)| ≤ |(x:ℤ)*y-r*s| + (s:ℤ)*W := by
     rw [show (x:ℤ)*(y-s) = (x*y-r*s)-s*(x-r) by ring]
@@ -79,7 +79,7 @@ private theorem curvature {W : ℕ} (h : BandPoint n C r s) (g : BandPoint n C x
         mul_le_mul_of_nonneg_left height (show (0:ℤ) ≤ (W:ℤ)^2 by positivity)]
 
 theorem straighten (h : BandPoint n C r s) (g : BandPoint n C x y)
-    (room : C^2*Q^4 ≤ n) (den : b ≤ Q) (close : CloseTangent Q r s a b)
+    (hsize : C^2*Q^4 ≤ n) (den : b ≤ Q) (close : DirichletApprox Q r s a b)
     (start : r ≤ x) (stop : x < r+b*Q) :
     |((a:ℤ)*x+b*y) - ((a:ℤ)*r+b*s)| ≤ 8*(C:ℤ)*b := by
   have gap := product_gap h g
@@ -90,12 +90,12 @@ theorem straighten (h : BandPoint n C r s) (g : BandPoint n C x y)
   have space : C*(Q*Q)^2 ≤ x := by
     apply Nat.le_of_mul_le_mul_left _ g.cpos
     rw [show C*(C*(Q*Q)^2) = C^2*Q^4 by ring]
-    exact room.trans g.low.le
+    exact hsize.trans g.low.le
   have cv := curvature h g space (d.trans (by exact_mod_cast Nat.mul_le_mul_right Q den)) gap
-  have err : |tangentGap a b r s * ((x:ℤ)-r)| ≤ (b:ℤ)*r := by
+  have err : |approxError a b r s * ((x:ℤ)-r)| ≤ (b:ℤ)*r := by
     rw [abs_mul]
-    have e := mul_le_mul_of_nonneg_left d (abs_nonneg (tangentGap a b r s))
-    unfold CloseTangent at close
+    have e := mul_le_mul_of_nonneg_left d (abs_nonneg (approxError a b r s))
+    unfold DirichletApprox at close
     linarith only [e, mul_le_mul_of_nonneg_left close (Int.natCast_nonneg b)]
   have br : (b:ℤ)*r ≤ (b:ℤ)*(C*r : ℤ) := by
     exact_mod_cast Nat.mul_le_mul_left b (h.left.trans h.low.le)
@@ -105,7 +105,7 @@ theorem straighten (h : BandPoint n C r s) (g : BandPoint n C x y)
   rw [← abs_of_pos pos, ← abs_mul]
   simp only [abs_of_pos pos]
   rw [show (r:ℤ)*(a*x+b*y-(a*r+b*s) : ℤ) =
-      tangentGap a b r s*(x-r) + b*(x*y-r*s) - b*((x-r)*(y-s)) by unfold tangentGap; ring]
+      approxError a b r s*(x-r) + b*(x*y-r*s) - b*((x-r)*(y-s)) by unfold approxError; ring]
   refine ((abs_sub _ _).trans (add_le_add_left (abs_add_le ..) _)).trans ?_
   rw [abs_mul (b:ℤ), abs_mul (b:ℤ), Int.abs_natCast]
   linarith only [err, br, bn, mul_le_mul_of_nonneg_left cv (Int.natCast_nonneg b),

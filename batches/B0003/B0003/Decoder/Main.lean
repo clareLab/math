@@ -6,13 +6,13 @@ open Statements
 
 theorem rounds_spec (n M D L : ℕ) (query : (Fin n → Bool) → (Fin n → Bool) → CNF)
     (compress : (Fin M → Bool) → Fin D → Bool) (hD : 1 ≤ D) (O : Oracle) :
-    ∀ (ks done : List (Fin n)) (keep : List (Fin n → Bool)) (log : List Exchange),
+    ∀ (ks done : List (Fin n)) (keep : List (Fin n → Bool)) (log : List QueryAnswer),
       ks.Nodup → (∀ k ∈ ks, k ∉ done) → keep.Nodup →
       (∀ v ∈ keep, ∀ i, v i = true → i ∈ done) → keep.length ≤ 2 * D ^ 2 →
       (∃ e, ((rounds n M D L query compress ks keep).run O log).2 = log ++ e ∧
           e.length ≤ ks.length * (256 * D ^ 4) ∧
           ∀ ex ∈ e, ex.1 = M ∧ ∃ p q, ex.2.1 = query p q) ∧
-      ∀ (x : Fin n → Bool) (good : Exchange → Prop)
+      ∀ (x : Fin n → Bool) (good : QueryAnswer → Prop)
         (Ttrue : (Fin n → Bool) → (Fin n → Bool) → Fin D → Bool),
         (∀ p q (j : Fin D), ¬(L ≤ j.val ∧ j.val < 2 * L) →
           Ttrue p q j = (dot p x ^^ Ttrue (fun _ => false) q j)) →
@@ -56,7 +56,7 @@ theorem decodeWith_spec (n M D L : ℕ) (F : CNF) (query : (Fin n → Bool) → 
       ex.1 = M ∧ ∃ p q, ex.2.1 = query p q) ∧
     (∀ y, ((decodeWith n M D L F query compress).run O []).1 = some y →
       holds (ext y) F = true) ∧
-    ∀ (x : Fin n → Bool) (good : Exchange → Prop)
+    ∀ (x : Fin n → Bool) (good : QueryAnswer → Prop)
       (Ttrue : (Fin n → Bool) → (Fin n → Bool) → Fin D → Bool),
       UniqueSolution n F x →
       (∀ p q (j : Fin D), ¬(L ≤ j.val ∧ j.val < 2 * L) →

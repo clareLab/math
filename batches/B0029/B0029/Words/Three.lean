@@ -11,46 +11,46 @@ public import B0029.Words.Three.Safe7
 public import B0029.Words.Three.Safe8
 public import B0029.Words.Three.Safe9
 public import B0029.Words.Three.Safe10
-public import B0029.Words.Three.Full0
-public import B0029.Words.Three.Full1
-public import B0029.Words.Three.Full2
-public import B0029.Words.Three.Full3
-public import B0029.Words.Three.Full4
-public import B0029.Words.Three.Full5
-public import B0029.Words.Three.Full6
-public import B0029.Words.Three.Full7
-public import B0029.Words.Three.Full8
-public import B0029.Words.Three.Full9
-public import B0029.Words.Three.Full10
-public import B0029.Words.Three.Full11
-public import B0029.Words.Three.Full12
-public import B0029.Words.Three.Full13
-public import B0029.Words.Three.Full14
-public import B0029.Words.Three.Full15
-public import B0029.Words.Three.Full16
-public import B0029.Words.Three.Full17
-public import B0029.Words.Three.Full18
-public import B0029.Words.Three.Full19
-public import B0029.Words.Three.Full20
-public import B0029.Words.Three.Full21
-public import B0029.Words.Three.Full22
-public import B0029.Words.Three.Full23
-public import B0029.Words.Three.Full24
-public import B0029.Words.Three.Full25
-public import B0029.Words.Three.Full26
-public import B0029.Words.Three.Full27
-public import B0029.Words.Three.Full28
-public import B0029.Words.Three.Full29
-public import B0029.Words.Three.Full30
-public import B0029.Words.Three.Full31
-public import B0029.Words.Three.Full32
-public import B0029.Words.Three.Full33
-public import B0029.Words.Three.Full34
-public import B0029.Words.Three.Full35
-public import B0029.Words.Three.Full36
-public import B0029.Words.Three.Full37
-public import B0029.Words.Three.Full38
-public import B0029.Words.Three.Full39
+public import B0029.Words.Three.Consistent0
+public import B0029.Words.Three.Consistent1
+public import B0029.Words.Three.Consistent2
+public import B0029.Words.Three.Consistent3
+public import B0029.Words.Three.Consistent4
+public import B0029.Words.Three.Consistent5
+public import B0029.Words.Three.Consistent6
+public import B0029.Words.Three.Consistent7
+public import B0029.Words.Three.Consistent8
+public import B0029.Words.Three.Consistent9
+public import B0029.Words.Three.Consistent10
+public import B0029.Words.Three.Consistent11
+public import B0029.Words.Three.Consistent12
+public import B0029.Words.Three.Consistent13
+public import B0029.Words.Three.Consistent14
+public import B0029.Words.Three.Consistent15
+public import B0029.Words.Three.Consistent16
+public import B0029.Words.Three.Consistent17
+public import B0029.Words.Three.Consistent18
+public import B0029.Words.Three.Consistent19
+public import B0029.Words.Three.Consistent20
+public import B0029.Words.Three.Consistent21
+public import B0029.Words.Three.Consistent22
+public import B0029.Words.Three.Consistent23
+public import B0029.Words.Three.Consistent24
+public import B0029.Words.Three.Consistent25
+public import B0029.Words.Three.Consistent26
+public import B0029.Words.Three.Consistent27
+public import B0029.Words.Three.Consistent28
+public import B0029.Words.Three.Consistent29
+public import B0029.Words.Three.Consistent30
+public import B0029.Words.Three.Consistent31
+public import B0029.Words.Three.Consistent32
+public import B0029.Words.Three.Consistent33
+public import B0029.Words.Three.Consistent34
+public import B0029.Words.Three.Consistent35
+public import B0029.Words.Three.Consistent36
+public import B0029.Words.Three.Consistent37
+public import B0029.Words.Three.Consistent38
+public import B0029.Words.Three.Consistent39
 public import B0029.Words.Split
 
 @[expose] public section
@@ -71,51 +71,52 @@ theorem correct : Correct acceptor 3 21278 3 := by
     |>.append safe_from19008
     |>.append safe_from21120).all
 
-theorem covered : Periodic acceptor counter phase 3 30590 := by
+theorem periodic_runs : Periodic acceptor dfa residue 3 30590 := by
   refine ⟨by decide, by decide +kernel, by decide +kernel, by decide +kernel, ?_⟩
-  exact (full_from0
-    |>.append full_from768
-    |>.append full_from1536
-    |>.append full_from2304
-    |>.append full_from3072
-    |>.append full_from3840
-    |>.append full_from4608
-    |>.append full_from5376
-    |>.append full_from6144
-    |>.append full_from6912
-    |>.append full_from7680
-    |>.append full_from8448
-    |>.append full_from9216
-    |>.append full_from9984
-    |>.append full_from10752
-    |>.append full_from11520
-    |>.append full_from12288
-    |>.append full_from13056
-    |>.append full_from13824
-    |>.append full_from14592
-    |>.append full_from15360
-    |>.append full_from16128
-    |>.append full_from16896
-    |>.append full_from17664
-    |>.append full_from18432
-    |>.append full_from19200
-    |>.append full_from19968
-    |>.append full_from20736
-    |>.append full_from21504
-    |>.append full_from22272
-    |>.append full_from23040
-    |>.append full_from23808
-    |>.append full_from24576
-    |>.append full_from25344
-    |>.append full_from26112
-    |>.append full_from26880
-    |>.append full_from27648
-    |>.append full_from28416
-    |>.append full_from29184
-    |>.append full_from29952).all
+  exact (consistent_from0
+    |>.append consistent_from768
+    |>.append consistent_from1536
+    |>.append consistent_from2304
+    |>.append consistent_from3072
+    |>.append consistent_from3840
+    |>.append consistent_from4608
+    |>.append consistent_from5376
+    |>.append consistent_from6144
+    |>.append consistent_from6912
+    |>.append consistent_from7680
+    |>.append consistent_from8448
+    |>.append consistent_from9216
+    |>.append consistent_from9984
+    |>.append consistent_from10752
+    |>.append consistent_from11520
+    |>.append consistent_from12288
+    |>.append consistent_from13056
+    |>.append consistent_from13824
+    |>.append consistent_from14592
+    |>.append consistent_from15360
+    |>.append consistent_from16128
+    |>.append consistent_from16896
+    |>.append consistent_from17664
+    |>.append consistent_from18432
+    |>.append consistent_from19200
+    |>.append consistent_from19968
+    |>.append consistent_from20736
+    |>.append consistent_from21504
+    |>.append consistent_from22272
+    |>.append consistent_from23040
+    |>.append consistent_from23808
+    |>.append consistent_from24576
+    |>.append consistent_from25344
+    |>.append consistent_from26112
+    |>.append consistent_from26880
+    |>.append consistent_from27648
+    |>.append consistent_from28416
+    |>.append consistent_from29184
+    |>.append consistent_from29952).all
 
-theorem sharp (n : ℕ) (large : 3 ≤ n) :
-    Reaches n 3 (target n 3) ∧ ∀ q, Reaches n 3 q → q ≤ target n 3 :=
-  three_of_critical (fun _ h tight => periodic correct covered (by decide) h tight) n large
+theorem hasPartition_three (n : ℕ) (large : 3 ≤ n) :
+    HasPartition n 3 (optimalQ n 3) :=
+  hasPartition_three_of_residue
+    (fun _ h tight => hasPartition_of_periodic correct periodic_runs (by decide) h tight) n large
 
 end B0029.Words.Three

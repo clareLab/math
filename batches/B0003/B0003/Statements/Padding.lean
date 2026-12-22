@@ -50,7 +50,7 @@ def PaddedDecoder : Prop :=
     (∀ (O : Oracle) (y : Fin n → Bool), ((paddedDecoder n F M).run O []).1 = some y →
       Solution n F y) ∧
     (∀ (O : Oracle) (x : Fin n → Bool), UniqueSolution n F x →
-      (∀ e ∈ ((paddedDecoder n F M).run O []).2, Legal e) →
+      (∀ e ∈ ((paddedDecoder n F M).run O []).2, HalfRadiusAnswer e) →
       ((paddedDecoder n F M).run O []).1 = some x)
 
 end B0003.Statements

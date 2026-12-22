@@ -19,12 +19,12 @@ theorem build (m : ℕ) :
   · intro bad z
     by_contra! on
     have pos : ∃ t, y t = true := ⟨z, by simpa [y] using on⟩
-    obtain ⟨x, all⟩ := yes pos
+    obtain ⟨x, all⟩ := strategy_of_input pos
     obtain ⟨b, hb⟩ := lift first (fun _ _ h => Sum.inr.inj (Sum.inl.inj h)) x
     obtain ⟨u, no⟩ := bad b
     obtain ⟨v, hv⟩ := all (u ∘ tag ∘ table)
     obtain ⟨r, hr⟩ := lift last (fun _ _ h => Sum.inr.inj (Sum.inr.inj h)) v
-    apply (miss_iff f _).mp (no r)
+    apply (falsified_iff f _).mp (no r)
     rw [e, hb, hr]
     exact hv
   intro absent b
@@ -34,10 +34,10 @@ theorem build (m : ℕ) :
     obtain ⟨s, hs⟩ := lift table (fun _ _ h => Sum.inl.inj (Sum.inr.inj h)) u
     by_contra! no
     apply fails
-    refine ⟨s, fun v => (miss_iff f _).mpr ?_⟩
+    refine ⟨s, fun v => (falsified_iff f _).mpr ?_⟩
     rw [ne_eq, e, hs]
     exact no _
-  obtain ⟨t, truth⟩ := only win
+  obtain ⟨t, truth⟩ := input_of_strategy win
   exact Bool.false_ne_true ((absent t).symm.trans truth)
 
 theorem lower (m : ℕ) :

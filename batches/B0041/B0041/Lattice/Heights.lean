@@ -18,14 +18,14 @@ section Reduce
 
 variable (v : ℕ → Fin d → ℤ)
 
-theorem lam_toQ_v_lt {i j : ℕ} (hg : Good v i) (hj : j < i) : lam v i (toQ (v j)) = 0 :=
+theorem lam_toQ_v_lt {i j : ℕ} (hg : HasPivots v i) (hj : j < i) : lam v i (toQ (v j)) = 0 :=
   lam_eq_zero_of_mem v hg (toQ_mem_spanBelow v hj)
 
-theorem lam_v_ne_zero {i : ℕ} (hg : Good v (i + 1)) : lam v i (toQ (v i)) ≠ 0 := by
+theorem lam_v_ne_zero {i : ℕ} (hg : HasPivots v (i + 1)) : lam v i (toQ (v i)) ≠ 0 := by
   rw [lam_v]
   exact piv_ne_zero (hg i (Nat.lt_succ_self i))
 
-theorem lam_toQ_comb {i : ℕ} (hg : Good v i) (x : Fin d → ℤ) (n : ℕ → ℤ) :
+theorem lam_toQ_comb {i : ℕ} (hg : HasPivots v i) (x : Fin d → ℤ) (n : ℕ → ℤ) :
     lam v i (toQ (x - ∑ j ∈ range i, n j • v j)) = lam v i (toQ x) := by
   rw [map_sub, map_sub, map_sum, map_sum]
   have : ∑ j ∈ range i, lam v i (toQ (n j • v j)) = 0 := by
@@ -33,7 +33,7 @@ theorem lam_toQ_comb {i : ℕ} (hg : Good v i) (x : Fin d → ℤ) (n : ℕ → 
     rw [toQ_zsmul, map_smul, lam_toQ_v_lt v hg (mem_range.1 hj), smul_zero]
   rw [this, sub_zero]
 
-theorem exists_reduce : ∀ i, Good v i → ∀ x : Fin d → ℤ, ∃ n : ℕ → ℤ, ∀ k < i,
+theorem exists_reduce : ∀ i, HasPivots v i → ∀ x : Fin d → ℤ, ∃ n : ℕ → ℤ, ∀ k < i,
     0 ≤ lam v k (toQ (x - ∑ j ∈ range i, n j • v j)) / lam v k (toQ (v k)) ∧
       lam v k (toQ (x - ∑ j ∈ range i, n j • v j)) / lam v k (toQ (v k)) < 1 := by
   intro i
@@ -41,7 +41,7 @@ theorem exists_reduce : ∀ i, Good v i → ∀ x : Fin d → ℤ, ∃ n : ℕ �
   | zero => intro _ x; exact ⟨0, fun k hk => by omega⟩
   | succ i ih =>
     intro hg x
-    have hgi : Good v i := hg.mono v (Nat.le_succ i)
+    have hgi : HasPivots v i := hg.mono v (Nat.le_succ i)
     set c := lam v i (toQ x) / lam v i (toQ (v i)) with hc
     obtain ⟨n', hn'⟩ := ih hgi (x - ⌊c⌋ • v i)
     refine ⟨fun j => if j = i then ⌊c⌋ else n' j, ?_⟩
@@ -94,7 +94,7 @@ theorem exists_height {i : ℕ} (ho : Out Λ (chainSpan Λ i)) : ∃ a : ℚ, 0 
     (∀ h ∈ chainGroup Λ (i + 1), ∃ k : ℤ, lam (cv Λ) i (toQ h) = k * a) ∧
     ∃ h ∈ chainGroup Λ (i + 1), lam (cv Λ) i (toQ h) = a := by
   classical
-  have hg : Good (cv Λ) (i + 1) := good_cv Λ fun m hm => out_of_le Λ (by omega) ho
+  have hg : HasPivots (cv Λ) (i + 1) := hasPivots_cv Λ fun m hm => out_of_le Λ (by omega) ho
   obtain ⟨Δ, hΔ, hden⟩ := exists_den Λ i
   have hΔq : (0 : ℚ) < Δ := by exact_mod_cast hΔ
   have hvi : cv Λ i ∈ chainGroup Λ (i + 1) := cv_mem_chainGroup Λ (Nat.lt_succ_self i) ho
@@ -168,17 +168,18 @@ theorem ht_spec : 0 < ht Λ i ∧
 
 theorem ht_pos : 0 < ht Λ i := (ht_spec ho).1
 
-theorem good_succ : Good (cv Λ) (i + 1) := good_cv Λ fun _ hm => out_of_le Λ (by omega) ho
+theorem hasPivots_succ : HasPivots (cv Λ) (i + 1) := hasPivots_cv Λ fun _ hm =>
+    out_of_le Λ (by omega) ho
 
 theorem ht_le : ht Λ i ≤ 2 ^ i * cl Λ i := by
   obtain ⟨k, hk⟩ := (ht_spec ho).2.1 (cv Λ i) (cv_mem_chainGroup Λ (Nat.lt_succ_self i) ho)
-  have hne := lam_v_ne_zero (cv Λ) (good_succ ho)
+  have hne := lam_v_ne_zero (cv Λ) (hasPivots_succ ho)
   have hk0 : k ≠ 0 := by
     rintro rfl
     rw [hk] at hne
     simp at hne
   have h1 : |lam (cv Λ) i (toQ (cv Λ i))| ≤ 2 ^ i * cl Λ i :=
-    abs_lam_v_le (cv Λ) ((good_succ ho).mono _ (Nat.le_succ i))
+    abs_lam_v_le (cv Λ) ((hasPivots_succ ho).mono _ (Nat.le_succ i))
   have hpos := ht_pos ho
   have h2 : ht Λ i ≤ |(k : ℚ)| * ht Λ i := by
     have : (1 : ℚ) ≤ |(k : ℚ)| := by
@@ -201,7 +202,7 @@ include ho
 
 theorem abs_le_of_lam_small {w : Fin d → ℚ} (hw : w ∈ spanBelow (cv Λ) i) {B : ℚ} (hB : 0 ≤ B)
     (hl : ∀ k < i, |lam (cv Λ) k w| ≤ 2 ^ k * B) (t : Fin d) : |w t| ≤ (2 ^ i - 1) * B := by
-  have hgi : Good (cv Λ) i := (good_succ ho).mono _ (Nat.le_succ i)
+  have hgi : HasPivots (cv Λ) i := (hasPivots_succ ho).mono _ (Nat.le_succ i)
   have e := congrFun (sub_elimMap (cv Λ) i w) t
   rw [elimMap_eq_zero_of_mem (cv Λ) hgi hw, sub_zero, Finset.sum_apply] at e
   simp only [Pi.smul_apply, smul_eq_mul] at e
@@ -218,22 +219,22 @@ theorem abs_le_of_lam_small {w : Fin d → ℚ} (hw : w ∈ spanBelow (cv Λ) i)
     _ = (2 ^ i - 1) * B := by rw [← sum_mul, sum_range_pow_two]
 
 theorem lam_gv_of_lt {k : ℕ} (hk : k < i) : lam (cv Λ) k (gv (cv Λ) i) = 0 := by
-  have hgi : Good (cv Λ) i := (good_succ ho).mono _ (Nat.le_succ i)
+  have hgi : HasPivots (cv Λ) i := (hasPivots_succ ho).mono _ (Nat.le_succ i)
   rw [lam_apply, elimMap_eq_self (cv Λ) (i := k) (z := gv (cv Λ) i)
     fun j hj => gv_piv_of_lt (cv Λ) hgi (by omega)]
   exact gv_piv_of_lt (cv Λ) hgi hk
 
 theorem abs_lam_v_le_cl {k : ℕ} (hk : k ≤ i) :
     |lam (cv Λ) k (toQ (cv Λ k))| ≤ 2 ^ k * cl Λ i := by
-  have hgk : Good (cv Λ) k := (good_succ ho).mono _ (by omega)
+  have hgk : HasPivots (cv Λ) k := (hasPivots_succ ho).mono _ (by omega)
   refine (abs_lam_v_le (cv Λ) hgk).trans ?_
   have := cl_mono Λ hk ho
   exact mul_le_mul_of_nonneg_left (by exact_mod_cast this) (pow_nonneg (by norm_num) _)
 
 theorem exists_short_gen : ∃ h, h ∈ chainGroup Λ (i + 1) ∧ lam (cv Λ) i (toQ h) = ht Λ i ∧
     nrm h ≤ 2 ^ (i + 1) * cl Λ i := by
-  have hg := good_succ ho
-  have hgi : Good (cv Λ) i := hg.mono _ (Nat.le_succ i)
+  have hg := hasPivots_succ ho
+  have hgi : HasPivots (cv Λ) i := hg.mono _ (Nat.le_succ i)
   obtain ⟨h', hh', hh'v⟩ := (ht_spec ho).2.2
   obtain ⟨n, hn⟩ := exists_reduce (cv Λ) i hgi h'
   set x := h' - ∑ j ∈ range i, n j • cv Λ j with hx
@@ -254,7 +255,7 @@ theorem exists_short_gen : ∃ h, h ∈ chainGroup Λ (i + 1) ∧ lam (cv Λ) i 
     rwa [hxv] at this
   have hlw : ∀ k < i, |lam (cv Λ) k w| ≤ 2 ^ k * cl Λ i := by
     intro k hk
-    have hgk : Good (cv Λ) (k + 1) := hg.mono _ (by omega)
+    have hgk : HasPivots (cv Λ) (k + 1) := hg.mono _ (by omega)
     have e : lam (cv Λ) k w = lam (cv Λ) k (toQ x) := by
       rw [hw, map_sub, map_smul, lam_gv_of_lt ho hk, smul_zero, sub_zero]
     rw [e]
@@ -306,14 +307,14 @@ theorem exists_sub_hv_mem {h : Fin d → ℤ} (hh : h ∈ chainGroup Λ (i + 1))
   have hmW : toQ (h - k • hv Λ i) ∈ spanBelow (cv Λ) (i + 1) := by
     rw [spanBelow_cv]
     exact hm.2
-  have := sub_lam_mem (cv Λ) (good_succ ho) hmW
+  have := sub_lam_mem (cv Λ) (hasPivots_succ ho) hmW
   rw [hl, zero_smul, sub_zero, spanBelow_cv] at this
   exact this
 
 theorem cl_le_two_mul_ht : (cl Λ i : ℚ) ≤ 2 * (2 ^ (i + 1)) ^ i * ht Λ i := by
   classical
-  have hg := good_succ ho
-  have hgi : Good (cv Λ) i := hg.mono _ (Nat.le_succ i)
+  have hg := hasPivots_succ ho
+  have hgi : HasPivots (cv Λ) i := hg.mono _ (Nat.le_succ i)
   set T : ℕ := 2 ^ (i + 1) with hT
   set N : ℕ := T ^ i with hN
   have hTpos : (0 : ℚ) < T := by positivity

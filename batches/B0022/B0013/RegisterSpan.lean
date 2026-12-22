@@ -12,9 +12,9 @@ variable {F : Type} [Field F] [Algebra (ZMod 2) F]
 
 def mix (a : F) {s : Nat} (v : Fin s → ZMod 2) := ∑ i, v i • a^i.val
 
-def Recurs (a : F) (s : Nat) := ∃ v : Fin s → ZMod 2, a^s = mix a v
+def AlgDegreeLE (a : F) (s : Nat) := ∃ v : Fin s → ZMod 2, a^s = mix a v
 
-theorem Recurs.next {a : F} {s : Nat} (h : Recurs a s) : Recurs a (s+1) := by
+theorem AlgDegreeLE.next {a : F} {s : Nat} (h : AlgDegreeLE a s) : AlgDegreeLE a (s+1) := by
   obtain ⟨v, eq⟩ := h
   refine ⟨Fin.cons 0 v, ?_⟩
   rw [pow_succ, eq, mix, mix, Fin.sum_univ_succ, Fin.cons_zero, zero_smul, zero_add, sum_mul]
@@ -22,7 +22,7 @@ theorem Recurs.next {a : F} {s : Nat} (h : Recurs a s) : Recurs a (s+1) := by
   intro i _
   rw [Fin.cons_succ, Fin.val_succ, pow_succ, smul_mul_assoc]
 
-private theorem last {a : F} {s : Nat} (no : ¬ Recurs a s)
+private theorem last {a : F} {s : Nat} (no : ¬ AlgDegreeLE a s)
     (u v : Fin (s+1) → ZMod 2) (eq : mix a u = mix a v) :
     u (Fin.last s) = v (Fin.last s) := by
   have unequal (x y : Fin (s+1) → ZMod 2)
@@ -42,7 +42,7 @@ private theorem last {a : F} {s : Nat} (no : ¬ Recurs a s)
   · exact (unequal v u y x same.symm).elim
   exact x.trans y.symm
 
-private theorem many {a : F} (s : Nat) (no : ¬ Recurs a s) :
+private theorem many {a : F} (s : Nat) (no : ¬ AlgDegreeLE a s) :
     Function.Injective (mix a (s := s+1)) := by
   induction s with
   | zero =>
@@ -60,7 +60,7 @@ private theorem many {a : F} (s : Nat) (no : ¬ Recurs a s) :
     refine Fin.lastCases same (fun i => congrFun prev i) j
 
 theorem recurrence [Fintype F] (a : F) (s : Nat) (card : Fintype.card F = 2^s) :
-    Recurs a s := by
+    AlgDegreeLE a s := by
   by_contra no
   have le := Fintype.card_le_of_injective _ (many s no)
   rw [card, Fintype.card_fun, ZMod.card, Fintype.card_fin] at le

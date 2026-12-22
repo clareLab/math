@@ -1,7 +1,7 @@
 module
 
 public import B0013.RegisterSpan
-public import B0013.UniformOn
+public import B0013.UniformPolyFrom
 public import B0013.PolyLists
 
 @[expose] public section

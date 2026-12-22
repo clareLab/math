@@ -1,6 +1,6 @@
 module
 
-public import B0031.Analytic.Core
+public import B0031.Analytic.PhragmenLindelof
 public import B0031.Bounds
 import Mathlib.Analysis.Calculus.FDeriv.Mul
 
@@ -38,26 +38,26 @@ theorem overlap_bound {n : ℕ} {σ : Matrix (Fin n → Word) (Fin n → Word) �
     (hσ : σ.PosSemidef) (htr : σ.trace.re ≤ 1)
     (hAB : (marginal cutAB σ * marginal cutAB σ).trace.re ≤ Real.exp (-(n * rate)))
     (hAC : (marginal cutAC σ * marginal cutAC σ).trace.re ≤ Real.exp (-(n * rate))) :
-    (ovl n σ 0).re ≤ Real.exp (-(n : ℝ) / 2000000) := by
-  obtain ⟨him, hre⟩ : (ovl n σ 0).im = 0 ∧ 0 ≤ (ovl n σ 0).re := by
-    rw [ovl_zero n σ]
+    (overlap n σ 0).re ≤ Real.exp (-(n : ℝ) / 2000000) := by
+  obtain ⟨him, hre⟩ : (overlap n σ 0).im = 0 ∧ 0 ≤ (overlap n σ 0).re := by
+    rw [overlap_zero n σ]
     exact quad_real hσ (statePow n)
   rcases hre.eq_or_lt with h0 | hpos
   · rw [← h0]
     exact (Real.exp_pos _).le
-  · have hs : 0 < Real.sqrt (ovl n σ 0).re := Real.sqrt_pos.2 hpos
-    have hov : ovl n σ 0 = ((ovl n σ 0).re : ℂ) :=
+  · have hs : 0 < Real.sqrt (overlap n σ 0).re := Real.sqrt_pos.2 hpos
+    have hov : overlap n σ 0 = ((overlap n σ 0).re : ℂ) :=
       Complex.ext (Complex.ofReal_re _).symm (by rw [Complex.ofReal_im, him])
-    have hcore : ‖(Real.sqrt (ovl n σ 0).re : ℂ)⁻¹ * ovl n σ 0‖ ≤
+    have hcore : ‖(Real.sqrt (overlap n σ 0).re : ℂ)⁻¹ * overlap n σ 0‖ ≤
         Real.exp (-(n : ℝ) / 4000000) :=
-      analytic_core n (fun z => (Real.sqrt (ovl n σ 0).re : ℂ)⁻¹ * ovl n σ z)
-        ((ovl_differentiable n σ).const_mul (Real.sqrt (ovl n σ 0).re : ℂ)⁻¹)
-        (fun z => scaled_norm_le hs (norm_ovl_le_growth hσ htr z))
-        (fun y => scaled_norm_le hs (norm_ovl_quarter_le hσ hAB y))
-        (fun t h₁ h₂ => scaled_norm_le hs (norm_ovl_axis_le hσ hAC t h₁ h₂))
-    have hsE : Real.sqrt (ovl n σ 0).re ≤ Real.exp (-(n : ℝ) / 4000000) :=
+      phragmen_lindelof_bound n (fun z => (Real.sqrt (overlap n σ 0).re : ℂ)⁻¹ * overlap n σ z)
+        ((overlap_differentiable n σ).const_mul (Real.sqrt (overlap n σ 0).re : ℂ)⁻¹)
+        (fun z => scaled_norm_le hs (norm_overlap_le_growth hσ htr z))
+        (fun y => scaled_norm_le hs (norm_overlap_quarter_le hσ hAB y))
+        (fun t h₁ h₂ => scaled_norm_le hs (norm_overlap_axis_le hσ hAC t h₁ h₂))
+    have hsE : Real.sqrt (overlap n σ 0).re ≤ Real.exp (-(n : ℝ) / 4000000) :=
       (scaled_norm_at_zero hpos hov).symm.le.trans hcore
-    calc (ovl n σ 0).re = Real.sqrt (ovl n σ 0).re * Real.sqrt (ovl n σ 0).re :=
+    calc (overlap n σ 0).re = Real.sqrt (overlap n σ 0).re * Real.sqrt (overlap n σ 0).re :=
           (Real.mul_self_sqrt hre).symm
       _ ≤ Real.exp (-(n : ℝ) / 4000000) * Real.exp (-(n : ℝ) / 4000000) :=
           mul_self_le_mul_self (Real.sqrt_nonneg _) hsE
@@ -87,7 +87,7 @@ theorem no_simultaneous_smoothing : Statements.NoSimultaneousSmoothing := by
       exact ⟨purity_le_bound hP1 hT1 (Real.exp_pos _).le hL1,
         purity_le_bound hP2 hT2 (Real.exp_pos _).le hL2⟩
   have hb := overlap_bound hσ htr hpur.1 hpur.2
-  rw [ovl_zero n σ] at hb
+  rw [overlap_zero n σ] at hb
   obtain ⟨him, hre⟩ := quad_real hσ (statePow n)
   exact ⟨him, hre, hb⟩
 

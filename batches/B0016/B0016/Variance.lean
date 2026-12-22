@@ -15,7 +15,7 @@ namespace B0016
 
 open Finset
 
-section Contrast
+section Bounds
 
 variable {Ω T : Type} [Fintype Ω] [Fintype T]
 
@@ -47,7 +47,7 @@ theorem lower_tail (v : T → Ω → ℝ)
         (show 0 ≤ -(∑ i, v i w) + g by linarith)]
     _ ≤ _ := sum_le_univ_sum_of_nonneg fun w => sq_nonneg _
 
-theorem single_probe {a b : ℝ} (ha : 0 ≤ a) (ha1 : a ≤ 1) (hb : 0 ≤ b) (hb1 : b ≤ 1) :
+theorem sq_sub_le_add {a b : ℝ} (ha : 0 ≤ a) (ha1 : a ≤ 1) (hb : 0 ≤ b) (hb1 : b ≤ 1) :
     (a - b) ^ 2 ≤ a + b := by
   nlinarith [mul_nonneg ha hb]
 
@@ -70,13 +70,7 @@ theorem tail_constant {p U V eta : ℝ} (hp : 0 ≤ p) (hU : 0 < U)
   apply le_of_mul_le_mul_right _ hU
   nlinarith
 
-theorem one_gray {x a b : ℝ}
-    (h₁ : |x - 4 * a| ≤ 1) (h₂ : |x - 4 * b| ≤ 1) : |a - b| < 1 := by
-  rw [abs_le] at h₁ h₂
-  rw [abs_lt]
-  constructor <;> linarith
-
-end Contrast
+end Bounds
 
 noncomputable def avgOf {α : Type} [Fintype α] (f : α → ℝ) : ℝ :=
   (∑ a, f a) / Fintype.card α
@@ -123,7 +117,7 @@ theorem frac_union {α ι : Type} [Fintype α] [DecidableEq α] [Fintype ι] (P 
     _ ≤ ∑ i, ((univ.filter (P i)).card : ℝ) := by
         exact_mod_cast card_biUnion_le
 
-section Pivots
+section Lines
 
 variable {K : Type} [Field K] [Fintype K] [DecidableEq K] {n : ℕ}
 
@@ -136,7 +130,7 @@ noncomputable def gapK (I : (Fin n → K) → K → ℝ) (x : Fin n → Bool) (i
   scoreK I w.1 w.2 i (tagK w.1 x) (tagK w.2 x) (x i) -
     scoreK I w.1 w.2 i (tagK w.1 x) (tagK w.2 x) (!x i)
 
-noncomputable def probeK (I : (Fin n → K) → K → ℝ) (x : Fin n → Bool) (δ t : K)
+noncomputable def diffK (I : (Fin n → K) → K → ℝ) (x : Fin n → Bool) (δ t : K)
     (z : Fin n → K) : ℝ :=
   I z (tagK z x) - I z (tagK z x + t * δ)
 
@@ -205,16 +199,16 @@ theorem sum_pair (i : Fin n) {t u : K} (h : t ≠ u) (F G : (Fin n → K) → �
 theorem gapK_eq (I : (Fin n → K) → K → ℝ) (x : Fin n → Bool) (i : Fin n)
     (w : (Fin n → K) × (Fin n → K)) :
     gapK I x i w = ∑ t : {t : K // t ≠ 0},
-      probeK I x (bitK (!x i) - bitK (x i)) t.val (pointK w.1 w.2 i t.val) := by
+      diffK I x (bitK (!x i) - bitK (x i)) t.val (pointK w.1 w.2 i t.val) := by
   unfold gapK scoreK
   rw [← Finset.sum_sub_distrib, sum_nz]
   refine Finset.sum_congr rfl (fun t _ => ?_)
-  unfold probeK
+  unfold diffK
   rw [correct, show tagK w.1 x + t.val * (tagK w.2 x + bitK (x i)) +
       t.val * (bitK (!x i) - bitK (x i)) = tagK w.1 x + t.val * (tagK w.2 x + bitK (!x i)) by
     ring]
 
-theorem probe_var {Z S : Type} [Fintype Z] [Fintype S] [Nonempty Z] (φ : S → Z × Z → Z)
+theorem diff_var {Z S : Type} [Fintype Z] [Fintype S] [Nonempty Z] (φ : S → Z × Z → Z)
     (f : S → Z → ℝ)
     (marg : ∀ t (F : Z → ℝ), ∑ w, F (φ t w) = Fintype.card Z * ∑ z, F z)
     (pair : ∀ t u, t ≠ u → ∀ F G : Z → ℝ,
@@ -246,10 +240,10 @@ theorem probe_var {Z S : Type} [Fintype Z] [Fintype S] [Nonempty Z] (φ : S → 
         orthogonal_sum (fun t w => f t (φ t w) - (∑ z, f t z) / Fintype.card Z) orth
     _ ≤ ∑ t, ∑ w, (f t (φ t w)) ^ 2 := Finset.sum_le_sum (fun t _ => hcent t)
 
-theorem probe_bound (I : (Fin n → K) → K → ℝ) (h0 : ∀ z j, 0 ≤ I z j)
+theorem diff_bound (I : (Fin n → K) → K → ℝ) (h0 : ∀ z j, 0 ≤ I z j)
     (h1 : ∀ z j, I z j ≤ 1) (x : Fin n → Bool) (i : Fin n) (δ : K) (hδ : δ ≠ 0) :
     ∑ w : (Fin n → K) × (Fin n → K),
-        (∑ t : {t : K // t ≠ 0}, probeK I x δ t.val (pointK w.1 w.2 i t.val) -
+        (∑ t : {t : K // t ≠ 0}, diffK I x δ t.val (pointK w.1 w.2 i t.val) -
           (uK I x - vK I x)) ^ 2 ≤
       Fintype.card ((Fin n → K) × (Fin n → K)) * (uK I x + vK I x) := by
   have hZr : (Fintype.card (Fin n → K) : ℝ) ≠ 0 := by exact_mod_cast Fintype.card_ne_zero
@@ -258,15 +252,15 @@ theorem probe_bound (I : (Fin n → K) → K → ℝ) (h0 : ∀ z j, 0 ≤ I z j
   have e2 : ∑ t : {t : K // t ≠ 0}, ∑ z, I z (tagK z x + t.val * δ) =
       ∑ z, ∑ j ∈ univ.filter (fun j => j ≠ tagK z x), I z j :=
     Finset.sum_comm.trans (Finset.sum_congr rfl (fun z _ => sum_shift hδ (tagK z x) (I z)))
-  have hc : ∑ t : {t : K // t ≠ 0}, (∑ z, probeK I x δ t.val z) / Fintype.card (Fin n → K) =
+  have hc : ∑ t : {t : K // t ≠ 0}, (∑ z, diffK I x δ t.val z) / Fintype.card (Fin n → K) =
       uK I x - vK I x := by
     rw [← Finset.sum_div]
-    simp only [probeK, Finset.sum_sub_distrib]
+    simp only [diffK, Finset.sum_sub_distrib]
     rw [e1, e2]
     simp only [uK, vK, avgOf]
     ring
-  have hpv := probe_var (fun (t : {t : K // t ≠ 0}) (w : (Fin n → K) × (Fin n → K)) =>
-      pointK w.1 w.2 i t.val) (fun t z => probeK I x δ t.val z)
+  have hpv := diff_var (fun (t : {t : K // t ≠ 0}) (w : (Fin n → K) × (Fin n → K)) =>
+      pointK w.1 w.2 i t.val) (fun t z => diffK I x δ t.val z)
       (fun t F => sum_point i t.val F)
       (fun t u htu F G => sum_pair i (fun h => htu (Subtype.ext h)) F G)
   rw [hc] at hpv
@@ -284,14 +278,14 @@ theorem probe_bound (I : (Fin n → K) → K → ℝ) (h0 : ∀ z j, 0 ≤ I z j
         (I (pointK w.1 w.2 i t.val) (tagK (pointK w.1 w.2 i t.val) x) +
           I (pointK w.1 w.2 i t.val) (tagK (pointK w.1 w.2 i t.val) x + t.val * δ)) := by
         refine Finset.sum_le_sum (fun t _ => Finset.sum_le_sum (fun w _ => ?_))
-        exact single_probe (h0 _ _) (h1 _ _) (h0 _ _) (h1 _ _)
+        exact sq_sub_le_add (h0 _ _) (h1 _ _) (h0 _ _) (h1 _ _)
     _ = _ := hsum
     _ = Fintype.card ((Fin n → K) × (Fin n → K)) * (uK I x + vK I x) := by
         rw [Fintype.card_prod, Nat.cast_mul]
         simp only [uK, vK, avgOf]
         field_simp
 
-theorem pivot_var (I : (Fin n → K) → K → ℝ) (h0 : ∀ z j, 0 ≤ I z j)
+theorem gap_var (I : (Fin n → K) → K → ℝ) (h0 : ∀ z j, 0 ≤ I z j)
     (h1 : ∀ z j, I z j ≤ 1) (x : Fin n → Bool) (i : Fin n) :
     avgOf (fun w => (gapK I x i w - (uK I x - vK I x)) ^ 2) ≤ uK I x + vK I x := by
   have hΩ : (0 : ℝ) < Fintype.card ((Fin n → K) × (Fin n → K)) := by
@@ -299,19 +293,19 @@ theorem pivot_var (I : (Fin n → K) → K → ℝ) (h0 : ∀ z j, 0 ≤ I z j)
   unfold avgOf
   rw [div_le_iff₀ hΩ, mul_comm]
   simp only [gapK_eq]
-  exact probe_bound I h0 h1 x i _ (bitK_not_sub_ne (x i))
+  exact diff_bound I h0 h1 x i _ (bitK_not_sub_ne (x i))
 
-theorem pivot_tail_mul (I : (Fin n → K) → K → ℝ) (h0 : ∀ z j, 0 ≤ I z j)
+theorem gap_tail_mul (I : (Fin n → K) → K → ℝ) (h0 : ∀ z j, 0 ≤ I z j)
     (h1 : ∀ z j, I z j ≤ 1) (x : Fin n → Bool) (i : Fin n) {c : ℝ}
     (hle : vK I x ≤ uK I x) (hc : c ≤ (uK I x - vK I x) / 2) :
     fracOf (fun w => gapK I x i w ≤ c) * ((uK I x - vK I x) / 2) ^ 2 ≤ uK I x + vK I x := by
   refine (sq_tail (fun w => gapK I x i w - (uK I x - vK I x)) (fun w => gapK I x i w ≤ c)
-    (by linarith) (fun w hw => ?_)).trans (pivot_var I h0 h1 x i)
+    (by linarith) (fun w hw => ?_)).trans (gap_var I h0 h1 x i)
   have hw' : gapK I x i w ≤ c := hw
   show gapK I x i w - (uK I x - vK I x) ≤ -((uK I x - vK I x) / 2)
   linarith
 
-theorem pivot_kappa (I : (Fin n → K) → K → ℝ) (h0 : ∀ z j, 0 ≤ I z j)
+theorem gap_frac_le (I : (Fin n → K) → K → ℝ) (h0 : ∀ z j, 0 ≤ I z j)
     (h1 : ∀ z j, I z j ≤ 1) (x : Fin n → Bool) {η M c : ℝ} (hη : 0 < η) (hM0 : 0 < M)
     (hM : ∀ z, ∑ j, I z j ≤ M) (hgap : (1 + η) * M ≤ uK I x) (hc : 2 * c ≤ η * M) :
     fracOf (fun w => ∃ i, gapK I x i w ≤ c) ≤ n * (8 / ((η / (1 + η)) ^ 2 * uK I x)) := by
@@ -332,7 +326,7 @@ theorem pivot_kappa (I : (Fin n → K) → K → ℝ) (h0 : ∀ z j, 0 ≤ I z j
     nlinarith [mul_le_mul_of_nonneg_right hV hη.le]
   have each : ∀ i, fracOf (fun w => gapK I x i w ≤ c) ≤ 8 / ((η / (1 + η)) ^ 2 * uK I x) := by
     intro i
-    have ht := pivot_tail_mul I h0 h1 x i hlt.le hc'
+    have ht := gap_tail_mul I h0 h1 x i hlt.le hc'
     have := tail_constant (fracOf_nonneg _) hU hκ hV' ht
     rw [le_div_iff₀ hpos]
     linarith
@@ -341,6 +335,6 @@ theorem pivot_kappa (I : (Fin n → K) → K → ℝ) (h0 : ∀ z j, 0 ≤ I z j
       ≤ ∑ _i : Fin n, 8 / ((η / (1 + η)) ^ 2 * uK I x) := Finset.sum_le_sum (fun i _ => each i)
     _ = _ := by rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
 
-end Pivots
+end Lines
 
 end B0016

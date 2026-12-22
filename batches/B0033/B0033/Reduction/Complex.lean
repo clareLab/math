@@ -1,6 +1,6 @@
 module
 
-public import B0033.Reduction.Compress
+public import B0033.Reduction.FiniteRank
 public import Mathlib.Algebra.MvPolynomial.Cardinal
 public import Mathlib.Analysis.Complex.Polynomial.Basic
 public import Mathlib.FieldTheory.IsAlgClosed.Classification
@@ -37,7 +37,7 @@ theorem exists_rank_factor {k : Type u} [Field k] {n : ℕ} (A : Matrix (Fin n) 
   rw [← hc, ← h]
   exact Finset.sum_congr rfl fun l _ => mul_comm _ _
 
-theorem countable_embeds (K : Type u) [Field K] [CharZero K] [Countable K] :
+theorem exists_injective_ringHom_complex (K : Type u) [Field K] [CharZero K] [Countable K] :
     ∃ σ : K →+* ℂ, Function.Injective σ := by
   let P := MvPolynomial ℂ K
   let Q := FractionRing P
@@ -65,7 +65,7 @@ theorem countable_embeds (K : Type u) [Field K] [CharZero K] [Countable K] :
   exact ⟨(e : Ω →+* ℂ).comp ((algebraMap Q Ω).comp ((algebraMap P Q).comp MvPolynomial.C)),
     RingHom.injective _⟩
 
-theorem transfer {k : Type u} [Field k] [CharZero k] {n N r : ℕ}
+theorem exists_complex_model {k : Type u} [Field k] [CharZero k] {n N r : ℕ}
     (f : ℕ → Matrix (Fin n) (Fin n) k) (h1 : f 1 = 0) (hN : IsUnit (f N))
     (hdef : ∀ a b, a ≤ N → b ≤ N → (f (a + b) - f a - f b).rank ≤ r) :
     ∃ f' : ℕ → Matrix (Fin n) (Fin n) ℂ, f' 1 = 0 ∧ IsUnit (f' N) ∧
@@ -84,7 +84,7 @@ theorem transfer {k : Type u} [Field k] [CharZero k] {n N r : ℕ}
   have hKc : Countable K := by
     have h2 : #S ≤ ℵ₀ := mk_le_aleph0_iff.mpr hS.to_subtype
     exact mk_le_aleph0_iff.mp ((Subfield.cardinalMk_closure_le_max S).trans (max_le h2 le_rfl))
-  obtain ⟨σ, hσ⟩ := countable_embeds K
+  obtain ⟨σ, hσ⟩ := exists_injective_ringHom_complex K
   have mf : ∀ a i j, f a i j ∈ K := fun a i j =>
     Subfield.subset_closure (Or.inl (Set.mem_iUnion.mpr ⟨a, ⟨(i, j), rfl⟩⟩))
   have mU : ∀ p i l, U p i l ∈ K := fun p i l =>

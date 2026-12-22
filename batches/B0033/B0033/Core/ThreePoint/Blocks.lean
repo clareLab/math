@@ -93,9 +93,9 @@ def wh : Fin 3 → ℂ := fun _ => (s3 : ℂ)
 
 def wv : Fin 3 → ℂ := fun k => sgn3 k * (s3 : ℂ)
 
-def wm (n : ℕ) : Matrix (I3 n) (Fin n) ℂ := wOf n wh
+def wmh (n : ℕ) : Matrix (I3 n) (Fin n) ℂ := wOf n wh
 
-def wm' (n : ℕ) : Matrix (I3 n) (Fin n) ℂ := wOf n wv
+def wmv (n : ℕ) : Matrix (I3 n) (Fin n) ℂ := wOf n wv
 
 theorem star_s3 : star (s3 : ℂ) = (s3 : ℂ) := by
   rw [Complex.star_def, Complex.conj_ofReal]
@@ -118,40 +118,40 @@ theorem wv_sq (k : Fin 3) : star (wv k) * wv k = 1 / 3 := by
         ring
     _ = 1 / 3 := by rw [sgn3_sq, s3_sq_complex, one_mul]
 
-theorem wm_conj (Y : Fin 3 → Mat n) :
-    (wm n)ᴴ * blockDiagonal Y * wm n = (3 : ℂ)⁻¹ • ∑ k, Y k := by
-  rw [wm, wOf_conj_blockDiagonal, Finset.smul_sum]
+theorem wmh_conj (Y : Fin 3 → Mat n) :
+    (wmh n)ᴴ * blockDiagonal Y * wmh n = (3 : ℂ)⁻¹ • ∑ k, Y k := by
+  rw [wmh, wOf_conj_blockDiagonal, Finset.smul_sum]
   congr 1
   funext k
   rw [wh_sq, one_div]
 
-theorem wm'_conj (Y : Fin 3 → Mat n) :
-    (wm' n)ᴴ * blockDiagonal Y * wm' n = (3 : ℂ)⁻¹ • ∑ k, Y k := by
-  rw [wm', wOf_conj_blockDiagonal, Finset.smul_sum]
+theorem wmv_conj (Y : Fin 3 → Mat n) :
+    (wmv n)ᴴ * blockDiagonal Y * wmv n = (3 : ℂ)⁻¹ • ∑ k, Y k := by
+  rw [wmv, wOf_conj_blockDiagonal, Finset.smul_sum]
   congr 1
   funext k
   rw [wv_sq, one_div]
 
-theorem wm_unit : (wm n)ᴴ * wm n = 1 := by
-  rw [wm, wOf_conjTranspose_mul_wOf, Fin.sum_univ_three, wh_sq, wh_sq, wh_sq]
+theorem wmh_unit : (wmh n)ᴴ * wmh n = 1 := by
+  rw [wmh, wOf_conjTranspose_mul_wOf, Fin.sum_univ_three, wh_sq, wh_sq, wh_sq]
   norm_num
 
-theorem wm'_unit : (wm' n)ᴴ * wm' n = 1 := by
-  rw [wm', wOf_conjTranspose_mul_wOf, Fin.sum_univ_three, wv_sq, wv_sq, wv_sq]
+theorem wmv_unit : (wmv n)ᴴ * wmv n = 1 := by
+  rw [wmv, wOf_conjTranspose_mul_wOf, Fin.sum_univ_three, wv_sq, wv_sq, wv_sq]
   norm_num
 
-theorem wm_eq : wm n = (s3 : ℂ) • wOf n (fun _ => 1) := by
-  rw [wm, ← wOf_smul]
+theorem wmh_eq : wmh n = (s3 : ℂ) • wOf n (fun _ => 1) := by
+  rw [wmh, ← wOf_smul]
   congr 1
   funext k
   simp [wh]
 
-theorem wOf_one_eq : wOf n (fun _ => 1) = ((s3 : ℂ))⁻¹ • wm n := by
-  rw [wm_eq, smul_smul, inv_mul_cancel₀ s3_ne_zero, one_smul]
+theorem wOf_one_eq : wOf n (fun _ => 1) = ((s3 : ℂ))⁻¹ • wmh n := by
+  rw [wmh_eq, smul_smul, inv_mul_cancel₀ s3_ne_zero, one_smul]
 
-theorem wm'_conj_one (T : Fin 3 → Mat n) :
-    (wm' n)ᴴ * blockDiagonal T * wOf n (fun _ => 1) = (s3 : ℂ) • (T 0 + T 1 - T 2) := by
-  rw [wm', wOf_conj_blockDiagonal, Fin.sum_univ_three]
+theorem wmv_conj_one (T : Fin 3 → Mat n) :
+    (wmv n)ᴴ * blockDiagonal T * wOf n (fun _ => 1) = (s3 : ℂ) • (T 0 + T 1 - T 2) := by
+  rw [wmv, wOf_conj_blockDiagonal, Fin.sum_univ_three]
   simp only [wv, sgn3_zero, sgn3_one, sgn3_two, star_neg, star_s3, mul_one, one_mul, neg_mul]
   rw [smul_sub, smul_add, neg_smul]
   abel
@@ -164,18 +164,18 @@ theorem isStarProjection_mul_conjTranspose {m : Type*} [Fintype m] [DecidableEq 
   · show star (W * Wᴴ) = W * Wᴴ
     rw [star_eq_conjTranspose, conjTranspose_mul, conjTranspose_conjTranspose]
 
-def qh (n : ℕ) : Matrix (I3 n) (I3 n) ℂ := wm n * (wm n)ᴴ
+def qh (n : ℕ) : Matrix (I3 n) (I3 n) ℂ := wmh n * (wmh n)ᴴ
 
-def qv (n : ℕ) : Matrix (I3 n) (I3 n) ℂ := 1 - wm' n * (wm' n)ᴴ
+def qv (n : ℕ) : Matrix (I3 n) (I3 n) ℂ := 1 - wmv n * (wmv n)ᴴ
 
 theorem qh_isStarProjection : IsStarProjection (qh n) :=
-  isStarProjection_mul_conjTranspose _ wm_unit
+  isStarProjection_mul_conjTranspose _ wmh_unit
 
 theorem qv_isStarProjection : IsStarProjection (qv n) :=
-  (isStarProjection_mul_conjTranspose _ wm'_unit).one_sub
+  (isStarProjection_mul_conjTranspose _ wmv_unit).one_sub
 
 theorem qh_mul_wOf_one : qh n * wOf n (fun _ => 1) = wOf n (fun _ => 1) := by
-  rw [wOf_one_eq, Matrix.mul_smul, qh, Matrix.mul_assoc, wm_unit, Matrix.mul_one]
+  rw [wOf_one_eq, Matrix.mul_smul, qh, Matrix.mul_assoc, wmh_unit, Matrix.mul_one]
 
 theorem isStarProjection_fromBlocks_diag {m l : Type*} [Fintype m] [DecidableEq m] [Fintype l]
     [DecidableEq l] {A : Matrix m m ℂ} {D : Matrix l l ℂ} (hA : IsStarProjection A)

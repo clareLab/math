@@ -16,7 +16,7 @@ theorem eventually_le_mul_natCast {x : ℝ} (hx : 0 < x) (y : ℝ) :
   have h : y / x ≤ n := (Nat.le_ceil _).trans (by exact_mod_cast hn)
   rwa [div_le_iff₀ hx, mul_comm] at h
 
-theorem shared_bound_of_params {n b m : ℕ} (hb : 3 ≤ b) (S : Scopes n b m)
+theorem count_bound_of_params {n b m : ℕ} (hb : 3 ≤ b) (S : Scopes n b m)
     (σ : Signing n m) {q₀ C μ η : ℝ} (hC : 0 < C) (hμ0 : 0 < μ) (hμ1 : μ ≤ 1) (hη : 0 < η)
     (hη1 : η * 16 ≤ 1) (hηq : 4 * η ≤ q₀) (hηC : 4 * C * η * (16 * 8 ^ (b - 1)) ≤ μ)
     {a s B k r t : ℕ} (ha : 2 ≤ a) (hn0 : (0 : ℝ) < n) (haη : (a : ℝ) ^ 2 ≤ 4 * η ^ 2 * n)
@@ -27,8 +27,9 @@ theorem shared_bound_of_params {n b m : ℕ} (hb : 3 ≤ b) (S : Scopes n b m)
     (hB : (B + 1 : ℝ) ≤ ((b : ℝ) - 9 / 4) * s / 2) (hbB : b ≤ B) (hw : 2 * (b - 1) ≤ k)
     (hk4 : 4 * k ≤ n) (hk0 : 0 < k)
     (hD : (a + 1) * max (k + b) (k + r + r * (b - 1)) + b * t ≤ B)
-    (core : Finset (BoolFun n)) (hR : SharedRefutation (axioms S σ) a t (b - 1) r core) :
-    μ * (η / 4) ^ (b - 1) / 16 * n / a ^ b ≤ Real.log (2 * productCount core) := by
+    (products : Finset (BoolFun n))
+    (hR : CoefficientSpanRefutation (axioms S σ) a t (b - 1) r products) :
+    μ * (η / 4) ^ (b - 1) / 16 * n / a ^ b ≤ Real.log (2 * productCount products) := by
   have hb' : (3 : ℝ) ≤ b := by exact_mod_cast hb
   have ha' : (2 : ℝ) ≤ a := by exact_mod_cast ha
   have ha0 : (0 : ℝ) < a := by linarith
@@ -107,7 +108,7 @@ theorem shared_bound_of_params {n b m : ℕ} (hb : 3 ≤ b) (S : Scopes n b m)
           (by positivity) (by norm_num)
       _ = k / 2 := by linarith
   have hfin := finite_inequality S σ (s := s) (B := B) (k := k) (r := r) (w := b - 1) (u := r)
-    (a := a) (t := t) hexp hc hB hbB hw hk4 hk0 hD hWk core hR
+    (a := a) (t := t) hexp hc hB hbB hw hk4 hk0 hD hWk products hR
   clear hD hbB hR hexp hW
   rw [← hq_def] at hfin
   have hkq : (k : ℝ) / (2 * n) = q / 8 := by rw [hq_def]; field_simp; ring
@@ -162,7 +163,7 @@ theorem sq_le_of_cube_le {x N c : ℝ} (hx : 0 ≤ x) (hN : 0 ≤ N) (h3 : x ^ 3
     exact le_mul_of_one_le_left (sq_nonneg _) h5
   linarith
 
-theorem budget_le {n a b k r t s B : ℕ} {γ μ η : ℝ} (ha : 2 ≤ a) (hb : 3 ≤ b)
+theorem parameter_bounds {n a b k r t s B : ℕ} {γ μ η : ℝ} (ha : 2 ≤ a) (hb : 3 ≤ b)
     (hk2 : (k : ℝ) ≤ η * n / a) (hr2 : (r : ℝ) ≤ μ * n / a) (ht2 : (t : ℝ) ≤ μ * n)
     (hη : 0 ≤ η) (hμ0 : 0 ≤ μ) (hbμ : (b : ℝ) * μ * n = γ * n / 16)
     (hηn : η * n ≤ γ * n / 16) (hab_le : (a : ℝ) * b ≤ γ * n / 32) (hs1 : γ * n - 1 < s)
@@ -202,7 +203,7 @@ theorem budget_le {n a b k r t s B : ℕ} {γ μ η : ℝ} (ha : 2 ≤ a) (hb : 
     omega
   exact ⟨hD, hbB⟩
 
-theorem shared_bound_of_large {n b m : ℕ} (hb : 3 ≤ b) (S : Scopes n b m) (σ : Signing n m)
+theorem count_bound_of_large {n b m : ℕ} (hb : 3 ≤ b) (S : Scopes n b m) (σ : Signing n m)
     {γ q₀ C μ η : ℝ} (hγ : 0 < γ) (hγb : γ * b ≤ 1) (hC : 0 < C) (hμ0 : 0 < μ)
     (hμ : μ * (16 * b) = γ) (hη : 0 < η) (hηγ : η * 16 ≤ γ) (hηq : 4 * η ≤ q₀)
     (hηC : 4 * C * η * (16 * 8 ^ (b - 1)) ≤ μ)
@@ -211,9 +212,9 @@ theorem shared_bound_of_large {n b m : ℕ} (hb : 3 ≤ b) (S : Scopes n b m) (�
     (hexp : Expanding S ⌊γ * n⌋₊ ((b : ℝ) - 9 / 4))
     (hW : ∀ q : ℝ, 1 / Real.sqrt n ≤ q → q ≤ q₀ →
       LayerDeletion.weight (boundaryFamily S ⌊γ * n⌋₊) q ≤ C * n * q ^ b)
-    {a : ℕ} (ha : 2 ≤ a) (hab : a ^ b ≤ n) (core : Finset (BoolFun n))
-    (hR : SharedRefutation (axioms S σ) a ⌊μ * n⌋₊ (b - 1) ⌊μ * n / a⌋₊ core) :
-    μ * (η / 4) ^ (b - 1) / 16 * n / a ^ b ≤ Real.log (2 * productCount core) := by
+    {a : ℕ} (ha : 2 ≤ a) (hab : a ^ b ≤ n) (products : Finset (BoolFun n))
+    (hR : CoefficientSpanRefutation (axioms S σ) a ⌊μ * n⌋₊ (b - 1) ⌊μ * n / a⌋₊ products) :
+    μ * (η / 4) ^ (b - 1) / 16 * n / a ^ b ≤ Real.log (2 * productCount products) := by
   have hb' : (3 : ℝ) ≤ b := by exact_mod_cast hb
   have ha' : (2 : ℝ) ≤ a := by exact_mod_cast ha
   have ha0 : (0 : ℝ) < a := by linarith
@@ -297,9 +298,10 @@ theorem shared_bound_of_large {n b m : ℕ} (hb : 3 ≤ b) (S : Scopes n b m) (�
     have h'' := mul_le_mul_of_nonneg_left (show (1 : ℝ) ≤ 16 * b by linarith) hμ0.le
     linarith
   have haη : (a : ℝ) ^ 2 ≤ 4 * η ^ 2 * n := sq_le_of_cube_le (by positivity) hn0.le hn3 h5
-  obtain ⟨hD, hbB⟩ := budget_le (γ := γ) ha hb hk2 hr2 ht2 hη.le hμ0.le hbμ hηn hab_le hs1 hBn2
-  exact shared_bound_of_params hb S σ hC hμ0 hμ1 hη (by linarith) hηq hηC ha hn0 haη hk2 hk3 hr3
-    hexp hW hB hbB hw hk4 hk0 hD core hR
+  obtain ⟨hD, hbB⟩ :=
+    parameter_bounds (γ := γ) ha hb hk2 hr2 ht2 hη.le hμ0.le hbμ hηn hab_le hs1 hBn2
+  exact count_bound_of_params hb S σ hC hμ0 hμ1 hη (by linarith) hηq hηC ha hn0 haη hk2 hk3 hr3
+    hexp hW hB hbB hw hk4 hk0 hD products hR
 
 theorem sharedProductsBound : SharedProductsBound := by
   intro b hb α hα
@@ -342,9 +344,9 @@ theorem sharedProductsBound : SharedProductsBound := by
     eventually_le_mul_natCast (by positivity : 0 < μ ^ 2) 4,
     eventually_le_mul_natCast (by positivity : 0 < η ^ 2) (16 * b ^ 2),
     eventually_le_mul_natCast (by positivity : 0 < 64 * η ^ 6) 1] with n h2 h3 h4 h5
-  intro S hS σ a ha hab core hR
-  exact shared_bound_of_large hb S σ hγ hγb hC hμ0 hμ hη0 hηγ hηq hηC h2 h3 h4 h5 hS.1 hS.2
-    ha hab core hR
+  intro S hS σ a ha hab products hR
+  exact count_bound_of_large hb S σ hγ hγb hC hμ0 hμ hη0 hηγ hηq hηC h2 h3 h4 h5 hS.1 hS.2
+    ha hab products hR
 
 theorem fixedWidthSeparation : FixedWidthSeparation := by
   intro b hb α hα
@@ -353,8 +355,8 @@ theorem fixedWidthSeparation : FixedWidthSeparation := by
   refine ⟨c / 2 ^ (b + 1), hc', ?_⟩
   refine WithHighProb.mono hev ?_
   filter_upwards [eventually_ge_atTop (2 ^ b), eventually_le_mul_natCast hc' 1] with n hn hn1
-  intro S hS σ core hcore
-  have key := hS σ 2 le_rfl hn core (BinaryScalarRefutation.toShared 2 _ _ le_rfl hcore)
+  intro S hS σ products hR
+  have key := hS σ 2 le_rfl hn products (ScalarSpanRefutation.toCoefficientSpan 2 _ _ le_rfl hR)
   set x : ℝ := c / 2 ^ (b + 1) * n with hx
   have e : c * n / ((2 : ℕ) : ℝ) ^ b = x + x := by
     rw [hx, pow_succ]
@@ -362,14 +364,14 @@ theorem fixedWidthSeparation : FixedWidthSeparation := by
     field_simp
     ring
   rw [e] at key
-  have hpos : (0 : ℝ) < 2 * productCount core := by
+  have hpos : (0 : ℝ) < 2 * productCount products := by
     by_contra hcon
-    have h0 : (2 * productCount core : ℝ) = 0 := by
-      have : (0 : ℝ) ≤ 2 * productCount core := by positivity
+    have h0 : (2 * productCount products : ℝ) = 0 := by
+      have : (0 : ℝ) ≤ 2 * productCount products := by positivity
       linarith
     rw [h0, Real.log_zero] at key
     linarith
-  have h2 : Real.exp x * Real.exp x ≤ 2 * productCount core := by
+  have h2 : Real.exp x * Real.exp x ≤ 2 * productCount products := by
     rw [← Real.exp_add]
     exact (Real.exp_le_exp.2 key).trans_eq (Real.exp_log hpos)
   have h3 : 2 ≤ Real.exp x := by linarith [Real.add_one_le_exp x]

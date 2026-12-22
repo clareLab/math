@@ -1,6 +1,6 @@
 module
 
-public import B0038.Blocks.Thick
+public import B0038.Blocks.Primary
 
 @[expose] public section
 
@@ -80,11 +80,11 @@ namespace System
 
 variable {σ : Setting.{u}}
 
-theorem fullyRepairable_of_const (S : System σ) (q : σ.PolySeq)
+theorem isRankStable_of_const (S : System σ) (q : σ.PolySeq)
     (h0 : ∀ᶠ i in (σ.ω : Filter ℕ), bideg (q.1 i) = 0)
-    (hq : σ.Negl fun i => (rk (ev2 (S.A i) (S.B i) (q.1 i)) : ℝ)) : S.FullyRepairable := by
+    (hq : σ.Negl fun i => (rk (ev2 (S.A i) (S.B i) (q.1 i)) : ℝ)) : S.IsRankStable := by
   obtain ⟨N, hN⟩ := q.2
-  refine S.fullyRepairable_of_negl_dim (hq.mono ?_)
+  refine S.isRankStable_of_negl_dim (hq.mono ?_)
   filter_upwards [h0, hN] with i hi hNi
   obtain ⟨c, hc, hqc⟩ := (bideg_eq_zero_iff (q.1 i) hNi.2).1 hi
   have e : ev2 (S.A i) (S.B i) (q.1 i) = c • (1 : Module.End (σ.k i) (S.X i)) := by
@@ -93,16 +93,16 @@ theorem fullyRepairable_of_const (S : System σ) (q : σ.PolySeq)
 
 theorem torsion_of_bideg_le (M : ℕ) : ∀ (S : System σ), S.Admissible → ∀ q : σ.PolySeq,
     (∀ᶠ i in (σ.ω : Filter ℕ), bideg (q.1 i) ≤ M) →
-    σ.Negl (fun i => (rk (ev2 (S.A i) (S.B i) (q.1 i)) : ℝ)) → S.FullyRepairable := by
+    σ.Negl (fun i => (rk (ev2 (S.A i) (S.B i) (q.1 i)) : ℝ)) → S.IsRankStable := by
   induction M with
   | zero =>
     intro S _ q hM hq
-    exact S.fullyRepairable_of_const q (hM.mono fun i hi => by omega) hq
+    exact S.isRankStable_of_const q (hM.mono fun i hi => by omega) hq
   | succ M ih =>
     intro S hS q hM hq
     classical
     by_cases h0 : ∀ᶠ i in (σ.ω : Filter ℕ), bideg (q.1 i) = 0
-    · exact S.fullyRepairable_of_const q h0 hq
+    · exact S.isRankStable_of_const q h0 hq
     have h1 : ∀ᶠ i in (σ.ω : Filter ℕ), ¬ bideg (q.1 i) = 0 := Ultrafilter.eventually_not.2 h0
     obtain ⟨N, hN⟩ := q.2
     have hfac : ∀ i, ∃ pq : (σ.k i)[X][X] × (σ.k i)[X][X],
@@ -147,7 +147,7 @@ theorem torsion_of_bideg_le (M : ℕ) : ∀ (S : System σ), S.Admissible → �
       (hVdef.left fun _ => Nat.cast_nonneg _).left fun _ => Nat.cast_nonneg _
     have hBV : σ.Negl fun i => (defect (S.B i) (V i) : ℝ) :=
       (hVdef.left fun _ => Nat.cast_nonneg _).right fun _ => Nat.cast_nonneg _
-    refine S.fullyRepairable_of_forall fun τ hτ => ?_
+    refine S.isRankStable_of_forall fun τ hτ => ?_
     obtain ⟨J, hJ1, hθJ⟩ : ∃ J, 1 ≤ J ∧ θ J < τ / 4 := by
       obtain ⟨J, hJ⟩ := ((hθ.eventually (gt_mem_nhds (show (0 : ℝ) < τ / 4 by positivity))).and
         (eventually_ge_atTop 1)).exists
@@ -155,7 +155,7 @@ theorem torsion_of_bideg_le (M : ℕ) : ∀ (S : System σ), S.Admissible → �
     obtain ⟨Z, C₀, hZ₁, hV₁, hZeq, hZdef, hC₀⟩ := hdec J hJ1
     have hAZ : σ.Negl fun i => (defect (S.A i) (Z i) : ℝ) := hZdef.left fun _ => Nat.cast_nonneg _
     have hBZ : σ.Negl fun i => (defect (S.B i) (Z i) : ℝ) := hZdef.right fun _ => Nat.cast_nonneg _
-    have hRV : (S.restrict V (fun i => Z i ⊔ C₀ i) hV₁ hAV hBV).FullyRepairable := by
+    have hRV : (S.restrict V (fun i => Z i ⊔ C₀ i) hV₁ hAV hBV).IsRankStable := by
       refine ih _ (S.restrict_admissible hS V _ hV₁ hAV hBV) q'
         (hgood.mono fun i hi => by rw [hq'def]; exact hi.2.2.2.2.2.2) ?_
       have hz : σ.Negl fun i => (finrank (σ.k i) ↥(LinearMap.ker (ev2 (S.A i) (S.B i) (p.1 i)) ⊓
@@ -194,8 +194,9 @@ theorem torsion_of_bideg_le (M : ℕ) : ∀ (S : System σ), S.Admissible → �
       have h' := (Nat.cast_le (α := ℝ)).2 this
       push_cast at h' ⊢
       linarith
-    have hRZ : (S.restrict Z (fun i => V i ⊔ C₀ i) hZ₁ hAZ hBZ).FullyRepairable := by
-      refine (S.restrict Z _ hZ₁ hAZ hBZ).thick_blocks (S.restrict_admissible hS Z _ hZ₁ hAZ hBZ) p
+    have hRZ : (S.restrict Z (fun i => V i ⊔ C₀ i) hZ₁ hAZ hBZ).IsRankStable := by
+      refine (S.restrict Z _ hZ₁ hAZ hBZ).primary_blocks
+        (S.restrict_admissible hS Z _ hZ₁ hAZ hBZ) p
         (hgood.mono fun i hi => by rw [hpdef]; exact hi.1) J hJ1 ?_
       have h0 : σ.Negl fun i => (rk (compress (hZ₁ i)
           (ev2 (S.A i) (S.B i) (p.1 i) ^ J)) : ℝ) := by
@@ -211,13 +212,13 @@ theorem torsion_of_bideg_le (M : ℕ) : ∀ (S : System σ), S.Admissible → �
         rw [e, rk_zero]
         simp
       exact S.negl_rk_ev2_compress_pow Z _ hZ₁ S.A S.B hAZ hBZ p.1 _ hpbox J h0
-    refine ⟨_, ?_, S.repairable_glue V Z C₀ hV₁ hZ₁ hAV hBV hAZ hBZ (τ / 8) (τ / 8) (θ J + τ / 8)
+    refine ⟨_, ?_, S.hasCommApprox_dsum V Z C₀ hV₁ hZ₁ hAV hBV hAZ hBZ (τ / 8) (τ / 8) (θ J + τ / 8)
       (hRV (τ / 8) (by positivity)) (hRZ (τ / 8) (by positivity)) (hC₀ (τ / 8) (by positivity))
         (τ / 8) (by positivity)⟩
     linarith
 
 theorem torsion_blocks (S : System σ) (hS : S.Admissible) (q : σ.PolySeq)
-    (hq : σ.Negl fun i => (rk (ev2 (S.A i) (S.B i) (q.1 i)) : ℝ)) : S.FullyRepairable := by
+    (hq : σ.Negl fun i => (rk (ev2 (S.A i) (S.B i) (q.1 i)) : ℝ)) : S.IsRankStable := by
   obtain ⟨N, hN⟩ := q.2
   exact torsion_of_bideg_le (2 * N) S hS q (hN.mono fun i hi => bideg_le_of_boxLE N _ hi.1) hq
 

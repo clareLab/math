@@ -4,7 +4,7 @@ public import B0016.Poly.LeafGen
 public import B0016.Poly.ShiftGen
 public import B0016.Poly.EdGen
 public import B0016.Poly.PolarGen
-public import B0016.Poly.PlanGen
+public import B0016.Poly.ParamsGen
 
 @[expose] public section
 
@@ -12,7 +12,7 @@ namespace B0016.Poly.TabAsm
 
 open B0016.Statements B0016 B0016.Poly
 
-section Kit
+section Lemmas
 
 theorem tb_entShiftG_rd : entShiftG.rd ≤ 1 := by decide
 
@@ -50,10 +50,10 @@ theorem fold_shift (c B : ℕ) : ∀ (gs : List Gen) (Ls X : List (List ℕ)), L
       rw [Gen.sem_relist, envOf_shift Ls X B h, List.append_assoc]
       exact fold_shift c B gs Ls _ h
 
-theorem pipe_app (gs hs : List Gen) (l : List ℕ) (c : ℕ) :
-    pipeLists (gs ++ hs) l c =
-      hs.foldl (fun Ls g => Ls ++ [g.sem (envOf Ls) [c]]) (pipeLists gs l c) := by
-  rw [pipeLists, List.foldl_append]
+theorem compose_app (gs hs : List Gen) (l : List ℕ) (c : ℕ) :
+    composeLists (gs ++ hs) l c =
+      hs.foldl (fun Ls g => Ls ++ [g.sem (envOf Ls) [c]]) (composeLists gs l c) := by
+  rw [composeLists, List.foldl_append]
   rfl
 
 theorem envOf_right (A B : List (List ℕ)) (k : ℕ) :
@@ -71,13 +71,13 @@ theorem tb_roundOf_mod (n : ℕ) (F : CNF) (τ : ℕ) :
     roundOf n F (τ % (n + 1)) = roundOf n F τ := by
   simp only [roundOf, Nat.mod_mod]
 
-end Kit
+end Lemmas
 
 section Lay
 
 variable {H : CNF} {s₀ N₀ : ℕ}
 
-def tbLay (s₀ N₀ : ℕ) (H : CNF) : List ℕ := serCNF H ++ planSer s₀ N₀ H
+def tbLay (s₀ N₀ : ℕ) (H : CNF) : List ℕ := serCNF H ++ paramsSer s₀ N₀ H
 
 def tbEnv (s₀ N₀ : ℕ) (H : CNF) : ℕ → List ℕ := fun _ => tbLay s₀ N₀ H
 
@@ -85,57 +85,57 @@ def tbO1E : Ex := cposE 0 (.num 0) (.get 0 (.num 0))
 
 def tbF (k : ℕ) : Ex := .get 0 (addE tbO1E (.num k))
 
-theorem tb_lay_cnf : tbLay s₀ N₀ H = [] ++ serCNF H ++ planSer s₀ N₀ H := by
+theorem tb_lay_cnf : tbLay s₀ N₀ H = [] ++ serCNF H ++ paramsSer s₀ N₀ H := by
   rw [tbLay, List.nil_append]
 
 theorem sem_tbO1E {L : ℕ → List ℕ} (h0 : L 0 = tbLay s₀ N₀ H) (β : List ℕ) :
     tbO1E.sem L β = (serCNF H).length := by
-  have hL : L 0 = [] ++ serCNF H ++ planSer s₀ N₀ H := by rw [h0, tb_lay_cnf]
+  have hL : L 0 = [] ++ serCNF H ++ paramsSer s₀ N₀ H := by rw [h0, tb_lay_cnf]
   have h := cend_sem (b := .num 0) hL β rfl
   rw [tbO1E, h, List.length_nil, Nat.zero_add]
 
 theorem sem_tbF {L : ℕ → List ℕ} (h0 : L 0 = tbLay s₀ N₀ H) (k : ℕ) (β : List ℕ) :
-    (tbF k).sem L β = (planSer s₀ N₀ H).getD k 0 := by
+    (tbF k).sem L β = (paramsSer s₀ N₀ H).getD k 0 := by
   simp only [tbF, Ex.sem, sem_addE, sem_tbO1E h0, h0]
   exact getD_mid _ _ _ rfl k
 
 theorem tb_gl {L : ℕ → List ℕ} (h0 : L 0 = tbLay s₀ N₀ H) (β : List ℕ) :
     (Ex.get 0 (.num 0)).sem L β = H.length := by
   simp only [Ex.sem, h0]
-  have := lay_count [] (planSer s₀ N₀ H) H
+  have := lay_count [] (paramsSer s₀ N₀ H) H
   rw [List.nil_append] at this
   exact this
 
-theorem tbP0 : (planSer s₀ N₀ H).getD 0 0 = (planOf s₀ N₀ H).len := rfl
+theorem tbP0 : (paramsSer s₀ N₀ H).getD 0 0 = (paramsOf s₀ N₀ H).len := rfl
 
-theorem tbP1 : (planSer s₀ N₀ H).getD 1 0 = (planOf s₀ N₀ H).base := rfl
+theorem tbP1 : (paramsSer s₀ N₀ H).getD 1 0 = (paramsOf s₀ N₀ H).base := rfl
 
-theorem tbP2 : (planSer s₀ N₀ H).getD 2 0 = (planOf s₀ N₀ H).jb := rfl
+theorem tbP2 : (paramsSer s₀ N₀ H).getD 2 0 = (paramsOf s₀ N₀ H).jb := rfl
 
-theorem tbP3 : (planSer s₀ N₀ H).getD 3 0 = (planOf s₀ N₀ H).R := rfl
+theorem tbP3 : (paramsSer s₀ N₀ H).getD 3 0 = (paramsOf s₀ N₀ H).R := rfl
 
-theorem tbP4 : (planSer s₀ N₀ H).getD 4 0 = (planOf s₀ N₀ H).s := rfl
+theorem tbP4 : (paramsSer s₀ N₀ H).getD 4 0 = (paramsOf s₀ N₀ H).s := rfl
 
-theorem tbP5 : (planSer s₀ N₀ H).getD 5 0 = deg (planOf s₀ N₀ H).s := rfl
+theorem tbP5 : (paramsSer s₀ N₀ H).getD 5 0 = deg (paramsOf s₀ N₀ H).s := rfl
 
-theorem tbP6 : (planSer s₀ N₀ H).getD 6 0 = (planOf s₀ N₀ H).n₀ := rfl
+theorem tbP6 : (paramsSer s₀ N₀ H).getD 6 0 = (paramsOf s₀ N₀ H).n₀ := rfl
 
-theorem tbP7 : (planSer s₀ N₀ H).getD 7 0 = (planOf s₀ N₀ H).n := rfl
+theorem tbP7 : (paramsSer s₀ N₀ H).getD 7 0 = (paramsOf s₀ N₀ H).n := rfl
 
-theorem tbP8 : (planSer s₀ N₀ H).getD 8 0 = (planOf s₀ N₀ H).rounds := rfl
+theorem tbP8 : (paramsSer s₀ N₀ H).getD 8 0 = (paramsOf s₀ N₀ H).rounds := rfl
 
-theorem tbP9 : (planSer s₀ N₀ H).getD 9 0 = planOcc s₀ N₀ H := rfl
+theorem tbP9 : (paramsSer s₀ N₀ H).getD 9 0 = paramsOcc s₀ N₀ H := rfl
 
-theorem tbP10 : (planSer s₀ N₀ H).getD 10 0 = 2 ^ deg (planOf s₀ N₀ H).s := rfl
+theorem tbP10 : (paramsSer s₀ N₀ H).getD 10 0 = 2 ^ deg (paramsOf s₀ N₀ H).s := rfl
 
 theorem tb_rec_seg : PolarTab.Seg (tbLay s₀ N₀ H) ((serCNF H).length + 12)
-    ((roundList (planOf s₀ N₀ H).n (planOf s₀ N₀ H).F).flatMap serRound) := by
-  refine ⟨serCNF H ++ [(planOf s₀ N₀ H).len, (planOf s₀ N₀ H).base, (planOf s₀ N₀ H).jb,
-    (planOf s₀ N₀ H).R, (planOf s₀ N₀ H).s, deg (planOf s₀ N₀ H).s, (planOf s₀ N₀ H).n₀,
-    (planOf s₀ N₀ H).n, (planOf s₀ N₀ H).rounds, planOcc s₀ N₀ H,
-    2 ^ deg (planOf s₀ N₀ H).s, (roundList (planOf s₀ N₀ H).n (planOf s₀ N₀ H).F).length],
-    jobSer (jobTab s₀ N₀ H), ?_, ?_⟩
-  · simp [tbLay, planSer, serRounds]
+    ((roundList (paramsOf s₀ N₀ H).n (paramsOf s₀ N₀ H).F).flatMap serRound) := by
+  refine ⟨serCNF H ++ [(paramsOf s₀ N₀ H).len, (paramsOf s₀ N₀ H).base, (paramsOf s₀ N₀ H).jb,
+    (paramsOf s₀ N₀ H).R, (paramsOf s₀ N₀ H).s, deg (paramsOf s₀ N₀ H).s, (paramsOf s₀ N₀ H).n₀,
+    (paramsOf s₀ N₀ H).n, (paramsOf s₀ N₀ H).rounds, paramsOcc s₀ N₀ H,
+    2 ^ deg (paramsOf s₀ N₀ H).s, (roundList (paramsOf s₀ N₀ H).n (paramsOf s₀ N₀ H).F).length],
+    leafTabSer (leafTab s₀ N₀ H), ?_, ?_⟩
+  · simp [tbLay, paramsSer, serRounds]
   · simp
 
 theorem tb_walk {l : List ℕ} (f : ℕ → ℕ → ℕ)
@@ -181,20 +181,20 @@ section Item
 
 def tbLit (H : CNF) (j r : ℕ) : ℕ × Bool := (H.getD j []).getD r (0, true)
 
-def tbTau (p : Plan) (idx : ℕ) : ℕ := idx / p.n₀ / 2 ^ deg p.s / 2 ^ deg p.s
+def tbTau (p : Params) (idx : ℕ) : ℕ := idx / p.n₀ / 2 ^ deg p.s / 2 ^ deg p.s
 
-def tbTr (p : Plan) (idx : ℕ) : ℕ × CNF × List ℕ := roundOf p.n p.F (tbTau p idx)
+def tbTr (p : Params) (idx : ℕ) : ℕ × CNF × List ℕ := roundOf p.n p.F (tbTau p idx)
 
-def tbMeta (p : Plan) (z va hg hc idx : ℕ) (b : Bool) (rp gl cl : ℕ) : List ℕ :=
+def tbMeta (p : Params) (z va hg hc idx : ℕ) (b : Bool) (rp gl cl : ℕ) : List ℕ :=
   [z, va, hg, hc, idx, bitNat b, idx % p.n₀, idx / p.n₀ / 2 ^ deg p.s % 2 ^ deg p.s,
     idx / p.n₀ % 2 ^ deg p.s, tbTau p idx, rp, (tbTr p idx).1,
     rp + 1 + (serCNF (tbTr p idx).2.1).length, randOff (deg p.s) p.n p.F (tbTau p idx), gl, cl]
 
-def tbLeafIn (p : Plan) (idx : ℕ) : LeafIn :=
+def tbLeafIn (p : Params) (idx : ℕ) : LeafIn :=
   ⟨p.layout (tbTau p idx), p.s, (tbTr p idx).1, (tbTr p idx).2.1, (tbTr p idx).2.2, idx % p.n₀,
     idx / p.n₀ / 2 ^ deg p.s % 2 ^ deg p.s, idx / p.n₀ % 2 ^ deg p.s⟩
 
-def tbLeaf (p : Plan) (q : Polynomial ℕ) (idx : ℕ) (b : Bool) : Sampler × Sampler :=
+def tbLeaf (p : Params) (q : Polynomial ℕ) (idx : ℕ) (b : Bool) : Sampler × Sampler :=
   edOf p.len (if b then p.edPair q idx else swapS (p.edPair q idx))
 
 def tbCellG (H : CNF) (g : ℕ × Bool → List ℕ) (j r : ℕ) : List ℕ :=
@@ -208,15 +208,15 @@ def tbItemG (H : CNF) (M : ℕ) (hd : List ℕ) (G : ℕ → ℕ × Bool → Lis
   else tbCellG H (G ((c - 1) / M / H.length)) ((c - 1) / M % H.length) ((c - 1) % M)
 
 def tbLf (q : Polynomial ℕ) (s₀ N₀ : ℕ) (H : CNF) (e : ℕ) : ℕ × Bool → List ℕ :=
-  fun l => pairSer (tbLeaf (planOf s₀ N₀ H) q (e * (planOf s₀ N₀ H).n₀ + l.1) l.2)
+  fun l => pairSer (tbLeaf (paramsOf s₀ N₀ H) q (e * (paramsOf s₀ N₀ H).n₀ + l.1) l.2)
 
 theorem tbLf_eq (q : Polynomial ℕ) (s₀ N₀ : ℕ) (H : CNF) (e : ℕ) :
     tbLf q s₀ N₀ H e =
-      fun l => pairSer (tbLeaf (planOf s₀ N₀ H) q (e * (planOf s₀ N₀ H).n₀ + l.1) l.2) := rfl
+      fun l => pairSer (tbLeaf (paramsOf s₀ N₀ H) q (e * (paramsOf s₀ N₀ H).n₀ + l.1) l.2) := rfl
 
 def tbHd (q : Polynomial ℕ) (s₀ N₀ : ℕ) (H : CNF) : List ℕ :=
-  [planOcc s₀ N₀ H, (planOf s₀ N₀ H).len] ++ pairSer (tbLeaf (planOf s₀ N₀ H) q 0 true) ++
-    [(planOf s₀ N₀ H).rounds * 2 ^ deg (planOf s₀ N₀ H).s * 2 ^ deg (planOf s₀ N₀ H).s]
+  [paramsOcc s₀ N₀ H, (paramsOf s₀ N₀ H).len] ++ pairSer (tbLeaf (paramsOf s₀ N₀ H) q 0 true) ++
+    [(paramsOf s₀ N₀ H).rounds * 2 ^ deg (paramsOf s₀ N₀ H).s * 2 ^ deg (paramsOf s₀ N₀ H).s]
 
 end Item
 
@@ -268,18 +268,18 @@ section MetaSem
 variable {H : CNF} {s₀ N₀ : ℕ}
 
 theorem tb_tau_sem (c : ℕ) : tbTauE.sem (tbEnv s₀ N₀ H) [c] =
-    tbTau (planOf s₀ N₀ H) (tbIdx.sem (tbEnv s₀ N₀ H) [c]) := by
+    tbTau (paramsOf s₀ N₀ H) (tbIdx.sem (tbEnv s₀ N₀ H) [c]) := by
   have h0 : tbEnv s₀ N₀ H 0 = tbLay s₀ N₀ H := rfl
   simp only [tbTauE, sem_divE, sem_tbF h0, tbP6, tbP10, tbTau]
 
 theorem tb_rp_seg (c : ℕ) : PolarTab.Seg (tbLay s₀ N₀ H) (tbRp.sem (tbEnv s₀ N₀ H) [c])
-    (serRound (tbTr (planOf s₀ N₀ H) (tbIdx.sem (tbEnv s₀ N₀ H) [c]))) := by
+    (serRound (tbTr (paramsOf s₀ N₀ H) (tbIdx.sem (tbEnv s₀ N₀ H) [c]))) := by
   have h0 : tbEnv s₀ N₀ H 0 = tbLay s₀ N₀ H := rfl
-  set τ := tbTau (planOf s₀ N₀ H) (tbIdx.sem (tbEnv s₀ N₀ H) [c]) with hτ
-  have hlt : τ % ((planOf s₀ N₀ H).n + 1) <
-      (roundList (planOf s₀ N₀ H).n (planOf s₀ N₀ H).F).length := by
+  set τ := tbTau (paramsOf s₀ N₀ H) (tbIdx.sem (tbEnv s₀ N₀ H) [c]) with hτ
+  have hlt : τ % ((paramsOf s₀ N₀ H).n + 1) <
+      (roundList (paramsOf s₀ N₀ H).n (paramsOf s₀ N₀ H).F).length := by
     rw [roundList_length, roundCount]
-    have := Nat.mod_lt τ (show 0 < (planOf s₀ N₀ H).n + 1 by omega)
+    have := Nat.mod_lt τ (show 0 < (paramsOf s₀ N₀ H).n + 1 by omega)
     omega
   have hw := tb_walk (fun i a => trStep.sem (tbEnv s₀ N₀ H) (i :: a :: [c]))
     (fun i p x hs => tb_trStep rfl i p [c] x hs) _ _ _ tb_rec_seg hlt
@@ -290,7 +290,7 @@ theorem tb_rp_seg (c : ℕ) : PolarTab.Seg (tbLay s₀ N₀ H) (tbRp.sem (tbEnv 
 
 theorem sem_tbMeta (c : ℕ) :
     (tbMetaG.relist fun _ => 0).sem (envOf [tbLay s₀ N₀ H]) [c] =
-      tbMeta (planOf s₀ N₀ H) (tbZ.sem (tbEnv s₀ N₀ H) [c]) (tbVa.sem (tbEnv s₀ N₀ H) [c])
+      tbMeta (paramsOf s₀ N₀ H) (tbZ.sem (tbEnv s₀ N₀ H) [c]) (tbVa.sem (tbEnv s₀ N₀ H) [c])
         (tbHg.sem (tbEnv s₀ N₀ H) [c]) (tbHc.sem (tbEnv s₀ N₀ H) [c])
         (tbIdx.sem (tbEnv s₀ N₀ H) [c]) (decide (tbB.sem (tbEnv s₀ N₀ H) [c] ≠ 0))
         (tbRp.sem (tbEnv s₀ N₀ H) [c]) H.length (tbCl.sem (tbEnv s₀ N₀ H) [c]) := by
@@ -299,19 +299,19 @@ theorem sem_tbMeta (c : ℕ) :
   rw [e]
   have h0 : tbEnv s₀ N₀ H 0 = tbLay s₀ N₀ H := rfl
   obtain ⟨P, R, hl, hP⟩ := tb_rp_seg (s₀ := s₀) (N₀ := N₀) (H := H) c
-  have hL : tbEnv s₀ N₀ H 3 = P ++ serRound (tbTr (planOf s₀ N₀ H)
+  have hL : tbEnv s₀ N₀ H 3 = P ++ serRound (tbTr (paramsOf s₀ N₀ H)
       (tbIdx.sem (tbEnv s₀ N₀ H) [c])) ++ R := by
     show tbLay s₀ N₀ H = _
     rw [hl, List.append_assoc]
   have hce := rec_end hL tbRp [c] hP.symm
   have hnp : (Ex.get 0 tbRp).sem (tbEnv s₀ N₀ H) [c] =
-      (tbTr (planOf s₀ N₀ H) (tbIdx.sem (tbEnv s₀ N₀ H) [c])).1 := by
+      (tbTr (paramsOf s₀ N₀ H) (tbIdx.sem (tbEnv s₀ N₀ H) [c])).1 := by
     have := rec_t1 hL
     simp only [Ex.sem]
     rw [← hP]
     exact this
-  have hso := randSumE_sem (F := (planOf s₀ N₀ H).F) (tbF 5) (tbF 7) tbTauE (tbEnv s₀ N₀ H) [c]
-    (deg (planOf s₀ N₀ H).s) (planOf s₀ N₀ H).n (fun β' => by rw [sem_tbF h0]; rfl)
+  have hso := randSumE_sem (F := (paramsOf s₀ N₀ H).F) (tbF 5) (tbF 7) tbTauE (tbEnv s₀ N₀ H) [c]
+    (deg (paramsOf s₀ N₀ H).s) (paramsOf s₀ N₀ H).n (fun β' => by rw [sem_tbF h0]; rfl)
     (fun β' => by rw [sem_tbF h0]; rfl)
   simp only [tbMetaG, sem_genCat, List.flatMap_cons, List.flatMap_nil, List.append_nil, Gen.sem,
     sem_boolE', sem_modE, sem_divE, sem_tbF h0, tbP6, tbP10, hce, hnp, hso, tb_tau_sem,
@@ -369,13 +369,13 @@ theorem tb_copy_all (q : ℕ) (X : List ℕ) (hX : L q = X) (β : List ℕ) :
 
 theorem sem_tbLeafInG {z va hg hc idx rp gl cl : ℕ} {b : Bool}
     (h0 : L 0 = tbLay s₀ N₀ H)
-    (h1 : L 1 = tbMeta (planOf s₀ N₀ H) z va hg hc idx b rp gl cl)
-    (hs : PolarTab.Seg (tbLay s₀ N₀ H) rp (serRound (tbTr (planOf s₀ N₀ H) idx)))
-    (β : List ℕ) : tbLeafInG.sem L β = serLeafIn (tbLeafIn (planOf s₀ N₀ H) idx) := by
+    (h1 : L 1 = tbMeta (paramsOf s₀ N₀ H) z va hg hc idx b rp gl cl)
+    (hs : PolarTab.Seg (tbLay s₀ N₀ H) rp (serRound (tbTr (paramsOf s₀ N₀ H) idx)))
+    (β : List ℕ) : tbLeafInG.sem L β = serLeafIn (tbLeafIn (paramsOf s₀ N₀ H) idx) := by
   obtain ⟨P, R, hl, hP⟩ := hs
-  set t := tbTr (planOf s₀ N₀ H) idx with ht
+  set t := tbTr (paramsOf s₀ N₀ H) idx with ht
   have hm : ∀ k, (tbM k).sem L β =
-      (tbMeta (planOf s₀ N₀ H) z va hg hc idx b rp gl cl).getD k 0 := fun k => by
+      (tbMeta (paramsOf s₀ N₀ H) z va hg hc idx b rp gl cl).getD k 0 := fun k => by
     simp only [tbM, Ex.sem, h1]
   have e1 : L 0 = (P ++ [t.1] ++ serCNF t.2.1 ++ [t.2.2.length]) ++ (t.2.2 ++ R) := by
     rw [h0, hl]
@@ -408,49 +408,55 @@ theorem sem_tbLeafInG {z va hg hc idx rp gl cl : ℕ} {b : Bool}
       (by simp only [sem_subE, sem_addE, h10, h12, Ex.sem]; omega)
   simp only [tbLeafInG, sem_genCat, List.flatMap_cons, List.flatMap_nil, List.append_nil, Gen.sem,
     c1, c2, hnp', sem_addE, sem_mulE, hm, sem_tbF h0, tbP0, tbP4, tbP5, tbP10]
-  simp [Ex.sem, tbMeta, serLeafIn, tbLeafIn, Plan.layout, ht, tbTr, tbTau]
+  simp [Ex.sem, tbMeta, serLeafIn, tbLeafIn, Params.layout, ht, tbTr, tbTau]
 
 theorem sem_tbShiftInG {z va hg hc idx rp gl cl : ℕ} {b : Bool} {Y : List ℕ}
     (q : Polynomial ℕ) (h0 : L 0 = tbLay s₀ N₀ H)
-    (h1 : L 1 = tbMeta (planOf s₀ N₀ H) z va hg hc idx b rp gl cl) (h14 : L 14 = Y)
-    (hY : idx % (planOf s₀ N₀ H).n₀ < (tbTr (planOf s₀ N₀ H) idx).1 →
-      Y = pairSer ((planOf s₀ N₀ H).edLeaf q (tbTau (planOf s₀ N₀ H) idx)
-        (idx % (planOf s₀ N₀ H).n₀)
-        (idx / (planOf s₀ N₀ H).n₀ / 2 ^ deg (planOf s₀ N₀ H).s % 2 ^ deg (planOf s₀ N₀ H).s)
-        (idx / (planOf s₀ N₀ H).n₀ % 2 ^ deg (planOf s₀ N₀ H).s)))
+    (h1 : L 1 = tbMeta (paramsOf s₀ N₀ H) z va hg hc idx b rp gl cl) (h14 : L 14 = Y)
+    (hY : idx % (paramsOf s₀ N₀ H).n₀ < (tbTr (paramsOf s₀ N₀ H) idx).1 →
+      Y = pairSer ((paramsOf s₀ N₀ H).edLeaf q (tbTau (paramsOf s₀ N₀ H) idx)
+        (idx % (paramsOf s₀ N₀ H).n₀)
+        (idx / (paramsOf s₀ N₀ H).n₀ / 2 ^ deg (paramsOf s₀ N₀ H).s %
+          2 ^ deg (paramsOf s₀ N₀ H).s)
+        (idx / (paramsOf s₀ N₀ H).n₀ % 2 ^ deg (paramsOf s₀ N₀ H).s)))
     (β : List ℕ) :
-    tbShiftInG.sem L β = (planOf s₀ N₀ H).len :: (planOf s₀ N₀ H).jw.length ::
-      (planOf s₀ N₀ H).jw ++ (planOf s₀ N₀ H).R ::
-        serSampler ((planOf s₀ N₀ H).edLeaf q (tbTau (planOf s₀ N₀ H) idx)
-          (idx % (planOf s₀ N₀ H).n₀)
-          (idx / (planOf s₀ N₀ H).n₀ / 2 ^ deg (planOf s₀ N₀ H).s % 2 ^ deg (planOf s₀ N₀ H).s)
-          (idx / (planOf s₀ N₀ H).n₀ % 2 ^ deg (planOf s₀ N₀ H).s)).1 ++
-        serSampler ((planOf s₀ N₀ H).edLeaf q (tbTau (planOf s₀ N₀ H) idx)
-          (idx % (planOf s₀ N₀ H).n₀)
-          (idx / (planOf s₀ N₀ H).n₀ / 2 ^ deg (planOf s₀ N₀ H).s % 2 ^ deg (planOf s₀ N₀ H).s)
-          (idx / (planOf s₀ N₀ H).n₀ % 2 ^ deg (planOf s₀ N₀ H).s)).2 ++ [] := by
+    tbShiftInG.sem L β = (paramsOf s₀ N₀ H).len :: (paramsOf s₀ N₀ H).jw.length ::
+      (paramsOf s₀ N₀ H).jw ++ (paramsOf s₀ N₀ H).R ::
+        serSampler ((paramsOf s₀ N₀ H).edLeaf q (tbTau (paramsOf s₀ N₀ H) idx)
+          (idx % (paramsOf s₀ N₀ H).n₀)
+          (idx / (paramsOf s₀ N₀ H).n₀ / 2 ^ deg (paramsOf s₀ N₀ H).s %
+            2 ^ deg (paramsOf s₀ N₀ H).s)
+          (idx / (paramsOf s₀ N₀ H).n₀ % 2 ^ deg (paramsOf s₀ N₀ H).s)).1 ++
+        serSampler ((paramsOf s₀ N₀ H).edLeaf q (tbTau (paramsOf s₀ N₀ H) idx)
+          (idx % (paramsOf s₀ N₀ H).n₀)
+          (idx / (paramsOf s₀ N₀ H).n₀ / 2 ^ deg (paramsOf s₀ N₀ H).s %
+            2 ^ deg (paramsOf s₀ N₀ H).s)
+          (idx / (paramsOf s₀ N₀ H).n₀ % 2 ^ deg (paramsOf s₀ N₀ H).s)).2 ++ [] := by
   have hm : ∀ k β', (tbM k).sem L β' =
-      (tbMeta (planOf s₀ N₀ H) z va hg hc idx b rp gl cl).getD k 0 := fun k β' => by
+      (tbMeta (paramsOf s₀ N₀ H) z va hg hc idx b rp gl cl).getD k 0 := fun k β' => by
     simp only [tbM, Ex.sem, h1]
-  have hjw : (List.range (planOf s₀ N₀ H).jb).flatMap
-      (fun i => [(planOf s₀ N₀ H).base + i]) = (planOf s₀ N₀ H).jw := by
+  have hjw : (List.range (paramsOf s₀ N₀ H).jb).flatMap
+      (fun i => [(paramsOf s₀ N₀ H).base + i]) = (paramsOf s₀ N₀ H).jw := by
     rw [flatMap_single_eq]
     rfl
-  have hlen : (planOf s₀ N₀ H).jw.length = (planOf s₀ N₀ H).jb := by
-    simp [Plan.jw]
+  have hlen : (paramsOf s₀ N₀ H).jw.length = (paramsOf s₀ N₀ H).jb := by
+    simp [Params.jw]
   simp only [tbShiftInG, sem_genCat, List.flatMap_cons, List.flatMap_nil, List.append_nil, Gen.sem,
     sem_addE, sem_ltE, hm, sem_tbF h0, tbP0, tbP1, tbP2, tbP3, Ex.sem, List.getD_cons_zero,
     hjw, hlen]
-  by_cases hi : idx % (planOf s₀ N₀ H).n₀ < (tbTr (planOf s₀ N₀ H) idx).1
-  · have hc : (if idx % (planOf s₀ N₀ H).n₀ < (tbTr (planOf s₀ N₀ H) idx).1 then 1 else 0) ≠ 0 := by
+  by_cases hi : idx % (paramsOf s₀ N₀ H).n₀ < (tbTr (paramsOf s₀ N₀ H) idx).1
+  · have hc :
+        (if idx % (paramsOf s₀ N₀ H).n₀ < (tbTr (paramsOf s₀ N₀ H) idx).1 then 1 else 0) ≠ 0 := by
       simp [hi]
     simp only [tbMeta, List.getD_cons_succ, List.getD_cons_zero, hi, ↓reduceIte, one_ne_zero]
     rw [tb_copy_all 14 Y h14, hY hi]
     simp [pairSer]
-  · have he : (planOf s₀ N₀ H).edLeaf q (tbTau (planOf s₀ N₀ H) idx) (idx % (planOf s₀ N₀ H).n₀)
-        (idx / (planOf s₀ N₀ H).n₀ / 2 ^ deg (planOf s₀ N₀ H).s % 2 ^ deg (planOf s₀ N₀ H).s)
-        (idx / (planOf s₀ N₀ H).n₀ % 2 ^ deg (planOf s₀ N₀ H).s) = nearPair := by
-      simp only [Plan.edLeaf]
+  · have he : (paramsOf s₀ N₀ H).edLeaf q (tbTau (paramsOf s₀ N₀ H) idx)
+        (idx % (paramsOf s₀ N₀ H).n₀)
+        (idx / (paramsOf s₀ N₀ H).n₀ / 2 ^ deg (paramsOf s₀ N₀ H).s %
+          2 ^ deg (paramsOf s₀ N₀ H).s)
+        (idx / (paramsOf s₀ N₀ H).n₀ % 2 ^ deg (paramsOf s₀ N₀ H).s) = nearPair := by
+      simp only [Params.edLeaf]
       split_ifs with h
       · exact absurd h hi
       · rfl
@@ -467,9 +473,9 @@ theorem sem_tbShift {k R : ℕ} {rw rest : List ℕ} {C₀ C₁ : Sampler}
 
 theorem sem_tbEdInG {z va hg hc idx rp gl cl : ℕ} {b : Bool} {P : Sampler × Sampler}
     (h0 : L 0 = tbLay s₀ N₀ H)
-    (h1 : L 1 = tbMeta (planOf s₀ N₀ H) z va hg hc idx b rp gl cl) (h16 : L 16 = pairSer P)
+    (h1 : L 1 = tbMeta (paramsOf s₀ N₀ H) z va hg hc idx b rp gl cl) (h16 : L 16 = pairSer P)
     (β : List ℕ) :
-    tbEdInG.sem L β = (planOf s₀ N₀ H).len :: serSampler (if b then P else swapS P).1 ++
+    tbEdInG.sem L β = (paramsOf s₀ N₀ H).len :: serSampler (if b then P else swapS P).1 ++
       serSampler (if b then P else swapS P).2 ++ [] := by
   have hs1 : tbSplit.sem L β = (serSampler P.1).length := by
     have := sem_samEndE_of 16 (.num 0) L β [] (serSampler P.2) P.1
@@ -492,14 +498,15 @@ theorem sem_tbEdInG {z va hg hc idx rp gl cl : ℕ} {b : Bool} {P : Sampler × S
 
 theorem sem_tbFinG {z va hg hc idx rp gl cl : ℕ} {b : Bool} {X : List ℕ}
     (h0 : L 0 = tbLay s₀ N₀ H)
-    (h1 : L 1 = tbMeta (planOf s₀ N₀ H) z va hg hc idx b rp gl cl) (h24 : L 24 = X)
+    (h1 : L 1 = tbMeta (paramsOf s₀ N₀ H) z va hg hc idx b rp gl cl) (h24 : L 24 = X)
     (β : List ℕ) :
     tbFinG.sem L β = if z = 0 then (if va = 0 then [] else
         (if hg = 0 then [] else [gl]) ++ (if hc = 0 then [] else [cl]) ++ X)
-      else [planOcc s₀ N₀ H, (planOf s₀ N₀ H).len] ++ X ++
-        [(planOf s₀ N₀ H).rounds * 2 ^ deg (planOf s₀ N₀ H).s * 2 ^ deg (planOf s₀ N₀ H).s] := by
+      else [paramsOcc s₀ N₀ H, (paramsOf s₀ N₀ H).len] ++ X ++
+        [(paramsOf s₀ N₀ H).rounds * 2 ^ deg (paramsOf s₀ N₀ H).s *
+          2 ^ deg (paramsOf s₀ N₀ H).s] := by
   have hm : ∀ k, (tbM k).sem L β =
-      (tbMeta (planOf s₀ N₀ H) z va hg hc idx b rp gl cl).getD k 0 := fun k => by
+      (tbMeta (paramsOf s₀ N₀ H) z va hg hc idx b rp gl cl).getD k 0 := fun k => by
     simp only [tbM, Ex.sem, h1]
   simp only [tbFinG, Gen.sem, hm, tbMeta, List.getD_cons_succ, List.getD_cons_zero, sem_genCat,
     List.flatMap_cons, List.flatMap_nil, List.append_nil, tb_copy_all 24 X h24, sem_mulE,
@@ -521,29 +528,30 @@ theorem tb_len_leaf (q : Polynomial ℕ) : (leafStages q).length = 12 := rfl
 theorem tb_len_ed : edStages.length = 7 := rfl
 
 theorem tb_chain (q : Polynomial ℕ) (c : ℕ) {z va hg hc idx rp gl cl : ℕ} {b : Bool}
-    (hs : PolarTab.Seg (tbLay s₀ N₀ H) rp (serRound (tbTr (planOf s₀ N₀ H) idx)))
+    (hs : PolarTab.Seg (tbLay s₀ N₀ H) rp (serRound (tbTr (paramsOf s₀ N₀ H) idx)))
     (hM : (tbMetaG.relist fun _ => 0).sem (envOf [tbLay s₀ N₀ H]) [c] =
-      tbMeta (planOf s₀ N₀ H) z va hg hc idx b rp gl cl) :
-    (pipeLists (tbStages q) (tbLay s₀ N₀ H) c).getLastD [] =
+      tbMeta (paramsOf s₀ N₀ H) z va hg hc idx b rp gl cl) :
+    (composeLists (tbStages q) (tbLay s₀ N₀ H) c).getLastD [] =
       if z = 0 then (if va = 0 then [] else
         (if hg = 0 then [] else [gl]) ++ (if hc = 0 then [] else [cl]) ++
-          pairSer (tbLeaf (planOf s₀ N₀ H) q idx b))
-      else [planOcc s₀ N₀ H, (planOf s₀ N₀ H).len] ++
-        pairSer (tbLeaf (planOf s₀ N₀ H) q idx b) ++
-        [(planOf s₀ N₀ H).rounds * 2 ^ deg (planOf s₀ N₀ H).s * 2 ^ deg (planOf s₀ N₀ H).s] := by
+          pairSer (tbLeaf (paramsOf s₀ N₀ H) q idx b))
+      else [paramsOcc s₀ N₀ H, (paramsOf s₀ N₀ H).len] ++
+        pairSer (tbLeaf (paramsOf s₀ N₀ H) q idx b) ++
+        [(paramsOf s₀ N₀ H).rounds * 2 ^ deg (paramsOf s₀ N₀ H).s *
+          2 ^ deg (paramsOf s₀ N₀ H).s] := by
   set l := tbLay s₀ N₀ H with hl
   set M1 := (tbMetaG.relist fun _ => 0).sem (envOf [l]) [c] with hM1
-  have hLI : tbLeafInG.sem (envOf [l, M1]) [c] = serLeafIn (tbLeafIn (planOf s₀ N₀ H) idx) :=
+  have hLI : tbLeafInG.sem (envOf [l, M1]) [c] = serLeafIn (tbLeafIn (paramsOf s₀ N₀ H) idx) :=
     sem_tbLeafInG (L := envOf [l, M1]) rfl hM hs [c]
-  set PL := pipeLists (leafStages q) (serLeafIn (tbLeafIn (planOf s₀ N₀ H) idx)) c with hPL
+  set PL := composeLists (leafStages q) (serLeafIn (tbLeafIn (paramsOf s₀ N₀ H) idx)) c with hPL
   set A2 := [l, M1] ++ PL with hA2
-  have hPLl : PL.length = 13 := by rw [hPL, pipeLists_length, tb_len_leaf]
+  have hPLl : PL.length = 13 := by rw [hPL, composeLists_length, tb_len_leaf]
   have hA2l : A2.length = 15 := by simp [hA2, hPLl]
-  have hS2 : pipeLists ([tbMetaG.relist fun _ => 0, tbLeafInG] ++
+  have hS2 : composeLists ([tbMetaG.relist fun _ => 0, tbLeafInG] ++
       (leafStages q).map (Gen.relist fun k => k + 2)) l c = A2 := by
-    rw [pipe_app]
-    have e : pipeLists [tbMetaG.relist fun _ => 0, tbLeafInG] l c =
-        [l, M1] ++ [serLeafIn (tbLeafIn (planOf s₀ N₀ H) idx)] := by
+    rw [compose_app]
+    have e : composeLists [tbMetaG.relist fun _ => 0, tbLeafInG] l c =
+        [l, M1] ++ [serLeafIn (tbLeafIn (paramsOf s₀ N₀ H) idx)] := by
       rw [← hLI]
       rfl
     rw [e, fold_shift c 2 (leafStages q) [l, M1] _ rfl]
@@ -551,50 +559,53 @@ theorem tb_chain (q : Polynomial ℕ) (c : ℕ) {z va hg hc idx rp gl cl : ℕ} 
   set J15 := tbShiftInG.sem (envOf A2) [c] with hJ15
   set J16 := (entShiftG.relist fun _ => 15).sem (envOf (A2 ++ [J15])) [c] with hJ16
   set J17 := tbEdInG.sem (envOf (A2 ++ [J15] ++ [J16])) [c] with hJ17
-  have hS3 : pipeLists ([tbMetaG.relist fun _ => 0, tbLeafInG] ++
+  have hS3 : composeLists ([tbMetaG.relist fun _ => 0, tbLeafInG] ++
       (leafStages q).map (Gen.relist fun k => k + 2) ++
       [tbShiftInG, entShiftG.relist fun _ => 15, tbEdInG]) l c = A2 ++ [J15] ++ [J16] ++ [J17] := by
-    rw [pipe_app, hS2]
+    rw [compose_app, hS2]
     rfl
-  set PE := pipeLists edStages J17 c with hPE
-  have hPEl : PE.length = 8 := by rw [hPE, pipeLists_length, tb_len_ed]
-  have hS5 : pipeLists ([tbMetaG.relist fun _ => 0, tbLeafInG] ++
+  set PE := composeLists edStages J17 c with hPE
+  have hPEl : PE.length = 8 := by rw [hPE, composeLists_length, tb_len_ed]
+  have hS5 : composeLists ([tbMetaG.relist fun _ => 0, tbLeafInG] ++
       (leafStages q).map (Gen.relist fun k => k + 2) ++
       [tbShiftInG, entShiftG.relist fun _ => 15, tbEdInG] ++
       edStages.map (Gen.relist fun k => k + 17)) l c = A2 ++ [J15] ++ [J16] ++ PE := by
-    rw [pipe_app, hS3, fold_shift c 17 edStages (A2 ++ [J15] ++ [J16]) [J17] (by simp [hA2l])]
+    rw [compose_app, hS3, fold_shift c 17 edStages (A2 ++ [J15] ++ [J16]) [J17] (by simp [hA2l])]
     rfl
-  have hall : (pipeLists (tbStages q) l c).getLastD [] =
+  have hall : (composeLists (tbStages q) l c).getLastD [] =
       tbFinG.sem (envOf (A2 ++ [J15] ++ [J16] ++ PE)) [c] := by
-    rw [tbStages, pipeLists_last, hS5]
+    rw [tbStages, composeLists_last, hS5]
   have h14 : envOf A2 14 = PL.getLastD [] := by
     rw [hA2, show 14 = [l, M1].length + 12 from rfl, envOf_right]
     exact getD_eq_getLastD PL 12 hPLl
-  have hY : idx % (planOf s₀ N₀ H).n₀ < (tbTr (planOf s₀ N₀ H) idx).1 →
-      PL.getLastD [] = pairSer ((planOf s₀ N₀ H).edLeaf q (tbTau (planOf s₀ N₀ H) idx)
-        (idx % (planOf s₀ N₀ H).n₀)
-        (idx / (planOf s₀ N₀ H).n₀ / 2 ^ deg (planOf s₀ N₀ H).s % 2 ^ deg (planOf s₀ N₀ H).s)
-        (idx / (planOf s₀ N₀ H).n₀ % 2 ^ deg (planOf s₀ N₀ H).s)) := by
+  have hY : idx % (paramsOf s₀ N₀ H).n₀ < (tbTr (paramsOf s₀ N₀ H) idx).1 →
+      PL.getLastD [] = pairSer ((paramsOf s₀ N₀ H).edLeaf q (tbTau (paramsOf s₀ N₀ H) idx)
+        (idx % (paramsOf s₀ N₀ H).n₀)
+        (idx / (paramsOf s₀ N₀ H).n₀ / 2 ^ deg (paramsOf s₀ N₀ H).s %
+          2 ^ deg (paramsOf s₀ N₀ H).s)
+        (idx / (paramsOf s₀ N₀ H).n₀ % 2 ^ deg (paramsOf s₀ N₀ H).s)) := by
     intro hi
     rw [hPL, sem_leafStages q _ hi c]
-    simp only [Plan.edLeaf]
+    simp only [Params.edLeaf]
     split_ifs with h
     · rfl
     · exact absurd hi h
   have hJ15v := sem_tbShiftInG (L := envOf A2) q rfl hM h14 hY [c]
   rw [← hJ15] at hJ15v
-  have hJ16v : J16 = pairSer ((planOf s₀ N₀ H).edPair q idx) := by
+  have hJ16v : J16 = pairSer ((paramsOf s₀ N₀ H).edPair q idx) := by
     rw [hJ16, sem_tbShift (L := envOf (A2 ++ [J15]))
       (by rw [show 15 = A2.length + 0 by rw [hA2l], envOf_right]; exact hJ15v) [c]]
     rfl
-  have hJ17v := sem_tbEdInG (L := envOf (A2 ++ [J15] ++ [J16])) (P := (planOf s₀ N₀ H).edPair q idx)
+  have hJ17v := sem_tbEdInG (L := envOf (A2 ++ [J15] ++ [J16]))
+    (P := (paramsOf s₀ N₀ H).edPair q idx)
     (b := b) rfl hM
     (by rw [show 16 = (A2 ++ [J15]).length + 0 by simp [hA2l], envOf_right]; exact hJ16v) [c]
   rw [← hJ17] at hJ17v
-  have hPEv : PE.getLastD [] = pairSer (tbLeaf (planOf s₀ N₀ H) q idx b) := by
+  have hPEv : PE.getLastD [] = pairSer (tbLeaf (paramsOf s₀ N₀ H) q idx b) := by
     rw [hPE, hJ17v, sem_edStages]
     rfl
-  have h24 : envOf (A2 ++ [J15] ++ [J16] ++ PE) 24 = pairSer (tbLeaf (planOf s₀ N₀ H) q idx b) := by
+  have h24 :
+      envOf (A2 ++ [J15] ++ [J16] ++ PE) 24 = pairSer (tbLeaf (paramsOf s₀ N₀ H) q idx b) := by
     rw [show 24 = (A2 ++ [J15] ++ [J16]).length + 7 by simp [hA2l], envOf_right, ← hPEv]
     exact getD_eq_getLastD PE 7 hPEl
   rw [hall, sem_tbFinG (L := envOf (A2 ++ [J15] ++ [J16] ++ PE)) rfl hM h24 [c]]
@@ -629,7 +640,7 @@ theorem tb_sem_z (c : ℕ) : tbZ.sem (tbEnv s₀ N₀ H) [c] = if c = 0 then 1 e
   simp only [tbZ, sem_eqE, Ex.sem, List.getD_cons_zero]
 
 theorem tb_item_zero (q : Polynomial ℕ) :
-    (pipeLists (tbStages q) (tbLay s₀ N₀ H) 0).getLastD [] = tbHd q s₀ N₀ H := by
+    (composeLists (tbStages q) (tbLay s₀ N₀ H) 0).getLastD [] = tbHd q s₀ N₀ H := by
   rw [tb_chain q 0 (tb_rp_seg 0) (sem_tbMeta 0)]
   have hzr : tbZ.sem (tbEnv s₀ N₀ H) [0] = 1 := by rw [tb_sem_z]; rfl
   have hidx : tbIdx.sem (tbEnv s₀ N₀ H) [0] = 0 := by
@@ -641,11 +652,11 @@ theorem tb_item_zero (q : Polynomial ℕ) :
   rfl
 
 theorem tb_item_pos (q : Polynomial ℕ) (hH : H ≠ []) (c : ℕ) (hc0 : c ≠ 0) :
-    (pipeLists (tbStages q) (tbLay s₀ N₀ H) c).getLastD [] =
+    (composeLists (tbStages q) (tbLay s₀ N₀ H) c).getLastD [] =
       tbCellG H (tbLf q s₀ N₀ H ((c - 1) / (tbLay s₀ N₀ H).length / H.length))
         ((c - 1) / (tbLay s₀ N₀ H).length % H.length) ((c - 1) % (tbLay s₀ N₀ H).length) := by
   rw [tb_chain q c (tb_rp_seg c) (sem_tbMeta c)]
-  have hL : tbEnv s₀ N₀ H 0 = [] ++ serCNF H ++ planSer s₀ N₀ H := tb_lay_cnf
+  have hL : tbEnv s₀ N₀ H 0 = [] ++ serCNF H ++ paramsSer s₀ N₀ H := tb_lay_cnf
   have hHl : 0 < H.length := List.length_pos_iff.2 hH
   have hjlt : tbJ.sem (tbEnv s₀ N₀ H) [c] < H.length := by
     rw [tb_sem_j]
@@ -704,7 +715,7 @@ theorem tb_item_pos (q : Polynomial ℕ) (hH : H ≠ []) (c : ℕ) (hc0 : c ≠ 
       ite_eq_right hv]
 
 theorem tb_item (q : Polynomial ℕ) (hH : H ≠ []) (c : ℕ) :
-    (pipeLists (tbStages q) (tbLay s₀ N₀ H) c).getLastD [] =
+    (composeLists (tbStages q) (tbLay s₀ N₀ H) c).getLastD [] =
       tbItemG H (tbLay s₀ N₀ H).length (tbHd q s₀ N₀ H) (tbLf q s₀ N₀ H) c := by
   by_cases hc0 : c = 0
   · subst hc0
@@ -814,33 +825,33 @@ variable {H : CNF} {s₀ N₀ : ℕ}
 
 def tbPre (q : Polynomial ℕ) (s₀ N₀ : ℕ) (H : CNF) :
     ℕ × ℕ × (Sampler × Sampler) × List (List (List (Sampler × Sampler))) :=
-  ((planOf s₀ N₀ H).len, planOcc s₀ N₀ H, tbLeaf (planOf s₀ N₀ H) q 0 true,
-    (jobTab s₀ N₀ H).map (List.map (List.map fun x => tbLeaf (planOf s₀ N₀ H) q x.1 x.2)))
+  ((paramsOf s₀ N₀ H).len, paramsOcc s₀ N₀ H, tbLeaf (paramsOf s₀ N₀ H) q 0 true,
+    (leafTab s₀ N₀ H).map (List.map (List.map fun x => tbLeaf (paramsOf s₀ N₀ H) q x.1 x.2)))
 
 theorem tb_cnt : tbCnt.sem (inL (tbLay s₀ N₀ H)) [] =
-    (planOf s₀ N₀ H).rounds * 2 ^ deg (planOf s₀ N₀ H).s * 2 ^ deg (planOf s₀ N₀ H).s *
+    (paramsOf s₀ N₀ H).rounds * 2 ^ deg (paramsOf s₀ N₀ H).s * 2 ^ deg (paramsOf s₀ N₀ H).s *
       H.length * (tbLay s₀ N₀ H).length + 1 := by
   have h0 : inL (tbLay s₀ N₀ H) 0 = tbLay s₀ N₀ H := rfl
   simp only [tbCnt, sem_addE, sem_mulE, sem_tbF h0, tbP8, tbP10, Ex.sem, h0, tb_hgl]
   omega
 
 theorem tb_main (q : Polynomial ℕ) (hH : H ≠ []) (hne : [] ∉ H) :
-    pipeOut (tbStages q) tbCnt (tbLay s₀ N₀ H) = (tbPre q s₀ N₀ H).2.1 ::
+    composeOut (tbStages q) tbCnt (tbLay s₀ N₀ H) = (tbPre q s₀ N₀ H).2.1 ::
       serTab ((tbPre q s₀ N₀ H).1, (tbPre q s₀ N₀ H).2.2.1, (tbPre q s₀ N₀ H).2.2.2) := by
-  have hfun : (fun c => (pipeLists (tbStages q) (tbLay s₀ N₀ H) c).getLastD []) =
+  have hfun : (fun c => (composeLists (tbStages q) (tbLay s₀ N₀ H) c).getLastD []) =
       tbItemG H (tbLay s₀ N₀ H).length (tbHd q s₀ N₀ H) (tbLf q s₀ N₀ H) :=
     funext (tb_item q hH)
   have hM : ∀ j < H.length, (H.getD j []).length ≤ (tbLay s₀ N₀ H).length :=
     fun j hj => tb_cl_le j hj
   have hR : (tbPre q s₀ N₀ H).2.1 ::
       serTab ((tbPre q s₀ N₀ H).1, (tbPre q s₀ N₀ H).2.2.1, (tbPre q s₀ N₀ H).2.2.2) =
-      tbHd q s₀ N₀ H ++ (List.range ((planOf s₀ N₀ H).rounds * 2 ^ deg (planOf s₀ N₀ H).s *
-        2 ^ deg (planOf s₀ N₀ H).s)).flatMap (fun e => H.length :: H.flatMap (fun cls =>
+      tbHd q s₀ N₀ H ++ (List.range ((paramsOf s₀ N₀ H).rounds * 2 ^ deg (paramsOf s₀ N₀ H).s *
+        2 ^ deg (paramsOf s₀ N₀ H).s)).flatMap (fun e => H.length :: H.flatMap (fun cls =>
           cls.length :: cls.flatMap (tbLf q s₀ N₀ H e))) := by
     rw [serTab_tabSer]
-    simp only [tbPre, tabSer_map, jobTab, tb_tabSer, tbHd, tbLf_eq]
+    simp only [tbPre, tabSer_map, leafTab, tb_tabSer, tbHd, tbLf_eq]
     simp
-  rw [hR, pipeOut, hfun, tb_cnt, List.range_succ_eq_map, List.flatMap_cons, List.flatMap_map,
+  rw [hR, composeOut, hfun, tb_cnt, List.range_succ_eq_map, List.flatMap_cons, List.flatMap_map,
     tbItemG, ite_eq_left rfl]
   congr 1
   exact tb_tail H hne hH _ _ hM _ _
@@ -870,7 +881,7 @@ theorem tb_final_eq (q : Polynomial ℕ) (s₀ N₀ : ℕ) (H : CNF) :
     ((tbPre q s₀ N₀ H).1, polar (tbPre q s₀ N₀ H).1 (polarExp (tbPre q s₀ N₀ H).2.1)
       (tbPre q s₀ N₀ H).2.2.1, tabMap (polar (tbPre q s₀ N₀ H).1
         (polarExp (tbPre q s₀ N₀ H).2.1)) (tbPre q s₀ N₀ H).2.2.2) = tabRed q s₀ N₀ H := by
-  rw [tabRed_jobTab]
+  rw [tabRed_leafTab]
   simp only [tbPre, tabMap, List.map_map, Function.comp_def, leafPair, toSD_eq, tbLeaf]
 
 end Main
@@ -1020,9 +1031,9 @@ open B0016.Statements B0016
 theorem tabRedG_polyMap (q : Polynomial ℕ) (s₀ N₀ : ℕ) :
     PolyMap serCNF serTab (tabRedG q s₀ N₀) := by
   have h1 : PolyMap serCNF (fun l : List ℕ => l) (fun G => TabAsm.tbLay s₀ N₀ (fixG G)) :=
-    (TabAsm.tb_fix_polyMap.pair (TabAsm.tb_fix_polyMap.comp (plan_polyMap s₀ N₀))).congr
+    (TabAsm.tb_fix_polyMap.pair (TabAsm.tb_fix_polyMap.comp (params_polyMap s₀ N₀))).congr
       (fun _ => rfl)
-  have h2 := h1.comp (pipe_polyMap (TabAsm.tbStages q) (TabAsm.gd_tbStages q) TabAsm.tbCnt
+  have h2 := h1.comp (compose_polyMap (TabAsm.tbStages q) (TabAsm.gd_tbStages q) TabAsm.tbCnt
     TabAsm.gd_tbCnt)
   have h3 : PolyMap serCNF
       (fun x : ℕ × ℕ × (Sampler × Sampler) × List (List (List (Sampler × Sampler))) =>

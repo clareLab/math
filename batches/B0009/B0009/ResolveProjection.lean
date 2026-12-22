@@ -81,7 +81,7 @@ theorem discharge (h : Need G A C) (cap : V.card ≤ s) (named : Uses V (A ∪ C
     have step : Derive F s T (insert Z T) 0 1 :=
       Trace.next (.idle ((card_le_card space).trans cap))
         (.infer (.pivot present (store hb) inside anti clean)) ((card_le_card small).trans cap)
-    obtain ⟨E, n, run, cost, kept, good, goal⟩ :=
+    obtain ⟨E, n, run, hcount, kept, good, goal⟩ :=
       ih (store.trans (subset_insert _ _)) small (mem_insert_self ..) inc (by omega)
     exact ⟨E, 1+n, step.append run, by omega, (subset_insert _ _).trans kept, good, goal⟩
 
@@ -95,7 +95,7 @@ theorem derive_all (cap : V.card ≤ s) (named : Uses V A)
     exact ⟨_, 0, .idle ((card_le_card base).trans cap), Nat.zero_le _, Subset.refl _, base,
       fun _ h => (notMem_empty _ h).elim⟩
   | @insert C H fresh ih =>
-    obtain ⟨T, n, run, cost, old, space, prev⟩ := ih
+    obtain ⟨T, n, run, hcount, old, space, prev⟩ := ih
       ((blocks_mono (subset_insert _ _)).trans targets) (fun U h => reason U (mem_insert_of_mem h))
     have store : G ⊆ T := (subset_insert _ _).trans old
     rw [card_insert_of_notMem fresh, Nat.succ_mul]
@@ -119,9 +119,9 @@ theorem derive_all (cap : V.card ≤ s) (named : Uses V A)
       · exact last
       · exact covered_mono (prev _ member) kept
 
-theorem download {D E : Family} {read : Readout} {J : Finset Nat}
+theorem download {D E : Family} {read : SubstFn} {J : Finset Nat}
     (tracks : Tracks G (projection D read J)) (ax : A ∈ F) (named : Uses J A)
-    (add : ∀ a, Models D a → Hit read a A → Models E a)
+    (add : ∀ a, Models D a → Sat read a A → Models E a)
     (cap : (blocks G ∪ blocks (projection E read J)).card ≤ s) :
     ∃ T d l, Derive F s G T d l ∧ d ≤ 1 ∧ l ≤ 1 + (projection E read J).card * A.card ∧
       Tracks T (projection E read J) := by

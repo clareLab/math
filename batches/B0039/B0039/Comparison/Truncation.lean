@@ -1,6 +1,6 @@
 module
 
-public import B0039.Comparison.DemandBound
+public import B0039.Comparison.CouplingSplit
 public import B0039.Comparison.LogObstruction
 public import B0039.Comparison.PairLaws
 
@@ -82,7 +82,7 @@ theorem card_prob_le {α : Type*} [Fintype α] {p : α → ℝ} (hp : IsLaw p) {
 
 theorem tail_le {α : Type*} [Fintype α] {p : α → ℝ} (hp : IsLaw p) {θ : ℝ} (hθ : 0 < θ) :
     ∑ z ∈ Finset.univ.filter (fun z => ¬ (2 : ℝ) ^ (-θ) ≤ p z), p z ≤ entropy p / θ := by
-  have hl := log_two_pos'
+  have hl := Real.log_pos one_lt_two
   rw [le_div_iff₀ hθ]
   have hterm : ∀ z, 0 ≤ Real.negMulLog (p z) / Real.log 2 := by
     intro z

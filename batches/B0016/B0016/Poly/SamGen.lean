@@ -296,7 +296,7 @@ theorem sem_instrBody (q : ℕ) (L : ℕ → List ℕ) (β : List ℕ) (δ k : �
       simp only [Gen.sem, Ex.sem, sem_addE, sem_shV, List.getD_cons_succ, List.getD_cons_zero,
         h1, h2]
       simp [serInstr, shiftInstr]
-  | ask N body r =>
+  | oracle N body r =>
       have h0 := hg 0
       have h1 := hg 1
       have h2 := hg 2
@@ -347,7 +347,7 @@ theorem sem_instrBody (q : ℕ) (L : ℕ → List ℕ) (β : List ℕ) (δ k : �
         gsem_ifz_ne _ _ _ L _ c2]
       simp only [Gen.sem, Ex.sem, sem_addE, sem_shV, sem_eptrQ,
         List.getD_cons_zero, List.getD_cons_succ, h1, h2, hend, hloop]
-      rw [Cmd.serInstr_shift_ask]
+      rw [Cmd.serInstr_shift_oracle]
       simp
 
 def shInstrG (q : ℕ) (k δ p : Ex) : Gen := .lett p (.lett (lift 1 k) (.lett (lift 2 δ) (instrBody

@@ -12,7 +12,7 @@ open B0016.Statements
 
 def kind : Node → ℕ
   | .var _ => 0
-  | .mask => 1
+  | .sign => 1
   | .chk _ => 2
   | .acc _ _ => 3
   | .lor _ _ => 3
@@ -193,7 +193,7 @@ theorem nodup_accCells (n k : ℕ) : ((accCells n k).map Prod.fst).Nodup := by
         (Node.acc k (i' + 1),
           [((Src.coef (i' + 1) k, true),
               Def.maj (Node.lor k (i' + 1), true) (Node.land k (i' + 1), false) zeroL),
-            ((Src.coef (i' + 1) k, false), Def.copy (Node.acc k i', true) Node.mask)])]).map
+            ((Src.coef (i' + 1) k, false), Def.copy (Node.acc k i', true) Node.sign)])]).map
         Prod.fst).Nodup := by
     refine nodup_outs_tag _ _ (fun v => idx2 v - 1) (fun i _ => by simp) fun i _ c hc => ?_
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hc
@@ -299,7 +299,7 @@ theorem nodup_nodeList (s n : ℕ) (G : CNF) : (nodeList s n G).Nodup := by
     intro v hv
     obtain ⟨i, -, rfl⟩ := List.mem_map.1 hv
     exact ⟨le_refl _, by simp [kind]⟩
-  have km : KindIn [Node.mask] 1 2 := by
+  have km : KindIn [Node.sign] 1 2 := by
     intro v hv
     rw [List.mem_singleton] at hv
     subst hv

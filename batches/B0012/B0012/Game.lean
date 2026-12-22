@@ -1,6 +1,6 @@
 module
 
-public import B0012.Cylinder
+public import B0012.Obstruction
 
 @[expose] public section
 
@@ -19,11 +19,11 @@ theorem step_off {p : Block} {y x f : Assignment}
   simp only [scope, mem_union, not_or] at hi
   simpa only [step, put, hi.1, hi.2.1, ↓reduceIte] using h i hi.2.2
 
-theorem mask (ps : List Block) (D : Finset ℕ) (z : Assignment)
+theorem lose_transfer (ps : List Block) (D : Finset ℕ) (z : Assignment)
     (free : Disjoint D (exist ps))
     (link : ∀ i, i ∉ D → a i = b i)
     (past : ∀ i ∈ D, i ∉ scope ps → b i = z i)
-    (change : ∀ f, AgreeOff (· ∈ scope ps) a f → Miss K f → Miss L (put f D z))
+    (change : ∀ f, AgreeOff (· ∈ scope ps) a f → Falsified K f → Falsified L (put f D z))
     (loss : Lose K ps a) : Lose L ps b := by
   induction ps generalizing a b with
   | nil =>
@@ -33,7 +33,7 @@ theorem mask (ps : List Block) (D : Finset ℕ) (z : Assignment)
       split
       · rename_i h; exact (past i h (by simp [scope])).symm
       · rename_i h; exact link i h
-    change Miss L b
+    change Falsified L b
     rw [← eq]
     exact change a (fun _ _ => rfl) loss
   | cons p ps ih =>
@@ -52,9 +52,9 @@ theorem mask (ps : List Block) (D : Finset ℕ) (z : Assignment)
     exact fun f hf => change f (step_off hf)
 
 theorem lift_loss
-    (change : ∀ f, AgreeOff (· ∈ scope ps) a f → Miss K f → Miss L f)
+    (change : ∀ f, AgreeOff (· ∈ scope ps) a f → Falsified K f → Falsified L f)
     (loss : Lose K ps a) : Lose L ps a := by
-  apply mask ps ∅ a (by simp) (fun _ _ => rfl) (by simp) _ loss
+  apply lose_transfer ps ∅ a (by simp) (fun _ _ => rfl) (by simp) _ loss
   intro f hf miss
   rw [show put f ∅ a = f by funext i; simp [put]]
   exact change f hf miss
@@ -68,8 +68,8 @@ theorem witness (loss : Lose K ps a) (good : ¬ Lose (K.erase c) ps a) :
   have ne : e ≠ c := fun ec => bad (ec.symm ▸ no f eq)
   exact ⟨e, mem_erase.mpr ⟨ne, he⟩, bad⟩
 
-theorem miss_iff (f : CNF) (a : Assignment) : Miss f.toFinset a ↔ eval f a ≠ true := by
-  simp [Miss, eval, List.all_eq_true, Holds]
+theorem falsified_iff (f : CNF) (a : Assignment) : Falsified f.toFinset a ↔ eval f a ≠ true := by
+  simp [Falsified, eval, List.all_eq_true, Holds]
 
 theorem monotone (sub : K ⊆ L) (loss : Lose K ps a) : Lose L ps a :=
   lift_loss (fun _ _ ⟨q, mem, bad⟩ => ⟨q, sub mem, bad⟩) loss

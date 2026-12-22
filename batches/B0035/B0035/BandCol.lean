@@ -31,7 +31,7 @@ def mcol (n L : ℕ) [NeZero n] (Q : Matrix (ZMod n) (ZMod n) ℝ) (u : ZMod n) 
 def tcol (n L : ℕ) [NeZero n] (Q : Matrix (ZMod n) (ZMod n) ℝ) (u : ZMod n) : ℝ :=
   ∑ i, qs n L Q i u * (tau n i u : ℝ)
 
-def ownc (n : ℕ) (u j v : ZMod n) : ℤ := if v = u ∧ 1 ≤ arc n j v then 1 else 0
+def colInd (n : ℕ) (u j v : ZMod n) : ℤ := if v = u ∧ 1 ≤ arc n j v then 1 else 0
 
 end
 
@@ -242,37 +242,37 @@ theorem reflect_step_col (hQ : Q ∈ doublyStochastic ℝ (ZMod n)) (u : ZMod n)
     mul_nonneg (show 0 ≤ 1 - (2 * pcol n L Q u - mcol n L Q u) by linarith)
       (show 0 ≤ |x| + x by linarith)]
 
-theorem cr_own_target (j v : ZMod n) (h : 1 ≤ arc n j v) : cr n v.val j v = 1 := by
+theorem cr_target_eq_one (j v : ZMod n) (h : 1 ≤ arc n j v) : cr n v.val j v = 1 := by
   have hr : -(n : ℤ) < 2 * arc n j v ∧ 2 * arc n j v ≤ n := lift_range (v - j)
   have hn := npos (n := n)
   have he := hd_eq j v
   show ncnt n v.val j.val ((j.val : ℤ) + arc n j v) = 1
   rw [ncnt_of_nonneg _ _ _ (by omega) (by omega)]
   have hmod : ((v.val : ℤ) - j.val - 1) % n = arc n j v - 1 := by
-    have e : (v.val : ℤ) - j.val - 1 = (arc n j v - 1) + n * (-wd n j v) := by
+    have e : (v.val : ℤ) - j.val - 1 = (arc n j v - 1) + n * (-winding n j v) := by
       unfold hd at he; linarith
     rw [e, Int.add_mul_emod_self_left]
     exact Int.emod_eq_of_lt (by omega) (by omega)
   rw [hmod, ite_eq_left (by omega)]
 
-theorem sum_abs_cr_sub_ownc (j v : ZMod n) :
-    ∑ u : ZMod n, |cr n u.val j v - ownc n u j v| = tau n j v := by
+theorem sum_abs_cr_sub_colInd (j v : ZMod n) :
+    ∑ u : ZMod n, |cr n u.val j v - colInd n u j v| = tau n j v := by
   have hr : -(n : ℤ) < 2 * arc n j v ∧ 2 * arc n j v ≤ n := lift_range (v - j)
   have hrn : |arc n j v| ≤ n := abs_lift_le_n _
   unfold tau
   by_cases h : 1 ≤ arc n j v
   · rw [ite_eq_left h]
-    have hpt : ∀ u : ZMod n, |cr n u.val j v - ownc n u j v|
+    have hpt : ∀ u : ZMod n, |cr n u.val j v - colInd n u j v|
         = cr n u.val j v - (if v = u then 1 else 0) := by
       intro u
       have hc : cr n u.val j v
           = if ((u.val : ℤ) - j.val - 1) % n < arc n j v then 1 else 0 := by
         show ncnt n u.val j.val ((j.val : ℤ) + arc n j v) = _
         exact ncnt_of_nonneg _ _ _ (by omega) (by omega)
-      unfold ownc
+      unfold colInd
       by_cases hvu : v = u
       · subst hvu
-        rw [cr_own_target j v h, ite_eq_left (show v = v ∧ 1 ≤ arc n j v from ⟨rfl, h⟩),
+        rw [cr_target_eq_one j v h, ite_eq_left (show v = v ∧ 1 ≤ arc n j v from ⟨rfl, h⟩),
           ite_eq_left rfl, sub_self, abs_zero]
       · rw [ite_eq_right (fun hh : v = u ∧ 1 ≤ arc n j v => hvu hh.1), ite_eq_right hvu,
           sub_zero, hc]
@@ -284,28 +284,28 @@ theorem sum_abs_cr_sub_ownc (j v : ZMod n) :
       ite_eq_left (Finset.mem_univ _), hsum]
   · rw [ite_eq_right h]
     have hr0 : arc n j v ≤ 0 := by omega
-    have hpt : ∀ u : ZMod n, |cr n u.val j v - ownc n u j v|
+    have hpt : ∀ u : ZMod n, |cr n u.val j v - colInd n u j v|
         = |ncnt n u.val j.val ((j.val : ℤ) + arc n j v)| := by
       intro u
-      unfold ownc
+      unfold colInd
       rw [ite_eq_right (fun hh : v = u ∧ 1 ≤ arc n j v => h hh.2), sub_zero]
       rfl
     rw [Finset.sum_congr rfl fun u _ => hpt u, sum_abs_ncnt_c _ _ hrn, abs_of_nonpos hr0]
 
-theorem sum_abs_cr_sub_ownc_real (j v : ZMod n) :
-    ∑ u : ZMod n, |(cr n u.val j v : ℝ) - (ownc n u j v : ℝ)| = (tau n j v : ℝ) := by
-  have h := sum_abs_cr_sub_ownc (n := n) j v
+theorem sum_abs_cr_sub_colInd_real (j v : ZMod n) :
+    ∑ u : ZMod n, |(cr n u.val j v : ℝ) - (colInd n u j v : ℝ)| = (tau n j v : ℝ) := by
+  have h := sum_abs_cr_sub_colInd (n := n) j v
   exact_mod_cast h
 
-theorem pcol_eq_sum_own (u : ZMod n) :
-    pcol n L Q u = ∑ j, ∑ v, qs n L Q j v * (ownc n u j v : ℝ) := by
-  have hj : ∀ j : ZMod n, ∑ v, qs n L Q j v * (ownc n u j v : ℝ)
+theorem pcol_eq_sum_colInd (u : ZMod n) :
+    pcol n L Q u = ∑ j, ∑ v, qs n L Q j v * (colInd n u j v : ℝ) := by
+  have hj : ∀ j : ZMod n, ∑ v, qs n L Q j v * (colInd n u j v : ℝ)
       = if 1 ≤ arc n j u then qs n L Q j u else 0 := by
     intro j
-    have e : ∀ v, qs n L Q j v * (ownc n u j v : ℝ)
+    have e : ∀ v, qs n L Q j v * (colInd n u j v : ℝ)
         = if v = u then (if 1 ≤ arc n j v then qs n L Q j v else 0) else 0 := by
       intro v
-      unfold ownc
+      unfold colInd
       by_cases hvu : v = u
       · rw [ite_eq_left hvu]
         by_cases h1 : 1 ≤ arc n j v
@@ -322,9 +322,9 @@ theorem pcol_eq_sum_own (u : ZMod n) :
 theorem sum_abs_phiS_sub_pcol (hQ : Q ∈ doublyStochastic ℝ (ZMod n)) :
     ∑ u : ZMod n, |phiS n L Q u.val - pcol n L Q u| ≤ ∑ i : ZMod n, trow n L Q i := by
   have hpt : ∀ u : ZMod n, |phiS n L Q u.val - pcol n L Q u|
-      ≤ ∑ j, ∑ v, qs n L Q j v * |(cr n u.val j v : ℝ) - (ownc n u j v : ℝ)| := by
+      ≤ ∑ j, ∑ v, qs n L Q j v * |(cr n u.val j v : ℝ) - (colInd n u j v : ℝ)| := by
     intro u
-    rw [pcol_eq_sum_own u]
+    rw [pcol_eq_sum_colInd u]
     unfold phiS
     rw [← Finset.sum_sub_distrib]
     refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun j _ => ?_)
@@ -333,15 +333,15 @@ theorem sum_abs_phiS_sub_pcol (hQ : Q ∈ doublyStochastic ℝ (ZMod n)) :
     exact le_of_eq (by rw [← mul_sub, abs_mul, abs_of_nonneg (qs_nonneg hQ j v)])
   calc ∑ u : ZMod n, |phiS n L Q u.val - pcol n L Q u|
       ≤ ∑ u : ZMod n, ∑ j, ∑ v,
-          qs n L Q j v * |(cr n u.val j v : ℝ) - (ownc n u j v : ℝ)| :=
+          qs n L Q j v * |(cr n u.val j v : ℝ) - (colInd n u j v : ℝ)| :=
         Finset.sum_le_sum fun u _ => hpt u
     _ = ∑ j, ∑ v, qs n L Q j v
-          * ∑ u : ZMod n, |(cr n u.val j v : ℝ) - (ownc n u j v : ℝ)| :=
+          * ∑ u : ZMod n, |(cr n u.val j v : ℝ) - (colInd n u j v : ℝ)| :=
         sum_comm3_mul (qs n L Q)
-          fun u j v => |(cr n u.val j v : ℝ) - (ownc n u j v : ℝ)|
+          fun u j v => |(cr n u.val j v : ℝ) - (colInd n u j v : ℝ)|
     _ = ∑ j, ∑ v, qs n L Q j v * (tau n j v : ℝ) :=
         Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun v _ => by
-          rw [sum_abs_cr_sub_ownc_real]
+          rw [sum_abs_cr_sub_colInd_real]
     _ = ∑ i : ZMod n, trow n L Q i := rfl
 
 theorem bandColAt_eq (c : ℤ) :
@@ -349,7 +349,8 @@ theorem bandColAt_eq (c : ℤ) :
   unfold bandColAt
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun u _ => Finset.sum_congr rfl fun i _ => ?_
-  rw [hd_eq, show c - ((u.val : ℤ) + n * wd n i u) = (c - u.val) + n * (-wd n i u) by ring,
+  rw [hd_eq,
+    show c - ((u.val : ℤ) + n * winding n i u) = (c - u.val) + n * (-winding n i u) by ring,
     phiS_add_mul]
 
 theorem bandCol_ge (P : Params n a) (hQ : Q ∈ doublyStochastic ℝ (ZMod n)) :

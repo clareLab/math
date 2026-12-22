@@ -79,7 +79,7 @@ theorem fits_of_cons {c s : ℕ} (cs : cons c s = true) {z : Ex 2 5} (hz : z ∈
       exact absurd b (by decide)
     · exact b
 
-theorem realisable_of_cons {c s : ℕ} (hc : c < 10) (cs : cons c s = true) :
+theorem realizable_of_cons {c s : ℕ} (hc : c < 10) (cs : cons c s = true) :
     ∃ f : Unit → Thresholds 2 5, Agrees fits (fun _ => samp s) f :=
   ⟨fun _ => Thresholds.of (axisOf c) (c / 2) (by omega), fun _ _ hz => fits_of_cons cs hz⟩
 

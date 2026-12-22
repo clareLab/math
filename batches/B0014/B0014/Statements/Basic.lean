@@ -27,8 +27,8 @@ def degree {n : ℕ} (f : BoolFun n) : ℕ :=
 def IsProduct {n : ℕ} (d : ℕ) (T : BoolFun n) : Prop :=
   ∃ gs : List (BoolFun n), (∀ g ∈ gs, degree g ≤ d) ∧ T = gs.prod
 
-def productCount {n : ℕ} (core : Finset (BoolFun n)) : ℕ :=
-  (core.filter fun T => T ≠ 0).card
+def productCount {n : ℕ} (products : Finset (BoolFun n)) : ℕ :=
+  (products.filter fun T => T ≠ 0).card
 
 def clauseAxiom {n : ℕ} (s : Finset (Fin n)) (w : Point n) : BoolFun n :=
   fun x => if ∀ v ∈ s, x v = w v then 1 else 0
@@ -51,20 +51,22 @@ def Refutes {n m : ℕ} (ax : Fin m → BoolFun n) (arity clauses : ℕ)
         P.card ≤ arity ∧ Q.card ≤ clauses ∧ (∀ p ∈ P, p < l) ∧
           ∀ x, (∀ p ∈ P, L p x = 0) → (∀ q ∈ Q, ax q x = 0) → L l x = 0)
 
-def ScalarSpan {n : ℕ} (core : Finset (BoolFun n)) (f : BoolFun n) : Prop :=
-  ∃ c : BoolFun n → ZMod 2, f = ∑ T ∈ core, c T • T
+def ScalarSpan {n : ℕ} (products : Finset (BoolFun n)) (f : BoolFun n) : Prop :=
+  ∃ c : BoolFun n → ZMod 2, f = ∑ T ∈ products, c T • T
 
-def CoefficientSpan {n : ℕ} (coeffDeg : ℕ) (core : Finset (BoolFun n)) (f : BoolFun n) :
+def CoefficientSpan {n : ℕ} (coeffDeg : ℕ) (products : Finset (BoolFun n)) (f : BoolFun n) :
     Prop :=
-  ∃ H : BoolFun n → BoolFun n, (∀ T ∈ core, degree (H T) ≤ coeffDeg) ∧
-    f = ∑ T ∈ core, H T * T
+  ∃ H : BoolFun n → BoolFun n, (∀ T ∈ products, degree (H T) ≤ coeffDeg) ∧
+    f = ∑ T ∈ products, H T * T
 
-def BinaryScalarRefutation {n m : ℕ} (ax : Fin m → BoolFun n) (factorDeg : ℕ)
-    (core : Finset (BoolFun n)) : Prop :=
-  (∀ T ∈ core, IsProduct factorDeg T) ∧ Refutes ax (arity := 2) (clauses := 0) (ScalarSpan core)
+def ScalarSpanRefutation {n m : ℕ} (ax : Fin m → BoolFun n) (factorDeg : ℕ)
+    (products : Finset (BoolFun n)) : Prop :=
+  (∀ T ∈ products, IsProduct factorDeg T) ∧
+    Refutes ax (arity := 2) (clauses := 0) (ScalarSpan products)
 
-def SharedRefutation {n m : ℕ} (ax : Fin m → BoolFun n)
-    (arity clauses factorDeg coeffDeg : ℕ) (core : Finset (BoolFun n)) : Prop :=
-  (∀ T ∈ core, IsProduct factorDeg T) ∧ Refutes ax arity clauses (CoefficientSpan coeffDeg core)
+def CoefficientSpanRefutation {n m : ℕ} (ax : Fin m → BoolFun n)
+    (arity clauses factorDeg coeffDeg : ℕ) (products : Finset (BoolFun n)) : Prop :=
+  (∀ T ∈ products, IsProduct factorDeg T) ∧
+    Refutes ax arity clauses (CoefficientSpan coeffDeg products)
 
 end B0014.Statements

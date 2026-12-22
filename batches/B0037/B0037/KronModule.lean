@@ -235,7 +235,7 @@ theorem finrank_joinJ_le (X : Fin 12 → Matrix (Fin n) (Fin n) K)
 def IsExpander (X : Fin 12 → Matrix (Fin n) (Fin n) K) : Prop :=
   ∀ U : Submodule K (Fin n → K), 2 * finrank K U ≤ n → 3 * finrank K U ≤ 2 * finrank K (joinJ X U)
 
-theorem five_sixths {X : Fin 12 → Matrix (Fin n) (Fin n) K} (hX : IsExpander X) {s : ℕ}
+theorem three_mul_sum_finrank_le {X : Fin 12 → Matrix (Fin n) (Fin n) K} (hX : IsExpander X) {s : ℕ}
     (P : Fin s → Submodule (K × Kr K) (kmodR X).carrier) (hP : iSupIndep P)
     (hL : ∀ i, 2 * finrank K (P i) ≤ n) :
     3 * ∑ i, finrank K (P i) ≤ 5 * n := by
@@ -309,7 +309,7 @@ theorem not_hyperfinite {K : Type u} [Field K] (ns : ℕ → ℕ) (hns : Tendsto
   obtain ⟨k, hk⟩ := (hns.eventually_ge_atTop (2 * L + 1)).exists
   obtain ⟨s, P, hind, hdim, hsum⟩ := hL (kmodR (X k)) ⟨k, rfl⟩
   have h1 := finrank_iSup_le_sum (K := K) P
-  have h2 := five_sixths (hX k) P hind fun i =>
+  have h2 := three_mul_sum_finrank_le (hX k) P hind fun i =>
     le_trans (Nat.mul_le_mul_left 2 (hdim i)) (by omega)
   rw [kmodR_dim] at hsum
   have h3 : ((1 : ℝ) - 1 / 12) * ((2 * ns k : ℕ) : ℝ) ≤ ∑ i, finrank K (P i) := by

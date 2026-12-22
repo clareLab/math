@@ -90,9 +90,9 @@ theorem gap_frac_core {A : Approximator} {β : ℕ → ℝ} {s n : ℕ} {G : CNF
   have : Fact (1 ≤ deg s) := ⟨by unfold deg; omega⟩
   have : Nonempty (Fin n → GF (deg s)) := ⟨fun _ => 0⟩
   have hodd := qfVars_odd s n G.length
-  have hL : ∀ (z : Fin n → Bits (deg s)) j, IsDistr (replyJoint A s n G pins z π j) := by
+  have hL : ∀ (z : Fin n → Bits (deg s)) j, IsDistr (answerJoint A s n G pins z π j) := by
     intro z j
-    rw [replyJoint_eq]
+    rw [answerJoint_eq]
     exact (IsDistr.chanDistr fun P => isDistr_outProb _ _ _).coordJoint j
   have h0 : ∀ z j, 0 ≤ infoK A s n G pins π z j := fun z j => mi_nonneg (hL z j)
   have h1 : ∀ z j, infoK A s n G pins π z j ≤ 1 := fun z j => mi_le_one (hL z j)
@@ -120,7 +120,7 @@ theorem gap_frac_core {A : Approximator} {β : ℕ → ℝ} {s n : ℕ} {G : CNF
     have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast (show 1 ≤ n by omega)
     have := eta_mul_ge hη hNpos hn1 (hT _ le_rfl)
     linarith
-  have hk := pivot_kappa (infoK A s n G pins π) h0 h1 x hη hNpos hM hgap hηN
+  have hk := gap_frac_le (infoK A s n G pins π) h0 h1 x hη hNpos hM hgap hηN
   refine le_trans (le_of_eq ?_) (hk.trans (hT _ hgap))
   show fracOf (fun w : (Fin n → GF (deg s)) × (Fin n → GF (deg s)) =>
       ∃ i, score A s n G pins w.1 w.2 π i (tag w.1 x) (tag w.2 x) (x i) -

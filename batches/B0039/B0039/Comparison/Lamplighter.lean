@@ -27,14 +27,14 @@ def wCell (r : ℕ) : ℝ := (1 - 1 / (r : ℝ)) * (1 / r)
 
 def wLamp (r m : ℕ) : ℝ := (1 / (r : ℝ)) * (1 / m)
 
-def physK (P : Matrix Ω Ω ℝ) {r m k : ℕ} (κ : (Fin r → Ω) → LampVal k) :
+def lampKernel (P : Matrix Ω Ω ℝ) {r m k : ℕ} (κ : (Fin r → Ω) → LampVal k) :
     Matrix (LSpace Ω r m k) (LSpace Ω r m k) ℝ := fun p q =>
   wCell r * ∑ c, ∑ y, P (p.1 c) y * (if q = (Function.update p.1 c y, p.2) then 1 else 0) +
     wLamp r m * ∑ J, (if q = (p.1, p.2 + Pi.single J (κ p.1)) then 1 else 0)
 
 def lNu (π : Ω → ℝ) {r m k : ℕ} (p : LSpace Ω r m k) : ℝ := resLaw π p.1 / nQ m k
 
-def demandW (π : Ω → ℝ) {r m k : ℕ} (G : Finset (Fin r → Ω))
+def resampleCoupling (π : Ω → ℝ) {r m k : ℕ} (G : Finset (Fin r → Ω))
     (pq : LSpace Ω r m k × LSpace Ω r m k) : ℝ :=
   lNu π pq.1 * if pq.1.1 ∈ G then (if pq.2.1 = pq.1.1 then 1 / nQ m k else 0)
     else (if pq.2 = pq.1 then 1 else 0)
@@ -47,9 +47,9 @@ variable {Ω : Type} [Fintype Ω] [DecidableEq Ω] {r m k : ℕ}
 
 theorem nQ_pos (m k : ℕ) : 0 < nQ m k := Nat.cast_pos.2 Fintype.card_pos
 
-theorem physK_sum (P : Matrix Ω Ω ℝ) (κ : (Fin r → Ω) → LampVal k) (p : LSpace Ω r m k)
+theorem lampKernel_sum (P : Matrix Ω Ω ℝ) (κ : (Fin r → Ω) → LampVal k) (p : LSpace Ω r m k)
     (g : LSpace Ω r m k → ℝ) :
-    ∑ q, physK P κ p q * g q =
+    ∑ q, lampKernel P κ p q * g q =
       wCell r * ∑ c, ∑ y, P (p.1 c) y * g (Function.update p.1 c y, p.2) +
         wLamp r m * ∑ J, g (p.1, p.2 + Pi.single J (κ p.1)) := by
   have h1 : ∀ c y, ∑ q : LSpace Ω r m k,
@@ -66,12 +66,12 @@ theorem physK_sum (P : Matrix Ω Ω ℝ) (κ : (Fin r → Ω) → LampVal k) (p 
     simp only [ite_mul, one_mul, zero_mul]
     rw [Finset.sum_ite_eq']
     simp
-  have e : ∀ q, physK P κ p q * g q =
+  have e : ∀ q, lampKernel P κ p q * g q =
       wCell r * ∑ c, ∑ y, P (p.1 c) y * (if q = (Function.update p.1 c y, p.2) then 1 else 0) *
           g q +
         wLamp r m * ∑ J, (if q = (p.1, p.2 + Pi.single J (κ p.1)) then 1 else 0) * g q := by
     intro q
-    unfold physK
+    unfold lampKernel
     rw [add_mul, mul_assoc, mul_assoc, Finset.sum_mul, Finset.sum_mul]
     congr 2
     exact Finset.sum_congr rfl fun c _ => by rw [Finset.sum_mul]
@@ -140,14 +140,14 @@ theorem weights_sum (hr : 1 ≤ r) (hm : 1 ≤ m) (E : ℝ) :
       = (1 - 1 / (r : ℝ)) * ((1 / r) * r) * E + (1 / (r : ℝ)) * ((1 / m) * m) * E := by ring
     _ = E := by rw [h1, h2]; ring
 
-theorem isStoch_physK {P : Matrix Ω Ω ℝ} (hP : IsStoch P) (hr : 1 ≤ r) (hm : 1 ≤ m)
-    (κ : (Fin r → Ω) → LampVal k) : IsStoch (physK P κ (m := m)) := by
+theorem isStoch_lampKernel {P : Matrix Ω Ω ℝ} (hP : IsStoch P) (hr : 1 ≤ r) (hm : 1 ≤ m)
+    (κ : (Fin r → Ω) → LampVal k) : IsStoch (lampKernel P κ (m := m)) := by
   have hr0 : (0 : ℝ) ≤ 1 - 1 / r := by
     have : (1 : ℝ) ≤ r := by exact_mod_cast hr
     rw [sub_nonneg, div_le_one (by linarith)]
     exact this
   refine ⟨fun p q => ?_, fun p => ?_⟩
-  · unfold physK wCell wLamp
+  · unfold lampKernel wCell wLamp
     have h1 : 0 ≤ ∑ c, ∑ y, P (p.1 c) y *
         (if q = (Function.update p.1 c y, p.2) then (1 : ℝ) else 0) :=
       Finset.sum_nonneg fun c _ => Finset.sum_nonneg fun y _ =>
@@ -157,7 +157,7 @@ theorem isStoch_physK {P : Matrix Ω Ω ℝ} (hP : IsStoch P) (hr : 1 ≤ r) (hm
     have h3 : (0 : ℝ) ≤ 1 / r := by positivity
     have h4 : (0 : ℝ) ≤ 1 / m := by positivity
     positivity
-  · have h := physK_sum P κ p (fun _ => 1)
+  · have h := lampKernel_sum P κ p (fun _ => 1)
     simp only [mul_one] at h
     rw [h]
     simp only [hP.2, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
@@ -190,13 +190,13 @@ theorem lNu_mul_lamp {π : Ω → ℝ} (κ : (Fin r → Ω) → LampVal k) (J : 
   refine Finset.sum_congr rfl fun u _ => ?_
   exact sum_shift (Pi.single J (κ u)) (fun s => resLaw π u / nQ m k * g (u, s))
 
-theorem isStat_physK {π : Ω → ℝ} (hπ : ∑ x, π x = 1) {P : Matrix Ω Ω ℝ} (hπP : IsStat π P)
+theorem isStat_lampKernel {π : Ω → ℝ} (hπ : ∑ x, π x = 1) {P : Matrix Ω Ω ℝ} (hπP : IsStat π P)
     (hr : 1 ≤ r) (hm : 1 ≤ m) (κ : (Fin r → Ω) → LampVal k) :
-    IsStat (lNu π (m := m)) (physK P κ) := by
+    IsStat (lNu π (m := m)) (lampKernel P κ) := by
   have key : ∀ g : LSpace Ω r m k → ℝ,
-      ∑ p, lNu π p * ∑ q, physK P κ p q * g q = ∑ p, lNu π p * g p := by
+      ∑ p, lNu π p * ∑ q, lampKernel P κ p q * g q = ∑ p, lNu π p * g p := by
     intro g
-    simp only [physK_sum]
+    simp only [lampKernel_sum]
     rw [sum_lin, Finset.sum_congr rfl fun c _ => lNu_mul_cell hπ hπP c g,
       Finset.sum_congr rfl fun J _ => lNu_mul_lamp κ J g]
     simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]

@@ -19,7 +19,7 @@ def avgR (y : ZMod N → ℝ) : ℝ := ((N : ℝ))⁻¹ * ∑ x, y x
 
 def avg₂ (y : ZMod N → ZMod N → ℝ) : ℝ := ((N : ℝ))⁻¹ ^ 2 * ∑ x, ∑ x', y x x'
 
-theorem natCast_pos' : (0 : ℝ) < N := Nat.cast_pos.mpr (Nat.pos_of_ne_zero (NeZero.ne N))
+theorem natCast_pos_real : (0 : ℝ) < N := Nat.cast_pos.mpr (Nat.pos_of_ne_zero (NeZero.ne N))
 
 theorem natCast_ne_zero_complex : (N : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne N)
 
@@ -65,22 +65,22 @@ theorem avgR_div (c : ℝ) (y : ZMod N → ℝ) : avgR (fun x => y x / c) = avgR
 
 theorem avgR_const (c : ℝ) : avgR (fun _ : ZMod N => c) = c := by
   simp only [avgR]
-  rw [Finset.sum_const, card_zmod, nsmul_eq_mul, ← mul_assoc, inv_mul_cancel₀ natCast_pos'.ne',
+  rw [Finset.sum_const, card_zmod, nsmul_eq_mul, ← mul_assoc, inv_mul_cancel₀ natCast_pos_real.ne',
     one_mul]
 
 theorem avgR_le {y z : ZMod N → ℝ} (h : ∀ x, y x ≤ z x) : avgR y ≤ avgR z := by
   simp only [avgR]
   exact mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun x _ => h x)
-    (inv_nonneg.mpr natCast_pos'.le)
+    (inv_nonneg.mpr natCast_pos_real.le)
 
 theorem avgR_le_const {y : ZMod N → ℝ} {c : ℝ} (h : ∀ x, y x ≤ c) : avgR y ≤ c :=
   (avgR_le h).trans (avgR_const c).le
 
 theorem abs_avgR_le (y : ZMod N → ℝ) : |avgR y| ≤ avgR (fun x => |y x|) := by
   simp only [avgR]
-  rw [abs_mul, abs_of_nonneg (inv_nonneg.mpr natCast_pos'.le)]
+  rw [abs_mul, abs_of_nonneg (inv_nonneg.mpr natCast_pos_real.le)]
   exact mul_le_mul_of_nonneg_left (Finset.abs_sum_le_sum_abs _ _)
-    (inv_nonneg.mpr natCast_pos'.le)
+    (inv_nonneg.mpr natCast_pos_real.le)
 
 omit [NeZero N] in
 theorem coprime_two (hN : Odd N) : Nat.Coprime 2 N := Nat.coprime_two_left.mpr hN
@@ -111,7 +111,7 @@ theorem abs_re_trace_avg_le (Y : ZMod N → Mat n) {c : ℝ} (h : ∀ x, |(trace
 
 theorem re_trace_avg_sq_le (Y : ZMod N → Mat n) :
     (trace ((avg Y)ᴴ * avg Y)).re ≤ avgR (fun x => (trace ((Y x)ᴴ * Y x)).re) := by
-  have hN := natCast_pos' (N := N)
+  have hN := natCast_pos_real (N := N)
   have e : (avg Y)ᴴ * avg Y = ((((N : ℝ))⁻¹ ^ 2 : ℝ) : ℂ) • ((∑ x, Y x)ᴴ * ∑ x, Y x) := by
     unfold avg
     rw [conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul, inv_natCast_complex,
@@ -131,13 +131,13 @@ theorem re_trace_avg_sq_le (Y : ZMod N → Mat n) :
 
 theorem hs_eq (X : Mat n) : hs X = (trace (Xᴴ * X)).re / n := rfl
 
-theorem hs_avg_le' (Y : ZMod N → Mat n) : hs (avg Y) ≤ avgR (fun x => hs (Y x)) := by
+theorem hs_avg_le_avgR (Y : ZMod N → Mat n) : hs (avg Y) ≤ avgR (fun x => hs (Y x)) := by
   simp only [hs_eq]
   rw [avgR_div]
   exact div_le_div_of_nonneg_right (re_trace_avg_sq_le Y) (Nat.cast_nonneg n)
 
 theorem hs_avg_le (Y : ZMod N → Mat n) {c : ℝ} (h : ∀ x, hs (Y x) ≤ c) : hs (avg Y) ≤ c :=
-  (hs_avg_le' Y).trans (avgR_le_const h)
+  (hs_avg_le_avgR Y).trans (avgR_le_const h)
 
 omit [NeZero N] in
 theorem hs_add_le (X Y : Mat n) : hs (X + Y) ≤ 2 * hs X + 2 * hs Y := by

@@ -35,8 +35,8 @@ theorem card_le_down (A : Finset (Fin (n + 1))) : A.card ≤ (down A).card + 1 :
     _ ≤ (up (down A)).card + ({Fin.last n} : Finset (Fin (n + 1))).card := card_union_le _ _
     _ = (down A).card + 1 := by simp [up]
 
-def restrict (C : Cover (α := Finset (Fin (n + 1))) Finset.Nonempty card d) :
-    Cover (α := Finset (Fin n)) Finset.Nonempty card (d - 1) where
+def restrict (C : IntervalPartition (α := Finset (Fin (n + 1))) Finset.Nonempty card d) :
+    IntervalPartition (α := Finset (Fin n)) Finset.Nonempty card (d - 1) where
   bot S := down (C.bot (up S))
   top S := down (C.top (up S))
   full_bot S hS := by
@@ -57,18 +57,18 @@ def restrict (C : Cover (α := Finset (Fin (n + 1))) Finset.Nonempty card d) :
       exact mem_down.1 (h₂ hx)
     obtain ⟨e₁, e₂⟩ := C.uniform _ _ hS' k₁ k₂
     exact ⟨by rw [e₁], by rw [e₂]⟩
-  depth S hS := by
-    have h₁ : d ≤ (C.top (up S)).card := C.depth (up S) hS.map
+  le_size_top S hS := by
+    have h₁ : d ≤ (C.top (up S)).card := C.le_size_top (up S) hS.map
     have h₂ := card_le_down (C.top (up S))
     show d - 1 ≤ (down (C.top (up S))).card
     omega
 
 theorem oneBlock (hn : 0 < n) :
-    Nonempty (Cover (α := Finset (Fin n)) Finset.Nonempty card ((n + 1) / 2)) := by
+    Nonempty (IntervalPartition (α := Finset (Fin n)) Finset.Nonempty card ((n + 1) / 2)) := by
   rcases Nat.even_or_odd n with h | h
   · obtain ⟨k, rfl⟩ := h
-    exact ⟨(restrict (oddCover (n := k + k + 1) (by omega))).mono (by omega)⟩
+    exact ⟨(restrict (oddPartition (n := k + k + 1) (by omega))).mono (by omega)⟩
   · obtain ⟨k, rfl⟩ := h
-    exact ⟨oddCover (by omega)⟩
+    exact ⟨oddPartition (by omega)⟩
 
 end B0026

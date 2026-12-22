@@ -1,6 +1,6 @@
 module
 
-public import B0013.RegisterJudge
+public import B0013.RegisterCheck
 public import B0013.RegisterExpansion
 
 @[expose] public section
@@ -10,24 +10,24 @@ open Statements Finset
 
 open B0013.Bits Polynomial Wide.Uniform
 
-def check (d : Nat) (p : Raw.Packet) := judge d p (level (depth d p))
+def check (d : Nat) (p : Instance) := gameCheck d p (level (depth d p))
 
-def load (w : Word) : Bool × Raw.Packet := unpack ([], []) w
+def load (w : Word) : Bool × Instance := unpack ([], []) w
 
 def solve (d : Nat) (w : Word) := (load w).1 && check d (load w).2
 
 theorem solve_iff {d : Nat} (wide : 3 ≤ d) (w : Word) :
     solve d w = true ↔ Raw.Language d w := by
   simp only [solve, check, Raw.Language, ← decode_eq_some, load, unpack]
-  cases h : (Bits.decode w : Option Raw.Packet) <;> simp [judge_iff wide]
+  cases h : (Bits.decode w : Option Instance) <;> simp [gameCheck_iff wide]
 
 theorem check_runs (d : Nat) :
     ∃ t, ∃ P : Polynomial Nat, Runs (check d) t ∧
       ∀ p, t p ≤ P.eval (width p + 2^depth d p) := by
   obtain ⟨i, A, prepare, pa⟩ := depth_poly d
   obtain ⟨e, B, make, pb⟩ := expand
-  obtain ⟨j, C, finish, pc⟩ := judge_poly d
-  have setup := (Runs.atom (Primitive.copy (A := Raw.Packet))).pair (prepare.comp make)
+  obtain ⟨j, C, finish, pc⟩ := gameCheck_poly d
+  have setup := (Runs.atom (Primitive.copy (A := Instance))).pair (prepare.comp make)
   have run := setup.comp finish
   simp only [length_unary, id_eq] at run
   let S := (1 + 4*X) + (A+B) + C.comp (X+B)

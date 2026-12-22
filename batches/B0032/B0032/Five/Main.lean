@@ -6,7 +6,7 @@ public import B0032.Restrict
 @[expose] public section
 
 namespace B0032.Five
-open B0023.Statements B0025.Statements B0025 B0032 B0032.Statements B0032.Rup
+open B0023.Statements B0025.Statements B0025 B0032 B0032.Statements B0032.UnitPropagation
 
 theorem all_steps : ∀ k < stepCount, step k = true := by
   intro k hk
@@ -68,11 +68,11 @@ theorem last_empty : cl (stepCount - 1) = [] := by
 
 theorem no_scheme : ¬ HasScheme 2 5 2 := by
   rintro ⟨C⟩
-  exact cert_unsat (σ := model C) all_steps (by decide) last_empty
-    fun i h => base C (origCode i) h
+  exact derivation_contradiction (σ := model C) all_steps (by decide) last_empty
+    fun i h => base C (baseCode i) h
 
-theorem sat_two_five : Sat 2 5 :=
-  sat_of_lower (by decide : 0 < 2) fun _ k large S => by
+theorem works_two_five : Works 2 5 :=
+  works_of_lower (by decide : 0 < 2) fun _ k large S => by
     by_contra! small
     exact no_scheme (scheme_restrict large (B0025.Compression.mono (by omega) S))
 

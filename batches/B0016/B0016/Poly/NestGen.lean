@@ -952,18 +952,18 @@ theorem gd_stepGs : ∀ g ∈ stepGs, g.Gd := by
   · exact gd_stepG
   · exact gd_nCapG
 
-theorem pipe_step (l : List ℕ) :
-    pipeOut stepGs (.num 1) l =
+theorem compose_step (l : List ℕ) :
+    composeOut stepGs (.num 1) l =
       if (encNats (stepG.sem (inL l) [0])).length ≤ nCapV (l.getD 1 0) then
         stepG.sem (inL l) [0] else l := by
-  have e1 : pipeLists [stepG] l 0 = [l, stepG.sem (inL l) [0]] := by
-    rw [show [stepG] = ([] : List Gen) ++ [stepG] from rfl, pipeLists_snoc, pipeLists_nil,
+  have e1 : composeLists [stepG] l 0 = [l, stepG.sem (inL l) [0]] := by
+    rw [show [stepG] = ([] : List Gen) ++ [stepG] from rfl, composeLists_snoc, composeLists_nil,
       envOf_single]
     rfl
-  have e2 : (pipeLists stepGs l 0).getLastD [] =
+  have e2 : (composeLists stepGs l 0).getLastD [] =
       nCapG.sem (envOf [l, stepG.sem (inL l) [0]]) [0] := by
-    rw [show stepGs = [stepG] ++ [nCapG] from rfl, pipeLists_last, e1]
-  simp only [pipeOut, Ex.sem, List.range_one, List.flatMap_cons, List.flatMap_nil,
+    rw [show stepGs = [stepG] ++ [nCapG] from rfl, composeLists_last, e1]
+  simp only [composeOut, Ex.sem, List.range_one, List.flatMap_cons, List.flatMap_nil,
     List.append_nil, e2, sem_nCapG]
   simp [envOf]
 
@@ -975,13 +975,13 @@ theorem step_head (l : List ℕ) (β : List ℕ) :
       List.cons_append, List.nil_append, List.getD_cons_succ, List.getD_cons_zero, Ex.sem, inL0]
 
 theorem iter_hdr2 (l : List ℕ) : ∀ i,
-    ((pipeOut stepGs (.num 1))^[i] l).getD 1 0 = l.getD 1 0 ∧
-      (encNats ((pipeOut stepGs (.num 1))^[i] l)).length ≤
+    ((composeOut stepGs (.num 1))^[i] l).getD 1 0 = l.getD 1 0 ∧
+      (encNats ((composeOut stepGs (.num 1))^[i] l)).length ≤
         nCapV (l.getD 1 0) + (encNats l).length
   | 0 => ⟨rfl, by simp⟩
   | i + 1 => by
       obtain ⟨h1, h2⟩ := iter_hdr2 l i
-      rw [Function.iterate_succ_apply', pipe_step]
+      rw [Function.iterate_succ_apply', compose_step]
       split_ifs with hc
       · refine ⟨by rw [step_head, h1], ?_⟩
         rw [h1] at hc
@@ -995,7 +995,7 @@ theorem nCapP_eval (n : ℕ) : nCapP.eval n = nCapV n + n := by
   simp [nCapP, nCapV]
 
 theorem iter_bound2 (l : List ℕ) (i : ℕ) :
-    (encNats ((pipeOut stepGs (.num 1))^[i] l)).length ≤ nCapP.eval (encNats l).length := by
+    (encNats ((composeOut stepGs (.num 1))^[i] l)).length ≤ nCapP.eval (encNats l).length := by
   rw [nCapP_eval]
   have h1 := (iter_hdr2 l i).2
   have h2 := nCapV_mono (getD_le_enc l 1)
@@ -1003,12 +1003,12 @@ theorem iter_bound2 (l : List ℕ) (i : ℕ) :
 
 theorem one_step {l l' : List ℕ} {S : ℕ} (hstep : stepG.sem (inL l) [0] = l')
     (hS : l.getD 1 0 = S) (hfit : (encNats l').length ≤ nCapV S) :
-    pipeOut stepGs (.num 1) l = l' := by
-  rw [pipe_step, hstep, hS, ite_eq_left hfit]
+    composeOut stepGs (.num 1) l = l' := by
+  rw [compose_step, hstep, hS, ite_eq_left hfit]
 
 theorem idle_step (k S : ℕ) (d : Sampler × Sampler) (st : List (Sampler × Sampler)) :
-    pipeOut stepGs (.num 1) (stN k S [] d st) = stN k S [] d st := by
-  rw [pipe_step, step_idle (L := inL (stN k S [] d st)) (inL0 _), inL0]
+    composeOut stepGs (.num 1) (stN k S [] d st) = stN k S [] d st := by
+  rw [compose_step, step_idle (L := inL (stN k S [] d st)) (inL0 _), inL0]
   simp
 
 end Cap
@@ -1050,7 +1050,7 @@ theorem run (k S : ℕ) (d : Sampler × Sampler) (U A K : ℕ)
     (hcap : k + S + 3 + 2 * A + (encNats (pairSer d)).length + K * isz U ≤ nCapV S) :
     ∀ (x : Tr), x.ok k d U → ∀ (cr : List ℕ) (st : List (Sampler × Sampler)),
       (∀ P ∈ st, WP P U) → (encNats (x.code ++ cr)).length ≤ A → st.length + x.steps ≤ K →
-      (pipeOut stepGs (.num 1))^[x.steps] (stN k S (x.code ++ cr) d st) =
+      (composeOut stepGs (.num 1))^[x.steps] (stN k S (x.code ++ cr) d st) =
         stN k S cr d (x.val k d :: st) := by
   have fit : ∀ (cr : List ℕ) (st : List (Sampler × Sampler)), (∀ P ∈ st, WP P U) →
       (encNats cr).length ≤ A → st.length ≤ K →
@@ -1451,7 +1451,7 @@ theorem cap_nest (k : ℕ) (d : Sampler × Sampler) (t : List (List (List (Sampl
   omega
 
 theorem iter_nest (k : ℕ) (d : Sampler × Sampler) (t : List (List (List (Sampler × Sampler)))) :
-    (pipeOut stepGs (.num 1))^[(nestT t).code.length]
+    (composeOut stepGs (.num 1))^[(nestT t).code.length]
         (stN k (encNats (serTab (k, d, t))).length (nestT t).code d []) =
       stN k (encNats (serTab (k, d, t))).length [] d [nest k d t] := by
   obtain ⟨S, hS⟩ : ∃ S, (encNats (serTab (k, d, t))).length = S := ⟨_, rfl⟩
@@ -1484,25 +1484,25 @@ theorem gd_setGs : ∀ g ∈ setGs, g.Gd := by
   · exact gd_codeG
   · exact gd_asmG
 
-theorem pipe_set (k : ℕ) (d : Sampler × Sampler) (t : List (List (List (Sampler × Sampler)))) :
-    pipeOut setGs (.num 1) (serTab (k, d, t)) =
+theorem compose_set (k : ℕ) (d : Sampler × Sampler) (t : List (List (List (Sampler × Sampler)))) :
+    composeOut setGs (.num 1) (serTab (k, d, t)) =
       stN k (encNats (serTab (k, d, t))).length (nestT t).code d [] := by
   obtain ⟨l, hl⟩ : ∃ l, l = serTab (k, d, t) := ⟨_, rfl⟩
   rw [← hl]
-  have e1 : pipeLists [codeG] l 0 = [l, codeG.sem (inL l) [0]] := by
-    rw [show [codeG] = ([] : List Gen) ++ [codeG] from rfl, pipeLists_snoc, pipeLists_nil,
+  have e1 : composeLists [codeG] l 0 = [l, codeG.sem (inL l) [0]] := by
+    rw [show [codeG] = ([] : List Gen) ++ [codeG] from rfl, composeLists_snoc, composeLists_nil,
       envOf_single]
     rfl
-  have e2 : (pipeLists setGs l 0).getLastD [] =
+  have e2 : (composeLists setGs l 0).getLastD [] =
       asmG.sem (envOf [l, codeG.sem (inL l) [0]]) [0] := by
-    rw [show setGs = [codeG] ++ [asmG] from rfl, pipeLists_last, e1]
+    rw [show setGs = [codeG] ++ [asmG] from rfl, composeLists_last, e1]
   have hc : codeG.sem (inL l) [0] = (nestT t).code := by rw [hl]; exact codeG_at k d t [0]
   have h0 : envOf [l, (nestT t).code] 0 = l := rfl
   have h1 : envOf [l, (nestT t).code] 1 = (nestT t).code := rfl
   have hP : Seg (envOf [l, (nestT t).code] 0) ((Ex.num 1).sem (envOf [l, (nestT t).code]) [0])
       (pairSer d) :=
     ⟨[k], t.length :: t.flatMap serCls, by rw [h0, hl]; rfl, rfl⟩
-  simp only [pipeOut, Ex.sem, List.range_one, List.flatMap_cons, List.flatMap_nil,
+  simp only [composeOut, Ex.sem, List.range_one, List.flatMap_cons, List.flatMap_nil,
     List.append_nil, e2, hc]
   have hk : l.getD 0 0 = k := by rw [hl]; rfl
   simp only [asmG, sem_genCat, List.flatMap_cons, List.flatMap_nil, List.append_nil, Gen.sem,
@@ -1532,17 +1532,17 @@ end NestTab
 open NestTab
 
 theorem nest_key (x : ℕ × (Sampler × Sampler) × List (List (List (Sampler × Sampler)))) :
-    finNG.sem (inL (iterOut stepGs (.num 1) xcE (pipeOut setGs (.num 1) (serTab x)))) [] =
+    finNG.sem (inL (iterOut stepGs (.num 1) xcE (composeOut setGs (.num 1) (serTab x)))) [] =
       serKP (x.1, nest x.1 x.2.1 x.2.2) := by
   obtain ⟨k, d, t⟩ := x
   have hj := (pos_at (β := []) (L := inL (stN k (encNats (serTab (k, d, t))).length
     (nestT t).code d [])) (inL0 _)).1
-  rw [pipe_set, iterOut, hj, iter_nest, fin_at]
+  rw [compose_set, iterOut, hj, iter_nest, fin_at]
 
-theorem nest_pipe :
-    PolyMap serTab (fun l : List ℕ => l) (pipeOut setGs (.num 1) ∘ serTab) := by
-  have h0 : PolyMap (fun l : List ℕ => l) (fun l : List ℕ => l) (pipeOut setGs (.num 1)) :=
-    pipe_polyMap setGs gd_setGs (.num 1) (gd_num 1)
+theorem nest_compose :
+    PolyMap serTab (fun l : List ℕ => l) (composeOut setGs (.num 1) ∘ serTab) := by
+  have h0 : PolyMap (fun l : List ℕ => l) (fun l : List ℕ => l) (composeOut setGs (.num 1)) :=
+    compose_polyMap setGs gd_setGs (.num 1) (gd_num 1)
   exact h0.pre serTab serTab (fun v => rfl)
 
 theorem nest_iter :
@@ -1556,7 +1556,7 @@ theorem nest_fin :
 
 theorem nest_polyMap :
     PolyMap serTab serKP (fun x => (x.1, nest x.1 x.2.1 x.2.2)) := by
-  refine ((nest_pipe.comp nest_iter).comp nest_fin).congr (fun x => ?_)
+  refine ((nest_compose.comp nest_iter).comp nest_fin).congr (fun x => ?_)
   simp only [Function.comp_apply]
   exact nest_key x
 

@@ -1,8 +1,8 @@
-import B0001.TM2.Frag
+import B0001.TM2.Block
 
 noncomputable section
 
-namespace B0001.FragLib
+namespace B0001.TM2Block
 
 open Turing
 
@@ -16,7 +16,7 @@ theorem upd_apply' (S : ∀ k, List (BΓ K k)) (a : K) (l : List Bool) (k : K) :
 macro "stk_eq" : tactic =>
   `(tactic| (funext k; simp only [upd_apply']; split_ifs <;> subst_vars <;> (try simp_all)))
 
-theorem RunsLe.stk {σ : Type} {F : Frag K σ} {v v' : σ} {S S₁ S₂ : ∀ k, List (BΓ K k)} {B : ℕ}
+theorem RunsLe.stk {σ : Type} {F : Block K σ} {v v' : σ} {S S₁ S₂ : ∀ k, List (BΓ K k)} {B : ℕ}
     (h : RunsLe F v S v' S₁ B) (e : S₁ = S₂) : RunsLe F v S v' S₂ B := e ▸ h
 
 abbrev popTest (a : K) : TM2.Stmt (BΓ K) Unit (Option Bool) :=
@@ -53,7 +53,7 @@ theorem stepAux_push3 (o c : K) (hoc : o ≠ c) (v : Option Bool) (S : ∀ k, Li
         Function.update (Function.update S o (true :: true :: S o)) c (true :: S c)⟩ := by
   simp [TM2.stepAux, Function.update_of_ne (Ne.symm hoc)]
 
-abbrev mv (a b : K) : Frag K (Option Bool) := loop (popTest a) (blk (push1 b))
+abbrev mv (a b : K) : Block K (Option Bool) := loop (popTest a) (blk (push1 b))
 
 theorem runs_mv {a b : K} (hab : a ≠ b) : ∀ (m : ℕ) (v : Option Bool) (S : ∀ k, List (BΓ K k)),
     S a = u m →
@@ -72,7 +72,7 @@ theorem runs_mv {a b : K} (hab : a ≠ b) : ∀ (m : ℕ) (v : Option Bool) (S :
       stk_eq
       all_goals simp [List.replicate_succ']
 
-abbrev clr (a : K) : Frag K (Option Bool) := loop (popTest a) (blk (.load (fun _ => none) .halt))
+abbrev clr (a : K) : Block K (Option Bool) := loop (popTest a) (blk (.load (fun _ => none) .halt))
 
 theorem runs_clr (a : K) : ∀ (l : List Bool) (v : Option Bool) (S : ∀ k, List (BΓ K k)), S a = l →
     RunsLe (clr a) v S none (Function.update S a []) (2 * l.length + 1)
@@ -88,7 +88,7 @@ theorem runs_clr (a : K) : ∀ (l : List Bool) (v : Option Bool) (S : ∀ k, Lis
       have r := RunsLe.iter h1 (RunsLe.blk hb) ih
       aesop
 
-abbrev cp (a b t : K) : Frag K (Option Bool) := seq (loop (popTest a) (blk (push2 b t))) (mv t a)
+abbrev cp (a b t : K) : Block K (Option Bool) := seq (loop (popTest a) (blk (push2 b t))) (mv t a)
 
 theorem runs_cp1 {a b t : K} (hab : a ≠ b) (hat : a ≠ t) (hbt : b ≠ t) :
     ∀ (m : ℕ) (v : Option Bool) (S : ∀ k, List (BΓ K k)), S a = u m →
@@ -148,7 +148,8 @@ theorem stepAux_pushBits (o : K) : ∀ (bs : List Bool) (v : Option Bool) (S : �
       rw [stepAux_pushBits o bs]
       simp
 
-abbrev ticks (a o t : K) : Frag K (Option Bool) := seq (loop (popTest a) (blk (push3 o t))) (mv t a)
+abbrev ticks (a o t : K) : Block K (Option Bool) :=
+  seq (loop (popTest a) (blk (push3 o t))) (mv t a)
 
 theorem runs_ticks1 {a o t : K} (hao : a ≠ o) (hat : a ≠ t) (hot : o ≠ t) :
     ∀ (m : ℕ) (v : Option Bool) (S : ∀ k, List (BΓ K k)), S a = u m →
@@ -182,4 +183,4 @@ theorem runs_ticks {a o t : K} (hao : a ≠ o) (hat : a ≠ t) (hot : o ≠ t) (
   refine (r.stk ?_).mono (by omega)
   stk_eq
 
-end B0001.FragLib
+end B0001.TM2Block

@@ -1,14 +1,13 @@
 module
 
 public import B0009.RepeatedUpper
-import Mathlib.Tactic.Ring
 
 @[expose] public section
 
 open B0009.Statements
 
 namespace B0009.Pebbling.Repeated
-open Finset Resolution Replay
+open Finset Resolution XorPebbling
 
 variable {k s : Nat}
 
@@ -31,9 +30,9 @@ theorem Shape.variables (p : Shape) (hk : 0 < k) :
       have ne : u ≠ v := fun e => p.graph.loopless v hv (e ▸ hu)
       simp [ne]
   have free := xor_free (k := k) (B := bits k) (J := blocks (formula p.graph))
-    (fun _ _ => by simp [bits, Limits.bits, Limits.row_card])
-  obtain ⟨a, no⟩ := (proper_iff_falsifiable hk (Nat.succ_pos k) (Limits.apart k _)
-    (fun _ _ => (Limits.row_card ..).le) free (fun _ hl => mem_blocks ha hl)).mp clean
+    (fun _ _ => by simp [bits, XorBlocks.bits, XorBlocks.row_card])
+  obtain ⟨a, no⟩ := (proper_iff_falsifiable hk (Nat.succ_pos k) (XorBlocks.apart k _)
+    (fun _ _ => (XorBlocks.row_card ..).le) free (fun _ hl => mem_blocks ha hl)).mp clean
   have fail := mt ((correct k (formula p.graph)) A ha a).mpr no
   push Not at fail
   obtain ⟨C, hC, _⟩ := fail
@@ -44,6 +43,6 @@ theorem Shape.variables (p : Shape) (hk : 0 < k) :
       (mem_range.mpr (Nat.succ_pos k))⟩
   exact mem_blocks mem (mem_image_of_mem _ used)
 
-def budget (k s : Nat) := 2 * supportBound k (k+1) s + 1
+def pebblingSpace (k s : Nat) := 2 * supportBound k (k+1) s + 1
 
 end B0009.Pebbling.Repeated

@@ -10,13 +10,13 @@ namespace B0016.Poly
 open B0016.Statements B0016
 
 def coreList (s n : ℕ) (G : CNF) : List Node :=
-  (List.range n).map Node.var ++ [Node.mask] ++
+  (List.range n).map Node.var ++ [Node.sign] ++
     (coreCells s n G.length (clauseOf G)).map Prod.fst
 
 def pA : Par := parAt (.num 0)
 
 def genA : Gen :=
-  genCat [.loop pA.N (.push (pairE (.num 0) (.bv 0))), .push NodeD.mask.code, coreG pA nodeH,
+  genCat [.loop pA.N (.push (pairE (.num 0) (.bv 0))), .push NodeD.sign.code, coreG pA nodeH,
     .loop (.len 0) (.push (.get 0 (.bv 0))), .push (.len 0)]
 
 def outA (x : QfIn) : List ℕ :=
@@ -278,9 +278,9 @@ end PhaseB2
 def checkG : Gen :=
   .loop pB.M (genCat
     [entryG ixB gwB [(.chk (.bv 0), .num 1), (.var (pB.cv (.bv 0) 2), pB.cs (.bv 0) 2),
-        (.mask, .num 1)] alwaysD,
+        (.sign, .num 1)] alwaysD,
       entryG ixB gwB [(.chk (.bv 0), .num 0), (.var (pB.cv (.bv 0) 2), notE (pB.cs (.bv 0) 2)),
-        (.mask, .num 0)] alwaysD])
+        (.sign, .num 0)] alwaysD])
 
 def pinG : Gen :=
   .loop npE (genCat
@@ -300,8 +300,8 @@ def endBD : NodeD := .vtx (pairBE (modE (.bv 0) pB.m2)) (divPow 4) (divPow 5)
 
 def tableG : Gen :=
   .loop pB.P (genCat
-    [entryG ixB gwB [(.mask, .num 1), (endAD, .num 0), (endBD, .num 0)] (.tab (.bv 0), .num 1),
-      entryG ixB gwB [(.mask, .num 0), (endAD, .num 1), (endBD, .num 1)] (.tab (.bv 0), .num 0)])
+    [entryG ixB gwB [(.sign, .num 1), (endAD, .num 0), (endBD, .num 0)] (.tab (.bv 0), .num 1),
+      entryG ixB gwB [(.sign, .num 0), (endAD, .num 1), (endBD, .num 1)] (.tab (.bv 0), .num 0)])
 
 def padG : Gen := .ifz padE .nil (bodyH ixB gwB padD)
 
@@ -454,8 +454,8 @@ theorem flatMap_len8 {α : Type} (f : α → List ℕ) :
         h a (by simp), flatMap_len8 f l (fun b hb => h b (by simp [hb]))]
       ring
 
-def qfAsk (x : QfIn) : Instr :=
-  .ask (qfVars x.s x.n x.G.length) ((qfBody x.s x.n x.G x.pins).map fun e => (e.1, gwX x e.2))
+def qfOracle (x : QfIn) : Instr :=
+  .oracle (qfVars x.s x.n x.G.length) ((qfBody x.s x.n x.G x.pins).map fun e => (e.1, gwX x e.2))
     (x.wn + x.srcs.length)
 
 def qfHead (x : QfIn) : List ℕ :=
@@ -464,13 +464,13 @@ def qfHead (x : QfIn) : List ℕ :=
       (serE (nodeIdx (nodeList x.s x.n x.G)) (gwX x))).length / 8] ++
     (symBody x.s x.n x.G x.pins).flatMap (serE (nodeIdx (nodeList x.s x.n x.G)) (gwX x))
 
-theorem serInstr_qfAsk (x : QfIn) :
-    serInstr (qfAsk x) = qfHead x ++ [x.wn + x.srcs.length] := by
+theorem serInstr_qfOracle (x : QfIn) :
+    serInstr (qfOracle x) = qfHead x ++ [x.wn + x.srcs.length] := by
   rw [qfHead, flatMap_len8 _ _ (fun e he => serE_len _ _ e (symBody_len3 _ _ _ _ e he))]
-  simp [qfAsk, serInstr, qfBody, List.flatMap_map, List.map_map]
+  simp [qfOracle, serInstr, qfBody, List.flatMap_map, List.map_map]
   rfl
 
-theorem qfAsk_eq (x : QfIn) : genC.sem (inL (outB x)) [] = qfHead x := by
+theorem qfOracle_eq (x : QfIn) : genC.sem (inL (outB x)) [] = qfHead x := by
   rw [outB, sem_genC, qfHead]
 
 end B0016.Poly

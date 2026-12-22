@@ -2,7 +2,7 @@ import B0001.CookLevin.Prog
 
 noncomputable section
 
-namespace B0001.FragLib.Cmd
+namespace B0001.TM2Block.Cmd
 
 variable {R : Type} [DecidableEq R]
 
@@ -116,12 +116,12 @@ theorem cost_clause (ls : List (List R × ℕ × Bool)) (s : St R) :
       simp only [eval_lit, List.sum_cons]
       ring
 
-end B0001.FragLib.Cmd
+end B0001.TM2Block.Cmd
 
 namespace B0001.CL
 
-open Turing Computability B0001.Statements.PNP B0001.Statements.Logic Classical B0001.FragLib
-open B0001.FragLib.Cmd
+open Turing Computability B0001.Statements.PNP B0001.Statements.Logic Classical B0001.TM2Block
+open B0001.TM2Block.Cmd
 
 attribute [local instance] Turing.FinTM2.kFin Turing.FinTM2.ΛFin Turing.FinTM2.σFin
   Turing.FinTM2.Γk₀Fin
@@ -200,11 +200,11 @@ def OutInitO : Prop := ∀ (H : ℕ) (s : St GR), s.regs .h = H →
   s'.outr = (encG M.tm H (otherCl M.tm H)).reverse ++ s.outr ∧
     s'.inp = s.inp ∧ ∀ r, r ≠ .cg → r ≠ .c1 → s'.regs r = s.regs r
 
-def OutDeepP : Prop := ∀ (T H : ℕ) (s : St GR),
-  s.regs .t = T → s.regs .w = Wd M.tm H → s.regs .dp = (H - slack M.tm) * cK M.tm →
+def OutBoundaryP : Prop := ∀ (T H : ℕ) (s : St GR),
+  s.regs .t = T → s.regs .w = Wd M.tm H → s.regs .bd = (H - slack M.tm) * cK M.tm →
     slack M.tm ≤ H →
-  let s' := eval (deepP M) s
-  s'.outr = (encG M.tm H (deepCl M.tm T H)).reverse ++ s.outr ∧
+  let s' := eval (boundaryP M) s
+  s'.outr = (encG M.tm H (boundaryCl M.tm T H)).reverse ++ s.outr ∧
     s'.inp = s.inp ∧ ∀ r, r ≠ .cg → r ≠ .c1 → r ≠ .base → s'.regs r = s.regs r
 
 def OutTransP : Prop := ∀ (T H : ℕ) (s : St GR),

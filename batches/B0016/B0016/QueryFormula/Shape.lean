@@ -8,9 +8,9 @@ namespace B0016
 
 open B0016.Statements
 
-@[simp] theorem zeroL_fst : zeroL.1 = Node.mask := rfl
+@[simp] theorem zeroL_fst : zeroL.1 = Node.sign := rfl
 
-@[simp] theorem oneL_fst : oneL.1 = Node.mask := rfl
+@[simp] theorem oneL_fst : oneL.1 = Node.sign := rfl
 
 @[simp] theorem instr1_fst (o : Node) (df : Def) : (instr1 o df).1 = o := rfl
 
@@ -77,12 +77,12 @@ theorem dist3_copy {o sp : Node} {u : NLit} (hou : o ≠ u.1) (hos : o ≠ sp) (
   rcases hcl with rfl | rfl | rfl | rfl <;> exact (dist3_iff _ _ _).2 ⟨hou, hos, hus⟩
 
 theorem dist3_andD {o : Node} {u v : NLit} (huv : u.1 ≠ v.1) (hu : u.1 ≠ o) (hv : v.1 ≠ o)
-    (hum : u.1 ≠ Node.mask) (hvm : v.1 ≠ Node.mask) (hom : o ≠ Node.mask) :
+    (hum : u.1 ≠ Node.sign) (hvm : v.1 ≠ Node.sign) (hom : o ≠ Node.sign) :
     ∀ cl ∈ defClauses o (andD u v), Dist3 cl :=
   dist3_maj huv hum hvm hu hv (Ne.symm hom)
 
 theorem dist3_orD {o : Node} {u v : NLit} (huv : u.1 ≠ v.1) (hu : u.1 ≠ o) (hv : v.1 ≠ o)
-    (hum : u.1 ≠ Node.mask) (hvm : v.1 ≠ Node.mask) (hom : o ≠ Node.mask) :
+    (hum : u.1 ≠ Node.sign) (hvm : v.1 ≠ Node.sign) (hom : o ≠ Node.sign) :
     ∀ cl ∈ defClauses o (orD u v), Dist3 cl :=
   dist3_maj huv hum hvm hu hv (Ne.symm hom)
 
@@ -128,11 +128,11 @@ theorem cellsOk_instr1 {o : Node} {df : Def} (h : ∀ cl ∈ defClauses o df, Di
   exact h
 
 theorem cellsOk_chain (name : ℕ → Node) (op : NLit → NLit → Def) (l : List NLit)
-    (hop : ∀ (o : Node) (u v : NLit), u.1 ≠ v.1 → u.1 ≠ o → v.1 ≠ o → u.1 ≠ Node.mask →
-      v.1 ≠ Node.mask → o ≠ Node.mask → ∀ cl ∈ defClauses o (op u v), Dist3 cl)
+    (hop : ∀ (o : Node) (u v : NLit), u.1 ≠ v.1 → u.1 ≠ o → v.1 ≠ o → u.1 ≠ Node.sign →
+      v.1 ≠ Node.sign → o ≠ Node.sign → ∀ cl ∈ defClauses o (op u v), Dist3 cl)
     (hinj : ∀ r r', name r = name r' → r = r') (hl : (l.map Prod.fst).Nodup)
-    (hm : ∀ a ∈ l, a.1 ≠ Node.mask) (hn : ∀ a ∈ l, ∀ r, a.1 ≠ name r)
-    (hnm : ∀ r, name r ≠ Node.mask) : CellsOk (chainCells name op l) := by
+    (hm : ∀ a ∈ l, a.1 ≠ Node.sign) (hn : ∀ a ∈ l, ∀ r, a.1 ≠ name r)
+    (hnm : ∀ r, name r ≠ Node.sign) : CellsOk (chainCells name op l) := by
   intro c hc
   simp only [chainCells, List.mem_map, List.mem_range] at hc
   obtain ⟨r, hr, rfl⟩ := hc
@@ -142,7 +142,7 @@ theorem cellsOk_chain (name : ℕ → Node) (op : NLit → NLit → Def) (l : Li
   have key : (if r = 0 then l.getD 0 zeroL else (name (r - 1), true)).1 ≠
         (l.getD (r + 1) zeroL).1 ∧
       (if r = 0 then l.getD 0 zeroL else (name (r - 1), true)).1 ≠ name r ∧
-      (if r = 0 then l.getD 0 zeroL else (name (r - 1), true)).1 ≠ Node.mask := by
+      (if r = 0 then l.getD 0 zeroL else (name (r - 1), true)).1 ≠ Node.sign := by
     split_ifs with h0
     · subst h0
       obtain ⟨x, y, t, rfl⟩ : ∃ x y t, l = x :: y :: t := by
@@ -543,20 +543,20 @@ theorem in_three {L : List Node} {a b c : Node} (ha : a ∈ L) (hb : b ∈ L) (h
   rcases hv with rfl | rfl | rfl <;> assumption
 
 theorem defNodes_andD (u v : NLit) :
-    ∀ x ∈ defNodes (andD u v), x = u.1 ∨ x = v.1 ∨ x = Node.mask := by
+    ∀ x ∈ defNodes (andD u v), x = u.1 ∨ x = v.1 ∨ x = Node.sign := by
   intro x hx
   simp only [defNodes, andD, List.mem_cons, List.not_mem_nil, or_false] at hx
   exact hx
 
 theorem defNodes_orD (u v : NLit) :
-    ∀ x ∈ defNodes (orD u v), x = u.1 ∨ x = v.1 ∨ x = Node.mask := by
+    ∀ x ∈ defNodes (orD u v), x = u.1 ∨ x = v.1 ∨ x = Node.sign := by
   intro x hx
   simp only [defNodes, orD, List.mem_cons, List.not_mem_nil, or_false] at hx
   exact hx
 
 theorem cellsIn_chain {L : List Node} (name : ℕ → Node) (op : NLit → NLit → Def)
-    (l : List NLit) (hop : ∀ u v, ∀ x ∈ defNodes (op u v), x = u.1 ∨ x = v.1 ∨ x = Node.mask)
-    (hmask : Node.mask ∈ L) (hl : ∀ a ∈ l, a.1 ∈ L) (hname : ∀ r < l.length - 1, name r ∈ L) :
+    (l : List NLit) (hop : ∀ u v, ∀ x ∈ defNodes (op u v), x = u.1 ∨ x = v.1 ∨ x = Node.sign)
+    (hsign : Node.sign ∈ L) (hl : ∀ a ∈ l, a.1 ∈ L) (hname : ∀ r < l.length - 1, name r ∈ L) :
     CellsIn L (chainCells name op l) := by
   intro c hc
   simp only [chainCells, List.mem_map, List.mem_range] at hc
@@ -569,7 +569,7 @@ theorem cellsIn_chain {L : List Node} (name : ℕ → Node) (op : NLit → NLit 
     · exact hl _ (by rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _)
     · exact hname _ (by omega)
   · exact hl _ (by rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _)
-  · exact hmask
+  · exact hsign
 
 theorem fst_mem_map {cs : List Cell} {c : Cell} (h : c ∈ cs) : c.1 ∈ cs.map Prod.fst :=
   List.mem_map.2 ⟨c, h, rfl⟩
@@ -597,7 +597,7 @@ theorem mem_nodeList_var {s n : ℕ} {G : CNF} {i : ℕ} (hi : i < n) :
   exact List.mem_append_left _ (List.mem_append_left _
     (List.mem_map.2 ⟨i, List.mem_range.2 hi, rfl⟩))
 
-theorem mem_nodeList_mask {s n : ℕ} {G : CNF} : Node.mask ∈ nodeList s n G := by
+theorem mem_nodeList_sign {s n : ℕ} {G : CNF} : Node.sign ∈ nodeList s n G := by
   unfold nodeList
   exact List.mem_append_left _ (List.mem_append_right _ (List.mem_singleton_self _))
 
@@ -700,7 +700,7 @@ theorem cellsIn_clauseCells {s n : ℕ} {G : CNF} (hG : Exact3 n G) :
   simp only [instr1, List.mem_singleton] at ha
   subst ha
   exact in_three (mem_nodeList_var (clauseOf_var_lt hG hc (by omega)))
-    (mem_nodeList_var (clauseOf_var_lt hG hc (by omega))) mem_nodeList_mask
+    (mem_nodeList_var (clauseOf_var_lt hG hc (by omega))) mem_nodeList_sign
 
 theorem cellsIn_chainBlock {s n : ℕ} {G : CNF} (hn : 1 ≤ n) :
     CellsIn (nodeList s n G) (chainBlock s n) := by
@@ -713,24 +713,24 @@ theorem cellsIn_chainBlock {s n : ℕ} {G : CNF} (hn : 1 ≤ n) :
   rcases hc with rfl | ⟨i, hi, rfl | rfl | rfl⟩
   · simp only [List.mem_cons, List.not_mem_nil, or_false] at ha
     rcases ha with rfl | rfl
-    · exact in_two (mem_nodeList_var (by omega)) mem_nodeList_mask
-    · exact in_two mem_nodeList_mask (mem_nodeList_var (by omega))
+    · exact in_two (mem_nodeList_var (by omega)) mem_nodeList_sign
+    · exact in_two mem_nodeList_sign (mem_nodeList_var (by omega))
   · simp only [instr1, List.mem_singleton] at ha
     subst ha
     exact in_three (mem_nodeList_acc hk (by omega)) (mem_nodeList_var (by omega))
-      mem_nodeList_mask
+      mem_nodeList_sign
   · simp only [instr1, List.mem_singleton] at ha
     subst ha
     exact in_three (mem_nodeList_acc hk (by omega)) (mem_nodeList_var (by omega))
-      mem_nodeList_mask
+      mem_nodeList_sign
   · simp only [List.mem_cons, List.not_mem_nil, or_false] at ha
     rcases ha with rfl | rfl
-    · exact in_three (mem_nodeList_lor hk hi) (mem_nodeList_land hk hi) mem_nodeList_mask
-    · exact in_two (mem_nodeList_acc hk (by omega)) mem_nodeList_mask
+    · exact in_three (mem_nodeList_lor hk hi) (mem_nodeList_land hk hi) mem_nodeList_sign
+    · exact in_two (mem_nodeList_acc hk (by omega)) mem_nodeList_sign
 
 theorem cellsIn_indBlock {s n : ℕ} {G : CNF} (hn : 1 ≤ n) :
     CellsIn (nodeList s n G) (indBlock s n) := by
-  refine cellsIn_flatMap fun g hg => cellsIn_chain _ _ _ defNodes_andD mem_nodeList_mask
+  refine cellsIn_flatMap fun g hg => cellsIn_chain _ _ _ defNodes_andD mem_nodeList_sign
     ?_ ?_
   · intro a ha
     simp only [indLits, List.mem_map, List.mem_range] at ha
@@ -743,14 +743,14 @@ theorem cellsIn_indBlock {s n : ℕ} {G : CNF} (hn : 1 ≤ n) :
 theorem cellsIn_groupBlock {s n : ℕ} {G : CNF} (hs : 2 ≤ s) :
     CellsIn (nodeList s n G) (groupBlock s n) := by
   refine cellsIn_flatMap fun H hH => cellsIn_append ?_ ?_
-  · refine cellsIn_chain _ _ _ defNodes_orD mem_nodeList_mask ?_
+  · refine cellsIn_chain _ _ _ defNodes_orD mem_nodeList_sign ?_
       (fun r hr => mem_nodeList_fst (List.mem_range.1 hH) hr)
     intro a ha
     simp only [fstLits, List.mem_map, List.mem_filter, List.mem_range] at ha
     obtain ⟨g, ⟨hg, -⟩, rfl⟩ := ha
     rw [indOut_eq n hs]
     exact mem_nodeList_ind hg (by omega)
-  · refine cellsIn_chain _ _ _ defNodes_orD mem_nodeList_mask ?_
+  · refine cellsIn_chain _ _ _ defNodes_orD mem_nodeList_sign ?_
       (fun r hr => mem_nodeList_snd (List.mem_range.1 hH) hr)
     intro a ha
     simp only [sndLits, List.mem_map, List.mem_filter, List.mem_range] at ha
@@ -761,7 +761,7 @@ theorem cellsIn_groupBlock {s n : ℕ} {G : CNF} (hs : 2 ≤ s) :
 theorem cellsIn_hotBlock {s n : ℕ} {G : CNF} (hn : 1 ≤ n) :
     CellsIn (nodeList s n G) (hotBlock s n) := by
   refine cellsIn_flatMap fun e he => cellsIn_flatMap fun l hl => cellsIn_chain _ _ _
-    defNodes_andD mem_nodeList_mask ?_ ?_
+    defNodes_andD mem_nodeList_sign ?_ ?_
   · intro a ha
     simp only [hotLits, List.mem_map, List.mem_range] at ha
     obtain ⟨r, hr, rfl⟩ := ha
@@ -792,11 +792,11 @@ theorem cellsIn_selBlock {s n : ℕ} {G : CNF} (hs : 2 ≤ s) :
     rw [hotOut_eq n (e + 2) l hs]
     exact mem_nodeList_hot (by omega) hl (by omega)
   refine cellsIn_cons (cellsIn_instr1 (mem_nodeList_sel he hH hl (by omega))
-    (in_three hf ha mem_nodeList_mask)) (cellsIn_cons (cellsIn_instr1
-      (mem_nodeList_sel he hH hl (by omega)) (in_three hg hb mem_nodeList_mask))
+    (in_three hf ha mem_nodeList_sign)) (cellsIn_cons (cellsIn_instr1
+      (mem_nodeList_sel he hH hl (by omega)) (in_three hg hb mem_nodeList_sign))
     (cellsIn_instr1 (mem_nodeList_sel he hH hl (by omega))
       (in_three (mem_nodeList_sel he hH hl (by omega)) (mem_nodeList_sel he hH hl (by omega))
-        mem_nodeList_mask)))
+        mem_nodeList_sign)))
 
 theorem cellsIn_vtxBlock {s n : ℕ} {G : CNF} : CellsIn (nodeList s n G) (vtxBlock s) := by
   refine cellsIn_flatMap fun H hH => cellsIn_flatMap fun l hl => ?_
@@ -807,7 +807,7 @@ theorem cellsIn_vtxBlock {s n : ℕ} {G : CNF} : CellsIn (nodeList s n G) (vtxBl
   exact cellsIn_instr1 (df := andD (Node.sel 0 H l 2, true) (Node.sel 1 H m 2, true))
     (mem_nodeList_vtx hH hl hm)
     (in_three (mem_nodeList_sel (e := 0) (t := 2) (by omega) hH hl (by omega))
-      (mem_nodeList_sel (e := 1) (t := 2) (by omega) hH hm (by omega)) mem_nodeList_mask)
+      (mem_nodeList_sel (e := 1) (t := 2) (by omega) hH hm (by omega)) mem_nodeList_sign)
     _ (List.mem_singleton_self _)
 
 theorem cellsIn_padCells {s n : ℕ} {G : CNF} (hn : 1 ≤ n) :
@@ -821,7 +821,7 @@ theorem cellsIn_padCells {s n : ℕ} {G : CNF} (hn : 1 ≤ n) :
     intro a ha
     simp only [instr1, List.mem_singleton] at ha
     subst ha
-    exact in_two mem_nodeList_mask (mem_nodeList_var (by omega))
+    exact in_two mem_nodeList_sign (mem_nodeList_var (by omega))
   · simp at hc
 
 theorem bodyIn_checkBody {s n : ℕ} {G : CNF} (hG : Exact3 n G) :
@@ -834,7 +834,7 @@ theorem bodyIn_checkBody {s n : ℕ} {G : CNF} (hG : Exact3 n G) :
     rcases hl with rfl | rfl | rfl
   all_goals first
     | exact mem_nodeList_chk hc
-    | exact mem_nodeList_mask
+    | exact mem_nodeList_sign
     | exact mem_nodeList_var (clauseOf_var_lt hG hc (by omega))
 
 theorem bodyIn_pinBody {s n : ℕ} {G : CNF} {pins : List ℕ} (hs : 1 ≤ s) (hn : 1 ≤ n)
@@ -850,7 +850,7 @@ theorem bodyIn_pinBody {s n : ℕ} {G : CNF} {pins : List ℕ} (hs : 1 ≤ s) (h
     | (rw [h]; exact hv k hk)
     | (simp only [defNodes, List.mem_cons, List.not_mem_nil, or_false] at h
        rcases h with h | h <;> rw [h]
-       · exact mem_nodeList_mask
+       · exact mem_nodeList_sign
        · exact hacc)
 
 theorem bodyIn_tableBody {s n : ℕ} {G : CNF} : BodyIn (nodeList s n G) (tableBody s) := by
@@ -866,7 +866,7 @@ theorem bodyIn_tableBody {s n : ℕ} {G : CNF} : BodyIn (nodeList s n G) (tableB
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hl <;>
     rcases hl with rfl | rfl | rfl
   all_goals first
-    | exact mem_nodeList_mask
+    | exact mem_nodeList_sign
     | exact hA j
     | exact hB j
 
@@ -886,5 +886,60 @@ theorem exact3_qf_of {s n : ℕ} {G : CNF} {pins : List ℕ} (hs : 2 ≤ s) (hn 
     (P : Bits (deg s) → Bool) : Exact3 (qfVars s n G.length) (qf s n G pins z π P) :=
   exact3_qf z π P (bodyDist3_symBody pins hs fun c hc => ⟨(hG c hc).1, (hG c hc).2.1⟩)
     (bodyIn_symBody hs hn hG hp)
+
+theorem bitsNat_succ {d : ℕ} (a : Bits (d + 1)) :
+    bitsNat a = (if a 0 then 1 else 0) + 2 * bitsNat (fun k : Fin d => a k.succ) := by
+  have gen : ∀ l : List (Fin d),
+      l.foldr (fun (k : Fin d) acc => (if a k.succ then 2 ^ k.succ.val else 0) + acc) 0 =
+        2 * l.foldr (fun (k : Fin d) acc => (if a k.succ then 2 ^ k.val else 0) + acc) 0 := by
+    intro l
+    induction l with
+    | nil => rfl
+    | cons k l ih =>
+      rw [List.foldr_cons, List.foldr_cons, ih]
+      simp only [Fin.val_succ, pow_succ]
+      cases a k.succ
+      · simp only [Bool.false_eq_true, ↓reduceIte]
+        ring
+      · simp only [↓reduceIte]
+        ring
+  unfold bitsNat
+  simp only [List.finRange_succ, List.foldr_cons, List.foldr_map]
+  rw [gen]
+  simp
+
+theorem testBit_bitsNat : ∀ {d : ℕ} (a : Bits d) (k : ℕ), (bitsNat a).testBit k = ext a k
+  | 0, a, k => by simp [bitsNat, ext]
+  | d + 1, a, k => by
+    rw [bitsNat_succ]
+    have hm : ∀ m : ℕ, ((if a 0 then 1 else 0) + 2 * m) / 2 = m := by
+      intro m
+      cases a 0 <;> simp
+      omega
+    cases k with
+    | zero =>
+      have e0 : ext a 0 = a 0 := by simp [ext]
+      rw [Nat.testBit_zero, e0]
+      cases a 0 <;> simp
+    | succ k =>
+      rw [Nat.testBit_add_one, hm, testBit_bitsNat]
+      unfold ext
+      by_cases hk : k < d
+      · rw [dite_eq_left hk, dite_eq_left (by omega)]
+        rfl
+      · rw [dite_eq_right hk, dite_eq_right (by omega)]
+
+theorem bitsNat_lt {d : ℕ} (a : Bits d) : bitsNat a < 2 ^ d :=
+  Nat.lt_pow_two_of_testBit _ fun i hi => by
+    rw [testBit_bitsNat]
+    unfold ext
+    rw [dite_eq_right (by omega)]
+
+theorem natBits_bitsNat {d : ℕ} (a : Bits d) : natBits d (bitsNat a) = a := by
+  funext k
+  show (bitsNat a).testBit k.val = a k
+  rw [testBit_bitsNat]
+  unfold ext
+  rw [dite_eq_left k.isLt]
 
 end B0016

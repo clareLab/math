@@ -1,6 +1,6 @@
 module
 
-public import B0029.Words.Complete
+public import B0029.Words.Unique
 
 @[expose] public section
 
@@ -14,34 +14,34 @@ instance (M : Automaton) (d limit offset q : ℕ) : Decidable (Safe M d limit of
   unfold Safe
   infer_instance
 
-instance (M : Automaton) (D : Tracker) (d limit i : ℕ) (b : Bool) :
-    Decidable (Tracks M D d limit i b) := by
-  unfold Tracks
+instance (M : Automaton) (D : SubsetDFA) (d limit i : ℕ) (b : Bool) :
+    Decidable (StepValid M D d limit i b) := by
+  unfold StepValid
   infer_instance
 
-instance (M : Automaton) (D : Tracker) (d limit i : ℕ) :
+instance (M : Automaton) (D : SubsetDFA) (d limit i : ℕ) :
     Decidable (Consistent M D d limit i) := by
   unfold Consistent
   infer_instance
 
-def field (z b w : ℕ) := (z >>> b) % (2 ^ w)
+def bits (z b w : ℕ) := (z >>> b) % (2 ^ w)
 
 def automaton (w : ℕ) (row : ℕ → ℕ) : Automaton where
-  go q s := field (row q) (match s with | .no => 0 | .yes => w | .free => 2 * w) w
-  final q := field (row q) (3 * w) 1 == 1
-  forced q := field (row q) (3 * w + 1) 3
-  potential q := field (row q) (3 * w + 4) 6
+  delta q s := bits (row q) (match s with | .no => 0 | .yes => w | .free => 2 * w) w
+  accept q := bits (row q) (3 * w) 1 == 1
+  lowerCard q := bits (row q) (3 * w + 1) 3
+  upperWeight q := bits (row q) (3 * w + 4) 6
 
 def unpack (w : ℕ) : ℕ → ℕ → List ℕ
   | 0, _ => []
   | k + 1, z =>
-    let q := field z 0 w
+    let q := bits z 0 w
     if q = 0 then [] else q :: unpack w k (z >>> w)
 
-def tracker (w : ℕ) (row : ℕ → ℕ) : Tracker where
-  live i := unpack w (2 * w) (row i >>> (2 * w + 4))
-  seen i := field (row i) (2 * w) 2
-  next i b := field (row i) (if b then w else 0) w
+def subsetDFA (w : ℕ) (row : ℕ → ℕ) : SubsetDFA where
+  states i := unpack w (2 * w) (row i >>> (2 * w + 4))
+  ones i := bits (row i) (2 * w) 2
+  delta i b := bits (row i) (if b then w else 0) w
 
 def every (P : ℕ → Prop) [DecidablePred P] : ℕ → Bool
   | 0 => true
@@ -76,10 +76,10 @@ theorem Window.append {P : ℕ → Prop} {a b c : ℕ}
 theorem Window.all {P : ℕ → Prop} {n : ℕ} (h : Window P 0 n) :
     ∀ q < n, P q := fun q => h q (Nat.zero_le _)
 
-def readRow (size table i : ℕ) := field table (size * i) size
+def readRow (size table i : ℕ) := bits table (size * i) size
 
-def glue (w : ℕ) : List ℕ → ℕ
+def concatBits (w : ℕ) : List ℕ → ℕ
   | [] => 0
-  | x :: xs => x + (glue w xs <<< w)
+  | x :: xs => x + (concatBits w xs <<< w)
 
 end B0029.Words

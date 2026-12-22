@@ -26,14 +26,14 @@ def family [Fintype D] [DecidableEq D] [Fintype H] (eval : H → D → Bool) : F
 def vcDimOf [Fintype D] [DecidableEq D] [Fintype H] (eval : H → D → Bool) : ℕ :=
   (family eval).vcDim
 
-def Realisable (eval : H → D → Bool) {k : ℕ} (S : Fin k → D × Bool) : Prop :=
+def Realizable (eval : H → D → Bool) {k : ℕ} (S : Fin k → D × Bool) : Prop :=
   ∃ h, ∀ j, fitsOf eval (S j) h
 
-def Neighbour {k : ℕ} (S T : Fin k → D × Bool) : Prop :=
+def Neighbor {k : ℕ} (S T : Fin k → D × Bool) : Prop :=
   (∀ j, (T j).1 = (S j).1) ∧ ∃ j, (T j).2 ≠ (S j).2 ∧ ∀ l, l ≠ j → (T l).2 = (S l).2
 
 def IsHollowStar (eval : H → D → Bool) {k : ℕ} (S : Fin k → D × Bool) : Prop :=
-  ¬ Realisable eval S ∧ ∀ T, Neighbour S T → Realisable eval T
+  ¬ Realizable eval S ∧ ∀ T, Neighbor S T → Realizable eval T
 
 def HollowStarNumber (eval : H → D → Bool) (m : ℕ) : Prop :=
   (∃ S : Fin m → D × Bool, IsHollowStar eval S) ∧

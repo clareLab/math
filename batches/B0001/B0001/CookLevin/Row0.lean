@@ -4,8 +4,8 @@ noncomputable section
 
 namespace B0001.CL
 
-open Turing Computability B0001.Statements.PNP B0001.Statements.Logic Classical B0001.FragLib
-open B0001.FragLib.Cmd
+open Turing Computability B0001.Statements.PNP B0001.Statements.Logic Classical B0001.TM2Block
+open B0001.TM2Block.Cmd
 
 attribute [local instance] Turing.FinTM2.kFin Turing.FinTM2.ΛFin Turing.FinTM2.σFin
   Turing.FinTM2.Γk₀Fin

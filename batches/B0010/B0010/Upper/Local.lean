@@ -57,7 +57,7 @@ theorem holds_clause {F : CNF n} {k : ℕ} {T : Family n} (hT : Subfamily T (loc
 
 end Generic
 
-variable {t N : ℕ} {G : TwoCycle N}
+variable {t N : ℕ} {G : CycleUnion N}
 
 theorem nextSlot_le {x z : Fin (numVars t G)} (hxz : x < z) (hr : role t G z = role t G x) :
     ∃ w, nextSlot t G x = some w ∧ w ≤ z := by
@@ -173,7 +173,7 @@ theorem padded_holds (hT : Subfamily T (localHom (formula t G) k)) (hc : Consist
   rw [← hv q, ← hcl q]
   exact e
 
-def RepMap (t : ℕ) (G : TwoCycle N) (y : Core t N → Fin (numVars t G)) : Prop :=
+def RepMap (t : ℕ) (G : CycleUnion N) (y : Core t N → Fin (numVars t G)) : Prop :=
   ∀ cl ∈ coreClauses t G, ∀ l ∈ cl, role t G (y l.1) = .inl l.1
 
 theorem padClause_mem {cl : List (Core t N × Bool)} (hcl : cl ∈ coreClauses t G) :

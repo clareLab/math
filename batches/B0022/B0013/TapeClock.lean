@@ -15,8 +15,8 @@ def Timed (f : Word → Bool) (t : Word → Nat) :=
 
 theorem weaken {m : Model} {w : Word} {b : Bool} {s t : Nat}
     (h : Halts m w b s) (le : s ≤ t) : Halts m w b t := by
-  obtain ⟨k, cost, rest⟩ := h
-  exact ⟨k, cost.trans le, rest⟩
+  obtain ⟨k, hk, rest⟩ := h
+  exact ⟨k, hk.trans le, rest⟩
 
 theorem raw_clock {f : Word → Bool} {t : Word → Nat} (program : Bits.Runs f t) :
     ∃ P : Polynomial Nat, Timed f (fun w => P.eval (w.length + t w)) := by

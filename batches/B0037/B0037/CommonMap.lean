@@ -85,7 +85,8 @@ theorem finrank_ker_restrictScalars {X : Type*} [AddCommGroup X] [Module R X] [M
     finrank K ↥(LinearMap.ker (F.restrictScalars K)) = finrank K ↥(LinearMap.ker F) :=
   rfl
 
-theorem lower_bound (F : Bs A τ →ₗ[R] Y.carrier) (U : ∀ c, Submodule K (A c).carrier) :
+theorem sigmaU_le_finrank_ker_add (F : Bs A τ →ₗ[R] Y.carrier)
+    (U : ∀ c, Submodule K (A c).carrier) :
     sigmaU A τ U ≤ finrank K (LinearMap.ker F) + finrank K (jointImage A U Y) := by
   classical
   rw [← finrank_piU]
@@ -237,7 +238,7 @@ omit [Fintype ι] in
 theorem supported_mono {S T : Finset ι} (h : S ⊆ T) : supported A τ S ≤ supported A τ T :=
   fun _ hx i hi => hx i (fun hiS => hi (h hiS))
 
-theorem drop_copies (F : Bs A τ →ₗ[R] Y.carrier) :
+theorem exists_supported_injective (F : Bs A τ →ₗ[R] Y.carrier) :
     ∃ S : Finset ι, Fintype.card ι - S.card ≤ finrank K (LinearMap.ker F) ∧
       ∀ x ∈ supported A τ S, F x = 0 → x = 0 := by
   classical
@@ -297,7 +298,7 @@ theorem drop_copies (F : Bs A τ →ₗ[R] Y.carrier) :
     exact Submodule.finrank_mono inf_le_left)
   exact ⟨S, by rwa [Finset.card_univ] at hcard, hinj⟩
 
-theorem packing [Finite K] (β c₀ : ℕ)
+theorem exists_map_supported_injective [Finite K] (β c₀ : ℕ)
     (hc₀ : Nat.card (∀ c, Submodule K (A c).carrier) ≤ Nat.card K ^ c₀)
     (h : ∀ U : ∀ c, Submodule K (A c).carrier,
       sigmaU A τ U ≤ finrank K (jointImage A U Y) + β) :
@@ -310,7 +311,7 @@ theorem packing [Finite K] (β c₀ : ℕ)
       _ ≤ Nat.card K ^ c₀ * Nat.card K ^ β := Nat.mul_le_mul_right _ hc₀
       _ = Nat.card K ^ (β + c₀) := by rw [← pow_add, add_comm]
   have hdim := (Nat.pow_le_pow_iff_right hq).mp hle
-  obtain ⟨S, hS, hinj⟩ := drop_copies A τ Y (sumHom A τ Y θ)
+  obtain ⟨S, hS, hinj⟩ := exists_supported_injective A τ Y (sumHom A τ Y θ)
   exact ⟨S, sumHom A τ Y θ, hS.trans hdim, hinj⟩
 
 end Drop

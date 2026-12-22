@@ -18,7 +18,7 @@ noncomputable def runW (A : Approximator) : List Instr → Word → Word → Wor
   | .coin :: gs, w, c => runW A gs (w ++ [c.headD false]) c.tail
   | .const b :: gs, w, c => runW A gs (w ++ [b]) c
   | .nand i j :: gs, w, c => runW A gs (w ++ [!(bitAt w i && bitAt w j)]) c
-  | .ask N body r :: gs, w, c =>
+  | .oracle N body r :: gs, w, c =>
     runW A gs (w ++ List.ofFn (A.out N (query w body) (coinWord A N (query w body) w r))) c
 
 theorem coinCount_nil : coinCount [] = 0 := rfl
@@ -32,7 +32,7 @@ theorem coinCount_cons_of_ne (g : Instr) (gs : List Instr) (hg : g ≠ Instr.coi
   | coin => exact absurd rfl hg
   | const b => rfl
   | nand i j => rfl
-  | ask N body r => rfl
+  | oracle N body r => rfl
 
 theorem coinBitsFrom_length (w : ℕ) (gs : List Instr) :
     (coinBitsFrom w gs).length = coinCount gs := by
@@ -59,9 +59,9 @@ theorem runW_const (A : Approximator) (gs : List Instr) (w : Word) (b : Bool) (c
 theorem runW_nand (A : Approximator) (gs : List Instr) (w : Word) (i j : ℕ) (c : Word) :
     runW A (Instr.nand i j :: gs) w c = runW A gs (w ++ [!(bitAt w i && bitAt w j)]) c := rfl
 
-theorem runW_ask (A : Approximator) (gs : List Instr) (w : Word) (N : ℕ)
+theorem runW_oracle (A : Approximator) (gs : List Instr) (w : Word) (N : ℕ)
     (body : List (Clause × ℕ)) (r : ℕ) (c : Word) :
-    runW A (Instr.ask N body r :: gs) w c =
+    runW A (Instr.oracle N body r :: gs) w c =
       runW A gs
         (w ++ List.ofFn (A.out N (query w body) (coinWord A N (query w body) w r))) c := rfl
 
@@ -82,11 +82,11 @@ theorem runW_prefix (A : Approximator) (gs : List Instr) (w c : Word) :
     | nand i j =>
       obtain ⟨t, ht⟩ := ih (w ++ [!(bitAt w i && bitAt w j)]) c
       exact ⟨[!(bitAt w i && bitAt w j)] ++ t, by rw [runW_nand, ht, List.append_assoc]⟩
-    | ask N body r =>
+    | oracle N body r =>
       obtain ⟨t, ht⟩ :=
         ih (w ++ List.ofFn (A.out N (query w body) (coinWord A N (query w body) w r))) c
       exact ⟨List.ofFn (A.out N (query w body) (coinWord A N (query w body) w r)) ++ t,
-        by rw [runW_ask, ht, List.append_assoc]⟩
+        by rw [runW_oracle, ht, List.append_assoc]⟩
 
 theorem bitAt_runW_lt (A : Approximator) (gs : List Instr) (w c : Word) (i : ℕ)
     (hi : i < w.length) : bitAt (runW A gs w c) i = bitAt w i := by
@@ -123,9 +123,9 @@ theorem expect_eq_runW (A : Approximator) (gs : List Instr) (w : Word) (f : Word
       rw [coinCount_cons_of_ne _ _ (by simp)]
       simp only [runW_nand]
       exact ih _
-    | ask N body r =>
+    | oracle N body r =>
       rw [coinCount_cons_of_ne _ _ (by simp)]
-      simp only [runW_ask]
+      simp only [runW_oracle]
       exact ih _
 
 theorem runW_coinBits (A : Approximator) (gs : List Instr) (w c : Word)
@@ -161,11 +161,11 @@ theorem runW_coinBits (A : Approximator) (gs : List Instr) (w c : Word)
           w.length + instrWidth (Instr.nand i j) := by simp [instrWidth]
       rw [coinBitsFrom_cons_of_ne _ _ _ (by simp), runW_nand, ← hl]
       exact ih _ _ hc
-    | ask N body r =>
+    | oracle N body r =>
       have hl :
           (w ++ List.ofFn (A.out N (query w body) (coinWord A N (query w body) w r))).length =
-            w.length + instrWidth (Instr.ask N body r) := by simp [instrWidth]
-      rw [coinBitsFrom_cons_of_ne _ _ _ (by simp), runW_ask, ← hl]
+            w.length + instrWidth (Instr.oracle N body r) := by simp [instrWidth]
+      rw [coinBitsFrom_cons_of_ne _ _ _ (by simp), runW_oracle, ← hl]
       exact ih _ _ hc
 
 theorem coinBits_runW (A : Approximator) (k : ℕ) (σ : Word) (hσ : σ.length = k) (C : Sampler)

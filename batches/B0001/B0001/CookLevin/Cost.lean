@@ -4,8 +4,8 @@ noncomputable section
 
 namespace B0001.CL
 
-open Turing Computability B0001.Statements.PNP B0001.Statements.Logic Classical B0001.FragLib
-open B0001.FragLib.Cmd
+open Turing Computability B0001.Statements.PNP B0001.Statements.Logic Classical B0001.TM2Block
+open B0001.TM2Block.Cmd
 
 attribute [local instance] Turing.FinTM2.kFin Turing.FinTM2.ΛFin Turing.FinTM2.σFin
   Turing.FinTM2.Γk₀Fin
@@ -317,10 +317,10 @@ theorem cc_PBe_of_phase {c : Cmd GR} (h : PhaseBound c) : cc_PBe c := by
 def cc_cl : Cmd GR := clause [([], idxC M.tm (some M.tm.main, M.tm.initialState), true)]
 
 def cc_rest : Cmd GR :=
-  cseq [compPrm M q, initW M, initR M, initO M, deepP M, transP M, finalP M]
+  cseq [compPrm M q, initW M, initR M, initO M, boundaryP M, transP M, finalP M]
 
 theorem cc_PBe_rest (hW : PhaseBound (initW M)) (hR : PhaseBound (initR M))
-    (hO : PhaseBound (initO M)) (hD : PhaseBound (deepP M)) (hT : PhaseBound (transP M))
+    (hO : PhaseBound (initO M)) (hD : PhaseBound (boundaryP M)) (hT : PhaseBound (transP M))
     (hF : PhaseBound (finalP M)) : cc_PBe (cc_rest M q) := by
   refine cc_PBe_cseq _ ?_
   simp only [List.mem_cons, List.not_mem_nil, or_false]
@@ -415,7 +415,7 @@ theorem cc_arith (a i o sm Z C1 C2 E NR : ℕ) (hZ : 1 ≤ Z) (ha : a ≤ C1 * Z
   nlinarith [h1, h2]
 
 theorem genP_cost (hW : PhaseBound (initW M)) (hR : PhaseBound (initR M))
-    (hO : PhaseBound (initO M)) (hD : PhaseBound (deepP M)) (hT : PhaseBound (transP M))
+    (hO : PhaseBound (initO M)) (hD : PhaseBound (boundaryP M)) (hT : PhaseBound (transP M))
     (hF : PhaseBound (finalP M)) :
     ∃ P : Polynomial ℕ, ∀ x : List Bool,
       cost (genP M q) ⟨fun _ => 0, x, []⟩ + tail (genP M q) x ≤ P.eval x.length := by

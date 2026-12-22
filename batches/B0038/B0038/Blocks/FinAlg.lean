@@ -27,8 +27,9 @@ theorem coe_pow_apply_of_intertwine {W : Submodule k V} {F : Module.End k V}
   | zero => rfl
   | succ D ih => rw [pow_succ, pow_succ, mul_apply_eq_comp, mul_apply_eq_comp, ih, hG]
 
-theorem block_repair [FiniteDimensional k V] (A B : Module.End k V) (Z : Submodule k V)
-    (hAZ : ∀ z ∈ Z, A z ∈ Z) (hBZ : ∀ z ∈ Z, B z ∈ Z) (hcomm : ∀ z ∈ Z, A (B z) = B (A z))
+theorem exists_commApprox_of_invariant [FiniteDimensional k V] (A B : Module.End k V)
+    (Z : Submodule k V) (hAZ : ∀ z ∈ Z, A z ∈ Z) (hBZ : ∀ z ∈ Z, B z ∈ Z)
+    (hcomm : ∀ z ∈ Z, A (B z) = B (A z))
     (α β : Prop) (hα : α → ∀ z ∈ Z, A z = 0 → z = 0) (hβ : β → ∀ z ∈ Z, B z = 0 → z = 0) :
     ∃ A' B' : Module.End k V, A' * B' = B' * A' ∧ (α → IsUnit A') ∧ (β → IsUnit B') ∧
       rk (A - A') ≤ finrank k V - finrank k Z ∧ rk (B - B') ≤ finrank k V - finrank k Z := by
@@ -65,15 +66,15 @@ theorem block_repair [FiniteDimensional k V] (A B : Module.End k V) (Z : Submodu
         exact sub_eq_zero.2 rfl
     rw [e]
     exact rk_zero
-  refine ⟨glue h₁ h₂ hC (A.restrict hAZ) 1, glue h₁ h₂ hC (B.restrict hBZ) 1,
-    glue_mul_comm h₁ h₂ hC hc rfl,
-    fun h => isUnit_glue h₁ h₂ hC (hunit A hAZ (hα h)) isUnit_one,
-    fun h => isUnit_glue h₁ h₂ hC (hunit B hBZ (hβ h)) isUnit_one, ?_, ?_⟩
-  · have g1 := rk_sub_glue_le_comp h₁ h₂ hC A (A.restrict hAZ) 1
+  refine ⟨dsum h₁ h₂ hC (A.restrict hAZ) 1, dsum h₁ h₂ hC (B.restrict hBZ) 1,
+    dsum_mul_comm h₁ h₂ hC hc rfl,
+    fun h => isUnit_dsum h₁ h₂ hC (hunit A hAZ (hα h)) isUnit_one,
+    fun h => isUnit_dsum h₁ h₂ hC (hunit B hBZ (hβ h)) isUnit_one, ?_, ?_⟩
+  · have g1 := rk_sub_dsum_le_comp h₁ h₂ hC A (A.restrict hAZ) 1
     have := g2 A
     have := g3 A hAZ
     omega
-  · have g1 := rk_sub_glue_le_comp h₁ h₂ hC B (B.restrict hBZ) 1
+  · have g1 := rk_sub_dsum_le_comp h₁ h₂ hC B (B.restrict hBZ) 1
     have := g2 B
     have := g3 B hBZ
     omega
@@ -149,35 +150,36 @@ theorem finAlg_level [FiniteDimensional k V] (A B : Module.End k V) (D : ℕ) (g
     exact ⟨w, hw, rfl⟩
   have hin : ∀ w ∈ W₂, ((w : W) : V) ∈ W₂.map (W.subtype ∘ₗ W₁.subtype) :=
     fun w hw => ⟨w, hw, rfl⟩
-  obtain ⟨A', B', hc, uA, uB, hA', hB'⟩ := block_repair A B (W₂.map (W.subtype ∘ₗ W₁.subtype))
-    (fun z hz => by
-      obtain ⟨w, hw, rfl⟩ := hmem z hz
-      rw [← hxA]
-      exact hin _ (hW₂inv x w hw))
-    (fun z hz => by
-      obtain ⟨w, hw, rfl⟩ := hmem z hz
-      rw [← hyB]
-      exact hin _ (hW₂inv y w hw))
-    (fun z hz => by
-      obtain ⟨w, hw, rfl⟩ := hmem z hz
-      have hxy : ρ₁ x * ρ₁ y = ρ₁ y * ρ₁ x := by rw [← map_mul, ← map_mul, mul_comm]
-      rw [← hyB, ← hxA, ← hxA, ← hyB]
-      exact congrArg (fun v : W₁ => ((v : W) : V)) (LinearMap.congr_fun hxy w))
-    α β
-    (fun hα z hz hz0 => by
-      obtain ⟨w, hw, rfl⟩ := hmem z hz
-      rw [← hxA] at hz0
-      have h1 : ρ x (w : W) = 0 := by
-        rw [← hρ₁]
-        exact_mod_cast hz0
-      have h2 := hW₁inj hα w.2 (W₁.zero_mem) (h1.trans (map_zero _).symm)
-      simp [h2])
-    (fun hβ z hz hz0 => by
-      obtain ⟨w, hw, rfl⟩ := hmem z hz
-      rw [← hyB] at hz0
-      have h1 : ρ₁ y w = 0 := by exact_mod_cast hz0
-      have h2 := hW₂inj hβ hw (W₂.zero_mem) (h1.trans (map_zero _).symm)
-      simp [h2])
+  obtain ⟨A', B', hc, uA, uB, hA', hB'⟩ :=
+    exists_commApprox_of_invariant A B (W₂.map (W.subtype ∘ₗ W₁.subtype))
+      (fun z hz => by
+        obtain ⟨w, hw, rfl⟩ := hmem z hz
+        rw [← hxA]
+        exact hin _ (hW₂inv x w hw))
+      (fun z hz => by
+        obtain ⟨w, hw, rfl⟩ := hmem z hz
+        rw [← hyB]
+        exact hin _ (hW₂inv y w hw))
+      (fun z hz => by
+        obtain ⟨w, hw, rfl⟩ := hmem z hz
+        have hxy : ρ₁ x * ρ₁ y = ρ₁ y * ρ₁ x := by rw [← map_mul, ← map_mul, mul_comm]
+        rw [← hyB, ← hxA, ← hxA, ← hyB]
+        exact congrArg (fun v : W₁ => ((v : W) : V)) (LinearMap.congr_fun hxy w))
+      α β
+      (fun hα z hz hz0 => by
+        obtain ⟨w, hw, rfl⟩ := hmem z hz
+        rw [← hxA] at hz0
+        have h1 : ρ x (w : W) = 0 := by
+          rw [← hρ₁]
+          exact_mod_cast hz0
+        have h2 := hW₁inj hα w.2 (W₁.zero_mem) (h1.trans (map_zero _).symm)
+        simp [h2])
+      (fun hβ z hz hz0 => by
+        obtain ⟨w, hw, rfl⟩ := hmem z hz
+        rw [← hyB] at hz0
+        have h1 : ρ₁ y w = 0 := by exact_mod_cast hz0
+        have h2 := hW₂inj hβ hw (W₂.zero_mem) (h1.trans (map_zero _).symm)
+        simp [h2])
   have hdimZ : finrank k (W₂.map (W.subtype ∘ₗ W₁.subtype)) = finrank k W₂ :=
     (LinearEquiv.finrank_eq (Submodule.equivMapOfInjective (W.subtype ∘ₗ W₁.subtype)
       (W.injective_subtype.comp W₁.injective_subtype) W₂)).symm
@@ -209,7 +211,7 @@ theorem finAlg_blocks (hS : S.Admissible) (D N h J : ℕ) (hh : 1 ≤ h)
       1 ≤ (P i).natDegree ∧ (P i).natDegree ≤ N ∧
       Polynomial.aeval (S.A i - S.B i ^ D) (g i ^ h) = 0)
     (hPJ : σ.Negl fun i => (rk (ev2 (S.A i - S.B i ^ D) (S.B i) (P i) ^ J) : ℝ)) :
-    S.FullyRepairable := by
+    S.IsRankStable := by
   classical
   have hPJ' : σ.Negl fun i => (rk (ev2 (S.A i - S.B i ^ D) (S.B i) (P i) ^ (J + 2)) : ℝ) :=
     hPJ.mono (Eventually.of_forall fun i => by

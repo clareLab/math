@@ -75,8 +75,8 @@ theorem wl_nonneg (hQ : Q ∈ doublyStochastic ℝ (ZMod n)) : 0 ≤ wl n L Q :=
   Finset.sum_nonneg fun i _ => Finset.sum_nonneg fun u _ => ql_nonneg hQ i u
 
 theorem phiS_add_phiL (hQ : Q ∈ doublyStochastic ℝ (ZMod n)) (y : ℤ) :
-    phiS n L Q y + phiL n L Q y = flowJ n Q := by
-  rw [← flow_identity hQ y]
+    phiS n L Q y + phiL n L Q y = windingSum n Q := by
+  rw [← sum_mul_cr_eq_windingSum hQ y]
   unfold phiS phiL
   rw [← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun j _ => ?_

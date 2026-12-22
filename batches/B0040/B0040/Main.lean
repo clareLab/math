@@ -1,8 +1,8 @@
 module
 
 public import B0040.Statements.Main
-public import B0040.Reduction.Soundness
-public import B0040.Reduction.Completeness
+public import B0040.Reduction.Orbit
+public import B0040.Reduction.GroupAlgebra
 public import B0040.Main.BS
 public import B0040.Main.IntForm
 public import B0040.Main.Size

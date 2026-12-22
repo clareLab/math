@@ -1,16 +1,16 @@
-import B0001.TM2.Frag
+import B0001.TM2.Block
 
 noncomputable section
 
 namespace B0001.Oracle
 
-open Turing B0001.FragLib
+open Turing B0001.TM2Block
 
 structure Ctrl (K : Type) where
-  pre : Frag K (Option Bool)
-  ask : Frag K (Option Bool)
-  use : Frag K (Option Bool)
-  post : Frag K (Option Bool)
+  pre : Block K (Option Bool)
+  ask : Block K (Option Bool)
+  use : Block K (Option Bool)
+  post : Block K (Option Bool)
   kin : K
   kout : K
   qk : K

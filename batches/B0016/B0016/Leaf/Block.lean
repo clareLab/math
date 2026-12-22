@@ -5,7 +5,7 @@ public import B0016.Circuit.Logic
 public import B0016.Field.Bin
 public import B0016.QueryFormula.Count
 public import B0016.Leaf.Identity
-public import B0016.Defs.Pivot
+public import B0016.Defs.Vec
 
 @[expose] public section
 
@@ -21,53 +21,6 @@ theorem bitsNat_eq_sum {d : ℕ} (a : Bits d) :
   induction l with
   | nil => rfl
   | cons k l ih => simp [ih]
-
-theorem bitsNat_succ {d : ℕ} (a : Bits (d + 1)) :
-    bitsNat a = (if a 0 then 1 else 0) + 2 * bitsNat (fun k : Fin d => a k.succ) := by
-  rw [bitsNat_eq_sum, bitsNat_eq_sum, Fin.sum_univ_succ, Finset.mul_sum]
-  refine congrArg₂ (· + ·) (by simp) (Finset.sum_congr rfl fun k _ => ?_)
-  simp only [Fin.val_succ, pow_succ]
-  split_ifs <;> ring
-
-theorem testBit_bitsNat {d : ℕ} (a : Bits d) (j : ℕ) : (bitsNat a).testBit j = ext a j := by
-  induction d generalizing j with
-  | zero =>
-    rw [bitsNat_eq_sum]
-    simp [ext]
-  | succ d ih =>
-    cases j with
-    | zero =>
-      have e : bitsNat a % 2 = if a 0 then 1 else 0 := by
-        rw [bitsNat_succ a]
-        split_ifs <;> omega
-      rw [Nat.testBit_zero, e, ext_of_lt a (Nat.succ_pos d)]
-      show _ = a 0
-      split_ifs with h <;> simp_all
-    | succ j =>
-      have e : bitsNat a / 2 = bitsNat (fun k : Fin d => a k.succ) := by
-        rw [bitsNat_succ a]
-        split_ifs <;> omega
-      rw [Nat.testBit_succ, e, ih]
-      unfold ext
-      by_cases h : j < d
-      · rw [dite_eq_left h, dite_eq_left (by omega)]
-        rfl
-      · rw [dite_eq_right h, dite_eq_right (by omega)]
-
-theorem bitsNat_lt {d : ℕ} (a : Bits d) : bitsNat a < 2 ^ d := by
-  induction d with
-  | zero =>
-    rw [bitsNat_eq_sum]
-    simp
-  | succ d ih =>
-    have := ih (fun k => a k.succ)
-    rw [bitsNat_succ a, pow_succ]
-    split_ifs <;> omega
-
-theorem natBits_bitsNat {d : ℕ} (a : Bits d) : natBits d (bitsNat a) = a := by
-  funext k
-  show (bitsNat a).testBit k.val = a k
-  rw [testBit_bitsNat, ext_of_lt a k.2]
 
 theorem bitsNat_natBits {d j : ℕ} (h : j < 2 ^ d) : bitsNat (natBits d j) = j := by
   apply Nat.eq_of_testBit_eq
@@ -110,53 +63,35 @@ theorem tabEquiv_apply {d : ℕ} (τ : Fin (2 ^ d) → Bool) : tabEquiv d τ = t
 def affPt (d : ℕ) (u v t : Bits d) (b : Bool) : Bits d :=
   fadd d u (fmul d t (fadd d v (if b then fone d else fzero d)))
 
-theorem sum_coins_div (A : Approximator) (N : ℕ) (G : CNF) (g : (Fin N → Bool) → ℝ) :
-    (∑ c : Fin (coinLen A N G) → Bool, g (A.out N G (List.ofFn c))) / 2 ^ coinLen A N G =
-      ∑ y, outProb A N G y * g y := by
-  rw [← Finset.sum_fiberwise' Finset.univ (fun c => A.out N G (List.ofFn c)) g,
-    Finset.sum_div]
-  refine Finset.sum_congr rfl fun y _ => ?_
-  rw [Finset.sum_const, nsmul_eq_mul, outProb]
-  ring
-
-theorem isDistr_outProb (A : Approximator) (N : ℕ) (G : CNF) : IsDistr (outProb A N G) := by
-  refine ⟨fun y => div_nonneg (Nat.cast_nonneg _) (by positivity), ?_⟩
-  have h := sum_coins_div A N G (fun _ => 1)
-  simp only [mul_one] at h
-  rw [← h, Finset.sum_const, Finset.card_univ, Fintype.card_fun, Fintype.card_bool,
-    Fintype.card_fin, nsmul_eq_mul, mul_one]
-  push_cast
-  exact div_self (by positivity)
-
-noncomputable def replyDistr (A : Approximator) (s n : ℕ) (G : CNF) (pins : List ℕ)
+noncomputable def answerDistr (A : Approximator) (s n : ℕ) (G : CNF) (pins : List ℕ)
     (z : Fin n → Bits (deg s)) (π : ℕ → Bool) : (Fin (qfVars s n G.length) → Bool) → ℝ :=
   marg₂ (chanDistr fun P : Bits (deg s) → Bool =>
     outProb A (qfVars s n G.length) (qf s n G pins z π P))
 
-theorem replyJoint_eq_coord (A : Approximator) (s n : ℕ) (G : CNF) (pins : List ℕ)
+theorem answerJoint_eq_coord (A : Approximator) (s n : ℕ) (G : CNF) (pins : List ℕ)
     (z : Fin n → Bits (deg s)) (π : ℕ → Bool) (j : Bits (deg s)) :
-    replyJoint A s n G pins z π j =
+    answerJoint A s n G pins z π j =
       coordJoint (chanDistr fun P : Bits (deg s) → Bool =>
         outProb A (qfVars s n G.length) (qf s n G pins z π P)) j := by
   funext p
-  simp only [replyJoint, coordJoint, chanDistr, uniform]
+  simp only [answerJoint, coordJoint, chanDistr, uniform]
   rw [Finset.sum_filter, Finset.sum_div]
   refine Finset.sum_congr rfl fun P _ => ?_
   rw [Fintype.card_fun, Fintype.card_bool, Fintype.card_fun, Fintype.card_bool,
     Fintype.card_fin]
   split_ifs <;> push_cast <;> ring
 
-theorem isDistr_replyJoint (A : Approximator) (s n : ℕ) (G : CNF) (pins : List ℕ)
+theorem isDistr_answerJoint (A : Approximator) (s n : ℕ) (G : CNF) (pins : List ℕ)
     (z : Fin n → Bits (deg s)) (π : ℕ → Bool) (j : Bits (deg s)) :
-    IsDistr (replyJoint A s n G pins z π j) := by
-  rw [replyJoint_eq_coord]
+    IsDistr (answerJoint A s n G pins z π j) := by
+  rw [answerJoint_eq_coord]
   exact (IsDistr.chanDistr fun P => isDistr_outProb _ _ _).coordJoint j
 
-theorem entropy_replyJoint (A : Approximator) (s n : ℕ) (G : CNF) (pins : List ℕ)
+theorem entropy_answerJoint (A : Approximator) (s n : ℕ) (G : CNF) (pins : List ℕ)
     (z : Fin n → Bits (deg s)) (π : ℕ → Bool) (j : Bits (deg s)) :
-    entropy (replyJoint A s n G pins z π j) =
-      entropy (replyDistr A s n G pins z π) + 1 - info A s n G pins z π j := by
-  rw [info, replyJoint_eq_coord]
+    entropy (answerJoint A s n G pins z π j) =
+      entropy (answerDistr A s n G pins z π) + 1 - info A s n G pins z π j := by
+  rw [info, answerJoint_eq_coord]
   exact entropy_coordJoint_chanDistr (fun P => isDistr_outProb _ _ _) j
 
 theorem sum_joint_mul {d N : ℕ} (K : (Bits d → Bool) → (Fin N → Bool) → ℝ) (j : Bits d)
@@ -315,14 +250,14 @@ theorem coefRows_length (S : RandLayout) (d n i : ℕ) (t : Bits d) :
 theorem coefRows_getElem? (S : RandLayout) (d n i : ℕ) (t : Bits d) (l k : ℕ) (hl : l < n)
     (hk : k < d) :
     (coefRows S d n i t)[l * d + k]? = some (decide (l = i) && t ⟨k, hk⟩,
-      (S.piv0 + l * d + k) :: ((List.finRange d).filter (mulMat d t ⟨k, hk⟩)).map
-        fun k' => S.piv1 + l * d + k'.val) := by
+      (S.vec0 + l * d + k) :: ((List.finRange d).filter (mulMat d t ⟨k, hk⟩)).map
+        fun k' => S.vec1 + l * d + k'.val) := by
   unfold coefRows
   rw [getElem?_flatMap_range _ d (fun l => by simp) n l k hl hk]
   simp [hk]
 
-theorem coefRows_lt (S : RandLayout) (d n i : ℕ) (t : Bits d) (m : ℕ) (h₀ : S.piv0 + n * d ≤ m)
-    (h₁ : S.piv1 + n * d ≤ m) : ∀ r ∈ coefRows S d n i t, ∀ j ∈ r.2, j < m := by
+theorem coefRows_lt (S : RandLayout) (d n i : ℕ) (t : Bits d) (m : ℕ) (h₀ : S.vec0 + n * d ≤ m)
+    (h₁ : S.vec1 + n * d ≤ m) : ∀ r ∈ coefRows S d n i t, ∀ j ∈ r.2, j < m := by
   intro r hr j hj
   simp only [coefRows, List.mem_flatMap, List.mem_range, List.mem_map, List.mem_finRange,
     true_and] at hr
@@ -344,10 +279,10 @@ theorem fmul_fzero {d : ℕ} (hd : 1 ≤ d) (t : Bits d) : fmul d t (fzero d) = 
 
 theorem coefRow_val {d n : ℕ} (x : Word) (S : RandLayout) (i : Fin n) (t : Bits d) (l k : ℕ)
     (hl : l < n) (hk : k < d) :
-    ((S.piv0 + l * d + k) :: ((List.finRange d).filter (mulMat d t ⟨k, hk⟩)).map
-        fun k' => S.piv1 + l * d + k'.val).foldl (fun acc j => acc ^^ bitAt x j)
+    ((S.vec0 + l * d + k) :: ((List.finRange d).filter (mulMat d t ⟨k, hk⟩)).map
+        fun k' => S.vec1 + l * d + k'.val).foldl (fun acc j => acc ^^ bitAt x j)
       (decide (l = i.val) && t ⟨k, hk⟩) =
-      pt d (pivotOf x S.piv0 d n) (pivotOf x S.piv1 d n) i t ⟨l, hl⟩ ⟨k, hk⟩ := by
+      pt d (vecOf x S.vec0 d n) (vecOf x S.vec1 d n) i t ⟨l, hl⟩ ⟨k, hk⟩ := by
   have hd : 1 ≤ d := by omega
   apply bitZ_inj
   have hM : ∀ a : Bits d, bitZ (fmul d t a ⟨k, hk⟩) =
@@ -360,24 +295,24 @@ theorem coefRow_val {d n : ℕ} (x : Word) (S : RandLayout) (i : Fin n) (t : Bit
     · rw [ite_eq_right h, fmul_fzero hd, decide_eq_false (fun e => h (Fin.ext e)),
         Bool.false_and]
       rfl
-  have hadd : bitZ (fmul d t (fadd d (pivotOf x S.piv1 d n ⟨l, hl⟩) (unitVec d i ⟨l, hl⟩))
-      ⟨k, hk⟩) = bitZ (fmul d t (pivotOf x S.piv1 d n ⟨l, hl⟩) ⟨k, hk⟩) +
+  have hadd : bitZ (fmul d t (fadd d (vecOf x S.vec1 d n ⟨l, hl⟩) (unitVec d i ⟨l, hl⟩))
+      ⟨k, hk⟩) = bitZ (fmul d t (vecOf x S.vec1 d n ⟨l, hl⟩) ⟨k, hk⟩) +
         bitZ (fmul d t (unitVec d i ⟨l, hl⟩) ⟨k, hk⟩) := by
     rw [hM, hM, hM, ← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun k' _ => ?_
     rw [← mul_add, ← bitZ_xor]
     rfl
-  show _ = bitZ (pivotOf x S.piv0 d n ⟨l, hl⟩ ⟨k, hk⟩ ^^
-    fmul d t (fadd d (pivotOf x S.piv1 d n ⟨l, hl⟩) (unitVec d i ⟨l, hl⟩)) ⟨k, hk⟩)
+  show _ = bitZ (vecOf x S.vec0 d n ⟨l, hl⟩ ⟨k, hk⟩ ^^
+    fmul d t (fadd d (vecOf x S.vec1 d n ⟨l, hl⟩) (unitVec d i ⟨l, hl⟩)) ⟨k, hk⟩)
   rw [bitZ_xor, hadd, hu, hM, List.foldl_cons, List.foldl_map,
     foldl_xor_filter (List.finRange d) (mulMat d t ⟨k, hk⟩)
-      (fun k' => bitAt x (S.piv1 + l * d + k'.val)),
+      (fun k' => bitAt x (S.vec1 + l * d + k'.val)),
     bitZ_foldl, ← Fin.sum_univ_def]
-  simp only [bitZ_xor, bitZ_and, pivotOf]
+  simp only [bitZ_xor, bitZ_and, vecOf]
   ring
 
-theorem pivotOf_prefix {ρ x : Word} (hx : ∀ q < ρ.length, bitAt x q = bitAt ρ q) (base d n : ℕ)
-    (h : base + n * d ≤ ρ.length) : pivotOf x base d n = pivotOf ρ base d n := by
+theorem vecOf_prefix {ρ x : Word} (hx : ∀ q < ρ.length, bitAt x q = bitAt ρ q) (base d n : ℕ)
+    (h : base + n * d ≤ ρ.length) : vecOf x base d n = vecOf ρ base d n := by
   funext l k
   exact hx _ (by have := mul_add_lt l.2 k.2; omega)
 
@@ -492,9 +427,9 @@ theorem coinLen_query_le (A : Approximator) (q : Polynomial ℕ) (hq : A.coins =
   refine polyEval_mono q (Nat.add_le_add_left (encCNF_length_le ?_) N)
   exact List.Sublist.map _ List.filter_sublist
 
-theorem expect_ask_one (A : Approximator) (N : ℕ) (body : List (Clause × ℕ)) (r : ℕ) (w : Word)
+theorem expect_oracle_one (A : Approximator) (N : ℕ) (body : List (Clause × ℕ)) (r : ℕ) (w : Word)
     (f : Word → ℝ) :
-    expect A [Instr.ask N body r] w f =
+    expect A [Instr.oracle N body r] w f =
       f (w ++ List.ofFn (A.out N (query w body) (coinWord A N (query w body) w r))) := rfl
 
 theorem query_append_of_lt (w u : Word) (body : List (Clause × ℕ))
@@ -511,10 +446,10 @@ theorem coinWord_eq (A : Approximator) (N : ℕ) (H : CNF) (w : Word)
   funext i
   rw [bitAt_append_right, bitAt_append_left _ _ _ (by simp), bitAt_ofFn_of_lt σ i.val i.2]
 
-theorem expect_coinAsk (A : Approximator) (N K : ℕ) (body : List (Clause × ℕ)) (w : Word)
+theorem expect_coinOracle (A : Approximator) (N K : ℕ) (body : List (Clause × ℕ)) (w : Word)
     (f : Word → ℝ) (hb : ∀ e ∈ body, e.2 < w.length) (hK : coinLen A N (query w body) ≤ K)
     (hf : ∀ b b' y : Word, b.length = K → b'.length = K → f (w ++ b ++ y) = f (w ++ b' ++ y)) :
-    expect A (List.replicate K Instr.coin ++ [Instr.ask N body w.length]) w f =
+    expect A (List.replicate K Instr.coin ++ [Instr.oracle N body w.length]) w f =
       ∑ y, outProb A N (query w body) y * f (w ++ List.replicate K false ++ List.ofFn y) := by
   obtain ⟨m, rfl⟩ : ∃ m, K = coinLen A N (query w body) + m :=
     ⟨_, (Nat.add_sub_cancel' hK).symm⟩
@@ -528,25 +463,25 @@ theorem expect_coinAsk (A : Approximator) (N K : ℕ) (body : List (Clause × �
   refine Finset.sum_congr rfl fun σ _ => ?_
   rw [expect_coins]
   have e : ∀ τ : Fin m → Bool,
-      expect A [Instr.ask N body w.length] (w ++ List.ofFn σ ++ List.ofFn τ) f =
+      expect A [Instr.oracle N body w.length] (w ++ List.ofFn σ ++ List.ofFn τ) f =
         f (w ++ List.replicate (coinLen A N (query w body) + m) false ++
           List.ofFn (A.out N (query w body) (List.ofFn σ))) := by
     intro τ
-    rw [expect_ask_one, List.append_assoc w, query_append_of_lt _ _ _ hb, coinWord_eq]
+    rw [expect_oracle_one, List.append_assoc w, query_append_of_lt _ _ _ hb, coinWord_eq]
     exact hf _ _ _ (by simp) (by simp)
   rw [Finset.sum_congr rfl fun τ _ => e τ, Finset.sum_const, Finset.card_univ, Fintype.card_fun,
     Fintype.card_bool, Fintype.card_fin, nsmul_eq_mul]
   push_cast
   field_simp
 
-theorem expect_coinAsk_at (A : Approximator) (N K r : ℕ) (body : List (Clause × ℕ)) (w : Word)
+theorem expect_coinOracle_at (A : Approximator) (N K r : ℕ) (body : List (Clause × ℕ)) (w : Word)
     (hr : w.length = r) (f : Word → ℝ) (hb : ∀ e ∈ body, e.2 < w.length)
     (hK : coinLen A N (query w body) ≤ K)
     (hf : ∀ b b' y : Word, b.length = K → b'.length = K → f (w ++ b ++ y) = f (w ++ b' ++ y)) :
-    expect A (List.replicate K Instr.coin ++ [Instr.ask N body r]) w f =
+    expect A (List.replicate K Instr.coin ++ [Instr.oracle N body r]) w f =
       ∑ y, outProb A N (query w body) y * f (w ++ List.replicate K false ++ List.ofFn y) := by
   subst hr
-  exact expect_coinAsk A N K body w f hb hK hf
+  exact expect_coinOracle A N K body w f hb hK hf
 
 theorem leafBlock_eq (q : Polynomial ℕ) (S : RandLayout) (s n : ℕ) (G : CNF) (pins : List ℕ) (i : ℕ)
     (u v : Bits (deg s)) (b : Bool) (w : ℕ) (t : Bits (deg s)) :
@@ -557,7 +492,7 @@ theorem leafBlock_eq (q : Polynomial ℕ) (S : RandLayout) (s n : ℕ) (G : CNF)
       let K := blockLen q (qfVars s n G.length) ((qfBody s n G pins).map Prod.fst)
       (c.1 ++ [.const true] ++ List.replicate (2 ^ deg s) .coin ++ guardG srcs ++
           List.replicate K .coin ++
-          [.ask (qfVars s n G.length) ((qfBody s n G pins).map fun e =>
+          [.oracle (qfVars s n G.length) ((qfBody s n G pins).map fun e =>
             (e.1, if e.2.2 then srcs.getD (srcPos (deg s) n pins.length e.2.1) 0
               else wn + srcPos (deg s) n pins.length e.2.1)) (wn + srcs.length)],
         (List.range (qfVars s n G.length)).map (wn + srcs.length + K + ·) ++
@@ -632,23 +567,23 @@ theorem leafS_eq (q : Polynomial ℕ) (S : RandLayout) (s n : ℕ) (G : CNF) (pi
 noncomputable def leafJoint (A : Approximator) (S : RandLayout) (s n : ℕ) (G : CNF) (pins : List ℕ)
     (i : Fin n) (u v : Bits (deg s)) (b : Bool) (ρ : Word) (t : Bits (deg s)) :
     Bool × (Fin (qfVars s n G.length) → Bool) → ℝ :=
-  replyJoint A s n G pins
-    (pt (deg s) (pivotOf ρ S.piv0 (deg s) n) (pivotOf ρ S.piv1 (deg s) n) i t)
+  answerJoint A s n G pins
+    (pt (deg s) (vecOf ρ S.vec0 (deg s) n) (vecOf ρ S.vec1 (deg s) n) i t)
     (fun k => bitAt ρ (S.pin + k)) (affPt (deg s) u v t b)
 
-theorem sum_replyJoint_mul (A : Approximator) (s n : ℕ) (G : CNF) (pins : List ℕ)
+theorem sum_answerJoint_mul (A : Approximator) (s n : ℕ) (G : CNF) (pins : List ℕ)
     (z : Fin n → Bits (deg s)) (π : ℕ → Bool) (j : Bits (deg s))
     (Φ : Bool × (Fin (qfVars s n G.length) → Bool) → ℝ) :
-    ∑ p, replyJoint A s n G pins z π j p * Φ p =
+    ∑ p, answerJoint A s n G pins z π j p * Φ p =
       (∑ P : Bits (deg s) → Bool, ∑ y,
         outProb A (qfVars s n G.length) (qf s n G pins z π P) y * Φ (P j, y)) /
         2 ^ (2 ^ deg s) := by
-  simp only [replyJoint]
+  simp only [answerJoint]
   exact sum_joint_mul _ j _ Φ
 
 theorem expect_leafBlock (A : Approximator) (q : Polynomial ℕ) (hq : A.coins = q) (S : RandLayout)
     (s n : ℕ) (G : CNF) (pins : List ℕ) (i : Fin n) (u v : Bits (deg s)) (b : Bool) (ρ x : Word)
-    (h₀ : S.piv0 + n * deg s ≤ ρ.length) (h₁ : S.piv1 + n * deg s ≤ ρ.length)
+    (h₀ : S.vec0 + n * deg s ≤ ρ.length) (h₁ : S.vec1 + n * deg s ≤ ρ.length)
     (hp : S.pin + pins.length ≤ ρ.length) (hx : ∀ q < ρ.length, bitAt x q = bitAt ρ q)
     (hxl : ρ.length ≤ x.length) (t : Bits (deg s)) (H : Word → ℝ) :
     expect A (leafBlock q S s n G pins i.val u v b x.length t).1 x
@@ -676,7 +611,7 @@ theorem expect_leafBlock (A : Approximator) (q : Polynomial ℕ) (hq : A.coins =
   simp only [List.append_assoc]
   rw [expect_det_append A c.1 _ x _ hdet, expect_const_append, expect_coins]
   simp only [leafJoint]
-  rw [sum_replyJoint_mul]
+  rw [sum_answerJoint_mul]
   congr 1
   rw [← (tabEquiv (deg s)).sum_comp]
   refine Finset.sum_congr rfl fun τ _ => ?_
@@ -701,7 +636,7 @@ theorem expect_leafBlock (A : Approximator) (q : Polynomial ℕ) (hq : A.coins =
         bitAt_append_left _ _ _ (by rw [List.length_append, detVals_length_eq _ _ hdet]; omega)]
   have hv : ∀ e ∈ qfBody s n G pins, srcPos (deg s) n pins.length e.2.1 < srcs.length ∧
       bitAt W3 (srcs.getD (srcPos (deg s) n pins.length e.2.1) 0) =
-        srcVal (pt (deg s) (pivotOf ρ S.piv0 (deg s) n) (pivotOf ρ S.piv1 (deg s) n) i t)
+        srcVal (pt (deg s) (vecOf ρ S.vec0 (deg s) n) (vecOf ρ S.vec1 (deg s) n) i t)
           (fun k => bitAt ρ (S.pin + k)) (tabFun τ) e.2.1 := by
     intro e he
     have hg := qfBody_guardOk G pins hn e he
@@ -727,8 +662,8 @@ theorem expect_leafBlock (A : Approximator) (q : Polynomial ℕ) (hq : A.coins =
       have h1 := congrArg (fun L => L[l * deg s + k]?) hrows
       simp only [List.getElem?_map, List.getElem?_eq_getElem hq,
         coefRows_getElem? S (deg s) n i.val t l k hl hk, Option.map_some] at h1
-      rw [Option.some.inj h1, coefRow_val x S i t l k hl hk, pivotOf_prefix hx _ _ _ h₀,
-        pivotOf_prefix hx _ _ _ h₁, srcVal, dite_eq_left ⟨hl, hk⟩]
+      rw [Option.some.inj h1, coefRow_val x S i t l k hl hk, vecOf_prefix hx _ _ _ h₀,
+        vecOf_prefix hx _ _ _ h₁, srcVal, dite_eq_left ⟨hl, hk⟩]
     | pin p =>
       simp only [GuardOk] at hg
       have hpos : srcPos (deg s) n pins.length (Src.pin p) = 1 + c.2.length + p := by
@@ -750,7 +685,7 @@ theorem expect_leafBlock (A : Approximator) (q : Polynomial ℕ) (hq : A.coins =
         bitAt_ofFn_of_lt τ j hg, tabFun_natBits τ j hg]
   have hW4 : (W3 ++ srcs.map fun q => !bitAt W3 q).length = W3.length + srcs.length := by simp
   have htag : tagIdx (deg s) u v t b < 2 ^ deg s := bitsNat_lt _
-  rw [← hW3, expect_guardG A srcs _ _ _ hlt, expect_coinAsk_at A _ _ _ _ _ hW4 _ ?hb ?hK ?hf,
+  rw [← hW3, expect_guardG A srcs _ _ _ hlt, expect_coinOracle_at A _ _ _ _ _ hW4 _ ?hb ?hK ?hf,
     query_guard _ _ (tabFun τ) srcs (srcPos (deg s) n pins.length) W3 (qfBody s n G pins) hlt hv,
     ← qf_eq]
   · refine Finset.sum_congr rfl fun y _ => congrArg (_ * ·) (congrArg H ?_)
@@ -807,7 +742,7 @@ theorem map_bitAt_append (os : List ℕ) (W u : Word) (h : ∀ o ∈ os, o < W.l
 
 theorem expect_leafBlocks (A : Approximator) (q : Polynomial ℕ) (hq : A.coins = q) (S : RandLayout)
     (s n : ℕ) (G : CNF) (pins : List ℕ) (i : Fin n) (u v : Bits (deg s)) (b : Bool) (ρ : Word)
-    (h₀ : S.piv0 + n * deg s ≤ ρ.length) (h₁ : S.piv1 + n * deg s ≤ ρ.length)
+    (h₀ : S.vec0 + n * deg s ≤ ρ.length) (h₁ : S.vec1 + n * deg s ≤ ρ.length)
     (hp : S.pin + pins.length ≤ ρ.length) (ts : List (Bits (deg s))) :
     ∀ x : Word, (∀ q < ρ.length, bitAt x q = bitAt ρ q) → ρ.length ≤ x.length →
       ∀ F : Word → ℝ,
@@ -842,7 +777,7 @@ theorem expect_leafBlocks (A : Approximator) (q : Polynomial ℕ) (hq : A.coins 
 theorem prob_fixS_leafS (A : Approximator) (q : Polynomial ℕ) (hq : A.coins = q) (S : RandLayout)
     (s n : ℕ) (G : CNF) (pins : List ℕ) (i : Fin n) (u v : Bits (deg s)) (b : Bool) (ρ : Word)
     (hρ : ρ.length = S.len)
-    (h₀ : S.piv0 + n * deg s ≤ S.len) (h₁ : S.piv1 + n * deg s ≤ S.len)
+    (h₀ : S.vec0 + n * deg s ≤ S.len) (h₁ : S.vec1 + n * deg s ≤ S.len)
     (hp : S.pin + pins.length ≤ S.len) (Y : Word) :
     prob A (fixS ρ (leafS q S s n G pins i u v b)) Y =
       blockExp (leafJoint A S s n G pins i u v b ρ) (nonzero (deg s))
@@ -888,14 +823,14 @@ theorem nonzero_toFinset (d : ℕ) :
 theorem sEnt_leaf (A : Approximator) (q : Polynomial ℕ) (hq : A.coins = q) (S : RandLayout)
     (s n : ℕ) (G : CNF) (pins : List ℕ) (i : Fin n) (u v : Bits (deg s)) (b : Bool) (ρ : Word)
     (hρ : ρ.length = S.len)
-    (h₀ : S.piv0 + n * deg s ≤ S.len) (h₁ : S.piv1 + n * deg s ≤ S.len)
+    (h₀ : S.vec0 + n * deg s ≤ S.len) (h₁ : S.vec1 + n * deg s ≤ S.len)
     (hp : S.pin + pins.length ≤ S.len) :
     sEnt A (fixS ρ (leafS q S s n G pins i u v b)) =
       ∑ t ∈ Finset.univ.filter (fun t : Bits (deg s) => t ≠ fzero (deg s)),
-          (entropy (replyDistr A s n G pins
-            (pt (deg s) (pivotOf ρ S.piv0 (deg s) n) (pivotOf ρ S.piv1 (deg s) n) i t)
+          (entropy (answerDistr A s n G pins
+            (pt (deg s) (vecOf ρ S.vec0 (deg s) n) (vecOf ρ S.vec1 (deg s) n) i t)
             (fun k => bitAt ρ (S.pin + k))) + 1) -
-        score A s n G pins (pivotOf ρ S.piv0 (deg s) n) (pivotOf ρ S.piv1 (deg s) n)
+        score A s n G pins (vecOf ρ S.vec0 (deg s) n) (vecOf ρ S.vec1 (deg s) n)
           (fun k => bitAt ρ (S.pin + k)) i u v b := by
   have hlen : (fixS ρ (leafS q S s n G pins i u v b)).out.length =
       (nonzero (deg s)).length * (qfVars s n G.length + 1) := by
@@ -906,11 +841,11 @@ theorem sEnt_leaf (A : Approximator) (q : Polynomial ℕ) (hq : A.coins = q) (S 
   simp only [prob_fixS_leafS A q hq S s n G pins i u v b ρ hρ h₀ h₁ hp]
   rw [← Finset.sum_div,
     sum_negMulLog_blockExp (leafJoint A S s n G pins i u v b ρ)
-      (fun t => (isDistr_replyJoint A s n G pins _ _ _).2),
+      (fun t => (isDistr_answerJoint A s n G pins _ _ _).2),
     ← List.sum_toFinset _ (nonzero_nodup _), nonzero_toFinset, Finset.sum_div, score,
     ← Finset.sum_sub_distrib]
   refine Finset.sum_congr rfl fun t _ => ?_
   rw [← entropy_eq_sum_div]
-  exact entropy_replyJoint A s n G pins _ _ _
+  exact entropy_answerJoint A s n G pins _ _ _
 
 end B0016

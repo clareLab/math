@@ -126,7 +126,7 @@ theorem sem_clauseG {p : Par} {L : ℕ → List ℕ} {s n m : ℕ} {cl : ℕ →
 def accG (p : Par) (h : CellD → Gen) : Gen :=
   let i1 : Ex := addE (.bv 0) (.num 1)
   .app (h (.acc (.bv 0) (.num 0),
-      [((.coef (.num 0) (.bv 0), .num 1), .copy (.var (.num 0), .num 1) .mask),
+      [((.coef (.num 0) (.bv 0), .num 1), .copy (.var (.num 0), .num 1) .sign),
         ((.coef (.num 0) (.bv 0), .num 0), .copy zeroLD (.var (.num 0)))]))
     (.loop p.n1 (genCat
       [h (instr1D (.lor (.bv 1) i1) (orDD (.acc (.bv 1) (.bv 0), .num 1) (.var i1, .num 1))),
@@ -134,7 +134,7 @@ def accG (p : Par) (h : CellD → Gen) : Gen :=
         h (.acc (.bv 1) i1,
           [((.coef i1 (.bv 1), .num 1),
               .maj (.lor (.bv 1) i1, .num 1) (.land (.bv 1) i1, .num 0) zeroLD),
-            ((.coef i1 (.bv 1), .num 0), .copy (.acc (.bv 1) (.bv 0), .num 1) .mask)])]))
+            ((.coef i1 (.bv 1), .num 0), .copy (.acc (.bv 1) (.bv 0), .num 1) .sign)])]))
 
 def chainBlockG (p : Par) (h : CellD → Gen) : Gen := .loop p.dg (accG p h)
 
@@ -202,7 +202,7 @@ theorem sem_chainG {len : Ex} {nm : Ex → NodeD} {el : Ex → LitD} {op : LitD 
   rw [hf, hs, e0]
 
 def indOutD (p : Par) (g : Ex) : LitD :=
-  (.ite p.l2 .mask (.ite (subE p.l2 (.num 1)) (.acc (.num 0) p.n1)
+  (.ite p.l2 .sign (.ite (subE p.l2 (.num 1)) (.acc (.num 0) p.n1)
       (.ind g (subE p.l2 (.num 2)))),
     .ifz p.l2 (.num 0) (.ifz (subE p.l2 (.num 1)) (bitE g (.num 0) p.P) (.num 1)))
 
@@ -477,18 +477,18 @@ theorem ParOK.kSv (hp : ParOK p L s n m cl) (G : Ex) (β : List ℕ) :
 end Group
 
 def fstOutD (p : Par) (G : Ex) : LitD :=
-  (.ite (kFE p G) .mask (.ite (subE (kFE p G) (.num 1)) (indOutD p G).1
+  (.ite (kFE p G) .sign (.ite (subE (kFE p G) (.num 1)) (indOutD p G).1
       (.fst G (subE (kFE p G) (.num 2)))),
     .ifz (kFE p G) (.num 1) (.ifz (subE (kFE p G) (.num 1)) (indOutD p G).2 (.num 1)))
 
 def sndOutD (p : Par) (G : Ex) : LitD :=
-  (.ite (kSE p G) .mask (.ite (subE (kSE p G) (.num 1)) (indOutD p (φSE p G (.num 0))).1
+  (.ite (kSE p G) .sign (.ite (subE (kSE p G) (.num 1)) (indOutD p (φSE p G (.num 0))).1
       (.snd G (subE (kSE p G) (.num 2)))),
     .ifz (kSE p G) (.num 1) (.ifz (subE (kSE p G) (.num 1)) (indOutD p (φSE p G (.num 0))).2
       (.num 1)))
 
 def hotOutD (p : Par) (e l : Ex) : LitD :=
-  (.ite p.S .mask (.ite (subE p.S (.num 1)) (.acc (addE p.l2 (mulE e p.S)) p.n1)
+  (.ite p.S .sign (.ite (subE p.S (.num 1)) (.acc (addE p.l2 (mulE e p.S)) p.n1)
       (.hot e l (subE p.S (.num 2)))),
     .ifz p.S (.num 0) (.ifz (subE p.S (.num 1)) (bitE l (.num 0) p.P) (.num 1)))
 

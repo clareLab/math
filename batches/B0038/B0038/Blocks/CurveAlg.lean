@@ -1,6 +1,6 @@
 module
 
-public import B0038.Blocks.CurveSeeds
+public import B0038.Blocks.CurveGenerators
 
 @[expose] public section
 
@@ -38,11 +38,11 @@ theorem pi_eval₂_apply {ι : Type*} {R : ι → Type*} [∀ l, CommRing (R l)]
     Pi.evalRingHom_apply]
   exact (Polynomial.aeval_algHom_apply (Pi.evalAlgHom k R l) t p).symm
 
-theorem model_eval₂ (G : k[X]) (P : k[X][X]) (j : ℕ) (f : k[X][X]) :
-    f.eval₂ (aeval (algebraMap (AdjoinRoot G) (Model G P j) (AdjoinRoot.root G))).toRingHom
+theorem adjoinRootPow_eval₂ (G : k[X]) (P : k[X][X]) (j : ℕ) (f : k[X][X]) :
+    f.eval₂ (aeval (algebraMap (AdjoinRoot G) (AdjoinRootPow G P j) (AdjoinRoot.root G))).toRingHom
         (AdjoinRoot.root _) = AdjoinRoot.mk _ (f.map (AdjoinRoot.mk G)) := by
   have h : Polynomial.eval₂RingHom
-      (aeval (algebraMap (AdjoinRoot G) (Model G P j) (AdjoinRoot.root G))).toRingHom
+      (aeval (algebraMap (AdjoinRoot G) (AdjoinRootPow G P j) (AdjoinRoot.root G))).toRingHom
         (AdjoinRoot.root ((P.map (AdjoinRoot.mk G)) ^ j)) =
       (AdjoinRoot.mk ((P.map (AdjoinRoot.mk G)) ^ j)).comp
         (Polynomial.mapRingHom (AdjoinRoot.mk G)) := by

@@ -197,7 +197,7 @@ theorem restricts_kron_of_spanningRows [Field K] [Fintype I] [Fintype J] [Fintyp
     Restricts (kron X W) Y := by
   classical
   obtain ⟨H, A, hY⟩ := hm
-  obtain ⟨P, U, -, hPU, -⟩ := B0028.support (flattening Y i)
+  obtain ⟨P, U, -, hPU, -⟩ := B0028.exists_rank_factorization (flattening Y i)
   obtain ⟨XN, YN, hN⟩ := exists_mul_mul_eq_one (Λ := Fin (flattening Y i).rank × σ)
     (sliceMatrix W i j v) (by rwa [Fintype.card_prod, Fintype.card_fin, mul_comm])
   let β (yj : J) (l : Fin (flattening Y i).rank × σ) (b : I) : K :=

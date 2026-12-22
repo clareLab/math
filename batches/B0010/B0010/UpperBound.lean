@@ -19,7 +19,7 @@ theorem sum_filter_map {α M : Type*} [AddCommMonoid M] (L : List α) (q : α �
 
 variable {N : ℕ}
 
-theorem divergence_congr {R : Type*} [AddCommGroup R] (G : TwoCycle N)
+theorem divergence_congr {R : Type*} [AddCommGroup R] (G : CycleUnion N)
     (x x' : Fin (2 * N) → R) (v : Fin N)
     (h : ∀ e, edgeSrc e = v ∨ edgeDst G e = v → x e = x' e) :
     divergence G x v = divergence G x' v := by
@@ -31,7 +31,7 @@ theorem divergence_congr {R : Type*} [AddCommGroup R] (G : TwoCycle N)
     · rw [h e (Or.inr h2)]
     · simp [h1, h2]
 
-theorem divergence_sum {R : Type*} [CommRing R] (G : TwoCycle N) {ι : Type*} (s : Finset ι)
+theorem divergence_sum {R : Type*} [CommRing R] (G : CycleUnion N) {ι : Type*} (s : Finset ι)
     (w : ι → R) (x : ι → Fin (2 * N) → R) (v : Fin N) :
     ∑ σ ∈ s, w σ * divergence G (x σ) v = divergence G (fun e => ∑ σ ∈ s, w σ * x σ e) v := by
   unfold divergence
@@ -44,7 +44,7 @@ theorem divergence_sum {R : Type*} [CommRing R] (G : TwoCycle N) {ι : Type*} (s
   · simp [h1, h2]
   · simp [h1, h2]
 
-theorem sum_divergence {R : Type*} [AddCommGroup R] (G : TwoCycle N) (x : Fin (2 * N) → R) :
+theorem sum_divergence {R : Type*} [AddCommGroup R] (G : CycleUnion N) (x : Fin (2 * N) → R) :
     ∑ v, divergence G x v = 0 := by
   unfold divergence
   rw [Finset.sum_comm]
@@ -52,16 +52,16 @@ theorem sum_divergence {R : Type*} [AddCommGroup R] (G : TwoCycle N) (x : Fin (2
   rw [Finset.sum_sub_distrib]
   simp
 
-variable {t : ℕ} {G : TwoCycle N}
+variable {t : ℕ} {G : CycleUnion N}
 
-theorem mem_rows {τ : Table t N} {σ : NativeVar t N → ℕ} :
+theorem mem_rows {τ : Table t N} {σ : FlowVar t N → ℕ} :
     σ ∈ rows G τ ↔ ∃ a, TableHolds G τ a ∧ rowCode G τ a = σ := by
   classical
   unfold rows
   simp
 
-theorem row_lt {τ : Table t N} {σ : NativeVar t N → ℕ} (hσ : σ ∈ rows G τ)
-    {x : NativeVar t N} (hx : x ∈ tableScope G τ) : σ x < domainSize x := by
+theorem row_lt {τ : Table t N} {σ : FlowVar t N → ℕ} (hσ : σ ∈ rows G τ)
+    {x : FlowVar t N} (hx : x ∈ tableScope G τ) : σ x < domainSize x := by
   obtain ⟨a, -, rfl⟩ := mem_rows.1 hσ
   simp only [rowCode, ite_eq_left hx]
   exact code_lt x (a x)
@@ -179,7 +179,7 @@ theorem litMoment_equal (h : Frame k R T y) (hw : Witness 3 T ρ) {p a : Core t 
   · rw [equal_bits h.base hC (h.sub _ _ (holds_support hw hs)) (by simp) (by simp)]
 
 theorem chain_moment (h : Frame k R T y) (hw : Witness 3 T ρ) (τ : Table t N)
-    (tree : Option (NativeVar t N × ℕ)) (l : List (NativeVar t N → ℕ)) :
+    (tree : Option (FlowVar t N × ℕ)) (l : List (FlowVar t N → ℕ)) :
     ∀ p : Core t N × Bool, (∀ C ∈ chain τ tree p l, C ∈ coreConstraints t G) →
       litMoment ρ y p = (l.map fun σ => moment ρ (y (.select τ σ))).sum := by
   induction l with
@@ -218,7 +218,7 @@ theorem chain_moment (h : Frame k R T y) (hw : Witness 3 T ρ) (τ : Table t N)
       simp [litMoment]
 
 theorem chain_forced (h : Frame k R T y) (τ : Table t N)
-    (tree : Option (NativeVar t N × ℕ)) (l : List (NativeVar t N → ℕ)) :
+    (tree : Option (FlowVar t N × ℕ)) (l : List (FlowVar t N → ℕ)) :
     ∀ p : Core t N × Bool, (∀ C ∈ chain τ tree p l, C ∈ coreConstraints t G) →
       Forced T y p.1 (!p.2) → ∀ σ ∈ l, Forced T y (.select τ σ) false := by
   induction l with
@@ -271,7 +271,7 @@ theorem table_mem {τ : Table t N} {C : Constraint (Core t N)}
   exact List.mem_flatMap.2 ⟨τ.1, List.mem_finRange _, List.mem_flatMap.2 ⟨τ.2.1,
     List.mem_finRange _, List.mem_flatMap.2 ⟨τ.2.2, List.mem_finRange _, hC⟩⟩⟩
 
-theorem value_chain_mem {τ : Table t N} {x : NativeVar t N} (hx : x ∈ tableScope G τ) {c : ℕ}
+theorem value_chain_mem {τ : Table t N} {x : FlowVar t N} (hx : x ∈ tableScope G τ) {c : ℕ}
     (hc : c < domainSize x) :
     ∀ C ∈ chain τ (some (x, c)) (valueLit x c) ((rowList G τ).filter fun σ => σ x = c),
       C ∈ coreConstraints t G := by
@@ -297,7 +297,7 @@ theorem total_moment (h : Frame k R T y) (hw : Witness 3 T ρ) (τ : Table t N) 
   exact h2.symm
 
 theorem value_moment (h : Frame k R T y) (hw : Witness 3 T ρ) (τ : Table t N)
-    {x : NativeVar t N} (hx : x ∈ tableScope G τ) {c : ℕ} (hc : c < domainSize x) :
+    {x : FlowVar t N} (hx : x ∈ tableScope G τ) {c : ℕ} (hc : c < domainSize x) :
     litMoment ρ y (valueLit x c) =
       ∑ σ ∈ rows G τ, if σ x = c then moment ρ (y (.select τ σ)) else 0 := by
   rw [chain_moment h hw τ _ _ _ (value_chain_mem hx hc), sum_filter_map, rowList,
@@ -305,11 +305,11 @@ theorem value_moment (h : Frame k R T y) (hw : Witness 3 T ρ) (τ : Table t N)
   simp
 
 theorem idle_rows (h : Frame k R T y) (hw : Witness 3 T ρ) (τ : Table t N)
-    (hg : Forced T y (.flag τ.1.castSucc τ.2.2) true) {σ : NativeVar t N → ℕ}
+    (hg : Forced T y (.flag τ.1.castSucc τ.2.2) true) {σ : FlowVar t N → ℕ}
     (hσ : σ ∈ rows G τ) (h0 : σ (.flag τ.1.castSucc τ.2.2) = 0) :
     moment ρ (y (.select τ σ)) = 0 := by
-  have hx : NativeVar.flag τ.1.castSucc τ.2.2 ∈ tableScope G τ := Finset.mem_insert_self _ _
-  have hd : 0 < domainSize (NativeVar.flag τ.1.castSucc τ.2.2 : NativeVar t N) := by
+  have hx : FlowVar.flag τ.1.castSucc τ.2.2 ∈ tableScope G τ := Finset.mem_insert_self _ _
+  have hd : 0 < domainSize (FlowVar.flag τ.1.castSucc τ.2.2 : FlowVar t N) := by
     simp [domainSize]
   have hf := chain_forced h τ _ _ _ (value_chain_mem hx hd) (by simpa [valueLit] using hg) σ
     (List.mem_filter.2 ⟨Finset.mem_toList.2 hσ, by simpa using h0⟩)
@@ -318,7 +318,7 @@ theorem idle_rows (h : Frame k R T y) (hw : Witness 3 T ρ) (τ : Table t N)
   omega
 
 theorem code_moment (h : Frame k R T y) (hw : Witness 3 T ρ) (τ : Table t N)
-    {x : NativeVar t N} (hx : x ∈ tableScope G τ) (R : Type*) [CommRing R] :
+    {x : FlowVar t N} (hx : x ∈ tableScope G τ) (R : Type*) [CommRing R] :
     ∑ σ ∈ rows G τ, (moment ρ (y (.select τ σ)) : R) * ((σ x : ℕ) : R) =
       ∑ c ∈ Finset.range (domainSize x), (c : R) * (litMoment ρ y (valueLit x c) : R) := by
   have e : ∀ c ∈ Finset.range (domainSize x), (c : R) * (litMoment ρ y (valueLit x c) : R) =
@@ -331,12 +331,12 @@ theorem code_moment (h : Frame k R T y) (hw : Witness 3 T ρ) (τ : Table t N)
   refine Finset.sum_congr rfl fun σ hσ => ?_
   rw [Finset.sum_ite_eq, ite_eq_left (Finset.mem_range.2 (row_lt hσ hx)), mul_comm]
 
-theorem row_divergence {i : Fin t} {j v : Fin N} {σ : NativeVar t N → ℕ}
+theorem row_divergence {i : Fin t} {j v : Fin N} {σ : FlowVar t N → ℕ}
     (hσ : σ ∈ rows G (i, j, v)) (hin : σ (.flag i.castSucc v) ≠ 0) :
     divergence G (fun e => ((σ (.edge i j e) : ℕ) : ZMod (modulus i.val))) v =
       if v = root G then 1 - ((σ (.flag i.succ j) : ℕ) : ZMod (modulus i.val)) else 0 := by
   obtain ⟨a, ha, rfl⟩ := mem_rows.1 hσ
-  have hgin : NativeVar.flag i.castSucc v ∈ tableScope G (i, j, v) := Finset.mem_insert_self _ _
+  have hgin : FlowVar.flag i.castSucc v ∈ tableScope G (i, j, v) := Finset.mem_insert_self _ _
   have hg : flagValue a i.castSucc v = true := by
     simp only [rowCode, ite_eq_left hgin] at hin
     by_contra hne
@@ -350,14 +350,14 @@ theorem row_divergence {i : Fin t} {j v : Fin N} {σ : NativeVar t N → ℕ}
   rw [divergence_congr G _ (flow a i j) v]
   · rw [hd]
     by_cases hv : v = root G
-    · have hout : NativeVar.flag i.succ j ∈ tableScope G (i, j, v) := by
+    · have hout : FlowVar.flag i.succ j ∈ tableScope G (i, j, v) := by
         simp [tableScope, hv]
       simp only [ite_eq_left hv, rowCode, ite_eq_left hout]
       show _ = 1 - ((Bool.toNat (flagValue a i.succ j) : ℕ) : ZMod (modulus i.val))
       cases flagValue a i.succ j <;> simp
     · simp only [ite_eq_right hv]
   · intro e he
-    have hmem : NativeVar.edge i j e ∈ tableScope G (i, j, v) := by
+    have hmem : FlowVar.edge i j e ∈ tableScope G (i, j, v) := by
       simp [tableScope, incident, he]
     simp only [rowCode, ite_eq_left hmem]
     exact ZMod.natCast_zmod_val (n := modulus i.val) (a (.edge i j e))
@@ -386,7 +386,7 @@ theorem table_balance (h : Frame k R T y) (hw : Witness 3 T ρ) (i : Fin t) (j v
           (moment ρ (y (.select (i, j, v) σ)) : ZMod (modulus i.val)) *
             ((σ (.edge i j e) : ℕ) : ZMod (modulus i.val))) v := by
         refine divergence_congr G _ _ v fun e he => ?_
-        have hx : NativeVar.edge i j e ∈ tableScope G (i, j, v) := by
+        have hx : FlowVar.edge i j e ∈ tableScope G (i, j, v) := by
           simp [tableScope, incident, he]
         exact (code_moment h hw (i, j, v) hx (ZMod (modulus i.val))).symm
     _ = ∑ σ ∈ rows G (i, j, v), (moment ρ (y (.select (i, j, v) σ)) : ZMod (modulus i.val)) *
@@ -397,7 +397,7 @@ theorem table_balance (h : Frame k R T y) (hw : Witness 3 T ρ) (i : Fin t) (j v
         Finset.sum_congr rfl hrow
     _ = if v = root G then 1 - (moment ρ (y (.flag i.succ j)) : ZMod (modulus i.val)) else 0 := by
         by_cases hv : v = root G
-        · have hout : NativeVar.flag i.succ j ∈ tableScope G (i, j, v) := by
+        · have hout : FlowVar.flag i.succ j ∈ tableScope G (i, j, v) := by
             simp [tableScope, hv]
           simp only [ite_eq_left hv, mul_sub, mul_one, Finset.sum_sub_distrib]
           rw [code_moment h hw (i, j, v) hout (ZMod (modulus i.val)), ← Int.cast_sum,

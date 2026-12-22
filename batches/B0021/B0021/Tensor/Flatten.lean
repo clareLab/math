@@ -107,25 +107,25 @@ theorem rank_flatten_le_of_restricts [Nonempty ι] {S : Tensor ι K} {T : Tensor
   exact (Matrix.rank_mul_le_left _ _).trans (Matrix.rank_mul_le_right _ _)
 
 omit [Fintype κ] [DecidableEq κ] in
-private theorem flagSum_eq_sum {F : Type*} [Fintype F] [DecidableEq F] (B : F → Tensor κ K)
+private theorem directSum_eq_sum {F : Type*} [Fintype F] [DecidableEq F] (B : F → Tensor κ K)
     (z : Fin 4 → F × κ) :
-    flagSum B z = ∑ f, if ∀ j, (z j).1 = f then B f (fun j => (z j).2) else 0 := by
+    directSum B z = ∑ f, if ∀ j, (z j).1 = f then B f (fun j => (z j).2) else 0 := by
   rw [Fintype.sum_eq_single (z 0).1]
   · rfl
   · intro f hf
     exact ite_eq_right fun h => hf (h 0).symm
 
-theorem rank_flatten_flagSum_le {F : Type*} [Fintype F] [DecidableEq F] (B : F → Tensor κ K)
-    (i : Fin 4) : (flatten (flagSum B) i).rank ≤ ∑ f, (flatten (B f) i).rank := by
+theorem rank_flatten_directSum_le {F : Type*} [Fintype F] [DecidableEq F] (B : F → Tensor κ K)
+    (i : Fin 4) : (flatten (directSum B) i).rank ≤ ∑ f, (flatten (B f) i).rank := by
   let P : F → Matrix (F × κ) κ K := fun f => Matrix.of fun ga b =>
     if ga.1 = f then (if ga.2 = b then 1 else 0) else 0
   let N : F → Matrix (Fin 4 → κ) (Fin 4 → F × κ) K := fun f => Matrix.of fun y x =>
     if y = (fun j => (x j).2) then (if ∀ j, j ≠ i → (x j).1 = f then 1 else 0) else 0
-  have hD : flatten (flagSum B) i = ∑ f, P f * flatten (B f) i * N f := by
+  have hD : flatten (directSum B) i = ∑ f, P f * flatten (B f) i * N f := by
     ext ⟨g, a⟩ x
     rw [Matrix.sum_apply]
-    change flagSum B (Function.update x i (g, a)) = _
-    rw [flagSum_eq_sum]
+    change directSum B (Function.update x i (g, a)) = _
+    rw [directSum_eq_sum]
     refine sum_congr rfl fun f _ => ?_
     have hfun : (fun j => (Function.update x i (g, a) j).2) =
         Function.update (fun j => (x j).2) i a := by
@@ -164,59 +164,54 @@ theorem rank_flatten_flagSum_le {F : Type*} [Fintype F] [DecidableEq F] (B : F �
   exact (rank_sum_le univ _).trans (sum_le_sum fun f _ =>
     (Matrix.rank_mul_le_left _ _).trans (Matrix.rank_mul_le_right _ _))
 
-private theorem prod_split (s : ℕ) {M : Type*} [CommMonoid M] (f : Fin 4 → Slot s → M)
-    (i : Fin 4) (b : Slot s) (z : Fin 4 → Slot s) :
+private theorem prod_split (s : ℕ) {M : Type*} [CommMonoid M] (f : Fin 4 → LocalIndex s → M)
+    (i : Fin 4) (b : LocalIndex s) (z : Fin 4 → LocalIndex s) :
     ∏ j, f j (if j = i then b else z j) = f i b * ∏ j ∈ univ.erase i, f j (z j) := by
   rw [← mul_prod_erase univ _ (mem_univ i), ite_eq_left rfl]
   congr 1
   exact prod_congr rfl fun j hj => by rw [ite_eq_right (ne_of_mem_erase hj)]
 
-private theorem blank_zero (s : ℕ) : blank s 0 = 1 := by
-  simp [blank]
-
-private theorem column_split (s : ℕ) (t : Option (Fin 6)) (i : Fin 4)
-    (ht : ∀ e, t = some e → touches e i = false) (z : Fin 4 → Slot s) (a : Slot s) :
-    (column s t fun j => if j = i then a else z j) =
-      blank s a * column s t fun j => if j = i then 0 else z j := by
+private theorem rowFactor_split (s : ℕ) (t : Option (Fin 6)) (i : Fin 4)
+    (ht : ∀ e, t = some e → touches e i = false) (z : Fin 4 → LocalIndex s) (a : LocalIndex s) :
+    (rowFactor s t fun j => if j = i then a else z j) =
+      sndZero s a * rowFactor s t fun j => if j = i then 0 else z j := by
   cases t with
   | none =>
-    have k : ∀ b : Slot s, ∏ j, blank s (if j = i then b else z j) =
-        blank s b * ∏ j ∈ univ.erase i, blank s (z j) :=
-      fun b => prod_split s (fun _ x => blank s x) i b z
-    change ∏ j, blank s (if j = i then a else z j) =
-      blank s a * ∏ j, blank s (if j = i then 0 else z j)
-    rw [k a, k 0, blank_zero, one_mul]
+    have k : ∀ b : LocalIndex s, ∏ j, sndZero s (if j = i then b else z j) =
+        sndZero s b * ∏ j ∈ univ.erase i, sndZero s (z j) :=
+      fun b => prod_split s (fun _ x => sndZero s x) i b z
+    change ∏ j, sndZero s (if j = i then a else z j) =
+      sndZero s a * ∏ j, sndZero s (if j = i then 0 else z j)
+    rw [k a, k 0, sndZero_zero, one_mul]
   | some e =>
     have he := ht e rfl
     have h1 : (ends e).1 ≠ i := fun h => by simp [touches, h] at he
     have h2 : (ends e).2 ≠ i := fun h => by simp [touches, h] at he
-    have k : ∀ b : Slot s, (∏ j, if touches e j then 1 else blank s (if j = i then b else z j)) =
-        blank s b * ∏ j ∈ univ.erase i, if touches e j then 1 else blank s (z j) := by
+    have k : ∀ b : LocalIndex s,
+        (∏ j, if touches e j then 1 else sndZero s (if j = i then b else z j)) =
+        sndZero s b * ∏ j ∈ univ.erase i, if touches e j then 1 else sndZero s (z j) := by
       intro b
-      refine (prod_split s (fun j x => if touches e j then 1 else blank s x) i b z).trans ?_
+      refine (prod_split s (fun j x => if touches e j then 1 else sndZero s x) i b z).trans ?_
       simp [he]
-    simp only [column, ite_eq_right h1, ite_eq_right h2]
-    rw [k a, k 0, blank_zero, one_mul]
+    simp only [rowFactor, ite_eq_right h1, ite_eq_right h2]
+    rw [k a, k 0, sndZero_zero, one_mul]
     ring
 
-private theorem ends_ne' : ∀ e : Fin 6, (ends e).1 ≠ (ends e).2 := by
-  decide
-
-private theorem column_touch (s : ℕ) (e : Fin 6) (i : Fin 4) (hi : touches e i = true)
-    (a b : Slot s) :
-    (column s (some e) fun j => if j = i then a else if touches e j then b else 0) =
+private theorem rowFactor_touch (s : ℕ) (e : Fin 6) (i : Fin 4) (hi : touches e i = true)
+    (a b : LocalIndex s) :
+    (rowFactor s (some e) fun j => if j = i then a else if touches e j then b else 0) =
       if a = b then 1 else 0 := by
-  have hne := ends_ne' e
+  have hne := ends_ne e
   have h1 : touches e (ends e).1 = true := by simp [touches]
   have h2 : touches e (ends e).2 = true := by simp [touches]
   have hp : (∏ j, if touches e j then 1 else
-      blank s (if j = i then a else if touches e j then b else 0)) = 1 := by
+      sndZero s (if j = i then a else if touches e j then b else 0)) = 1 := by
     refine prod_eq_one fun j _ => ?_
     by_cases hj : touches e j = true
     · rw [ite_eq_left hj]
     · have hji : j ≠ i := fun h => hj (by rw [h]; exact hi)
-      rw [ite_eq_right hj, ite_eq_right hji, ite_eq_right hj, blank_zero]
-  simp only [column]
+      rw [ite_eq_right hj, ite_eq_right hji, ite_eq_right hj, sndZero_zero]
+  simp only [rowFactor]
   rw [hp, mul_one]
   simp only [touches, Bool.or_eq_true, decide_eq_true_eq] at hi
   rcases hi with h | h
@@ -226,15 +221,15 @@ private theorem column_touch (s : ℕ) (e : Fin 6) (i : Fin 4) (hi : touches e i
     simp only [ite_eq_right h3, ite_eq_left h1, ite_eq_left h]
     exact if_congr eq_comm rfl rfl
 
-private theorem column_zero (s : ℕ) (t : Option (Fin 6)) : column s t (fun _ => 0) = 1 := by
+private theorem rowFactor_zero (s : ℕ) (t : Option (Fin 6)) : rowFactor s t (fun _ => 0) = 1 := by
   cases t with
-  | none => simp [column, blank]
-  | some e => simp [column, blank]
+  | none => simp [rowFactor, sndZero]
+  | some e => simp [rowFactor, sndZero]
 
 private theorem flatten_rowTensor_apply (s : ℕ) {R : Type*} [Fintype R]
-    (lay : R → Option (Fin 6)) (i : Fin 4) (a : R → Slot s) (x : Fin 4 → R → Slot s) :
-    flatten (castTensor K (rowTensor s lay)) i a x =
-      ∏ r, ((column s (lay r) fun j => if j = i then a r else x j r : ℕ) : K) := by
+    (ℓ : R → Option (Fin 6)) (i : Fin 4) (a : R → LocalIndex s) (x : Fin 4 → R → LocalIndex s) :
+    flatten (castTensor K (rowTensor s ℓ)) i a x =
+      ∏ r, ((rowFactor s (ℓ r) fun j => if j = i then a r else x j r : ℕ) : K) := by
   simp only [flatten, castTensor, rowTensor, Nat.cast_prod]
   refine prod_congr rfl fun r _ => ?_
   have hf : (fun j => Function.update x i a j r) = fun j => if j = i then a r else x j r := by
@@ -246,40 +241,41 @@ private theorem flatten_rowTensor_apply (s : ℕ) {R : Type*} [Fintype R]
   rw [hf]
 
 private theorem card_touch (s : ℕ) [NeZero s] {R : Type*} [Fintype R] [DecidableEq R]
-    (lay : R → Option (Fin 6)) (i : Fin 4) :
-    Fintype.card ({r // ∃ e, lay r = some e ∧ touches e i = true} → Slot s) =
-      (s ^ 2) ^ degree lay i := by
+    (ℓ : R → Option (Fin 6)) (i : Fin 4) :
+    Fintype.card ({r // ∃ e, ℓ r = some e ∧ touches e i = true} → LocalIndex s) =
+      (s ^ 2) ^ degree ℓ i := by
   rw [Fintype.card_fun, Fintype.card_subtype, Fintype.card_prod, ZMod.card, sq]
   rfl
 
 private theorem rank_le_aux (s : ℕ) [NeZero s] {R : Type*} [Fintype R] [DecidableEq R]
-    (lay : R → Option (Fin 6)) (i : Fin 4) (P : R → Prop) [DecidablePred P]
-    (hP : ∀ r, ¬P r → ∀ e, lay r = some e → touches e i = false) :
-    (flatten (castTensor K (rowTensor s lay)) i).rank ≤ Fintype.card ({r // P r} → Slot s) := by
-  let ext : ({r // P r} → Slot s) → R → Slot s := fun t r => if h : P r then t ⟨r, h⟩ else 0
-  let U : Matrix (R → Slot s) ({r // P r} → Slot s) K := Matrix.of fun a t =>
+    (ℓ : R → Option (Fin 6)) (i : Fin 4) (P : R → Prop) [DecidablePred P]
+    (hP : ∀ r, ¬P r → ∀ e, ℓ r = some e → touches e i = false) :
+    (flatten (castTensor K (rowTensor s ℓ)) i).rank ≤ Fintype.card ({r // P r} → LocalIndex s) := by
+  let ext : ({r // P r} → LocalIndex s) → R → LocalIndex s := fun t r =>
+    if h : P r then t ⟨r, h⟩ else 0
+  let U : Matrix (R → LocalIndex s) ({r // P r} → LocalIndex s) K := Matrix.of fun a t =>
     (if (fun r : {r // P r} => a r.1) = t then 1 else 0) *
-      ∏ r, if P r then 1 else ((blank s (a r) : ℕ) : K)
-  let V : Matrix ({r // P r} → Slot s) (Fin 4 → R → Slot s) K := Matrix.of fun t x =>
-    flatten (castTensor K (rowTensor s lay)) i (ext t) x
-  have hM : flatten (castTensor K (rowTensor s lay)) i = U * V := by
+      ∏ r, if P r then 1 else ((sndZero s (a r) : ℕ) : K)
+  let V : Matrix ({r // P r} → LocalIndex s) (Fin 4 → R → LocalIndex s) K := Matrix.of fun t x =>
+    flatten (castTensor K (rowTensor s ℓ)) i (ext t) x
+  have hM : flatten (castTensor K (rowTensor s ℓ)) i = U * V := by
     ext a x
     rw [Matrix.mul_apply, Fintype.sum_eq_single (fun r : {r // P r} => a r.1)]
     · have hU : U a (fun r : {r // P r} => a r.1) =
-          ∏ r, if P r then 1 else ((blank s (a r) : ℕ) : K) := by
+          ∏ r, if P r then 1 else ((sndZero s (a r) : ℕ) : K) := by
         change (if (fun r : {r // P r} => a r.1) = (fun r => a r.1) then (1 : K) else 0) * _ = _
         rw [ite_eq_left rfl, one_mul]
       rw [hU, show V (fun r : {r // P r} => a r.1) x =
-          flatten (castTensor K (rowTensor s lay)) i (ext fun r : {r // P r} => a r.1) x from rfl,
+          flatten (castTensor K (rowTensor s ℓ)) i (ext fun r : {r // P r} => a r.1) x from rfl,
         flatten_rowTensor_apply, flatten_rowTensor_apply, ← prod_mul_distrib]
       refine prod_congr rfl fun r _ => ?_
       by_cases h : P r
       · have he : ext (fun r : {r // P r} => a r.1) r = a r := dite_eq_left h
         rw [he, ite_eq_left h, one_mul]
       · have he : ext (fun r : {r // P r} => a r.1) r = 0 := dite_eq_right h
-        have hc : (column s (lay r) fun j => if j = i then a r else x j r) =
-            blank s (a r) * column s (lay r) fun j => if j = i then 0 else x j r :=
-          column_split s (lay r) i (hP r h) (fun j => x j r) (a r)
+        have hc : (rowFactor s (ℓ r) fun j => if j = i then a r else x j r) =
+            sndZero s (a r) * rowFactor s (ℓ r) fun j => if j = i then 0 else x j r :=
+          rowFactor_split s (ℓ r) i (hP r h) (fun j => x j r) (a r)
         rw [he, ite_eq_right h, hc, Nat.cast_mul]
     · intro t ht
       simp [U, Ne.symm ht]
@@ -287,29 +283,30 @@ private theorem rank_le_aux (s : ℕ) [NeZero s] {R : Type*} [Fintype R] [Decida
   exact (Matrix.rank_mul_le_left U V).trans (Matrix.rank_le_card_width U)
 
 private theorem le_rank_aux (s : ℕ) [NeZero s] {R : Type*} [Fintype R] [DecidableEq R]
-    (lay : R → Option (Fin 6)) (i : Fin 4) (P : R → Prop) [DecidablePred P]
-    (hP : ∀ r, P r → ∃ e, lay r = some e ∧ touches e i = true) :
-    Fintype.card ({r // P r} → Slot s) ≤ (flatten (castTensor K (rowTensor s lay)) i).rank := by
-  let row : ({r // P r} → Slot s) → R → Slot s := fun t r => if h : P r then t ⟨r, h⟩ else 0
-  let col : ({r // P r} → Slot s) → Fin 4 → R → Slot s := fun t j r =>
-    if h : P r then (if (lay r).any (fun e => touches e j) then t ⟨r, h⟩ else 0) else 0
-  have hsub : (flatten (castTensor K (rowTensor s lay)) i).submatrix row col = 1 := by
+    (ℓ : R → Option (Fin 6)) (i : Fin 4) (P : R → Prop) [DecidablePred P]
+    (hP : ∀ r, P r → ∃ e, ℓ r = some e ∧ touches e i = true) :
+    Fintype.card ({r // P r} → LocalIndex s) ≤ (flatten (castTensor K (rowTensor s ℓ)) i).rank := by
+  let row : ({r // P r} → LocalIndex s) → R → LocalIndex s := fun t r =>
+    if h : P r then t ⟨r, h⟩ else 0
+  let col : ({r // P r} → LocalIndex s) → Fin 4 → R → LocalIndex s := fun t j r =>
+    if h : P r then (if (ℓ r).any (fun e => touches e j) then t ⟨r, h⟩ else 0) else 0
+  have hsub : (flatten (castTensor K (rowTensor s ℓ)) i).submatrix row col = 1 := by
     ext t t'
     rw [Matrix.submatrix_apply, flatten_rowTensor_apply, Matrix.one_apply]
-    have hr : ∀ r, ((column s (lay r) fun j => if j = i then row t r else col t' j r : ℕ) : K) =
+    have hr : ∀ r, ((rowFactor s (ℓ r) fun j => if j = i then row t r else col t' j r : ℕ) : K) =
         if h : P r then (if t ⟨r, h⟩ = t' ⟨r, h⟩ then 1 else 0) else 1 := by
       intro r
       by_cases h : P r
       · obtain ⟨e, he, hi⟩ := hP r h
-        have hc : (column s (lay r) fun j => if j = i then row t r else col t' j r) =
-            column s (some e) fun j =>
+        have hc : (rowFactor s (ℓ r) fun j => if j = i then row t r else col t' j r) =
+            rowFactor s (some e) fun j =>
               if j = i then t ⟨r, h⟩ else if touches e j then t' ⟨r, h⟩ else 0 := by
           simp [row, col, h, he]
-        rw [hc, column_touch s e i hi, dite_eq_left h, Nat.cast_ite, Nat.cast_one, Nat.cast_zero]
-      · have hc : (column s (lay r) fun j => if j = i then row t r else col t' j r) =
-            column s (lay r) fun _ => 0 := by
+        rw [hc, rowFactor_touch s e i hi, dite_eq_left h, Nat.cast_ite, Nat.cast_one, Nat.cast_zero]
+      · have hc : (rowFactor s (ℓ r) fun j => if j = i then row t r else col t' j r) =
+            rowFactor s (ℓ r) fun _ => 0 := by
           simp [row, col, h]
-        rw [hc, column_zero, dite_eq_right h, Nat.cast_one]
+        rw [hc, rowFactor_zero, dite_eq_right h, Nat.cast_one]
     rw [prod_congr rfl fun r _ => hr r]
     by_cases htt : t = t'
     · subst htt
@@ -318,21 +315,21 @@ private theorem le_rank_aux (s : ℕ) [NeZero s] {R : Type*} [Fintype R] [Decida
     · obtain ⟨⟨r0, hr0⟩, hne⟩ := Function.ne_iff.mp htt
       rw [ite_eq_right htt]
       exact prod_eq_zero (mem_univ r0) (by simp [hr0, hne])
-  have h1 := Matrix.rank_submatrix_le (flatten (castTensor K (rowTensor s lay)) i) row col
+  have h1 := Matrix.rank_submatrix_le (flatten (castTensor K (rowTensor s ℓ)) i) row col
   rw [hsub, Matrix.rank_one] at h1
   exact h1
 
 theorem rank_flatten_rowTensor_le (s : ℕ) [NeZero s] {R : Type*} [Fintype R] [DecidableEq R]
-    (lay : R → Option (Fin 6)) (i : Fin 4) :
-    (flatten (castTensor K (rowTensor s lay)) i).rank ≤ (s ^ 2) ^ degree lay i :=
-  (rank_le_aux s lay i (fun r => ∃ e, lay r = some e ∧ touches e i = true)
-    fun _ hr e he => Bool.eq_false_iff.mpr fun h => hr ⟨e, he, h⟩).trans_eq (card_touch s lay i)
+    (ℓ : R → Option (Fin 6)) (i : Fin 4) :
+    (flatten (castTensor K (rowTensor s ℓ)) i).rank ≤ (s ^ 2) ^ degree ℓ i :=
+  (rank_le_aux s ℓ i (fun r => ∃ e, ℓ r = some e ∧ touches e i = true)
+    fun _ hr e he => Bool.eq_false_iff.mpr fun h => hr ⟨e, he, h⟩).trans_eq (card_touch s ℓ i)
 
 theorem le_rank_flatten_rowTensor (s : ℕ) [NeZero s] {R : Type*} [Fintype R] [DecidableEq R]
-    (lay : R → Option (Fin 6)) (i : Fin 4) :
-    (s ^ 2) ^ degree lay i ≤ (flatten (castTensor K (rowTensor s lay)) i).rank :=
-  (card_touch s lay i).symm.trans_le
-    (le_rank_aux s lay i (fun r => ∃ e, lay r = some e ∧ touches e i = true) fun _ h => h)
+    (ℓ : R → Option (Fin 6)) (i : Fin 4) :
+    (s ^ 2) ^ degree ℓ i ≤ (flatten (castTensor K (rowTensor s ℓ)) i).rank :=
+  (card_touch s ℓ i).symm.trans_le
+    (le_rank_aux s ℓ i (fun r => ∃ e, ℓ r = some e ∧ touches e i = true) fun _ h => h)
 
 end
 

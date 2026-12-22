@@ -57,7 +57,7 @@ theorem hs_unitary_mul {U Z : Mat n} (hU : Uᴴ * U = 1) : hs (U * Z) = hs Z := 
   unfold hs
   rw [conjTranspose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc Uᴴ, hU, Matrix.one_mul]
 
-theorem shift (R : ZMod N → Mat n) (hR : ∀ x, (R x)ᴴ = R x) (hR2 : ∀ x, R x * R x = 1) :
+theorem avg₂_hs_sub_le (R : ZMod N → Mat n) (hR : ∀ x, (R x)ᴴ = R x) (hR2 : ∀ x, R x * R x = 1) :
     avg₂ (fun x y => hs (R (2 * x + y) - R y)) ≤
       4 * avg₂ (fun x y => hs (R x * R y - R (x + y))) := by
   have hpt : ∀ x y, hs (R (2 * x + y) - R y) ≤
@@ -78,7 +78,7 @@ theorem shift (R : ZMod N → Mat n) (hR : ∀ x, (R x)ᴴ = R x) (hR2 : ∀ x, 
   rw [avg₂_add, avg₂_mul, avg₂_mul, avg₂_shear (fun x z => hs (R x * R z - R (x + z)))] at h
   linarith
 
-theorem spread (hN : Odd N) (hn : 0 < n) (R : ZMod N → Mat n) (hR : ∀ x, (R x)ᴴ = R x)
+theorem avg₂_hs_sub_eq (hN : Odd N) (hn : 0 < n) (R : ZMod N → Mat n) (hR : ∀ x, (R x)ᴴ = R x)
     (hR2 : ∀ x, R x * R x = 1) :
     avg₂ (fun x y => hs (R (2 * x + y) - R y)) = 2 - 2 * hs (avg R) := by
   rw [avg₂_double hN (fun u v => hs (R u - R v))]
@@ -108,8 +108,8 @@ theorem two_add_hs_dev_le (hN : Odd N) (hn : 0 < n) (p : ZMod N → Mat n)
     2 + 24 * hs (dev p) ≤ 16 * ntr (dev p) + 128 * sig p := by
   have hR : ∀ x, (reflOf p x)ᴴ = reflOf p x := fun x => refl_conjTranspose (hp x).isSelfAdjoint
   have hR2 : ∀ x, reflOf p x * reflOf p x = 1 := fun x => refl_sq (hp x).isIdempotentElem.eq
-  have h4 := shift (reflOf p) hR hR2
-  have h5 := spread hN hn (reflOf p) hR hR2
+  have h4 := avg₂_hs_sub_le (reflOf p) hR hR2
+  have h5 := avg₂_hs_sub_eq hN hn (reflOf p) hR hR2
   have h3 := eps_refl hn p hp
   have hhs : hs (avg (reflOf p)) = 4 * hs (dev p) := by
     rw [avg_reflOf, show (2 : ℂ) = ((2 : ℝ) : ℂ) by push_cast; rfl, hs_smul_real]

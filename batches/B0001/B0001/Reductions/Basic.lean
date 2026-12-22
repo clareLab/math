@@ -1,7 +1,7 @@
 import Mathlib
 import B0001.Statements.LevinReduction
-import B0001.Reductions.LinkSpec
-import B0001.Machine.Bridge
+import B0001.Reductions.ConcatSpec
+import B0001.Machine.StackEq
 import B0001.Machine.Kt
 import B0001.Machine.Theorems
 import B0001.Search.ToDecision
@@ -14,7 +14,7 @@ open B0001.Statements.PNP B0001.Statements.LevinReduction
 theorem lr_halts_mono {c : Word} {e : List ℕ} {f g : ℕ} {o : List ℕ}
     (h : B0001.Statements.Stack.HaltsWithin (B0001.Statements.Stack.ofWord c) e f o) (hfg : f ≤ g) :
     B0001.Statements.Stack.HaltsWithin (B0001.Statements.Stack.ofWord c) e g o :=
-  (B0001.Univ.stackBridge c e g o).2 (((B0001.Univ.stackBridge c e f o).1 h).mono hfg)
+  (B0001.Univ.haltsWithin_iff c e g o).2 (((B0001.Univ.haltsWithin_iff c e f o).1 h).mono hfg)
 
 theorem lr_runs1_mono {c : Word} {q q' : Polynomial ℕ} {f : Word → Word} (h : Runs1 c q f)
     (hq : ∀ n, q.eval n ≤ q'.eval n) : Runs1 c q' f :=
@@ -120,18 +120,20 @@ theorem lr_solvable_of_eq (hEq : PEqNP) : PolySolvable satProblem := by
       ((F x).map B0001.Univ.bitCode) := by
     rw [B0001.Univ.ofWord_toWord]
     simp_all
-  exact (B0001.Univ.stackBridge _ _ _ _).2 h2
+  exact (B0001.Univ.haltsWithin_iff _ _ _ _).2 h2
 
 theorem satSolvableIff : B0001.Statements.LevinReduction.SatSolvableIff :=
   ⟨lr_eq_of_solvable, lr_solvable_of_eq⟩
 
-theorem levinRedId_of (hB : B0001.Link.BasicSpec) : B0001.Statements.LevinReduction.LevinRedId := by
+theorem levinRedId_of (hB : B0001.Concat.BasicSpec) :
+    B0001.Statements.LevinReduction.LevinRedId := by
   obtain ⟨⟨c₁, q₁, h₁⟩, ⟨c₂, q₂, h₂⟩⟩ := hB
   exact ⟨c₁.length + c₂.length, fun A => ⟨c₁, c₂, q₁ + q₂, id, fun p => p.2, le_refl _,
     lr_runs1_mono h₁ (lr_le_add_left q₁ q₂), lr_runs2_mono h₂ (lr_le_add_right q₁ q₂),
     fun _ hx => hx, fun _ _ hw => hw⟩⟩
 
-theorem levinRedComp_of (hL : Link.LevinRedCompSpec) : Statements.LevinReduction.LevinRedComp := by
+theorem levinRedComp_of (hL : Concat.LevinRedCompSpec) :
+    Statements.LevinReduction.LevinRedComp := by
   obtain ⟨C, hC⟩ := hL
   refine ⟨C, fun A B D k₁ k₂ h₁ h₂ => ?_⟩
   obtain ⟨cf₁, cg₁, q₁, f₁, g₁, hk₁, hf₁, hg₁, hy₁, hw₁⟩ := h₁
@@ -144,7 +146,7 @@ theorem levinRedComp_of (hL : Link.LevinRedCompSpec) : Statements.LevinReduction
   refine hlen.trans (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left ?_ 2))
   omega
 
-theorem levinRedTransport_of (hT : B0001.Link.TransportSpec) :
+theorem levinRedTransport_of (hT : B0001.Concat.TransportSpec) :
     B0001.Statements.LevinReduction.LevinRedTransport := by
   rintro A B ⟨k, cf, cg, q, f, g, -, hf, hg, hy, hw⟩ ⟨cs, qs, s, hs, hsw⟩
   obtain ⟨c, q', hc⟩ := hT cf cs cg (q + qs) f s g (lr_runs1_mono hf (lr_le_add_left q qs))

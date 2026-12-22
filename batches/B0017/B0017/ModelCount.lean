@@ -4,7 +4,7 @@ public import B0017.PlaneModel
 
 @[expose] public section
 
-namespace B0017.Threshold
+namespace B0017.Z4Cube
 open B0017.Statements
 open Finset
 noncomputable section
@@ -45,13 +45,13 @@ theorem Model.pair (ok : Model keep v) {i j : Label} (ne : i ≠ j) :
 theorem Model.size (ok : Model keep v) {s : Finset Label} {i j : Label}
     (hi : i ∈ s) (hj : j ∈ s) (ne : i ≠ j) :
     Nat.card ↥(s.inf (zeros v)) =
-      if ∀ k ∈ s, Accept keep i j k then Nat.card K else 1 := by
+      if ∀ k ∈ s, Admissible keep i j k then Nat.card K else 1 := by
   split
-  · next accept =>
+  · next hadm =>
     have eq : s.inf (zeros v) = zeros v i ⊓ zeros v j := by
       ext x
       rw [mem_meet, AddSubgroup.mem_inf]
-      exact ⟨fun h => ⟨h i hi, h j hj⟩, fun h k hk => ok.follows ne (accept k hk) h.1 h.2⟩
+      exact ⟨fun h => ⟨h i hi, h j hj⟩, fun h k hk => ok.follows ne (hadm k hk) h.1 h.2⟩
     rw [eq, ok.pair ne]
   · next h =>
     push Not at h
@@ -64,4 +64,4 @@ theorem Model.size (ok : Model keep v) {s : Finset Label} {i j : Label}
       ⟨⟨fun x y => Subtype.ext ((zero x).trans (zero y).symm)⟩, inferInstance⟩
 
 end
-end B0017.Threshold
+end B0017.Z4Cube

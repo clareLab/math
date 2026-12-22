@@ -12,7 +12,7 @@ variable {X : Finset ℕ} {q : Block} {a : Assignment} {K : ClauseSet}
   {c : Clause} {d k : ℕ}
 
 theorem last_obstruction (width : ∀ c ∈ K, c.length ≤ d) (bad : Lose K [q] a) :
-    ∃ R ⊆ K, Lose R [q] a ∧ (pins q.2 R).card ≤ radius q.2.card d := by
+    ∃ R ⊆ K, Lose R [q] a ∧ (outsideVars q.2 R).card ≤ radius q.2.card d := by
   classical
   obtain ⟨u, no⟩ := bad
   let b := put a q.1 u
@@ -23,9 +23,9 @@ theorem last_obstruction (width : ∀ c ∈ K, c.length ≤ d) (bad : Lose K [q]
       by_cases inside : i ∈ q.2
       · simp [step, put, inside]
       exact (show put b q.2 v i = b i from ite_eq_right inside).trans (ag i inside)
-    have h : Miss K (step a q u v) := no v
+    have h : Falsified K (step a q u v) := no v
     rw [eq, ← Finset.toList_toFinset K] at h
-    exact (miss_iff _ _).mp h yes
+    exact (falsified_iff _ _).mp h yes
   obtain ⟨R, core⟩ := obstruction stuck
   have w : Width K.toList d := fun c h => width c (mem_toList.mp h)
   refine ⟨R, fun _ h => mem_toList.mp (core.mem _ h), ⟨u, fun v => ?_⟩, core.sharp w⟩
@@ -72,7 +72,7 @@ theorem Critical.touches (h : Critical X q K a) (many : 1 < K.card)
 def mixed (X : Finset ℕ) (q : Block) (K : ClauseSet) :=
   K.filter fun c => (outer (remaining X q) c).Nonempty
 
-theorem Critical.barriers (h : Critical X q K a) (width : ∀ c ∈ K, c.length ≤ d)
+theorem Critical.exists_blockers (h : Critical X q K a) (width : ∀ c ∈ K, c.length ≤ d)
     (cap : (X ∪ q.2).card ≤ k) :
     ∃ B : Clause → Finset Literal,
       (∀ c ∈ K, (B c).card ≤ (k + radius q.2.card d)*2) ∧
@@ -81,9 +81,9 @@ theorem Critical.barriers (h : Critical X q K a) (width : ∀ c ∈ K, c.length 
   classical
   choose! x wins using h.minimal
   choose R sub loss tiny using (fun c => last_obstruction width (h.bad (x c)))
-  refine ⟨fun c => barrier (∅, X) [q] (R c) c, ?_, ?_, ?_⟩
+  refine ⟨fun c => blockers (∅, X) [q] (R c) c, ?_, ?_, ?_⟩
   · intro c _
-    have inc : base (∅, X) [q] (R c) ⊆ (X ∪ q.2) ∪ pins q.2 (R c) := by
+    have inc : base (∅, X) [q] (R c) ⊆ (X ∪ q.2) ∪ outsideVars q.2 (R c) := by
       intro i hi
       rcases mem_union.mp hi with first | mem
       · exact mem_union_left _ (by simpa [exist] using first)
@@ -99,7 +99,7 @@ theorem Critical.barriers (h : Critical X q K a) (width : ∀ c ∈ K, c.length 
   · exact fun _ _ => disjoint_left.mpr fun _ m v => (mem_sdiff.mp v).2 m
   have eq : put a ∅ a = a := by funext i; simp [put]
   intro c hc
-  apply private_barrier (p := (∅, X)) (ps := [q]) (a := a) (x := x c) (y := a) (sub c)
+  apply exists_blocker (p := (∅, X)) (ps := [q]) (a := a) (x := x c) (y := a) (sub c)
   · rw [step, eq]
     exact loss c
   · rw [step, eq]
@@ -115,8 +115,8 @@ theorem group_bound (h : Critical X q K a) (width : ∀ c ∈ K, c.length ≤ d)
   let A := front (∅, X) [q]
   let J := (mixed X q K).filter fun c => l ∈ A c
   have sub : J ⊆ K := (filter_subset _ _).trans (filter_subset _ _)
-  obtain ⟨B, small, own, cross⟩ := h.barriers width cap
-  refine bunch J (fun c => (A c).erase l) B _ _ ?_
+  obtain ⟨B, small, own, cross⟩ := h.exists_blockers width cap
+  refine card_le_pow_of_cross J (fun c => (A c).erase l) B _ _ ?_
     (fun c hc => small c (sub hc)) (fun c hc => (own c (sub hc)).mono_left (erase_subset ..)) ?_
   · intro c hc
     obtain ⟨mem, hit⟩ := mem_filter.mp hc
@@ -135,9 +135,9 @@ theorem group_bound (h : Critical X q K a) (width : ∀ c ∈ K, c.length ≤ d)
 def outerRadius (k b d : ℕ) :=
   (1 + k*2 * ((k + radius b d)*2 + 1)^(d-2)) * d
 
-theorem Critical.pin_count (h : Critical X q K a) (width : ∀ c ∈ K, c.length ≤ d)
+theorem Critical.card_outsideVars_le (h : Critical X q K a) (width : ∀ c ∈ K, c.length ≤ d)
     (cap : (X ∪ q.2).card ≤ k) :
-    (pins (remaining X q) K).card ≤ outerRadius k q.2.card d := by
+    (outsideVars (remaining X q) K).card ≤ outerRadius k q.2.card d := by
   let V := remaining X q
   let S := mixed X q K
   let names := (X ∪ q.2) ×ˢ (univ : Finset Bool)
@@ -153,15 +153,15 @@ theorem Critical.pin_count (h : Critical X q K a) (width : ∀ c ∈ K, c.length
           exact mem_union_right _ (mem_union_right _ (mem_union_left _ m))
         exact mem_biUnion.mpr ⟨l, mem_product.mpr ⟨e, mem_univ _⟩,
           mem_filter.mpr ⟨hc, mem_filter.mpr ⟨List.mem_toFinset.mpr hl, active⟩⟩⟩
-      have price := (card_le_card sub).trans
+      have hcard := (card_le_card sub).trans
         (card_biUnion_le_card_mul names row _ (fun l _ => group_bound h width cap l))
       have few : names.card ≤ k*2 := by
         rw [show names = _ ×ˢ _ from rfl, card_product, card_univ, Fintype.card_bool]
         exact Nat.mul_le_mul_right _ cap
-      exact price.trans ((Nat.mul_le_mul_right _ few).trans (Nat.le_add_left ..))
+      exact hcard.trans ((Nat.mul_le_mul_right _ few).trans (Nat.le_add_left ..))
     have small : S.card ≤ K.card := card_filter_le _ _
     omega
-  have sub : pins V K ⊆ pins V S := by
+  have sub : outsideVars V K ⊆ outsideVars V S := by
     intro i hi
     obtain ⟨c, hc, m⟩ := mem_biUnion.mp hi
     exact mem_biUnion.mpr ⟨c, mem_filter.mpr ⟨hc, ⟨i, m⟩⟩, m⟩
@@ -172,7 +172,7 @@ theorem Critical.pin_count (h : Critical X q K a) (width : ∀ c ∈ K, c.length
   rw [List.length_map]
   exact (List.length_filter_le _ _).trans (width c (mem_filter.mp hc).1)
 
-theorem outer_pins {f : CNF} (width : Width f d) (cap : (X ∪ q.2).card ≤ k)
+theorem fails_on_subcube {f : CNF} (width : Width f d) (cap : (X ∪ q.2).card ≤ k)
     (bad : Fails X q f.toFinset a) :
     ∃ I ⊆ vars f.toFinset, Disjoint I (remaining X q) ∧ I.card ≤ outerRadius k q.2.card d ∧
       ∀ b : Assignment, (∀ i ∈ I, b i = a i) → Fails X q f.toFinset b := by
@@ -188,13 +188,13 @@ theorem outer_pins {f : CNF} (width : Width f d) (cap : (X ∪ q.2).card ≤ k)
       mem_filter.mpr ⟨mem_powerset.mpr ((erase_subset ..).trans subK), no⟩
     exact (not_le_of_gt (card_lt_card (erase_ssubset hc))) (mini _ m)
   have w : ∀ c ∈ K, c.length ≤ d := fun c h => width c (List.mem_toFinset.mp (subK h))
-  have pin (i) (hi : i ∈ pins (remaining X q) K) :
+  have hout (i) (hi : i ∈ outsideVars (remaining X q) K) :
       i ∈ vars f.toFinset ∧ i ∉ remaining X q := by
     obtain ⟨c, hc, m⟩ := mem_biUnion.mp hi
     obtain ⟨l, hl, out, rfl⟩ := mem_outer.mp m
     exact ⟨mem_vars (subK hc) hl, out⟩
-  refine ⟨_, fun i hi => (pin i hi).1, disjoint_left.mpr (fun i hi => (pin i hi).2),
-    core.pin_count w cap, fun b hb x => ?_⟩
+  refine ⟨_, fun i hi => (hout i hi).1, disjoint_left.mpr (fun i hi => (hout i hi).2),
+    core.card_outsideVars_le w cap, fun b hb x => ?_⟩
   apply monotone subK
   apply (outside (K := K) (ps := [q]) (a := put a X x) _).mp (loss x)
   intro i hi out

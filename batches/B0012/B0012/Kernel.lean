@@ -16,13 +16,13 @@ def forbidden (ps : List Block) (K : ClauseSet) (c : Clause) :=
   ((exist ps ∪ vars K) ×ˢ (univ : Finset Bool)) \ c.toFinset
 
 theorem swap (loss : Lose K ps a) (inside : ∀ l ∈ e, l.1 ∈ scope ps)
-    (live : ∃ z, ¬ Holds e z) (free : Disjoint e.toFinset (forbidden ps K c)) :
+    (falsifiable : ∃ z, ¬ Holds e z) (free : Disjoint e.toFinset (forbidden ps K c)) :
     Lose (insert e (K.erase c)) ps a := by
-  obtain ⟨z, dead⟩ := live
+  obtain ⟨z, dead⟩ := falsifiable
   let D := scope ps \ (exist ps ∪ vars K)
   have no : Disjoint D (exist ps) :=
     disjoint_left.mpr fun _ m v => (mem_sdiff.mp m).2 (mem_union_left _ v)
-  apply mask ps D z no (fun _ _ => rfl) (fun _ hit out =>
+  apply lose_transfer ps D z no (fun _ _ => rfl) (fun _ hit out =>
     (out (mem_sdiff.mp hit).1).elim) _ loss
   rintro g _ ⟨q, hq, miss⟩
   by_cases eq : q = c
@@ -45,7 +45,7 @@ theorem swap (loss : Lose K ps a) (inside : ∀ l ∈ e, l.1 ∈ scope ps)
   exact miss (List.any_eq_true.mpr ⟨l, hl, by simpa [put, off] using trueAt⟩)
 
 theorem shrink {K : ClauseSet} (rep : Represents d h f L) (closed : vars f.toFinset ⊆ scope ps)
-    (width : Width f d) (budget : 2 * ((exist ps).card + d * n) ≤ h)
+    (width : Width f d) (hcard : 2 * ((exist ps).card + d * n) ≤ h)
     (loss : Lose K ps a) (sub : K ⊆ f.toFinset) (small : K.card ≤ n) :
     Lose L ps a := by
   classical
@@ -58,7 +58,7 @@ theorem shrink {K : ClauseSet} (rep : Represents d h f L) (closed : vars f.toFin
       exact mem_sdiff.mpr ⟨(mem_erase.mp erase).2, out⟩
     · exact (mem_erase.mp (mem_sdiff.mp (back (mem_sdiff.mpr ⟨hc, must⟩))).1).1 rfl
   by_cases red : Lose (K.erase c) ps a
-  · exact shrink rep closed width budget red ((erase_subset ..).trans sub)
+  · exact shrink rep closed width hcard red ((erase_subset ..).trans sub)
       ((card_le_card (erase_subset ..)).trans small)
   obtain ⟨z, _, dead⟩ := witness loss red
   have safe : (forbidden ps K c).card ≤ h := by
@@ -67,16 +67,17 @@ theorem shrink {K : ClauseSet} (rep : Represents d h f L) (closed : vars f.toFin
     have w : ∀ q ∈ K, q.length ≤ d := fun q hq => width q (List.mem_toFinset.mp (sub hq))
     have cap := (vars_bound w).trans (Nat.mul_le_mul_left d small)
     exact (Nat.mul_le_mul_left 2 ((card_union_le ..).trans
-      (Nat.add_le_add_left cap _))).trans budget
+      (Nat.add_le_add_left cap _))).trans hcard
   have own : Disjoint c.toFinset (forbidden ps K c) :=
     disjoint_left.mpr fun _ m hit => (mem_sdiff.mp hit).2 m
   obtain ⟨e, he, free⟩ := rep.replace c (List.mem_toFinset.mp (sub hc))
-    (plain_iff.mpr ⟨z, dead⟩) _ safe own
-  have changed := swap loss (fun _ hl => closed (mem_vars (rep.sub he) hl)) (rep.live _ he) free
+    (nonTautological_iff.mpr ⟨z, dead⟩) _ safe own
+  have changed :=
+    swap loss (fun _ hl => closed (mem_vars (rep.sub he) hl)) (rep.falsifiable _ he) free
   have keep : insert e (K.erase c) ⊆ f.toFinset :=
     insert_subset_iff.mpr ⟨rep.sub he, (erase_subset ..).trans sub⟩
   have size := (card_insert_le e (K.erase c)).trans ((card_erase_add_one hc).trans_le small)
-  exact shrink rep closed width budget changed keep size
+  exact shrink rep closed width hcard changed keep size
 termination_by (K \ L).card
 decreasing_by
   · exact card_lt_card drop
@@ -90,7 +91,8 @@ theorem trim_iff (ps : List Block) (matchOld : ∀ i ∈ vars K, a i = b i) :
     Lose K ps a ↔ Lose K (trim (vars K) ps) b := by
   induction ps generalizing a b with
   | nil =>
-    have same (x y : Assignment) (eq : ∀ i ∈ vars K, x i = y i) : Miss K x → Miss K y := by
+    have same (x y : Assignment) (eq : ∀ i ∈ vars K, x i = y i) :
+        Falsified K x → Falsified K y := by
       rintro ⟨c, hc, no⟩
       refine ⟨c, hc, fun h => no ?_⟩
       obtain ⟨l, hl, e⟩ := List.any_eq_true.mp h

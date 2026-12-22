@@ -9,18 +9,18 @@ section VecFinal
 
 variable (I : VecInst) (k : ℕ)
 
-lemma vgates_length : (vecSystem I k).gates.length = k * (I.cols.length + 1) := by
-  rw [vgates_def, List.length_flatMap]
+lemma vconds_length : (vecSystem I k).conds.length = k * (I.cols.length + 1) := by
+  rw [vconds_def, List.length_flatMap]
   simp only [List.length_map, List.length_finRange, List.map_const', List.sum_replicate,
     smul_eq_mul]
 
-lemma vgates_sum :
-    ((vecSystem I k).gates.map fun γ => 8 + γ.rhs.length).sum ≤
-      (vecSystem I k).gates.length * 9 := by
+lemma vconds_sum :
+    ((vecSystem I k).conds.map fun γ => 8 + γ.rhs.length).sum ≤
+      (vecSystem I k).conds.length * 9 := by
   apply sum_map_le
   intro γ hγ
-  obtain ⟨a, p, rfl⟩ := vgates_cases I k γ hγ
-  simp only [vPrefixGate]
+  obtain ⟨a, p, rfl⟩ := vconds_cases I k γ hγ
+  simp only [vPrefixCond]
   split_ifs <;> simp
 
 lemma vprefix_len (a : Fin k) (p : Fin (I.cols.length + 1)) :
@@ -74,10 +74,10 @@ lemma veqs_sum : ((vecSystem I k).eqs.map fun q => q.1.length).sum ≤
 theorem vec_card_le :
     (reduceVec I k).card ≤ 256 * (k + 1) * (I.cols.length + 2) * (I.h + 1) := by
   have h1 := card_compile_le (vecSystem I k)
-  rw [ringLen_eq] at h1
+  rw [cycleLen_eq] at h1
   have h2 := veqs_sum I k
-  have h3 := vgates_sum I k
-  rw [vgates_length] at h1 h3
+  have h3 := vconds_sum I k
+  rw [vconds_length] at h1 h3
   set D := I.cols.length
   set P := (k + 1) * (D + 2) * (I.h + 1) with hP
   have p1 : k * (D + 1) ≤ P := by
@@ -100,17 +100,17 @@ theorem vectorToSparse : VectorToSparse := by
   intro I k
   have hsys := sysOK_vec I k
   have hsat : (reduceVec I k).Sat ↔ I.Yes k := by
-    rw [reduceVec, compile_sat_iff _ hsys, vec_logSol_iff]
-  have hexc : ∀ x, (reduceVec I k).Holds x → (reduceVec I k).exceptions x = 6 * k := by
+    rw [reduceVec, compile_sat_iff _ hsys, vec_symSol_iff]
+  have hexc : ∀ x, (reduceVec I k).Holds x → (reduceVec I k).twoTrueCount x = 6 * k := by
     intro x hx
     rw [reduceVec] at hx ⊢
-    rw [exceptions_compile _ hsys x hx]
+    rw [twoTrueCount_compile _ hsys x hx]
     rw [compile_holds] at hx
     have hy : (fun c => x (.inl c)) ∈ BSol (vecSystem I k) := by
       simp only [BSol, mem_filter, mem_univ, true_and]
-      exact ⟨ringEqs_par _ (rings_ne _ hsys) x hx.1, hx.2⟩
-    rw [vec_active I k _ (logSol_of_bsol _ hy)]
-  refine ⟨compile_exact _ (rings_ne _ hsys), hsat, hexc, ?_, vec_card_le I k⟩
+      exact ⟨cycleEqs_par _ (cycles_ne _ hsys) x hx.1, hx.2⟩
+    rw [vec_cond_count I k _ (symSol_of_bsol _ hy)]
+  refine ⟨compile_exact _ (cycles_ne _ hsys), hsat, hexc, ?_, vec_card_le I k⟩
   constructor
   · rintro ⟨x, hx, -⟩
     exact hsat.1 ⟨x, hx⟩

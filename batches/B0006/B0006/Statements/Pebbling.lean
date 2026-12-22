@@ -11,17 +11,17 @@ structure Graph where
   vertices : Finset Nat
   target : Nat
   parents : Nat → Finset Nat
-  goal : target ∈ vertices
-  closed : ∀ v ∈ vertices, parents v ⊆ vertices
+  target_mem : target ∈ vertices
+  parents_subset : ∀ v ∈ vertices, parents v ⊆ vertices
   loopless : ∀ v ∈ vertices, v ∉ parents v
 
 inductive Play (g : Graph) (s : Nat) : Finset Nat → Finset Nat → Nat → Prop
   | start : Play g s ∅ ∅ 0
   | white {O B t v} (prev : Play g s O B t) (vertex : v ∈ g.vertices)
-      (free : v ∉ O) (room : (insert v O).card ≤ s) :
+      (notMem : v ∉ O) (hspace : (insert v O).card ≤ s) :
       Play g s (insert v O) B (t + 1)
   | black {O B t v} (prev : Play g s O B t) (vertex : v ∈ g.vertices)
-      (free : v ∉ O) (ready : g.parents v ⊆ O) (room : (insert v O).card ≤ s) :
+      (notMem : v ∉ O) (ready : g.parents v ⊆ O) (hspace : (insert v O).card ≤ s) :
       Play g s (insert v O) (insert v B) (t + 1)
   | removeWhite {O B t v} (prev : Play g s O B t) (there : v ∈ O) (white : v ∉ B)
       (ready : g.parents v ⊆ O) : Play g s (O.erase v) B (t + 1)
@@ -43,7 +43,7 @@ def pattern (T : Finset Nat) : Assignment := fun i => decide (i ∈ T)
 def exclude (V T : Finset Nat) : Clause := V.image fun i => (i, !pattern T i)
 
 open scoped Classical in
-noncomputable def expansion (B : Blocks) (read : Readout) (A : Clause) : BlockCNF :=
+noncomputable def expansion (B : Blocks) (read : BlockFunction) (A : Clause) : BlockCNF :=
   ((bitSet B A).powerset.filter fun T => ¬ Hit read (pattern T) A).image (exclude (bitSet B A))
 
 noncomputable def xorSubstitute (F : BlockCNF) (B : Blocks) : BlockCNF :=

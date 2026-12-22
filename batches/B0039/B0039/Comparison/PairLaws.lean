@@ -13,7 +13,7 @@ noncomputable section
 
 def kEnt {Ω : Type*} [Fintype Ω] (ν : Ω → ℝ) (K : Matrix Ω Ω ℝ) : ℝ := ∑ x, ν x * entropy (K x)
 
-def KernelComparison (C : ℝ) : Prop :=
+def KernelEntropyComparison (C : ℝ) : Prop :=
   ∀ (Ω : Type) [Fintype Ω] [DecidableEq Ω] (ν : Ω → ℝ) (P D : Matrix Ω Ω ℝ) (β : ℝ),
     IsLaw ν → IsStoch P → IsStoch D → IsStat ν P → IsStat ν D → 1 ≤ β →
     (∀ (X : HadamardSpace) (f : Ω → X), kEnergy ν D f ≤ β * kEnergy ν P f) →

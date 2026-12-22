@@ -201,22 +201,24 @@ private theorem normSq_pt (u v : ℂ) (a b : ℝ) :
 
 theorem sum_normSq_dvec (z : ℂ) :
     ∑ x, Complex.normSq (dvec z x) = Real.cosh (z.re * Real.log 3) := by
-  have hP : Complex.normSq (Complex.exp (-(cst * z))) = Real.exp (-(z.re * Real.log 3)) := by
+  have hP :
+      Complex.normSq (Complex.exp (-(halfLogThree * z))) = Real.exp (-(z.re * Real.log 3)) := by
     rw [Complex.normSq_eq_norm_sq, Complex.norm_exp, Complex.neg_re, Complex.re_ofReal_mul, sq,
       ← Real.exp_add]
-    simp only [cst]
+    simp only [halfLogThree]
     congr 1
     ring
-  have hQ : Complex.normSq (Complex.exp (cst * z)) = Real.exp (z.re * Real.log 3) := by
+  have hQ : Complex.normSq (Complex.exp (halfLogThree * z)) = Real.exp (z.re * Real.log 3) := by
     rw [Complex.normSq_eq_norm_sq, Complex.norm_exp, Complex.re_ofReal_mul, sq, ← Real.exp_add]
-    simp only [cst]
+    simp only [halfLogThree]
     congr 1
     ring
   have hpt : ∀ x, Complex.normSq (dvec z x) =
       avec x * avec x * Real.exp (-(z.re * Real.log 3)) +
         bvec x * bvec x * Real.exp (z.re * Real.log 3) +
         2 * (avec x * bvec x) *
-          (Complex.exp (-(cst * z)) * (starRingEnd ℂ) (I * Complex.exp (cst * z))).re := by
+          (Complex.exp (-(halfLogThree * z)) *
+            (starRingEnd ℂ) (I * Complex.exp (halfLogThree * z))).re := by
     intro x
     rw [dvec, normSq_pt, hP, hQ]
   simp only [hpt]
@@ -231,29 +233,23 @@ private theorem fin_two_ne : (2 : Fin 4) ≠ 0 := by decide
 private theorem fin_three_ne : (3 : Fin 4) ≠ 0 := by decide
 
 private theorem lam_zero (z : ℂ) :
-    lam 0 z = I * Complex.exp (cst * z) * ((Real.sqrt 2 : ℝ) : ℂ) / 2 := by
+    lam 0 z = I * Complex.exp (halfLogThree * z) * ((Real.sqrt 2 : ℝ) : ℂ) / 2 := by
   rw [lam, ite_eq_left (rfl : (0 : Fin 4) = 0), div_eq_mul_inv, inv_sqrt_two_cplx]
   ring
 
 private theorem lam_pos {j : Fin 4} (hj : j ≠ 0) (z : ℂ) :
-    lam j z = Complex.exp (-(cst * z)) / ((Real.sqrt 6 : ℝ) : ℂ) := by
+    lam j z = Complex.exp (-(halfLogThree * z)) / ((Real.sqrt 6 : ℝ) : ℂ) := by
   rw [lam, ite_eq_right hj]
 
 private theorem scale_zero : scale 0 = Real.sqrt 2 / 2 := by
-  have h : (0 : Fin 4) = 0 ∨ (0 : Fin 4) = 3 := Or.inl rfl
-  rw [scale, ite_eq_left h, one_div, inv_sqrt_two]
+  simp [scale, inv_sqrt_two]
 
-private theorem scale_one : scale 1 = 1 := by
-  have h : ¬((1 : Fin 4) = 0 ∨ (1 : Fin 4) = 3) := by decide
-  rw [scale, ite_eq_right h]
+private theorem scale_one : scale 1 = 1 := by simp [scale]
 
-private theorem scale_two : scale 2 = 1 := by
-  have h : ¬((2 : Fin 4) = 0 ∨ (2 : Fin 4) = 3) := by decide
-  rw [scale, ite_eq_right h]
+private theorem scale_two : scale 2 = 1 := by simp [scale]
 
 private theorem scale_three : scale 3 = Real.sqrt 2 / 2 := by
-  have h : (3 : Fin 4) = 0 ∨ (3 : Fin 4) = 3 := Or.inr rfl
-  rw [scale, ite_eq_left h, one_div, inv_sqrt_two]
+  simp [scale, inv_sqrt_two]
 
 private theorem uvec_zero (p : Pair) :
     uvec 0 p = (shape 0 p : ℂ) * ((Real.sqrt 2 : ℝ) : ℂ) / 2 := by
@@ -273,20 +269,13 @@ private theorem uvec_three (p : Pair) :
   push_cast
   ring
 
-private theorem vvec_zero (p : Pair) : vvec 0 p = uvec 0 p := by
-  rw [vvec, ite_eq_left (rfl : (0 : Fin 4) = 0)]
+private theorem vvec_zero (p : Pair) : vvec 0 p = uvec 0 p := by simp [vvec]
 
-private theorem vvec_one (p : Pair) : vvec 1 p = uvec 2 p := by
-  rw [vvec, ite_eq_right (show ¬((1 : Fin 4) = 0) by decide), ite_eq_left (rfl : (1 : Fin 4) = 1)]
+private theorem vvec_one (p : Pair) : vvec 1 p = uvec 2 p := by simp [vvec]
 
-private theorem vvec_two (p : Pair) : vvec 2 p = uvec 1 p := by
-  rw [vvec, ite_eq_right (show ¬((2 : Fin 4) = 0) by decide),
-    ite_eq_right (show ¬((2 : Fin 4) = 1) by decide), ite_eq_left (rfl : (2 : Fin 4) = 2)]
+private theorem vvec_two (p : Pair) : vvec 2 p = uvec 1 p := by simp [vvec]
 
-private theorem vvec_three (p : Pair) : vvec 3 p = -uvec 3 p := by
-  rw [vvec, ite_eq_right (show ¬((3 : Fin 4) = 0) by decide),
-    ite_eq_right (show ¬((3 : Fin 4) = 1) by decide),
-    ite_eq_right (show ¬((3 : Fin 4) = 2) by decide)]
+private theorem vvec_three (p : Pair) : vvec 3 p = -uvec 3 p := by simp [vvec]
 
 private theorem ta_cutAB : ∀ a c : Pair, ta (cutAB a c) =
     2 * shape 1 a * shape 2 c + 2 * shape 2 a * shape 1 c - shape 3 a * shape 3 c := by
@@ -317,21 +306,21 @@ theorem dvec_cutAB (z : ℂ) (a c : Pair) :
     lam_pos fin_three_ne z, vvec_zero, vvec_one, vvec_two, vvec_three, uvec_zero, uvec_one,
     uvec_two, uvec_three]
   linear_combination
-    (Complex.exp (-(cst * z)) / (2 * ((Real.sqrt 6 : ℝ) : ℂ))) * hA +
-      (I * Complex.exp (cst * z) * ((Real.sqrt 2 : ℝ) : ℂ) / 4) * hB +
-      (Complex.exp (-(cst * z)) * (shape 3 a : ℂ) * (shape 3 c : ℂ) /
+    (Complex.exp (-(halfLogThree * z)) / (2 * ((Real.sqrt 6 : ℝ) : ℂ))) * hA +
+      (I * Complex.exp (halfLogThree * z) * ((Real.sqrt 2 : ℝ) : ℂ) / 4) * hB +
+      (Complex.exp (-(halfLogThree * z)) * (shape 3 a : ℂ) * (shape 3 c : ℂ) /
           (4 * ((Real.sqrt 6 : ℝ) : ℂ)) -
-        I * Complex.exp (cst * z) * ((Real.sqrt 2 : ℝ) : ℂ) * (shape 0 a : ℂ) *
+        I * Complex.exp (halfLogThree * z) * ((Real.sqrt 2 : ℝ) : ℂ) * (shape 0 a : ℂ) *
           (shape 0 c : ℂ) / 8) * sq_sqrt_two_cplx
 
 private theorem kap_zero (t : ℝ) :
-    kap 0 t = ((3 / (2 * Real.sqrt 6) : ℝ) : ℂ) * Complex.exp (-(cst * (t * I))) +
-      I * ((Real.sqrt 2 : ℝ) : ℂ) / 4 * Complex.exp (cst * (t * I)) := by
+    kap 0 t = ((3 / (2 * Real.sqrt 6) : ℝ) : ℂ) * Complex.exp (-(halfLogThree * (t * I))) +
+      I * ((Real.sqrt 2 : ℝ) : ℂ) / 4 * Complex.exp (halfLogThree * (t * I)) := by
   rw [kap, ite_eq_left (rfl : (0 : Fin 4) = 0), i_div_sqrt_two]
 
 private theorem kap_pos {j : Fin 4} (hj : j ≠ 0) (t : ℝ) :
-    kap j t = ((-1 / (2 * Real.sqrt 6) : ℝ) : ℂ) * Complex.exp (-(cst * (t * I))) +
-      I * ((Real.sqrt 2 : ℝ) : ℂ) / 4 * Complex.exp (cst * (t * I)) := by
+    kap j t = ((-1 / (2 * Real.sqrt 6) : ℝ) : ℂ) * Complex.exp (-(halfLogThree * (t * I))) +
+      I * ((Real.sqrt 2 : ℝ) : ℂ) / 4 * Complex.exp (halfLogThree * (t * I)) := by
   rw [kap, ite_eq_right hj, i_div_sqrt_two]
 
 theorem dvec_cutAC (t : ℝ) (a c : Pair) :
@@ -350,18 +339,18 @@ theorem dvec_cutAC (t : ℝ) (a c : Pair) :
     uvec_two, uvec_three]
   push_cast
   linear_combination
-    (Complex.exp (-(cst * (t * I))) / (4 * ((Real.sqrt 6 : ℝ) : ℂ))) * hA +
-      (I * ((Real.sqrt 2 : ℝ) : ℂ) * Complex.exp (cst * (t * I)) / 8) * hB -
-      (Complex.exp (-(cst * (t * I))) *
+    (Complex.exp (-(halfLogThree * (t * I))) / (4 * ((Real.sqrt 6 : ℝ) : ℂ))) * hA +
+      (I * ((Real.sqrt 2 : ℝ) : ℂ) * Complex.exp (halfLogThree * (t * I)) / 8) * hB -
+      (Complex.exp (-(halfLogThree * (t * I))) *
           (3 * (shape 0 a : ℂ) * (shape 0 c : ℂ) + (shape 3 a : ℂ) * (shape 3 c : ℂ)) /
           (8 * ((Real.sqrt 6 : ℝ) : ℂ)) +
-        I * ((Real.sqrt 2 : ℝ) : ℂ) * Complex.exp (cst * (t * I)) *
+        I * ((Real.sqrt 2 : ℝ) : ℂ) * Complex.exp (halfLogThree * (t * I)) *
           ((shape 0 a : ℂ) * (shape 0 c : ℂ) - (shape 3 a : ℂ) * (shape 3 c : ℂ)) / 16) *
       sq_sqrt_two_cplx
 
 theorem norm_lam (j : Fin 4) (z : ℂ) :
-    ‖lam j z‖ = if j = 0 then Real.exp (cst * z.re) / Real.sqrt 2
-      else Real.exp (-(cst * z.re)) / Real.sqrt 6 := by
+    ‖lam j z‖ = if j = 0 then Real.exp (halfLogThree * z.re) / Real.sqrt 2
+      else Real.exp (-(halfLogThree * z.re)) / Real.sqrt 6 := by
   by_cases hj : j = 0
   · rw [ite_eq_left hj, lam, ite_eq_left hj, Complex.norm_div, Complex.norm_mul, Complex.norm_I,
       one_mul, Complex.norm_exp, Complex.re_ofReal_mul,
@@ -403,17 +392,17 @@ private theorem alpha_beta_pos :
 
 theorem normSq_kap (j : Fin 4) (t : ℝ) :
     Complex.normSq (kap j t) = if j = 0 then pval t else (1 - pval t) / 3 := by
-  have e1 : -((cst : ℂ) * ((t : ℂ) * I)) = ((-(cst * t) : ℝ) : ℂ) * I := by
+  have e1 : -((halfLogThree : ℂ) * ((t : ℂ) * I)) = ((-(halfLogThree * t) : ℝ) : ℂ) * I := by
     push_cast
     ring
-  have e2 : (cst : ℂ) * ((t : ℂ) * I) = ((cst * t : ℝ) : ℂ) * I := by
+  have e2 : (halfLogThree : ℂ) * ((t : ℂ) * I) = ((halfLogThree * t : ℝ) : ℂ) * I := by
     push_cast
     ring
   have e3 : I / (2 * ((Real.sqrt 2 : ℝ) : ℂ)) = ((1 / (2 * Real.sqrt 2) : ℝ) : ℂ) * I := by
     push_cast
     ring
-  have hθ : 2 * (cst * t) = t * Real.log 3 := by
-    simp only [cst]
+  have hθ : 2 * (halfLogThree * t) = t * Real.log 3 := by
+    simp only [halfLogThree]
     ring
   rw [kap, e1, e2, e3, normSq_exp_pair, hθ]
   by_cases hj : j = 0

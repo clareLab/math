@@ -13,21 +13,6 @@ def glue (w : ℕ) : List ℕ → ℕ
 
 def field (z b w : ℕ) : ℕ := (z >>> b) % 2 ^ w
 
-def allBelow (f : ℕ → Bool) : ℕ → Bool
-  | 0 => true
-  | n + 1 => f n && allBelow f n
-
-theorem of_allBelow {f : ℕ → Bool} {n : ℕ} (h : allBelow f n = true) :
-    ∀ m < n, f m = true := by
-  induction n with
-  | zero => intro m hm; omega
-  | succ n ih =>
-    rw [allBelow, Bool.and_eq_true] at h
-    intro m hm
-    rcases Nat.lt_or_eq_of_le (Nat.le_of_lt_succ hm) with lt | rfl
-    · exact ih h.2 m lt
-    · exact h.1
-
 def allFrom (f : ℕ → Bool) (a : ℕ) : ℕ → Bool
   | 0 => true
   | n + 1 => f (a + n) && allFrom f a n

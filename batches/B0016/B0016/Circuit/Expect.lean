@@ -55,7 +55,7 @@ theorem expect_congr (A : Approximator) (gs : List Instr) (w : Word) (f g : Word
     | coin => simp only [expect, e [false] rfl, e [true] rfl]
     | const b => simp only [expect]; exact e [b] rfl
     | nand i j => simp only [expect]; exact e _ rfl
-    | ask N body r => simp only [expect]; exact e _ (by simp [instrWidth])
+    | oracle N body r => simp only [expect]; exact e _ (by simp [instrWidth])
 
 theorem expect_congr_append (A : Approximator) (gs : List Instr) (w : Word) (f g : Word → ℝ)
     (h : ∀ v : Word, f (w ++ v) = g (w ++ v)) : expect A gs w f = expect A gs w g :=
@@ -70,7 +70,7 @@ theorem expect_add (A : Approximator) (gs : List Instr) (w : Word) (f g : Word �
     | coin => simp only [expect, ih]; ring
     | const b => simp only [expect, ih]
     | nand i j => simp only [expect, ih]
-    | ask N body r => simp only [expect, ih]
+    | oracle N body r => simp only [expect, ih]
 
 theorem expect_smul (A : Approximator) (gs : List Instr) (w : Word) (c : ℝ) (f : Word → ℝ) :
     expect A gs w (fun v => c * f v) = c * expect A gs w f := by
@@ -81,7 +81,7 @@ theorem expect_smul (A : Approximator) (gs : List Instr) (w : Word) (c : ℝ) (f
     | coin => simp only [expect, ih]; ring
     | const b => simp only [expect, ih]
     | nand i j => simp only [expect, ih]
-    | ask N body r => simp only [expect, ih]
+    | oracle N body r => simp only [expect, ih]
 
 theorem expect_const (A : Approximator) (gs : List Instr) (w : Word) (c : ℝ) :
     expect A gs w (fun _ => c) = c := by
@@ -92,7 +92,7 @@ theorem expect_const (A : Approximator) (gs : List Instr) (w : Word) (c : ℝ) :
     | coin => simp only [expect, ih]; ring
     | const b => simp only [expect, ih]
     | nand i j => simp only [expect, ih]
-    | ask N body r => simp only [expect, ih]
+    | oracle N body r => simp only [expect, ih]
 
 theorem expect_mono (A : Approximator) (gs : List Instr) (w : Word) (f g : Word → ℝ)
     (h : ∀ v, f v ≤ g v) : expect A gs w f ≤ expect A gs w g := by
@@ -107,7 +107,7 @@ theorem expect_mono (A : Approximator) (gs : List Instr) (w : Word) (f g : Word 
       linarith
     | const b => exact ih _
     | nand i j => exact ih _
-    | ask N body r => exact ih _
+    | oracle N body r => exact ih _
 
 theorem expect_nonneg (A : Approximator) (gs : List Instr) (w : Word) (f : Word → ℝ)
     (h : ∀ v, 0 ≤ f v) : 0 ≤ expect A gs w f := by
@@ -217,7 +217,7 @@ theorem expect_det (A : Approximator) (gs : List Instr) (w : Word) (f : Word →
       simp only [expect, detVals]
       rw [ih _ hgs]
       simp
-    | ask N body r => simp [detInstr] at ha
+    | oracle N body r => simp [detInstr] at ha
 
 theorem detVals_length (gs : List Instr) (w : Word) (h : Deterministic gs) :
     (detVals gs w).length = instrsWidth gs := by
@@ -230,6 +230,11 @@ theorem detVals_length (gs : List Instr) (w : Word) (h : Deterministic gs) :
     | coin => simp [detInstr] at ha
     | const b => simp [detVals, ih _ hgs, instrsWidth_cons, instrWidth, add_comm]
     | nand i j => simp [detVals, ih _ hgs, instrsWidth_cons, instrWidth, add_comm]
-    | ask N body r => simp [detInstr] at ha
+    | oracle N body r => simp [detInstr] at ha
+
+theorem bitAt_cons_zero (b : Bool) (u : Word) : bitAt (b :: u) 0 = b := rfl
+
+theorem bitAt_append_length (w u : Word) : bitAt (w ++ u) w.length = bitAt u 0 := by
+  simpa using bitAt_append_right w u 0
 
 end B0016

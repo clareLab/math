@@ -47,17 +47,17 @@ theorem pcol_mul_int (b : ℕ) (hI : IsBInt n b Q) (u : ZMod n) :
   refine Finset.sum_congr rfl fun i _ => ?_
   split_ifs <;> simp [hK]
 
-theorem gdd_le (P : Params n a) (hQ : Q ∈ doublyStochastic ℝ (ZMod n)) (hL1 : 1 ≤ L)
-    (hL : 2 * L + 1 ≤ a) : gdd n a Q ≤ 8 * L + wl n L Q := by
+theorem gDiag_le (P : Params n a) (hQ : Q ∈ doublyStochastic ℝ (ZMod n)) (hL1 : 1 ≤ L)
+    (hL : 2 * L + 1 ≤ a) : gDiag n a Q ≤ 8 * L + wl n L Q := by
   refine le_trans ?_ (diag_le P hQ hL1 hL)
-  unfold gdd
+  unfold gDiag
   refine Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun u _ => ?_
   have h0 := nonneg_of_mem_doublyStochastic hQ (i := i) (j := u)
   have h1 := le_one_of_mem_doublyStochastic hQ (i := i) (j := u)
   have h2 := abs_nonneg ((fV n a (2 * i + 1) : ℝ) - fV n a (2 * u))
   nlinarith [mul_nonneg (mul_nonneg h0 h2) (sub_nonneg.mpr h1)]
 
-theorem main_inequality_core (P : Params n a) (hQ : Q ∈ doublyStochastic ℝ (ZMod n)) (hL1 : 1 ≤ L)
+theorem main_inequality_aux (P : Params n a) (hQ : Q ∈ doublyStochastic ℝ (ZMod n)) (hL1 : 1 ≤ L)
     (hL : 2 * L + 1 ≤ a) (η2 : ℝ) (hzr : ∀ i, η2 ≤ (2 * prow n L Q i - 1) ^ 2)
     (hzc : ∀ u, η2 ≤ (2 * pcol n L Q u - 1) ^ 2) :
     (n : ℝ) + a + (n - a) * η2 - wl n L Q * (12 * L + 19 + 3 * wl n L Q) - 24 * L - 8
@@ -69,9 +69,9 @@ theorem main_inequality_core (P : Params n a) (hQ : Q ∈ doublyStochastic ℝ (
   have hshortCol := shortCost_ge_bandCol P hQ hL1 hL
   have hbandRow := bandRow_ge (L := L) P hQ
   have hbandCol := bandCol_ge (L := L) P hQ
-  have hgrow := grow_ge (L := L) P hQ hL
-  have hgcol := gcol_ge (L := L) P hQ hL
-  have hgdd := gdd_le (L := L) P hQ hL1 hL
+  have hgrow := gRow_ge (L := L) P hQ hL
+  have hgcol := gCol_ge (L := L) P hQ hL
+  have hgdd := gDiag_le (L := L) P hQ hL1 hL
   have hsA : ∑ i : ZMod n, (fV n a (2 * i + 1) : ℝ) = a - 1 := by
     have := sum_fV_two_mul_add_one P; exact_mod_cast this
   have hsB : ∑ u : ZMod n, (fV n a (2 * u) : ℝ) = a + 1 := by
@@ -116,14 +116,14 @@ theorem main_inequality (P : Params n a) (hQ : Q ∈ doublyStochastic ℝ (ZMod 
     (hI : IsBInt n b Q) (hL1 : 1 ≤ L) (hL : 2 * L + 1 ≤ a) :
     (n : ℝ) + a + (n - a) * eta b ^ 2 - wl n L Q * (12 * L + 19 + 3 * wl n L Q) - 24 * L - 8
       ≤ cost n a Q :=
-  main_inequality_core P hQ hL1 hL (eta b ^ 2)
+  main_inequality_aux P hQ hL1 hL (eta b ^ 2)
     (fun i => by obtain ⟨k, hk⟩ := prow_mul_int (L := L) b hI i; exact eta_sq_le b hb _ k hk)
     (fun u => by obtain ⟨k, hk⟩ := pcol_mul_int (L := L) b hI u; exact eta_sq_le b hb _ k hk)
 
 theorem main_inequality_infty (P : Params n a) (hQ : Q ∈ doublyStochastic ℝ (ZMod n)) (hL1 : 1 ≤ L)
     (hL : 2 * L + 1 ≤ a) :
     (n : ℝ) + a - wl n L Q * (12 * L + 19 + 3 * wl n L Q) - 24 * L - 8 ≤ cost n a Q := by
-  have h := main_inequality_core P hQ hL1 hL 0 (fun i => sq_nonneg _) (fun u => sq_nonneg _)
+  have h := main_inequality_aux P hQ hL1 hL 0 (fun i => sq_nonneg _) (fun u => sq_nonneg _)
   linarith
 
 end B0035

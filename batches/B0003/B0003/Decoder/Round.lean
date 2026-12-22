@@ -17,18 +17,18 @@ theorem length_allVecs : ∀ r : ℕ, (allVecs r).length = 2 ^ r
   | 0 => rfl
   | r + 1 => by rw [allVecs, length_flatMap_const _ _ 2 fun _ _ => rfl, length_allVecs r, pow_succ]
 
-def tag {n : ℕ} (basis : List (Fin n → Bool)) (v : Fin n → Bool) : Fin basis.length → Bool :=
+def syndrome {n : ℕ} (basis : List (Fin n → Bool)) (v : Fin n → Bool) : Fin basis.length → Bool :=
   fun k => dot (basis.get k) v
 
-theorem length_le_tags {n : ℕ} (basis : List (Fin n → Bool)) :
+theorem length_le_card_syndromes {n : ℕ} (basis : List (Fin n → Bool)) :
     ∀ l : List (Fin n → Bool),
-      l.length ≤ ((l.map (tag basis)).toFinset).card + (colliding basis l).length
+      l.length ≤ ((l.map (syndrome basis)).toFinset).card + (colliding basis l).length
   | [] => by simp
   | v :: vs => by
-    have ih := length_le_tags basis vs
+    have ih := length_le_card_syndromes basis vs
     simp only [colliding, pairDiffs, List.filter_append, List.length_append, List.map_cons,
       List.toFinset_cons, List.length_cons] at ih ⊢
-    by_cases hm : tag basis v ∈ (vs.map (tag basis)).toFinset
+    by_cases hm : syndrome basis v ∈ (vs.map (syndrome basis)).toFinset
     · rw [Finset.card_insert_of_mem hm]
       obtain ⟨w, hw, hwv⟩ := List.mem_map.mp (List.mem_toFinset.mp hm)
       have : 0 < ((vs.map fun w i => v i ^^ w i).filter
@@ -37,7 +37,7 @@ theorem length_le_tags {n : ℕ} (basis : List (Fin n → Bool)) :
         refine ⟨⟨w, hw, rfl⟩, fun b hb => ?_⟩
         obtain ⟨k, rfl⟩ := List.mem_iff_get.mp hb
         have := congrFun hwv k
-        simp only [tag] at this
+        simp only [syndrome] at this
         rw [dot_xor_right, this]; simp
       omega
     · rw [Finset.card_insert_of_notMem hm]; omega
@@ -76,7 +76,7 @@ def prefixOf {n : ℕ} (S : List (Fin n)) (x : Fin n → Bool) : Fin n → Bool 
 
 theorem round_spec (n M D L : ℕ) (query : (Fin n → Bool) → (Fin n → Bool) → CNF)
     (compress : (Fin M → Bool) → Fin D → Bool) (k : Fin n) (keep : List (Fin n → Bool))
-    (done : List (Fin n)) (O : Oracle) (log : List Exchange)
+    (done : List (Fin n)) (O : Oracle) (log : List QueryAnswer)
     (hD : 1 ≤ D) (hk : k ∉ done) (hnd : keep.Nodup)
     (hsupp : ∀ v ∈ keep, ∀ i, v i = true → i ∈ done) (hlen : keep.length ≤ 2 * D ^ 2) :
     (∃ e, ((round n M D L query compress k keep).run O log).2 = log ++ e ∧
@@ -84,7 +84,7 @@ theorem round_spec (n M D L : ℕ) (query : (Fin n → Bool) → (Fin n → Bool
       ((round n M D L query compress k keep).run O log).1.Nodup ∧
       (∀ v ∈ ((round n M D L query compress k keep).run O log).1, ∀ i, v i = true → i ∈ k :: done) ∧
       ((round n M D L query compress k keep).run O log).1.length ≤ 2 * D ^ 2 ∧
-      ∀ (x : Fin n → Bool) (good : Exchange → Prop)
+      ∀ (x : Fin n → Bool) (good : QueryAnswer → Prop)
         (Ttrue : (Fin n → Bool) → (Fin n → Bool) → Fin D → Bool),
         (∀ p q (j : Fin D), ¬(L ≤ j.val ∧ j.val < 2 * L) →
           Ttrue p q j = (dot p x ^^ Ttrue (fun _ => false) q j)) →
@@ -96,7 +96,7 @@ theorem round_spec (n M D L : ℕ) (query : (Fin n → Bool) → (Fin n → Bool
         prefixOf done x ∈ keep →
         prefixOf (k :: done) x ∈ ((round n M D L query compress k keep).run O log).1 := by
   set cands := keep.flatMap (fun v => [v, Function.update v k true]) with hcands
-  set basis := chooseMasks cands (D ^ 2) (pairDiffs cands).length [] with hbasis
+  set basis := chooseChecks cands (D ^ 2) (pairDiffs cands).length [] with hbasis
   set grid := (allVecs basis.length).flatMap
     (fun c => (allVecs basis.length).map (fun c' => (c, c'))) with hgrid
   set g : (Fin basis.length → Bool) × (Fin basis.length → Bool) → CNF :=
@@ -123,7 +123,7 @@ theorem round_spec (n M D L : ℕ) (query : (Fin n → Bool) → (Fin n → Bool
       · exact .tail _ (hsupp w hw i (by simpa [hik] using hi))
   have hclen : cands.length = 2 * keep.length := by
     rw [hcands, length_flatMap_const _ _ 2 fun _ _ => rfl, mul_comm]
-  obtain ⟨hcol, ⟨r, hr, hr2⟩, hbsupp⟩ := chooseMasks_spec cands (D ^ 2)
+  obtain ⟨hcol, ⟨r, hr, hr2⟩, hbsupp⟩ := chooseChecks_spec cands (D ^ 2)
     (fun d hd => pairDiffs_nonzero hcnd hd) (pairDiffs cands).length [] (by simp [colliding])
   rw [← hbasis] at hcol hr hbsupp
   simp only [List.length_nil, Nat.zero_add] at hr
@@ -154,11 +154,11 @@ theorem round_spec (n M D L : ℕ) (query : (Fin n → Bool) → (Fin n → Bool
     nlinarith [Nat.pow_le_pow_left hpow 2]
   · obtain ⟨h1, cc, -, h2⟩ := hall ex hex
     exact ⟨h1, comb basis cc.1, comb basis cc.2, h2⟩
-  · have h1 := length_le_tags basis S
+  · have h1 := length_le_card_syndromes basis S
     have h2 : (colliding basis S).length ≤ (colliding basis cands).length :=
       colliding_sublist basis List.filter_sublist
-    have h3 : ((S.map (tag basis)).toFinset).card ≤ D ^ 2 := by
-      refine tags_bound L (fun cc => compress (Y cc)) _ fun τ hτ => ?_
+    have h3 : ((S.map (syndrome basis)).toFinset).card ≤ D ^ 2 := by
+      refine listBound _ _ L (fun cc => compress (Y cc)) _ fun τ hτ => ?_
       obtain ⟨v, hv, rfl⟩ := List.mem_map.mp (List.mem_toFinset.mp hτ)
       have hv2 := (List.mem_filter.mp hv).2
       simp only [decide_eq_true_eq] at hv2
@@ -182,7 +182,7 @@ theorem round_spec (n M D L : ℕ) (query : (Fin n → Bool) → (Fin n → Bool
             funext fun j => Bool.eq_false_iff.2 fun h => hni (hbs _ (List.get_mem basis j) i h)
           simp only [comb, e, dot_zero_right, Bool.false_eq_true] at hi
         simp [prefixOf, hin]
-    apply score_true L (fun cc => compress (Y cc)) _
+    apply trueTagSurvives _ _ L (fun cc => compress (Y cc)) _
       (fun c c' => Ttrue (comb basis c) (comb basis c'))
       (fun c' => Ttrue (fun _ => false) (comb basis c'))
       (fun c => Ttrue (comb basis c) (fun _ => false))

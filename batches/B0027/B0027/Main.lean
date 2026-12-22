@@ -21,9 +21,4 @@ theorem strongProperStableCompression : StrongProperStableCompression := fun n b
   ⟨fun ⟨C⟩ => (B0023.properStableCompression n b k pos).mp (compression_of_strong C),
     strong_compression_upper n b k pos⟩
 
-theorem strong_transfer {I Z H : Type} [Fintype I] [Fintype H] [DecidableEq H] [LinearOrder Z]
-    {k : ℕ} (C : StrongScheme I H k) (test : Z → H → Prop) :
-    Nonempty (StrongCompression I test k) :=
-  of_strong C test
-
 end B0027

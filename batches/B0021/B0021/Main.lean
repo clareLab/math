@@ -1,7 +1,7 @@
 module
 
 public import B0021.Statements.Main
-public import B0021.Tensor.ListGrouped
+public import B0021.Tensor.FamilyGrouped
 public import B0021.Tensor.ThreeTwo
 public import B0021.Bounds.Upper
 import Mathlib.Topology.Instances.ENNReal.Lemmas
@@ -28,16 +28,17 @@ theorem rateBounds : RateBounds.{u} := by
   have hq : ∀ k e, q' k e ≤ 4 * (3 * j) + 1 := fun k e =>
     hpq.le_bound _ (Multiset.mem_add.mpr (Or.inr (mem_map_univ q' k))) e
   have : NeZero ((N + 1) ^ 2) := ⟨pow_ne_zero 2 N.succ_ne_zero⟩
-  refine ⟨Fin N × (Fin 6 × Fin (4 * (3 * j) + 1) → Slot ((N + 1) ^ 2)), inferInstance,
-    listTensor ((N + 1) ^ 2) _ p', listTensor ((N + 1) ^ 2) _ q', listTensor_le_one _ _ p',
-    listTensor_le_one _ _ q', fun c hc => listTensor_grouped _ _ hp hq hpq.merge hc,
-    fun K _ => ⟨restricts_listTensor_three_two K _ _ hq hp hpq.blocks',
-      restricts_listTensor_three_two K _ _ hp hq hpq.blocks,
+  refine ⟨Fin N × (Fin 6 × Fin (4 * (3 * j) + 1) → LocalIndex ((N + 1) ^ 2)), inferInstance,
+    graphFamilyTensor ((N + 1) ^ 2) _ p', graphFamilyTensor ((N + 1) ^ 2) _ q',
+    graphFamilyTensor_le_one _ _ p', graphFamilyTensor_le_one _ _ q',
+    fun c hc => graphFamilyTensor_grouped _ _ hp hq hpq.merge hc,
+    fun K _ => ⟨restricts_graphFamilyTensor_three_two K _ _ hq hp hpq.blocks',
+      restricts_graphFamilyTensor_three_two K _ _ hp hq hpq.blocks,
       fun π m h => ⟨fun hr => ?_, fun hr => ?_⟩⟩⟩
-  · exact budget_mono hjn (by omega)
-      (listTensor_upper _ _ hN0 le_rfl hp hq π (hpq.obstruction π.symm).1 m h hr)
-  · exact budget_mono hjn (by omega)
-      (listTensor_upper _ _ hN0 le_rfl hq hp π (hpq.obstruction π.symm).2 m h hr)
+  · exact exponent_bound_mono hjn (by omega)
+      (graphFamilyTensor_upper _ _ hN0 le_rfl hp hq π (hpq.obstruction π.symm).1 m h hr)
+  · exact exponent_bound_mono hjn (by omega)
+      (graphFamilyTensor_upper _ _ hN0 le_rfl hq hp π (hpq.obstruction π.symm).2 m h hr)
 
 private theorem bound_eq (n : ℕ) (hn : 0 < n) :
     ((2 * n + 1 : ℕ) : ENNReal) / ((3 * n : ℕ) : ENNReal) =

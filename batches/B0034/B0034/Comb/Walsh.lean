@@ -47,9 +47,6 @@ theorem walsh_symmDiff (S X Y : Finset (Fin n)) : walsh S (X ∆ Y) = walsh S X 
     pow_mul]
   norm_num
 
-theorem walsh_mul_walsh (S T X : Finset (Fin n)) : walsh S X * walsh T X = walsh (S ∆ T) X := by
-  rw [walsh_comm S, walsh_comm T, walsh_comm (S ∆ T), walsh_symmDiff]
-
 theorem walsh_empty (X : Finset (Fin n)) : walsh ∅ X = 1 := by
   simp [walsh]
 

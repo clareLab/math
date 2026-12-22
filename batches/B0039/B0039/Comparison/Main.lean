@@ -2,7 +2,7 @@ module
 
 public import B0039.Comparison.Variance
 public import B0039.Comparison.WalkEntropy
-public import B0039.Comparison.Colouring
+public import B0039.Comparison.Coloring
 public import B0039.Comparison.Corollary
 
 @[expose] public section
@@ -40,7 +40,7 @@ theorem kernelConst_pos : (0 : ℝ) < kernelConst := by
   have := one_le_truncConst
   linarith
 
-theorem kEnt_le_of_colouring (hH : NoHadamardExpanders) {Ω : Type} [Fintype Ω] [DecidableEq Ω]
+theorem kEnt_le_of_coloring (hH : NoHadamardExpanders) {Ω : Type} [Fintype Ω] [DecidableEq Ω]
     {ν : Ω → ℝ} (hν : IsLaw ν) {P D : Matrix Ω Ω ℝ} (hP : IsStoch P) (hD : IsStoch D)
     (hPν : IsStat ν P) (hDν : IsStat ν D) (hsym : ∀ x y, ν x * D x y = ν y * D y x)
     {β : ℝ} (hβ1 : 1 ≤ β)
@@ -80,8 +80,8 @@ theorem kEnt_le_of_colouring (hH : NoHadamardExpanders) {Ω : Type} [Fintype Ω]
     have : 0 < ⌈(m : ℝ) * r * β⌉₊ := Nat.ceil_pos.2 (by linarith)
     omega
   have hT1' : (1 : ℝ) ≤ T := by exact_mod_cast hT1
-  have hp : IsLaw (incr (cesaro (physK (m := m) P κ) T) ν) :=
-    isLaw_incr (isStoch_cesaro (isStoch_physK hP (by omega) hm1 κ) (by omega)) hν
+  have hp : IsLaw (incr (cesaro (lampKernel (m := m) P κ) T) ν) :=
+    isLaw_incr (isStoch_cesaro (isStoch_lampKernel hP (by omega) hm1 κ) (by omega)) hν
   have hkm : 1 ≤ k * m := Nat.one_le_iff_ne_zero.mpr (by positivity)
   have h7 := km_le_entropy hH hkm hp (by norm_num : (1 : ℝ) ≤ 5952) hv
   have h8 := incr_entropy hν hP hPν (by omega) hm1 κ hT1
@@ -111,7 +111,7 @@ theorem kEnt_le_of_colouring (hH : NoHadamardExpanders) {Ω : Type} [Fintype Ω]
       have h5 := mul_le_mul_of_nonneg_left hMβ (by linarith : (0 : ℝ) ≤ r)
       linarith
     linarith
-  have hE : entropy (incr (cesaro (physK (m := m) P κ) T) ν) + 1 ≤
+  have hE : entropy (incr (cesaro (lampKernel (m := m) P κ) T) ν) + 1 ≤
       17 * ((m : ℝ) * r * β) * (1 + kEnt ν P) := by
     have h1 : (r : ℝ) * entropy ν ≤ (m : ℝ) * r * β := by
       have e1 := mul_le_mul_of_nonneg_left hmH (by linarith : (0 : ℝ) ≤ r)
@@ -121,9 +121,9 @@ theorem kEnt_le_of_colouring (hH : NoHadamardExpanders) {Ω : Type} [Fintype Ω]
       mul_le_mul_of_nonneg_right (by linarith) (by linarith)
     have h3 : 0 ≤ (m : ℝ) * r * β * kEnt ν P := mul_nonneg (by linarith) ha
     linarith
-  have hE0 : 0 ≤ entropy (incr (cesaro (physK (m := m) P κ) T) ν) := entropy_nonneg_of_law hp
+  have hE0 : 0 ≤ entropy (incr (cesaro (lampKernel (m := m) P κ) T) ν) := entropy_nonneg_of_law hp
   have hkmC : ((k * m : ℕ) : ℝ) ≤
-      truncConst * (entropy (incr (cesaro (physK (m := m) P κ) T) ν) + 1) := by
+      truncConst * (entropy (incr (cesaro (lampKernel (m := m) P κ) T) ν) + 1) := by
     unfold truncConst
     linarith
   have hkM : (k : ℝ) * m ≤ (17 * truncConst * r * β * (1 + kEnt ν P)) * m := by
@@ -187,7 +187,7 @@ theorem kEnt_le_of_reversible (hH : NoHadamardExpanders) {Ω : Type} [Fintype Ω
       linarith
     push_cast
     linarith
-  exact kEnt_le_of_colouring hH hν hP hD hPν hDν hsym hβ1 hcomp hr2 hm1 hmH hrL hk1 hkfl κ G hG hGm
+  exact kEnt_le_of_coloring hH hν hP hD hPν hDν hsym hβ1 hcomp hr2 hm1 hmH hrL hk1 hkfl κ G hG hGm
 
 theorem kEnt_pairKernel_self {V : Type*} [Fintype V] [DecidableEq V] (ν : V → ℝ)
     (D : Matrix V V ℝ) :
@@ -201,8 +201,8 @@ theorem kEnt_pairKernel_self {V : Type*} [Fintype V] [DecidableEq V] (ν : V →
     rw [pairKernel_apply, ite_eq_right hx]
     exact mul_div_cancel_left₀ (D x y) hx
 
-theorem kernelComparison_of_noHadamardExpanders (hH : NoHadamardExpanders) :
-    KernelComparison (2 * kernelConst) := by
+theorem kernelEntropyComparison_of_noHadamardExpanders (hH : NoHadamardExpanders) :
+    KernelEntropyComparison (2 * kernelConst) := by
   intro Ω _ _ ν P D β hν hP hD hPν hDν hβ hcomp
   have hw0 : ∀ p : Ω × Ω, 0 ≤ ν p.1 * D p.1 p.2 := fun p => mul_nonneg (hν.1 _) (hD.1 _ _)
   have hmw : ∀ x, marg (fun p : Ω × Ω => ν p.1 * D p.1 p.2) x = ν x := by
@@ -243,12 +243,12 @@ theorem kernelComparison_of_noHadamardExpanders (hH : NoHadamardExpanders) :
   calc kEnt ν D ≤ 2 * (kernelConst * β * (1 + kEnt ν P)) := by linarith
     _ = 2 * kernelConst * β * (1 + kEnt ν P) := by ring
 
-theorem exists_pairLawComparison (hH : NoHadamardExpanders) :
-    ∃ C : ℝ, 0 < C ∧ PairLawComparison C := by
+theorem exists_entropyEnergyComparison (hH : NoHadamardExpanders) :
+    ∃ C : ℝ, 0 < C ∧ EntropyEnergyComparison C := by
   have h0 := kernelConst_pos
   exact ⟨12 * (2 * kernelConst), by linarith,
-    pairLawComparison_of_kernelComparison (by linarith)
-      (kernelComparison_of_noHadamardExpanders hH)⟩
+    entropyEnergyComparison_of_kernelEntropyComparison (by linarith)
+      (kernelEntropyComparison_of_noHadamardExpanders hH)⟩
 
 end Comparison
 

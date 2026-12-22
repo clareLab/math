@@ -4,8 +4,8 @@ namespace B0003
 
 open Statements
 
-theorem run_shift {α : Type} (p : Prog α) (O : Oracle) (L : List Exchange) :
-    ∀ L' : List Exchange, p.run O (L ++ L') =
+theorem run_shift {α : Type} (p : Prog α) (O : Oracle) (L : List QueryAnswer) :
+    ∀ L' : List QueryAnswer, p.run O (L ++ L') =
       ((p.run (fun h => O (L ++ h)) L').1, L ++ (p.run (fun h => O (L ++ h)) L').2) := by
   induction p with
   | ret a => intro L'; rfl
@@ -15,11 +15,9 @@ theorem run_shift {α : Type} (p : Prog α) (O : Oracle) (L : List Exchange) :
     rw [← List.append_assoc] at e
     exact e
 
-theorem run_shift0 {α : Type} (p : Prog α) (O : Oracle) (L : List Exchange) :
+theorem run_shift0 {α : Type} (p : Prog α) (O : Oracle) (L : List QueryAnswer) :
     p.run O L = ((p.run (fun h => O (L ++ h)) []).1, L ++ (p.run (fun h => O (L ++ h)) []).2) := by
-  have e := run_shift p O L []
-  rw [List.append_nil] at e
-  exact e
+  simpa using run_shift p O L []
 
 theorem exact3_unitC {N z u v : ℕ} {b : Bool}
     (h : z ≠ u ∧ z ≠ v ∧ u ≠ v ∧ z < N ∧ u < N ∧ v < N) : Exact3 N (unitC z b u v) := by
@@ -94,12 +92,12 @@ theorem compile_unique {n : ℕ} (F : CNF) (eqs : List ((Fin n → Bool) × Bool
     exact this
 
 theorem isolate_spec (n : ℕ) (F : CNF) (hn : 2 ≤ n) (hF : Exact3 n F) (O : Oracle) :
-    ∀ (tests : List (List ((Fin n → Bool) × Bool))) (L : List Exchange),
+    ∀ (tests : List (List ((Fin n → Bool) × Bool))) (L : List QueryAnswer),
       (∃ e, ((isolateRun n F tests).run O L).2 = L ++ e ∧
         e.length ≤ (tests.map (testBound n F)).sum) ∧
       (∀ y, ((isolateRun n F tests).run O L).1 = some y → holds (ext y) F = true) ∧
       ((∃ eqs ∈ tests, Isolates n F eqs) →
-        (∀ ex ∈ ((isolateRun n F tests).run O L).2, Legal ex) →
+        (∀ ex ∈ ((isolateRun n F tests).run O L).2, HalfRadiusAnswer ex) →
         ∃ y, ((isolateRun n F tests).run O L).1 = some y) := by
   intro tests
   induction tests with
@@ -125,13 +123,13 @@ theorem isolate_spec (n : ℕ) (F : CNF) (hn : 2 ≤ n) (hF : Exact3 n F) (O : O
     dsimp only at hc hs hk ⊢
     have hbound : lg.length ≤ testBound n F eqs := hc
     have hnext : ((∃ eqs' ∈ eqs :: rest, Isolates n F eqs') →
-          (∀ ex ∈ ((isolateRun n F rest).run O (L ++ lg)).2, Legal ex) →
+          (∀ ex ∈ ((isolateRun n F rest).run O (L ++ lg)).2, HalfRadiusAnswer ex) →
           ∃ y, ((isolateRun n F rest).run O (L ++ lg)).1 = some y) →
         (∃ e, ((isolateRun n F rest).run O (L ++ lg)).2 = L ++ e ∧
           e.length ≤ ((eqs :: rest).map (testBound n F)).sum) ∧
         (∀ y, ((isolateRun n F rest).run O (L ++ lg)).1 = some y → holds (ext y) F = true) ∧
         ((∃ eqs' ∈ eqs :: rest, Isolates n F eqs') →
-          (∀ ex ∈ ((isolateRun n F rest).run O (L ++ lg)).2, Legal ex) →
+          (∀ ex ∈ ((isolateRun n F rest).run O (L ++ lg)).2, HalfRadiusAnswer ex) →
           ∃ y, ((isolateRun n F rest).run O (L ++ lg)).1 = some y) := by
       intro hP
       obtain ⟨⟨e2, he2, hl2⟩, ho2, -⟩ := ih (L ++ lg)

@@ -71,7 +71,7 @@ theorem expMats_spec (k : ℕ) : IsExpander (expMats K k) :=
 
 abbrev PiE := ∀ k : ℕ, Module.End K (Vn K (nk k))
 
-def phi : Kr K →ₐ[K] PiE K := AlgHom.pi fun k => kronHom (expMats K k)
+def kronPiHom : Kr K →ₐ[K] PiE K := AlgHom.pi fun k => kronHom (expMats K k)
 
 def reg (a : PiE K) : PiE K := fun k => (End.exists_regular (a k)).choose
 
@@ -80,7 +80,7 @@ theorem reg_spec (a : PiE K) : a * reg K a * a = a :=
   funext fun k => (End.exists_regular (a k)).choose_spec
 
 def gen : ℕ → Set (PiE K)
-  | 0 => Set.range (phi K) ∪ {1}
+  | 0 => Set.range (kronPiHom K) ∪ {1}
   | j + 1 => gen j ∪ Set.image2 (· + ·) (gen j) (gen j) ∪ Set.image2 (· * ·) (gen j) (gen j) ∪
       Set.image2 (· • ·) (Set.univ : Set K) (gen j) ∪ reg K '' gen j
 
@@ -136,8 +136,8 @@ theorem reg_mem {x : PiE K} (hx : x ∈ regClosure K) : reg K x ∈ regClosure K
   obtain ⟨j, hj⟩ := (mem_regClosure K).mp hx
   exact (mem_regClosure K).mpr ⟨j + 1, gen_reg K hj⟩
 
-def phi0 : Kr K →ₐ[K] regClosure K :=
-  (phi K).codRestrict (regClosure K) fun A => (mem_regClosure K).mpr ⟨0, Or.inl ⟨A, rfl⟩⟩
+def kronRegHom : Kr K →ₐ[K] regClosure K :=
+  (kronPiHom K).codRestrict (regClosure K) fun A => (mem_regClosure K).mpr ⟨0, Or.inl ⟨A, rfl⟩⟩
 
 def endMod (k : ℕ) : FinMod.{u, u, u} K (Module.End K (Vn K (nk k))) := ⟨Vn K (nk k)⟩
 

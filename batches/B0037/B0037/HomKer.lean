@@ -14,14 +14,14 @@ universe u v w w₂
 
 variable {K : Type u} {R : Type v} [Field K] [Ring R] [Algebra K R]
 
-section Code
+section Consts
 
 variable {ιR : Type*} (bR : Basis ιR K R)
 variable {A : Type w} [AddCommGroup A] [Module R A] [Module K A] [IsScalarTower K R A]
 variable {ιA : Type*} [Fintype ιA] [DecidableEq ιA]
 variable {Y : Type w₂} [AddCommGroup Y] [Module R Y] [Module K Y] [IsScalarTower K R Y]
 
-def code (e : Basis ιA K A) : ιR → Matrix ιA ιA K :=
+def structConsts (e : Basis ιA K A) : ιR → Matrix ιA ιA K :=
   fun s k l => e.repr (bR s • e k) l
 
 def homMat (C : ιR → Matrix ιA ιA K) : Matrix (ιR × ιA) ιA R :=
@@ -58,16 +58,16 @@ theorem hom_apply_eq_sum (e : Basis ιA K A) (f : A →ₗ[R] Y) (x : A) :
   simp only [LinearMap.map_smul_of_tower]
 
 theorem evalBasis_mem_ker (e : Basis ιA K A) (f : A →ₗ[R] Y) :
-    evalBasis Y e f ∈ LinearMap.ker (matAct (K := K) Y (homMat bR (code bR e))) := by
+    evalBasis Y e f ∈ LinearMap.ker (matAct (K := K) Y (homMat bR (structConsts bR e))) := by
   rw [LinearMap.mem_ker]
   funext sk
   obtain ⟨s, k⟩ := sk
   rw [matAct_homMat_apply, Pi.zero_apply]
-  simp only [evalBasis_apply, code]
+  simp only [evalBasis_apply, structConsts]
   rw [← hom_apply_eq_sum e f, map_smul, sub_self]
 
 theorem exists_hom_of_mem_ker (e : Basis ιA K A) (y : ιA → Y)
-    (hy : y ∈ LinearMap.ker (matAct (K := K) Y (homMat bR (code bR e)))) :
+    (hy : y ∈ LinearMap.ker (matAct (K := K) Y (homMat bR (structConsts bR e)))) :
     ∃ f : A →ₗ[R] Y, evalBasis Y e f = y := by
   rw [LinearMap.mem_ker] at hy
   let g : A →ₗ[K] Y := e.constr K y
@@ -79,7 +79,7 @@ theorem exists_hom_of_mem_ker (e : Basis ιA K A) (y : ιA → Y)
     rw [hg k, sub_eq_zero.mp h]
     conv_lhs => rw [← e.sum_repr (bR s • e k)]
     rw [map_sum]
-    simp only [map_smul, hg, code]
+    simp only [map_smul, hg, structConsts]
   have h2 : ∀ s x, g (bR s • x) = bR s • g x := by
     intro s
     have : g ∘ₗ DistribSMul.toLinearMap K A (bR s) = DistribSMul.toLinearMap K Y (bR s) ∘ₗ g :=
@@ -98,7 +98,7 @@ theorem exists_hom_of_mem_ker (e : Basis ιA K A) (y : ιA → Y)
 
 theorem range_evalBasis (e : Basis ιA K A) :
     LinearMap.range (evalBasis (R := R) Y e) =
-      LinearMap.ker (matAct (K := K) Y (homMat bR (code bR e))) := by
+      LinearMap.ker (matAct (K := K) Y (homMat bR (structConsts bR e))) := by
   ext y
   constructor
   · rintro ⟨f, rfl⟩
@@ -108,13 +108,13 @@ theorem range_evalBasis (e : Basis ιA K A) :
     exact LinearMap.mem_range_self _ f
 
 theorem finrank_hom_add_rankOn [FiniteDimensional K Y] (e : Basis ιA K A) :
-    finrank K (A →ₗ[R] Y) + rankOn K Y (homMat bR (code bR e)) =
+    finrank K (A →ₗ[R] Y) + rankOn K Y (homMat bR (structConsts bR e)) =
       Fintype.card ιA * finrank K Y := by
   have h1 : finrank K (A →ₗ[R] Y) =
-      finrank K (LinearMap.ker (matAct (K := K) Y (homMat bR (code bR e)))) := by
+      finrank K (LinearMap.ker (matAct (K := K) Y (homMat bR (structConsts bR e)))) := by
     rw [← range_evalBasis bR e, LinearMap.finrank_range_of_inj (evalBasis_injective e)]
   have h2 := LinearMap.finrank_range_add_finrank_ker
-    (matAct (K := K) Y (homMat bR (code bR e)))
+    (matAct (K := K) Y (homMat bR (structConsts bR e)))
   rw [Module.finrank_pi_fintype] at h2
   simp only [Finset.sum_const, Finset.card_univ, smul_eq_mul] at h2
   unfold rankOn
@@ -150,9 +150,9 @@ def constOne (Y : Type w₂) [AddCommGroup Y] [Module K Y] : Y ≃ₗ[K] (Fin 1 
   right_inv z := funext fun i => by rw [Fin.fin_one_eq_zero i]
 
 theorem finrank_range_evalAt [FiniteDimensional K Y] (e : Basis ιA K A) (x : A) :
-    finrank K (LinearMap.range (evalAt K R Y x)) + rankOn K Y (homMat bR (code bR e)) =
-      rankOn K Y (Matrix.fromRows (homMat bR (code bR e)) (coordRow R e x)) := by
-  have hmap : (LinearMap.ker (matAct (K := K) Y (homMat bR (code bR e)))).map
+    finrank K (LinearMap.range (evalAt K R Y x)) + rankOn K Y (homMat bR (structConsts bR e)) =
+      rankOn K Y (Matrix.fromRows (homMat bR (structConsts bR e)) (coordRow R e x)) := by
+  have hmap : (LinearMap.ker (matAct (K := K) Y (homMat bR (structConsts bR e)))).map
       (matAct (K := K) Y (coordRow R e x)) =
       (LinearMap.range (evalAt K R Y x)).map (constOne K Y : Y →ₗ[K] (Fin 1 → Y)) := by
     ext z
@@ -169,14 +169,14 @@ theorem finrank_range_evalAt [FiniteDimensional K Y] (e : Basis ιA K A) (x : A)
       funext i
       rw [matAct_coordRow_evalBasis]
       rfl
-  have h := finrank_map_ker (matAct (K := K) Y (homMat bR (code bR e)))
+  have h := finrank_map_ker (matAct (K := K) Y (homMat bR (structConsts bR e)))
     (matAct (K := K) Y (coordRow R e x))
   rw [hmap, LinearEquiv.finrank_map_eq] at h
   rw [rankOn_fromRows]
   unfold rankOn
   exact h
 
-end Code
+end Consts
 
 end
 

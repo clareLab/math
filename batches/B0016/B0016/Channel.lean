@@ -40,19 +40,10 @@ theorem sum_outProb_ite (A : Approximator) (N : ℕ) (H : CNF) (q : (Fin N → B
     exact ⟨h ▸ hy, h⟩
   · exact fun h => h.2
 
-theorem hitProb_eq_sum (A : Approximator) (N : ℕ) (H : CNF) (w : Fin N → Bool) :
-    hitProb A N H w = ∑ y, if hammingDist y w ≤ N / 2 then outProb A N H y else 0 := by
+theorem successProb_eq_sum (A : Approximator) (N : ℕ) (H : CNF) (w : Fin N → Bool) :
+    successProb A N H w = ∑ y, if hammingDist y w ≤ N / 2 then outProb A N H y else 0 := by
   rw [sum_outProb_ite]
   rfl
-
-theorem isDistr_outProb (A : Approximator) (N : ℕ) (H : CNF) : IsDistr (outProb A N H) := by
-  refine ⟨fun y => div_nonneg (Nat.cast_nonneg _) (pow_nonneg zero_le_two _), ?_⟩
-  have e := sum_outProb_ite A N H (fun _ => True)
-  simp only [ite_true] at e
-  rw [e, Finset.filter_true_of_mem (fun _ _ => trivial), Finset.card_univ,
-    Fintype.card_fun, Fintype.card_bool, Fintype.card_fin]
-  push_cast
-  exact div_self (pow_ne_zero _ two_ne_zero)
 
 theorem hammingDist_add_not {N : ℕ} (y v : Fin N → Bool) :
     hammingDist y v + hammingDist y (fun k => !v k) = N := by
@@ -82,12 +73,12 @@ theorem nearSide_eq_iff {N : ℕ} (hodd : N % 2 = 1) (u y : Fin N → Bool) (b :
     rw [e, eq_comm, nearSide, decide_eq_true_iff]
     omega
 
-theorem replyJoint_eq (A : Approximator) (s n : ℕ) (G : CNF) (pins : List ℕ)
+theorem answerJoint_eq (A : Approximator) (s n : ℕ) (G : CNF) (pins : List ℕ)
     (z : Fin n → Bits (deg s)) (π : ℕ → Bool) (j : Bits (deg s)) :
-    replyJoint A s n G pins z π j = coordJoint (chanDistr (qfChan A s n G pins z π)) j := by
+    answerJoint A s n G pins z π j = coordJoint (chanDistr (qfChan A s n G pins z π)) j := by
   funext p
   have hc : (Fintype.card (Bits (deg s) → Bool) : ℝ) = 2 ^ (2 ^ deg s) := by simp
-  simp only [replyJoint, coordJoint, chanDistr, qfChan, uniform]
+  simp only [answerJoint, coordJoint, chanDistr, qfChan, uniform]
   rw [Finset.sum_filter, Finset.sum_div]
   refine Finset.sum_congr rfl fun P _ => ?_
   split_ifs
@@ -104,7 +95,7 @@ theorem sum_info_le (A : Approximator) (s n : ℕ) (G : CNF) (pins : List ℕ)
     (z : Fin n → Bits (deg s)) (π : ℕ → Bool) :
     ∑ j, info A s n G pins z π j ≤ qfVars s n G.length := by
   have hW := isDistr_qfChan A s n G pins z π
-  simp only [info, replyJoint_eq]
+  simp only [info, answerJoint_eq]
   refine (sum_mi_le_entropy hW).trans ?_
   refine (entropy_le_logb_card (IsDistr.chanDistr hW).marg₂).trans_eq ?_
   rw [Fintype.card_fun, Fintype.card_bool, Fintype.card_fin]
@@ -128,12 +119,12 @@ theorem success_ge {A : Approximator} {β : ℕ → ℝ} {s n : ℕ} {G : CNF} {
     (hE : ∀ P, Exact3 (qfVars s n G.length) (qf s n G pins z π P))
     (hodd : qfVars s n G.length % 2 = 1) (hu : UniquePinned n G pins π x) :
     β (qfVars s n G.length) ≤
-      ∑ y, replyJoint A s n G pins z π (tag z x)
+      ∑ y, answerJoint A s n G pins z π (tag z x)
         (nearSide (qfWord s n G pins z x) y, y) := by
-  have hhit : ∀ P, β (qfVars s n G.length) ≤ hitProb A (qfVars s n G.length)
+  have hres : ∀ P, β (qfVars s n G.length) ≤ successProb A (qfVars s n G.length)
       (qf s n G pins z π P) (flipWord (qfWord s n G pins z x) (P (tag z x))) :=
     fun P => hA _ _ _ (hE P) hodd (uniqueSolution_qf hspec hu P)
-  simp only [replyJoint]
+  simp only [answerJoint]
   rw [← Finset.sum_div, Finset.sum_comm]
   have hK : (0 : ℝ) < 2 ^ (2 ^ deg s) := by positivity
   rw [le_div_iff₀ hK]
@@ -144,12 +135,12 @@ theorem success_ge {A : Approximator} {β : ℕ → ℝ} {s n : ℕ} {G : CNF} {
         rw [Finset.sum_const, hcard, nsmul_eq_mul]
         push_cast
         ring
-    _ ≤ ∑ P, hitProb A (qfVars s n G.length) (qf s n G pins z π P)
+    _ ≤ ∑ P, successProb A (qfVars s n G.length) (qf s n G pins z π P)
           (flipWord (qfWord s n G pins z x) (P (tag z x))) :=
-        Finset.sum_le_sum fun P _ => hhit P
+        Finset.sum_le_sum fun P _ => hres P
     _ = _ := by
         refine Finset.sum_congr rfl fun P _ => ?_
-        rw [hitProb_eq_sum]
+        rw [successProb_eq_sum]
         refine Finset.sum_congr rfl fun y _ => ?_
         exact if_congr (nearSide_eq_iff hodd _ y (P (tag z x))).symm rfl rfl
 
@@ -163,10 +154,10 @@ theorem mu_ge {A : Approximator} {β : ℕ → ℝ} {s n : ℕ} {G : CNF} {pins 
       info A s n G pins z π (tag z x) := by
   have hW := isDistr_qfChan A s n G pins z π
   have hS := success_ge hA hspec hE hodd hu
-  rw [replyJoint_eq] at hS
+  rw [answerJoint_eq] at hS
   have hmi := bit_mi_ge_sq ((IsDistr.chanDistr hW).coordJoint (tag z x))
     (marg₁_coordJoint_chanDistr hW (tag z x)) (nearSide (qfWord s n G pins z x))
-  rw [info, replyJoint_eq]
+  rw [info, answerJoint_eq]
   refine le_trans ?_ hmi
   refine mul_le_mul_of_nonneg_left ?_ (div_nonneg zero_le_two log_two_pos'.le)
   exact pow_le_pow_left₀ (by linarith) (by linarith) 2

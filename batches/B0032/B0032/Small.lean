@@ -38,26 +38,26 @@ theorem scheme_empty (hM : 0 < M) : Nonempty (Compression Unit (fits (M := M) (N
   ⟨⟨fun _ _ => ∅, fun _ _ => Thresholds.of ⟨0, hM⟩ 0 le_rfl, fun _ _ _ => empty_subset _,
     fun _ _ _ z _ => (z.1 ⟨0, hM⟩).elim0, fun _ _ _ _ _ => rfl, fun _ _ => by simp⟩⟩
 
-theorem sat_one_one : Sat 1 1 :=
-  sat_of_lower one_pos fun _ _ large C => by
+theorem works_one_one : Works 1 1 :=
+  works_of_lower one_pos fun _ _ large C => by
     have := one_le_of_scheme one_pos large C
     omega
 
-theorem not_sat_one_zero : ¬ Sat 1 0 := fun h => by
+theorem not_works_one_zero : ¬ Works 1 0 := fun h => by
   have := (h 0 0 le_rfl).mp (scheme_empty one_pos)
   omega
 
-theorem sat_odd (odd : M % 2 = 1) : Sat M 3 :=
-  sat_of_lower (by omega) fun _ _ large C => by
+theorem works_odd (odd : M % 2 = 1) : Works M 3 :=
+  works_of_lower (by omega) fun _ _ large C => by
     have := lower (by omega) large C
     omega
 
-theorem not_sat_odd_two (odd : M % 2 = 1) (three : 3 ≤ M) : ¬ Sat M 2 := fun h => by
+theorem not_works_odd_two (odd : M % 2 = 1) (three : 3 ≤ M) : ¬ Works M 2 := fun h => by
   have := (h 2 (M / 2 + 1) le_rfl).mp (two_upper (by omega))
   omega
 
-theorem not_sat_even_three (pos : 0 < M) (even : M % 2 = 0) : ¬ Sat M 3 := fun h => by
-  have := (h 3 M le_rfl).mp (three pos)
+theorem not_works_even_three (pos : 0 < M) (even : M % 2 = 0) : ¬ Works M 3 := fun h => by
+  have := (h 3 M le_rfl).mp (scheme_three pos)
   omega
 
 end B0032

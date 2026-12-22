@@ -51,13 +51,13 @@ structure Approximator where
 
 def coinLen (A : Approximator) (N : ℕ) (G : CNF) : ℕ := A.coins.eval (N + (encCNF G).length)
 
-noncomputable def hitProb (A : Approximator) (N : ℕ) (G : CNF) (x : Fin N → Bool) : ℝ :=
+noncomputable def successProb (A : Approximator) (N : ℕ) (G : CNF) (x : Fin N → Bool) : ℝ :=
   ((Finset.univ.filter (fun c : Fin (coinLen A N G) → Bool =>
     hammingDist (A.out N G (List.ofFn c)) x ≤ N / 2)).card : ℝ) / 2 ^ coinLen A N G
 
 def Approximates (A : Approximator) (β : ℕ → ℝ) : Prop :=
   ∀ (N : ℕ) (G : CNF) (x : Fin N → Bool), Exact3 N G → N % 2 = 1 → UniqueSolution N G x →
-    β N ≤ hitProb A N G x
+    β N ≤ successProb A N G x
 
 def PolyTimeFun (f : Word → Word) : Prop :=
   Nonempty (Turing.TM2ComputableInPolyTime (Computability.encodingList Bool).encode

@@ -12,8 +12,8 @@ open Statements Finset
 variable {K L : ClauseSet} {ps : List Block} {a b : Assignment}
   {c : Clause} {l : Literal} {d : ℕ}
 
-theorem bunch {ι α : Type} [DecidableEq α] (I : Finset ι) (A B : ι → Finset α)
-    (p h : ℕ) (small : ∀ i ∈ I, (A i).card ≤ p) (budget : ∀ i ∈ I, (B i).card ≤ h)
+theorem card_le_pow_of_cross {ι α : Type} [DecidableEq α] (I : Finset ι) (A B : ι → Finset α)
+    (p h : ℕ) (small : ∀ i ∈ I, (A i).card ≤ p) (hB : ∀ i ∈ I, (B i).card ≤ h)
     (own : ∀ i ∈ I, Disjoint (A i) (B i))
     (cross : ∀ i ∈ I, ∀ j ∈ I, j ≠ i → ∃ l ∈ B i, l ∈ A j) :
     I.card ≤ (h+1)^p := by
@@ -39,7 +39,7 @@ theorem bunch {ι α : Type} [DecidableEq α] (I : Finset ι) (A B : ι → Fins
         have := card_erase_add_one m.2
         have := small j m.1
         omega
-      · exact fun j hj => budget j (mem_filter.mp hj).1
+      · exact fun j hj => hB j (mem_filter.mp hj).1
       · exact fun j hj => (own j (mem_filter.mp hj).1).mono_left (erase_subset ..)
       intro j hj k hk ne
       obtain ⟨t, mt, kt⟩ := cross j (mem_filter.mp hj).1 k (mem_filter.mp hk).1 ne
@@ -51,7 +51,7 @@ theorem bunch {ι α : Type} [DecidableEq α] (I : Finset ι) (A B : ι → Fins
       obtain ⟨l, ml, jl⟩ := cross i hi j mem ne
       exact mem_biUnion.mpr ⟨l, ml, mem_filter.mpr ⟨mem, jl⟩⟩
     have le := (card_le_card sub).trans ((card_biUnion_le_card_mul _ _ _ each).trans
-      (Nat.mul_le_mul_right _ (budget _ hi)))
+      (Nat.mul_le_mul_right _ (hB _ hi)))
     have pos : 0 < (h+1)^p := Nat.pow_pos (by omega)
     rw [pow_succ', Nat.add_mul, one_mul]
     have := card_erase_add_one hi
@@ -63,23 +63,23 @@ def front (p : Block) (ps : List Block) (c : Clause) :=
 def base (p : Block) (ps : List Block) (R : ClauseSet) :=
   (p.2 ∪ exist ps) ∪ vars R
 
-def barrier (p : Block) (ps : List Block) (R : ClauseSet) (c : Clause) :=
+def blockers (p : Block) (ps : List Block) (R : ClauseSet) (c : Clause) :=
   ((base p ps R) ×ˢ (univ : Finset Bool)) \ front p ps c
 
-theorem private_barrier {p : Block} {y x : Assignment} {R : ClauseSet}
+theorem exists_blocker {p : Block} {y x : Assignment} {R : ClauseSet}
     (small : R ⊆ K) (loss : Lose R ps (step a p y x))
     (good : ¬ Lose (K.erase c) ps (step a p y x))
-    (kill : ∀ e ∈ K, ∃ z, ¬ Holds e z ∧ AgreeOff (· ∈ p.2 ∪ scope ps) (put a p.1 y) z)
+    (hfalse : ∀ e ∈ K, ∃ z, ¬ Holds e z ∧ AgreeOff (· ∈ p.2 ∪ scope ps) (put a p.1 y) z)
     (e : Clause) (he : e ∈ K) (ne : e ≠ c) :
-    ∃ l ∈ barrier p ps R c, l ∈ front p ps e := by
+    ∃ l ∈ blockers p ps R c, l ∈ front p ps e := by
   by_contra! no
-  obtain ⟨z, dead, agree⟩ := kill e he
+  obtain ⟨z, dead, agree⟩ := hfalse e he
   let D := scope ps \ base p ps R
   have free : Disjoint D (exist ps) :=
     disjoint_left.mpr fun i hi inside => (mem_sdiff.mp hi).2
       (mem_union_left _ (mem_union_right _ inside))
   apply good
-  refine mask ps D z free (fun _ _ => rfl)
+  refine lose_transfer ps D z free (fun _ _ => rfl)
     (fun _ h out => (out (mem_sdiff.mp h).1).elim) ?_ loss
   rintro f frozen ⟨q, hq, bad⟩
   by_cases same : q = c

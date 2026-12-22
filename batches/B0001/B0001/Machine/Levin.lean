@@ -5,18 +5,18 @@ noncomputable section
 
 namespace B0001.Univ
 
-open Turing B0001.FragLib
+open Turing B0001.TM2Block
 
-abbrev ls_Lp (I : Interp) (vcode : List Bool) : Frag UK (Option Bool) :=
+abbrev ls_Lp (I : Simulator) (vcode : List Bool) : Block UK (Option Bool) :=
   loop (popTest ls_C) (ls_body I vcode)
 
-def ls_F (I : Interp) (vcode : List Bool) : Frag UK (Option Bool) :=
+def ls_F (I : Simulator) (vcode : List Bool) : Block UK (Option Bool) :=
   seq ls_pre (ls_Lp I vcode)
 
-def levinSearch (I : Interp) (vcode : List Bool) : B0001.Statements.Levin.BinTM :=
+def levinSearch (I : Simulator) (vcode : List Bool) : B0001.Statements.Levin.BinTM :=
   ⟨toTM (ls_F I vcode) UK.inp UK.out none, Equiv.refl Bool, Equiv.refl Bool⟩
 
-theorem ls_PB0_mono (I : Interp) (vl cV qV : ℕ) {e b e' b' : ℕ} (he : e ≤ e') (hb : b ≤ b') :
+theorem ls_PB0_mono (I : Simulator) (vl cV qV : ℕ) {e b e' b' : ℕ} (he : e ≤ e') (hb : b ≤ b') :
     ls_PB0 I vl cV qV e b ≤ ls_PB0 I vl cV qV e' b' := by
   have t2 := ls_TC_mono I vl cV qV (show 3 * b + e ≤ 3 * b' + e' by omega)
   have m2 : b * 2 * (20 * b + 16 + ls_TC I vl cV qV (3 * b + e)) ≤
@@ -25,12 +25,12 @@ theorem ls_PB0_mono (I : Interp) (vl cV qV : ℕ) {e b e' b' : ℕ} (he : e ≤ 
   unfold ls_PB0
   omega
 
-def ls_PC (I : Interp) (vl cV qV Z : ℕ) : ℕ :=
+def ls_PC (I : Simulator) (vl cV qV Z : ℕ) : ℕ :=
   ls_PB0 I vl cV qV Z Z + 2 * (Z * Z) + 16 * Z + 6
 
-def ls_TT (I : Interp) (vl cV qV Z : ℕ) : ℕ := 7 * Z + 4 + Z * (ls_PC I vl cV qV Z + 2)
+def ls_TT (I : Simulator) (vl cV qV Z : ℕ) : ℕ := 7 * Z + 4 + Z * (ls_PC I vl cV qV Z + 2)
 
-theorem ls_run_Lp (I : Interp) (vcode : List Bool) (V : List Bool × List Bool → Bool)
+theorem ls_run_Lp (I : Simulator) (vcode : List Bool) (V : List Bool × List Bool → Bool)
     (cV qV : ℕ) (hV : ls_VH vcode V cV qV) (x : List Bool) (Z : ℕ) :
     ∀ n k, 2 ^ (k + n) + (ulist (x.map bitCode)).length ≤ Z →
       (ls_out V x (2 ^ (k + n))).isSome →
@@ -96,19 +96,19 @@ theorem ls_final (y : List Bool) :
   · subst h; rfl
   · simp [ls_toS, h]
 
-theorem ls_initList (I : Interp) (vcode : List Bool) (x : List Bool) :
+theorem ls_initList (I : Simulator) (vcode : List Bool) (x : List Bool) :
     initList (toTM (ls_F I vcode) UK.inp UK.out none) x =
       ⟨some (ls_F I vcode).start, none, ls_toS { ls_e with inp := x }⟩ := by
   rw [← ls_init]
   rfl
 
-theorem ls_haltList (I : Interp) (vcode : List Bool) (y : List Bool) :
+theorem ls_haltList (I : Simulator) (vcode : List Bool) (y : List Bool) :
     haltList (toTM (ls_F I vcode) UK.inp UK.out none) y =
       ⟨none, none, ls_toS { ls_e with out := y }⟩ := by
   rw [← ls_final]
   rfl
 
-theorem ls_outputs (I : Interp) (vcode : List Bool)
+theorem ls_outputs (I : Simulator) (vcode : List Bool)
     (x y : List Bool) (T : ℕ)
     (h : RunsLe (ls_F I vcode) none (ls_toS { ls_e with inp := x }) none
       (ls_toS { ls_e with out := y }) T) :
@@ -124,7 +124,7 @@ theorem ls_outputs (I : Interp) (vcode : List Bool)
     some (haltList (toTM (ls_F I vcode) UK.inp UK.out none) (y.map (Equiv.refl Bool).symm))
   grind
 
-theorem ls_time (I : Interp) (vcode : List Bool) (V : List Bool × List Bool → Bool)
+theorem ls_time (I : Simulator) (vcode : List Bool) (V : List Bool × List Bool → Bool)
     (cV qV : ℕ) (hV : ls_VH vcode V cV qV) (x : List Bool)
     (i : ℕ) (hi : (ls_out V x (2 ^ i)).isSome) :
     ∃ y T, T ≤ ls_TT I vcode.length cV qV (2 ^ i + 2 * x.length) ∧
@@ -148,7 +148,7 @@ theorem ls_out_V {V : List Bool × List Bool → Bool} {x : List Bool}
   ls_fold_sound V x (fun y => V (x, y) = true) (ls_cands b) none (fun _ h => by cases h)
     (fun _ _ _ hy => (ls_acc_sound hy).1) y h
 
-theorem ls_sound (I : Interp) (vcode : List Bool) (V : List Bool × List Bool → Bool)
+theorem ls_sound (I : Simulator) (vcode : List Bool) (V : List Bool × List Bool → Bool)
     (cV qV : ℕ) (hV : ls_VH vcode V cV qV) :
     B0001.Statements.Levin.Sound V (levinSearch I vcode) := by
   intro x y t hO
@@ -237,7 +237,7 @@ theorem ls_sound (I : Interp) (vcode : List Bool) (V : List Bool × List Bool �
     have := ls_iter_le hs' h
     omega
 
-theorem ls_TC_PB (I : Interp) (vl cV qV : ℕ) : ls_PB (ls_TC I vl cV qV) := by
+theorem ls_TC_PB (I : Simulator) (vl cV qV : ℕ) : ls_PB (ls_TC I vl cV qV) := by
   have pid : ls_PB fun Q => Q := ls_PB_id
   have pRF : ls_PB (ls_RF I) := ⟨I.a, I.d, fun Q => le_rfl⟩
   have pR : ls_PB (ls_R I) :=
@@ -265,7 +265,7 @@ theorem ls_TC_PB (I : Interp) (vl cV qV : ℕ) : ls_PB (ls_TC I vl cV qV) := by
     ls_PB_add q3 pRH fun Q => le_rfl
   exact ls_PB_add q4 (ls_PB_const 64) fun Q => le_rfl
 
-theorem ls_TT_PB (I : Interp) (vl cV qV : ℕ) : ls_PB (ls_TT I vl cV qV) := by
+theorem ls_TT_PB (I : Simulator) (vl cV qV : ℕ) : ls_PB (ls_TT I vl cV qV) := by
   have pid : ls_PB fun Z => Z := ls_PB_id
   have pT := ls_TC_PB I vl cV qV
   have pZZ : ls_PB fun Z => Z * Z := ls_PB_mul pid pid fun Z => le_rfl
@@ -307,7 +307,7 @@ theorem ls_alg (c D a W Z : ℕ) (hZ : Z + 1 ≤ 2 ^ a * (2 * W)) :
     _ = c * 2 ^ D * 2 ^ (D * a) * W ^ D := by
         rw [mul_pow, mul_pow, ← pow_mul, Nat.mul_comm a D]; ring
 
-theorem ls_prog (I : Interp) (vcode : List Bool) (V : List Bool × List Bool → Bool)
+theorem ls_prog (I : Simulator) (vcode : List Bool) (V : List Bool × List Bool → Bool)
     (cV qV : ℕ) (hV : ls_VH vcode V cV qV) :
     ∃ c0 d0 : ℕ, ∀ (x p : List Bool) (f : ℕ) (o : List ℕ),
       HaltsWithin (ofWord p) (x.map bitCode) f o → V (x, decodeBits o) = true →
@@ -332,7 +332,7 @@ theorem ls_prog (I : Interp) (vcode : List Bool) (V : List Bool × List Bool →
     Nat.le_mul_of_pos_left _ hP
   grind
 
-theorem ls_complete (I : Interp) (vcode : List Bool) (V : List Bool × List Bool → Bool)
+theorem ls_complete (I : Simulator) (vcode : List Bool) (V : List Bool × List Bool → Bool)
     (cV qV : ℕ) (hV : ls_VH vcode V cV qV) (hC : CompileSpec) :
     B0001.Statements.Levin.Complete V (levinSearch I vcode) := by
   obtain ⟨c0, d0, hP⟩ := ls_prog I vcode V cV qV hV
@@ -351,7 +351,7 @@ theorem ls_complete (I : Interp) (vcode : List Bool) (V : List Bool × List Bool
     _ = c0 * 2 ^ (d0 * (toWord P).length) * (cM + 1) ^ d0 * (t + x.length + 1) ^ d0 := by
         rw [mul_pow]; ring
 
-theorem levinSearch_universal (I : Interp) (hC : CompileSpec) (V : List Bool × List Bool → Bool)
+theorem levinSearch_universal (I : Simulator) (hC : CompileSpec) (V : List Bool × List Bool → Bool)
     (vcode : List Bool) (hV : VCode V vcode) :
     B0001.Statements.Levin.UniversalSearcher V (levinSearch I vcode) := by
   obtain ⟨cV, qV, hVf⟩ := hV

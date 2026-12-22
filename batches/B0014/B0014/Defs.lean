@@ -22,19 +22,19 @@ def binomSum (n k : ℕ) : ℕ := ∑ i ∈ range (k + 1), n.choose i
 
 def monoKey (n : ℕ) (A : Finset (Fin n)) : ℕ := A.card * 2 ^ n + ∑ i ∈ A, 2 ^ (i : ℕ)
 
-def retained (K : Type) {V ι : Type} [Field K] [AddCommGroup V] [Module K V] (key : ι → ℕ)
+def NotInLowerSpan (K : Type) {V ι : Type} [Field K] [AddCommGroup V] [Module K V] (key : ι → ℕ)
     (v : ι → V) (i : ι) : Prop :=
   v i ∉ Submodule.span K (v '' {j | key j < key i})
 
 def Sat (ax : Fin m → BoolFun n) (J : Finset (Fin m)) : Set (Point n) :=
   {x | ∀ i ∈ J, ax i x = 0}
 
-def RetainedOn (X : Set (Point n)) (A : Finset (Fin n)) : Prop :=
-  retained (ZMod 2) (monoKey n) (fun B : Finset (Fin n) => fun x : X => mono B x) A
+def StandardOn (X : Set (Point n)) (A : Finset (Fin n)) : Prop :=
+  NotInLowerSpan (ZMod 2) (monoKey n) (fun B : Finset (Fin n) => fun x : X => mono B x) A
 
 open Classical in
 noncomputable def normalOn (X : Set (Point n)) (f : BoolFun n) : BoolFun n :=
-  if h : ∃ g : BoolFun n, (∀ A, anfCoeff g A ≠ 0 → RetainedOn X A) ∧ ∀ x ∈ X, g x = f x
+  if h : ∃ g : BoolFun n, (∀ A, anfCoeff g A ≠ 0 → StandardOn X A) ∧ ∀ x ∈ X, g x = f x
   then h.choose else 0
 
 def vars (S : Scopes n b m) (J : Finset (Fin m)) : Finset (Fin n) := J.biUnion fun i => (S i).1

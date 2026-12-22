@@ -166,15 +166,15 @@ private def linearOf {L ι κ : Type*} [Field L] [Fintype ι] (f : κ → ι →
     ext k
     simp [mul_sum, mul_assoc]
 
-private def Peak {L ι κ : Type*} [Field L] (A : (ι → L) →ₗ[L] (κ → L)) (w : ι → ℤ) (i : ι) :
-    Prop :=
+private def IsLeadingIndex {L ι κ : Type*} [Field L] (A : (ι → L) →ₗ[L] (κ → L)) (w : ι → ℤ)
+    (i : ι) : Prop :=
   ∃ x, A x = 0 ∧ x i ≠ 0 ∧ ∀ j, x j ≠ 0 → w j ≤ w i
 
-private theorem exists_peak {L ι κ : Type*} [Field L] [Fintype ι] [Fintype κ]
+private theorem exists_leadingIndex {L ι κ : Type*} [Field L] [Fintype ι] [Fintype κ]
     (A : (ι → L) →ₗ[L] (κ → L)) (w : ι → ℤ) :
-    ∃ s : Finset ι, s.card ≤ Fintype.card κ ∧ ∀ i ∉ s, Peak A w i := by
+    ∃ s : Finset ι, s.card ≤ Fintype.card κ ∧ ∀ i ∉ s, IsLeadingIndex A w i := by
   classical
-  let s := univ.filter (Peak A w)
+  let s := univ.filter (IsLeadingIndex A w)
   let proj : LinearMap.ker A →ₗ[L] (s → L) :=
     { toFun := fun x i => x.val i.val
       map_add' := by intros; rfl
@@ -189,10 +189,10 @@ private theorem exists_peak {L ι κ : Type*} [Field L] [Fintype ι] [Fintype κ
     have mem : i ∈ t := mem_filter.mpr ⟨mem_univ _, sub_ne_zero.mpr hi⟩
     obtain ⟨j, hj, mx⟩ := exists_max_image t w ⟨_, mem⟩
     have hu := (mem_filter.mp hj).2
-    have hpeak : Peak A w j :=
+    have hlead : IsLeadingIndex A w j :=
       ⟨u, LinearMap.mem_ker.mp ((LinearMap.ker A).sub_mem x.property y.property), hu,
         fun r hr => mx _ (mem_filter.mpr ⟨mem_univ _, hr⟩)⟩
-    exact hu (sub_eq_zero.mpr (congrFun he ⟨j, mem_filter.mpr ⟨mem_univ _, hpeak⟩⟩))
+    exact hu (sub_eq_zero.mpr (congrFun he ⟨j, mem_filter.mpr ⟨mem_univ _, hlead⟩⟩))
   have hsmall := LinearMap.finrank_le_finrank_of_injective hinj
   have hrange := (LinearMap.range A).finrank_le
   have hsum := A.finrank_range_add_finrank_ker
@@ -264,7 +264,7 @@ theorem sq_le_of_sliceBound_matMul {L : Type*} [Field L] {q d : ℕ}
   obtain ⟨I, J, M, _, _, _, hc, f, g, f', g', f'', g'', hT⟩ := h
   refine le_trans ?_ hc
   by_contra! hlt
-  have kill : ∀ x y z, linearOf f x = 0 → linearOf f' y = 0 → linearOf f'' z = 0 →
+  have hzero : ∀ x y z, linearOf f x = 0 → linearOf f' y = 0 → linearOf f'' z = 0 →
       ∑ a, ∑ b, ∑ c, x a * y b * z c * matMul L q a b c = 0 := by
     intro x y z hx hy hz
     have hx' : ∀ i, ∑ a, x a * f i a = 0 := fun i => congrFun hx i
@@ -273,9 +273,9 @@ theorem sq_le_of_sliceBound_matMul {L : Type*} [Field L] {q d : ℕ}
     simp only [hT, mul_add, sum_add_distrib]
     rw [split_first, split_second, split_third]
     simp [hx', hy', hz']
-  obtain ⟨s₁, hs₁, p₁⟩ := exists_peak (linearOf f) weight₁
-  obtain ⟨s₂, hs₂, p₂⟩ := exists_peak (linearOf f') weight₂
-  obtain ⟨s₃, hs₃, p₃⟩ := exists_peak (linearOf f'') weight₃
+  obtain ⟨s₁, hs₁, p₁⟩ := exists_leadingIndex (linearOf f) weight₁
+  obtain ⟨s₂, hs₂, p₂⟩ := exists_leadingIndex (linearOf f') weight₂
+  obtain ⟨s₃, hs₃, p₃⟩ := exists_leadingIndex (linearOf f'') weight₃
   obtain ⟨i, j, k, hi, hj, hk⟩ := exists_uncovered s₁ s₂ s₃ (by omega)
   obtain ⟨x, hx, nx, mx⟩ := p₁ _ hi
   obtain ⟨y, hy, ny, my⟩ := p₂ _ hj
@@ -302,7 +302,7 @@ theorem sq_le_of_sliceBound_matMul {L : Type*} [Field L] {q d : ℕ}
   have h₃ : ∀ c, c ≠ (i, k) → x (i, j) * y (j, k) * z c * matMul L q (i, j) (j, k) c = 0 :=
     fun c hc => not_not.mp fun hne => hc (supp _ _ c hne).2.2
   have one : matMul L q (i, j) (j, k) (i, k) = 1 := ite_eq_left ⟨rfl, rfl, rfl⟩
-  have eq := kill x y z hx hy hz
+  have eq := hzero x y z hx hy hz
   rw [Fintype.sum_eq_single (i, j) h₁, Fintype.sum_eq_single (j, k) h₂,
     Fintype.sum_eq_single (i, k) h₃, one, mul_one] at eq
   exact mul_ne_zero (mul_ne_zero nx ny) nz eq

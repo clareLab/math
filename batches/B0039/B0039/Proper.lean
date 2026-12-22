@@ -22,11 +22,11 @@ theorem condEntropy_nonneg {V : Type*} [Fintype V] {μ : V × V → ℝ} (hμ : 
       Finset.single_le_sum (f := fun y' => μ (x, y')) (fun y' _ => hμ _) (Finset.mem_univ y)
     have h2 : 0 ≤ Real.negMulLog (μ (x, y) / ∑ y', μ (x, y')) :=
       Real.negMulLog_nonneg (div_nonneg (hμ _) hS) ((div_le_one hS').2 h1)
-    have := log_two_pos'
+    have := Real.log_pos one_lt_two
     positivity
 
-theorem pairLawComparison_mono {C C' : ℝ} (h : PairLawComparison C) (hC : C ≤ C') :
-    PairLawComparison C' := by
+theorem entropyEnergyComparison_mono {C C' : ℝ} (h : EntropyEnergyComparison C) (hC : C ≤ C') :
+    EntropyEnergyComparison C' := by
   intro V _ μ α β hμ hα hβ hen
   refine (h V μ α β hμ hα hβ hen).trans ?_
   have h1 : 0 ≤ condEntropy (fun p => (α p + α p.swap) / 2) :=
@@ -34,8 +34,8 @@ theorem pairLawComparison_mono {C C' : ℝ} (h : PairLawComparison C) (hC : C �
   have h2 : 0 ≤ (1 + β) * (1 + condEntropy (fun p => (α p + α p.swap) / 2)) := by positivity
   nlinarith
 
-theorem soficGaussianAction_of_pairLawComparison {C : ℝ} (hCpos : 0 < C)
-    (hC : PairLawComparison C) :
+theorem soficGaussianAction_of_entropyEnergyComparison {C : ℝ} (hCpos : 0 < C)
+    (hC : EntropyEnergyComparison C) :
     ∃ K : ℝ, 1 ≤ K ∧ ∀ (Γ : Type) [Group Γ] [Countable Γ], IsSofic Γ →
       ∀ (ι : Type) [Countable ι] (s : ι → Γ) (c : ι → ℝ),
         Subgroup.closure (Set.range s) = ⊤ → (∀ i, 1 ≤ c i) →
@@ -46,10 +46,10 @@ theorem soficGaussianAction_of_pairLawComparison {C : ℝ} (hCpos : 0 < C)
           ∑' g, (2 : ℝ) ^ (-K * dist o (ρ g o) ^ 2) ≤ (2 : ℝ) ^ K := by
   set C' := max C (1 / 4) with hC'
   have hC'pos : 0 < C' := lt_of_lt_of_le hCpos (le_max_left _ _)
-  have hC'c : PairLawComparison C' := pairLawComparison_mono hC (le_max_left _ _)
+  have hC'c : EntropyEnergyComparison C' := entropyEnergyComparison_mono hC (le_max_left _ _)
   refine ⟨4 * C', by linarith [le_max_right C (1 / 4)], ?_⟩
   intro Γ _ _ hΓ ι _ s c hgen hc1 hsum hsum'
-  exact sofic_action_of_pairLawComparison hC'pos hC'c Γ hΓ ι s c hgen hc1 hsum hsum'
+  exact sofic_action_of_entropyEnergyComparison hC'pos hC'c Γ hΓ ι s c hgen hc1 hsum hsum'
 
 theorem finite_of_gaussian {Γ : Type} [Group Γ] {X : Type} [MetricSpace X]
     (ρ : Γ →* (X ≃ᵢ X)) (o : X) {K : ℝ} (hK : 0 ≤ K)
@@ -95,25 +95,23 @@ theorem metricallyProper_of_gaussian {Γ : Type} [Group Γ] {X : Type} [MetricSp
   rw [h2, dist_comm x o] at h1
   linarith
 
-theorem two_rpow_cost (n : ℕ) :
+theorem two_rpow_one_sub_three_add (n : ℕ) :
     (2 : ℝ) ^ (1 - (3 + (n : ℝ))) = 1 / 4 * (1 / 2) ^ n := by
   rw [show (1 : ℝ) - (3 + n) = -(2 + n) by ring, Real.rpow_neg two_pos.le, Real.rpow_add two_pos,
     Real.rpow_natCast, Real.rpow_two, one_div, one_div, inv_pow, ← mul_inv]
   norm_num
 
-theorem geometric_costs {Γ : Type} [Countable Γ] :
+theorem exists_geometric_weights {Γ : Type} [Countable Γ] :
     ∃ c : Γ → ℝ, (∀ g, 1 ≤ c g) ∧ Summable (fun g => (2 : ℝ) ^ (1 - c g)) ∧
       ∑' g, (2 : ℝ) ^ (1 - c g) ≤ 1 / 2 := by
   obtain ⟨e, he⟩ := Countable.exists_injective_nat Γ
+  have hgeo : Summable fun n : ℕ => (1 / 4 : ℝ) * (1 / 2) ^ n :=
+    (summable_geometric_of_lt_one (by norm_num) (by norm_num)).mul_left _
   refine ⟨fun g => 3 + (e g : ℝ), fun g => by have := Nat.cast_nonneg (α := ℝ) (e g); linarith,
     ?_, ?_⟩
-  · simp only [two_rpow_cost]
-    have hg : Summable fun n : ℕ => (1 / 4 : ℝ) * (1 / 2) ^ n :=
-      (summable_geometric_of_lt_one (by norm_num) (by norm_num)).mul_left _
-    exact hg.comp_injective he
-  · simp only [two_rpow_cost]
-    have hgeo : Summable fun n : ℕ => (1 / 4 : ℝ) * (1 / 2) ^ n :=
-      (summable_geometric_of_lt_one (by norm_num) (by norm_num)).mul_left _
+  · simp only [two_rpow_one_sub_three_add]
+    exact hgeo.comp_injective he
+  · simp only [two_rpow_one_sub_three_add]
     have htot : ∑' n : ℕ, (1 / 4 : ℝ) * (1 / 2) ^ n = 1 / 2 := by
       rw [tsum_mul_left, tsum_geometric_of_lt_one (by norm_num) (by norm_num)]
       norm_num
@@ -125,22 +123,24 @@ theorem geometric_costs {Γ : Type} [Countable Γ] :
       exact hgeo.sum_le_tsum _ fun n _ => by positivity
     exact le_of_le_of_eq ((hgeo.comp_injective he).tsum_le_of_sum_le hF) htot
 
-theorem soficProperAction_of_pairLawComparison {C : ℝ} (hCpos : 0 < C) (hC : PairLawComparison C)
+theorem soficProperAction_of_entropyEnergyComparison {C : ℝ} (hCpos : 0 < C)
+    (hC : EntropyEnergyComparison C)
     (Γ : Type) [Group Γ] [Countable Γ] (hΓ : IsSofic Γ) :
     ∃ (X : HadamardSpace) (_ : TopologicalSpace.SeparableSpace X) (ρ : Γ →* (X ≃ᵢ X)) (_o : X),
       MetricallyProper ρ := by
-  obtain ⟨K, hK, hA⟩ := soficGaussianAction_of_pairLawComparison hCpos hC
-  obtain ⟨c, hc1, hcs, hct⟩ := geometric_costs (Γ := Γ)
+  obtain ⟨K, hK, hA⟩ := soficGaussianAction_of_entropyEnergyComparison hCpos hC
+  obtain ⟨c, hc1, hcs, hct⟩ := exists_geometric_weights (Γ := Γ)
   have hgen : Subgroup.closure (Set.range (id : Γ → Γ)) = ⊤ := by
     rw [Set.range_id, Subgroup.closure_univ]
   obtain ⟨X, hX, ρ, o, -, hsum, hbound⟩ := hA Γ hΓ Γ id c hgen hc1 hcs hct
   exact ⟨X, hX, ρ, o, metricallyProper_of_gaussian ρ o (by linarith) hsum hbound⟩
 
-theorem finite_or_not_sofic_of_pairLawComparison {C : ℝ} (hCpos : 0 < C) (hC : PairLawComparison C)
+theorem finite_or_not_sofic_of_entropyEnergyComparison {C : ℝ} (hCpos : 0 < C)
+    (hC : EntropyEnergyComparison C)
     (Γ : Type) [Group Γ] [Countable Γ] (hFP : HadamardFixedPointProperty Γ) :
     Finite Γ ∨ ¬ IsSofic Γ := by
   by_cases hΓ : IsSofic Γ
-  · obtain ⟨X, -, ρ, o, hprop⟩ := soficProperAction_of_pairLawComparison hCpos hC Γ hΓ
+  · obtain ⟨X, -, ρ, o, hprop⟩ := soficProperAction_of_entropyEnergyComparison hCpos hC Γ hΓ
     have : Nonempty X := ⟨o⟩
     obtain ⟨p, hp⟩ := hFP X ρ
     left

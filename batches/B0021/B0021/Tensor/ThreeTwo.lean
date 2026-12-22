@@ -1,6 +1,6 @@
 module
 
-public import B0021.Lists.Pair
+public import B0021.Multisets.Pair
 public import B0021.Tensor.PowerForm
 import Mathlib.Data.Fintype.Card
 import Mathlib.Data.Fintype.EquivFin
@@ -50,8 +50,8 @@ private theorem restricts_block (s D : ℕ) [NeZero s] {N : ℕ} {p q : Fin N �
     Restricts (rowTensor s (powerLayout D 1 q f')) (rowTensor s (powerLayout D 1 p f)) := by
   have hc : ∀ e, ∑ j, q (f' j) e = ∑ j, p (f j) e := fun e => by
     simpa only [Finset.sum_apply] using congrFun hf e
-  obtain ⟨ρ, h₁, h₂⟩ := exists_layout_embedding (lay := powerLayout D 1 q f')
-    (lay' := powerLayout D 1 p f) (fun e => by
+  obtain ⟨ρ, h₁, h₂⟩ := exists_layout_embedding (ℓ := powerLayout D 1 q f')
+    (ℓ' := powerLayout D 1 p f) (fun e => by
       rw [count_powerLayout D 1 q hq, count_powerLayout D 1 p hp]
       simp only [mapGraph]
       exact hc _) (by
@@ -62,12 +62,12 @@ private theorem restricts_block (s D : ℕ) [NeZero s] {N : ℕ} {p q : Fin N �
       omega)
   exact restricts_rowTensor_drop s ρ h₁ h₂
 
-theorem restricts_listTensor_three_two (K : Type*) [CommSemiring K] (s D : ℕ) [NeZero s]
+theorem restricts_graphFamilyTensor_three_two (K : Type*) [CommSemiring K] (s D : ℕ) [NeZero s]
     {N : ℕ} {p q : Fin N → Graph} (hp : ∀ k e, p k e ≤ D) (hq : ∀ k e, q k e ≤ D)
     (h : combine (univ.val.map p) (univ.val.map p) ≤
       combine (univ.val.map q) (combine (univ.val.map q) (univ.val.map q))) :
-    Restricts (tensorPower (castTensor K (listTensor s D q)) 3)
-      (tensorPower (castTensor K (listTensor s D p)) 2) := by
+    Restricts (tensorPower (castTensor K (graphFamilyTensor s D q)) 3)
+      (tensorPower (castTensor K (graphFamilyTensor s D p)) 2) := by
   obtain ⟨φ, hφ⟩ := exists_embedding_of_map_le
     (f := fun f : Fin 2 → Fin N => ∑ j, p (f j)) (g := fun f : Fin 3 → Fin N => ∑ j, q (f j))
     (by rw [map_sum_two, map_sum_three]; exact h)
@@ -75,7 +75,7 @@ theorem restricts_listTensor_three_two (K : Type*) [CommSemiring K] (s D : ℕ) 
   have h₃ := restricts_of_powerForm K s D 2 1 p
   rw [relabel_one] at h₁ h₃
   refine restricts_trans h₁ (restricts_trans (restricts_cast K ?_) h₃)
-  exact restricts_flagSum_embed φ fun f => restricts_block s D hp hq f (φ f) (hφ f)
+  exact restricts_directSum_embed φ fun f => restricts_block s D hp hq f (φ f) (hφ f)
 
 end
 

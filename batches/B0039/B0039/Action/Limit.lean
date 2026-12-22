@@ -1,7 +1,7 @@
 module
 
-public import B0039.Action.Model
-public import B0039.Selection.Gibbs
+public import B0039.Action.Displacement
+public import B0039.Embedding.Gibbs
 public import B0039.Hadamard.Hull
 public import B0039.Hadamard.Ultralimit
 
@@ -30,10 +30,11 @@ theorem l2_gen_bound {V : Type} [Fintype V] [DecidableEq V] [Nonempty V] {X : Ty
     _ = a * Fintype.card V := by
         rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_comm]
 
-abbrev ModelSpace (m : ℕ → ℕ) (X : ℕ → HadamardSpace) (n : ℕ) : Type :=
+abbrev ApproxSpace (m : ℕ → ℕ) (X : ℕ → HadamardSpace) (n : ℕ) : Type :=
   L2Fin (Fin (m n + 1)) (X n)
 
-theorem sofic_action_of_pairLawComparison {C : ℝ} (hCpos : 0 < C) (hC : PairLawComparison C)
+theorem sofic_action_of_entropyEnergyComparison {C : ℝ} (hCpos : 0 < C)
+    (hC : EntropyEnergyComparison C)
     (Γ : Type) [Group Γ] [Countable Γ] (hΓ : IsSofic Γ) (ι : Type) [Countable ι] (s : ι → Γ)
     (c : ι → ℝ) (hgen : Subgroup.closure (Set.range s) = ⊤) (hc1 : ∀ i, 1 ≤ c i)
     (hsum : Summable fun i => (2 : ℝ) ^ (1 - c i)) (hsum' : ∑' i, (2 : ℝ) ^ (1 - c i) ≤ 1 / 2) :
@@ -44,7 +45,7 @@ theorem sofic_action_of_pairLawComparison {C : ℝ} (hCpos : 0 < C) (hC : PairLa
   classical
   set K := 4 * C with hKdef
   have hK0 : 0 ≤ K := by positivity
-  obtain ⟨m, σ, I, hinact, hker, hnonker⟩ := exists_sofic_models hΓ s
+  obtain ⟨m, σ, I, hinact, hker, hnonker⟩ := exists_sofic_approximations hΓ s
   have hplace : ∀ n, ∃ (X : HadamardSpace) (f : Fin (m n + 1) → X),
       (∀ i x, dist (f x) (f (σ n (FreeGroup.of i) x)) ^ 2 ≤ c i) ∧
       ∀ x, ∑ y, (2 : ℝ) ^ (-K * dist (f x) (f y) ^ 2) ≤ (2 : ℝ) ^ K := by
@@ -52,25 +53,26 @@ theorem sofic_action_of_pairLawComparison {C : ℝ} (hCpos : 0 < C) (hC : PairLa
     let τ : ι → Equiv.Perm (Fin (m n + 1)) := fun i => σ n (FreeGroup.of i)
     have hI : ∑ i ∈ I n, (2 : ℝ) ^ (1 - c i) ≤ 1 / 2 :=
       (hsum.sum_le_tsum _ fun i _ => (Real.rpow_pos_of_pos two_pos _).le).trans hsum'
-    obtain ⟨X, f, hf1, hf2⟩ := uniform_selection hCpos hC (cost (I n) τ c) (cost_symm _ _ _)
-      (fun x y h => one_le_cost _ _ hc1 h) (fun x => le_of_eq (cost_diag _ _ _ x).symm)
-      (kraft_cost _ _ _ hI)
+    obtain ⟨X, f, hf1, hf2⟩ := exists_hadamard_map_of_kraft hCpos hC (edgeLength (I n) τ c)
+      (edgeLength_symm _ _ _) (fun x y h => one_le_edgeLength _ _ hc1 h)
+      (fun x => le_of_eq (edgeLength_diag _ _ _ x).symm)
+      (kraft_edgeLength _ _ _ hI)
     refine ⟨X, f, fun i x => ?_, hf2⟩
     by_cases hx : x = τ i x
     · show dist (f x) (f (τ i x)) ^ 2 ≤ c i
       rw [← hx, dist_self]
       linarith [hc1 i]
     · by_cases hi : i ∈ I n
-      · exact (hf1 x (τ i x) hx).trans (cost_le _ _ _ hi hx)
+      · exact (hf1 x (τ i x) hx).trans (edgeLength_le _ _ _ hi hx)
       · exfalso
         apply hx
         show x = σ n (FreeGroup.of i) x
         rw [hinact n i hi]
         rfl
   choose X f hgenf hrow using hplace
-  let ρY : ∀ n, FreeGroup ι →* (ModelSpace m X n ≃ᵢ ModelSpace m X n) := fun n =>
+  let ρY : ∀ n, FreeGroup ι →* (ApproxSpace m X n ≃ᵢ ApproxSpace m X n) := fun n =>
     L2Fin.permHom.comp (σ n)
-  let p : ∀ n, ModelSpace m X n := fun n => L2Fin.of (f n)
+  let p : ∀ n, ApproxSpace m X n := fun n => L2Fin.of (f n)
   have hpath : ∀ w, ∃ L, 0 ≤ L ∧ ∀ n x, dist (f n x) (f n ((σ n w).symm x)) ≤ L := by
     intro w
     obtain ⟨L, hL0, hL⟩ := path_bound c w

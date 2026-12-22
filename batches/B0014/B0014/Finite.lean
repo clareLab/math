@@ -2,7 +2,7 @@ module
 
 public import B0014.Reduction
 public import B0014.Approx
-public import B0014.RankBudget
+public import B0014.RankBound
 
 @[expose] public section
 
@@ -127,11 +127,11 @@ theorem finite_inequality {n b m : ℕ} (S : Scopes n b m) (σ : Signing n m)
     (hB : (B + 1 : ℝ) ≤ c * s / 2) (hbB : b ≤ B) (hw : 2 * w ≤ k) (hk : 4 * k ≤ n)
     (hk0 : 0 < k) (hD : (a + 1) * max (k + b) (k + u + r * w) + b * t ≤ B)
     (hW : LayerDeletion.weight (boundaryFamily S s) (4 * k / n) ≤ k / 2)
-    (core : Finset (BoolFun n)) (hR : SharedRefutation (axioms S σ) a t w u core) :
+    (products : Finset (BoolFun n)) (hR : CoefficientSpanRefutation (axioms S σ) a t w u products) :
     (r : ℝ) / 4 * ((k : ℝ) / (2 * n)) ^ w - LayerDeletion.weight (boundaryFamily S s) (4 * k / n) ≤
-      Real.log (2 * productCount core) := by
+      Real.log (2 * productCount products) := by
   obtain ⟨hprod, hrefute⟩ := hR
-  have happrox : ∀ T ∈ core, ∃ A : BoolFun n, degree A ≤ r * w ∧
+  have happrox : ∀ T ∈ products, ∃ A : BoolFun n, degree A ≤ r * w ∧
       (restrictRank (T + A) k : ℝ) ≤
         2 * n.choose k * Real.exp (-((r : ℝ) / 4 * ((k : ℝ) / (2 * n)) ^ w)) := by
     intro T hT
@@ -143,7 +143,7 @@ theorem finite_inequality {n b m : ℕ} (S : Scopes n b m) (σ : Signing n m)
   have hD2 : k + u + r * w ≤ D := le_max_right _ _
   have hDa : D ≤ (a + 1) * D := Nat.le_mul_of_pos_left D (Nat.succ_pos a)
   have hkB : k ≤ B := by omega
-  let E : (core.filter fun T => T ≠ 0) → degLE n k →ₗ[ZMod 2] BoolFun n := fun T =>
+  let E : (products.filter fun T => T ≠ 0) → degLE n k →ₗ[ZMod 2] BoolFun n := fun T =>
     (LinearMap.mulLeft (ZMod 2) (T.1 + Ap T.1)).comp (degLE n k).subtype
   have hrangeE : ∀ T, finrank (ZMod 2) (LinearMap.range (E T)) =
       restrictRank (T.1 + Ap T.1) k := by
@@ -188,13 +188,13 @@ theorem finite_inequality {n b m : ℕ} (S : Scopes n b m) (σ : Signing n m)
   rw [hV] at hcount
   have hrank := count_le_rank S σ (s := s) hkB
   have hchoose : (0 : ℝ) < n.choose k := by exact_mod_cast Nat.choose_pos (by omega)
-  have hexpo := RankBudget.exponent (reduceLin S σ s B k) E hmask (n.choose k)
+  have hexpo := RankBound.exponent (reduceLin S σ s B k) E hmask (n.choose k)
     (LayerDeletion.weight (boundaryFamily S s) (4 * k / n))
     ((r : ℝ) / 4 * ((k : ℝ) / (2 * n)) ^ w) hchoose (hcount.trans hrank)
     (fun T => by
       rw [hrangeE]
       exact hArank T.1 (mem_filter.1 T.2).1)
-  have hcard : Fintype.card (core.filter fun T => T ≠ 0) = productCount core :=
+  have hcard : Fintype.card (products.filter fun T => T ≠ 0) = productCount products :=
     Fintype.card_coe _
   rw [hcard] at hexpo
   rw [← Real.log_exp ((r : ℝ) / 4 * ((k : ℝ) / (2 * n)) ^ w -

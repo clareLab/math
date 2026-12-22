@@ -48,7 +48,7 @@ private theorem detVals_app (gs hs : List Instr) (w : Word) (h : Deterministic g
     | coin => simp [detInstr] at ha
     | const b => simp [detVals, ih _ hgs]
     | nand i j => simp [detVals, ih _ hgs]
-    | ask N body => simp [detInstr] at ha
+    | oracle N body => simp [detInstr] at ha
 
 private theorem detVals_len (gs : List Instr) (w : Word) (h : Deterministic gs) :
     (detVals gs w).length = gs.length := by
@@ -61,7 +61,7 @@ private theorem detVals_len (gs : List Instr) (w : Word) (h : Deterministic gs) 
     | coin => simp [detInstr] at ha
     | const b => simp [detVals, ih _ hgs]
     | nand i j => simp [detVals, ih _ hgs]
-    | ask N body => simp [detInstr] at ha
+    | oracle N body => simp [detInstr] at ha
 
 private theorem bitAt_snoc (v : Word) (b : Bool) : bitAt (v ++ [b]) v.length = b := by
   rw [show v.length = v.length + 0 from rfl, bitAt_append_right]
@@ -552,8 +552,8 @@ theorem coinPrefixed_maskedBitsS (k : ℕ) (rw : List ℕ) (L : ℕ) : CoinPrefi
   · show List.replicate (k + L) Instr.coin ++ cmp.1 ++ ands.1 = _
     rw [← List.replicate_append_replicate]
     simp only [List.append_assoc]
-  · exact askAt_append.2 ⟨askAt_append.2 ⟨askAt_replicate_coin k L,
-      askAt_of_deterministic k hd⟩, askAt_of_deterministic k (det_andPairsG _ _)⟩
+  · exact oracleAt_append.2 ⟨oracleAt_append.2 ⟨oracleAt_replicate_coin k L,
+      oracleAt_of_deterministic k hd⟩, oracleAt_of_deterministic k (det_andPairsG _ _)⟩
 
 theorem coinPrefixed_entShiftS_fst (k : ℕ) (rw : List ℕ) (R : ℕ) (C₀ C₁ : Sampler) (h₀ :
     CoinPrefixed k C₀) :
@@ -608,12 +608,13 @@ theorem sEnt_fixS_entShiftS_of_lt (A : Approximator) (k : ℕ) (rw : List ℕ) (
       4 * R * (sEnt A (fixS σ C₀) - sEnt A (fixS σ C₁)) - 4 * readBits σ rw := by
   rw [sEnt_fixS_entShiftS A k rw R C₀ C₁ σ hσ h₀ h₁ o₀ o₁ hrw, min_eq_left hr.le]
 
-theorem one_gray {x a b : ℝ} (h₁ : |x - 4 * a| ≤ 1) (h₂ : |x - 4 * b| ≤ 1) : |a - b| < 1 := by
+theorem abs_sub_lt_one_of_near {x a b : ℝ} (h₁ : |x - 4 * a| ≤ 1) (h₂ : |x - 4 * b| ≤ 1) :
+    |a - b| < 1 := by
   rw [abs_le] at h₁ h₂
   rw [abs_lt]
   constructor <;> linarith
 
-theorem gray_card (xs : List ℝ) (R : ℕ) :
+theorem card_near_le (xs : List ℝ) (R : ℕ) :
     ((Finset.range R).filter (fun r : ℕ => ∃ x ∈ xs, |x - 4 * (r : ℝ)| ≤ 1)).card ≤
       xs.length := by
   induction xs with
@@ -632,7 +633,7 @@ theorem gray_card (xs : List ℝ) (R : ℕ) :
       rw [Finset.card_le_one]
       intro a ha b hb
       simp only [Finset.mem_filter] at ha hb
-      have h := one_gray ha.2 hb.2
+      have h := abs_sub_lt_one_of_near ha.2 hb.2
       rw [abs_lt] at h
       have h3 : (a : ℝ) < b + 1 := by linarith
       have h4 : (b : ℝ) < a + 1 := by linarith

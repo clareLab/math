@@ -6,7 +6,7 @@ public import B0029.Words.Table
 
 namespace B0029.Words.Two
 
-private def acceptor := automaton 10 (readRow 40 (glue 256 [
+private def acceptor := automaton 10 (readRow 40 (concatBits 256 [
   0x44101900f0380d110000300b0c80a0240815007018051100400c020000000000,
   0x8000001d150000001c088000001b0841a06418108170581511000050130c8120,
   0x2d088000002c0842b0a8291082809c26110000942410823088211d02007c1e08,
@@ -90,7 +90,7 @@ private def acceptor := automaton 10 (readRow 40 (glue 256 [
   0x640011000002091d1d1740001d0000020810800001c91d1c571000080c3308b8,
   0x151f67d400211f07bc0008103408f8151da7]))
 
-private def counter := tracker 10 (readRow 128 (glue 256 [
+private def dfa := subsetDFA 10 (readRow 128 (concatBits 256 [
   0x100200100300000000000000000000000001000801,
   0xb01c0500200700000000000000000000001003101805,
   0xb0280810300b00000000000000000000c01c06102809,
@@ -468,76 +468,76 @@ private theorem safe384 : Window (Safe acceptor 2 522 2) 384 480 :=
 private theorem safe480 : Window (Safe acceptor 2 522 2) 480 522 :=
   window (by decide +kernel)
 
-private theorem full0 : Window (Consistent acceptor counter 2 715) 0 32 :=
+private theorem consistent0 : Window (Consistent acceptor dfa 2 715) 0 32 :=
   window (by decide +kernel)
 
-private theorem full32 : Window (Consistent acceptor counter 2 715) 32 64 :=
+private theorem consistent32 : Window (Consistent acceptor dfa 2 715) 32 64 :=
   window (by decide +kernel)
 
-private theorem full64 : Window (Consistent acceptor counter 2 715) 64 96 :=
+private theorem consistent64 : Window (Consistent acceptor dfa 2 715) 64 96 :=
   window (by decide +kernel)
 
-private theorem full96 : Window (Consistent acceptor counter 2 715) 96 128 :=
+private theorem consistent96 : Window (Consistent acceptor dfa 2 715) 96 128 :=
   window (by decide +kernel)
 
-private theorem full128 : Window (Consistent acceptor counter 2 715) 128 160 :=
+private theorem consistent128 : Window (Consistent acceptor dfa 2 715) 128 160 :=
   window (by decide +kernel)
 
-private theorem full160 : Window (Consistent acceptor counter 2 715) 160 192 :=
+private theorem consistent160 : Window (Consistent acceptor dfa 2 715) 160 192 :=
   window (by decide +kernel)
 
-private theorem full192 : Window (Consistent acceptor counter 2 715) 192 224 :=
+private theorem consistent192 : Window (Consistent acceptor dfa 2 715) 192 224 :=
   window (by decide +kernel)
 
-private theorem full224 : Window (Consistent acceptor counter 2 715) 224 256 :=
+private theorem consistent224 : Window (Consistent acceptor dfa 2 715) 224 256 :=
   window (by decide +kernel)
 
-private theorem full256 : Window (Consistent acceptor counter 2 715) 256 288 :=
+private theorem consistent256 : Window (Consistent acceptor dfa 2 715) 256 288 :=
   window (by decide +kernel)
 
-private theorem full288 : Window (Consistent acceptor counter 2 715) 288 320 :=
+private theorem consistent288 : Window (Consistent acceptor dfa 2 715) 288 320 :=
   window (by decide +kernel)
 
-private theorem full320 : Window (Consistent acceptor counter 2 715) 320 352 :=
+private theorem consistent320 : Window (Consistent acceptor dfa 2 715) 320 352 :=
   window (by decide +kernel)
 
-private theorem full352 : Window (Consistent acceptor counter 2 715) 352 384 :=
+private theorem consistent352 : Window (Consistent acceptor dfa 2 715) 352 384 :=
   window (by decide +kernel)
 
-private theorem full384 : Window (Consistent acceptor counter 2 715) 384 416 :=
+private theorem consistent384 : Window (Consistent acceptor dfa 2 715) 384 416 :=
   window (by decide +kernel)
 
-private theorem full416 : Window (Consistent acceptor counter 2 715) 416 448 :=
+private theorem consistent416 : Window (Consistent acceptor dfa 2 715) 416 448 :=
   window (by decide +kernel)
 
-private theorem full448 : Window (Consistent acceptor counter 2 715) 448 480 :=
+private theorem consistent448 : Window (Consistent acceptor dfa 2 715) 448 480 :=
   window (by decide +kernel)
 
-private theorem full480 : Window (Consistent acceptor counter 2 715) 480 512 :=
+private theorem consistent480 : Window (Consistent acceptor dfa 2 715) 480 512 :=
   window (by decide +kernel)
 
-private theorem full512 : Window (Consistent acceptor counter 2 715) 512 544 :=
+private theorem consistent512 : Window (Consistent acceptor dfa 2 715) 512 544 :=
   window (by decide +kernel)
 
-private theorem full544 : Window (Consistent acceptor counter 2 715) 544 576 :=
+private theorem consistent544 : Window (Consistent acceptor dfa 2 715) 544 576 :=
   window (by decide +kernel)
 
-private theorem full576 : Window (Consistent acceptor counter 2 715) 576 608 :=
+private theorem consistent576 : Window (Consistent acceptor dfa 2 715) 576 608 :=
   window (by decide +kernel)
 
-private theorem full608 : Window (Consistent acceptor counter 2 715) 608 640 :=
+private theorem consistent608 : Window (Consistent acceptor dfa 2 715) 608 640 :=
   window (by decide +kernel)
 
-private theorem full640 : Window (Consistent acceptor counter 2 715) 640 672 :=
+private theorem consistent640 : Window (Consistent acceptor dfa 2 715) 640 672 :=
   window (by decide +kernel)
 
-private theorem full672 : Window (Consistent acceptor counter 2 715) 672 704 :=
+private theorem consistent672 : Window (Consistent acceptor dfa 2 715) 672 704 :=
   window (by decide +kernel)
 
-private theorem full704 : Window (Consistent acceptor counter 2 715) 704 715 :=
+private theorem consistent704 : Window (Consistent acceptor dfa 2 715) 704 715 :=
   window (by decide +kernel)
 
-private theorem safe : Correct acceptor 2 522 2 := by
+private theorem correct : Correct acceptor 2 522 2 := by
   refine ⟨by decide, by decide +kernel, by decide +kernel, ?_⟩
   exact (safe0
     |>.append safe96
@@ -546,34 +546,34 @@ private theorem safe : Correct acceptor 2 522 2 := by
     |>.append safe384
     |>.append safe480).all
 
-private theorem exact_cover : Complete acceptor counter 2 715 := by
+private theorem unique_runs : UniqueRuns acceptor dfa 2 715 := by
   refine ⟨by decide, by decide +kernel, by decide +kernel, ?_⟩
-  exact (full0
-    |>.append full32
-    |>.append full64
-    |>.append full96
-    |>.append full128
-    |>.append full160
-    |>.append full192
-    |>.append full224
-    |>.append full256
-    |>.append full288
-    |>.append full320
-    |>.append full352
-    |>.append full384
-    |>.append full416
-    |>.append full448
-    |>.append full480
-    |>.append full512
-    |>.append full544
-    |>.append full576
-    |>.append full608
-    |>.append full640
-    |>.append full672
-    |>.append full704).all
+  exact (consistent0
+    |>.append consistent32
+    |>.append consistent64
+    |>.append consistent96
+    |>.append consistent128
+    |>.append consistent160
+    |>.append consistent192
+    |>.append consistent224
+    |>.append consistent256
+    |>.append consistent288
+    |>.append consistent320
+    |>.append consistent352
+    |>.append consistent384
+    |>.append consistent416
+    |>.append consistent448
+    |>.append consistent480
+    |>.append consistent512
+    |>.append consistent544
+    |>.append consistent576
+    |>.append consistent608
+    |>.append consistent640
+    |>.append consistent672
+    |>.append consistent704).all
 
-theorem sharp (n : ℕ) (large : 2 ≤ n) :
-    Reaches n 2 (target n 2) ∧ ∀ q, Reaches n 2 q → q ≤ target n 2 :=
-  ⟨partition safe exact_cover (by decide) large, fun _ => ceiling large⟩
+theorem hasPartition_two (n : ℕ) (large : 2 ≤ n) :
+    HasPartition n 2 (optimalQ n 2) :=
+  hasPartition_of_certs correct unique_runs (by decide) large
 
 end B0029.Words.Two

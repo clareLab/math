@@ -60,18 +60,18 @@ theorem sat_each (v : A → Bool) (f : J → Rows A) :
 theorem sat_single (v : A → Bool) (c : List (A × Bool)) :
     Sat v [c] ↔ ∃ l ∈ c, v l.1 = l.2 := by simp [Sat]
 
-structure Cost (d : Nat) (R : Rows A) (n : Nat) : Prop where
+structure SizeBound (d : Nat) (R : Rows A) (n : Nat) : Prop where
   width : ∀ c ∈ R, c.length ≤ d
   count : R.length ≤ n
 
 variable {d n k : Nat} {R S : Rows A}
 
-theorem Cost.and (a : Cost d R n) (b : Cost d S k) : Cost d (R ++ S) (n+k) :=
+theorem SizeBound.and (a : SizeBound d R n) (b : SizeBound d S k) : SizeBound d (R ++ S) (n+k) :=
   ⟨fun c h => (List.mem_append.mp h).elim (a.width c) (b.width c),
     by rw [List.length_append]; exact Nat.add_le_add a.count b.count⟩
 
-theorem Cost.loop {f : J → Rows A} (p : ∀ i, Cost d (f i) n) :
-    Cost d (each J f) (size J * n) := by
+theorem SizeBound.loop {f : J → Rows A} (p : ∀ i, SizeBound d (f i) n) :
+    SizeBound d (each J f) (size J * n) := by
   constructor
   · intro c hc
     obtain ⟨i, _, m⟩ := List.mem_flatMap.mp hc
@@ -84,7 +84,7 @@ theorem Cost.loop {f : J → Rows A} (p : ∀ i, Cost d (f i) n) :
       exact Nat.add_le_add ih (p i).count
   simpa only [each, length_entries] using bound (entries J)
 
-theorem Cost.row {c : List (A × Bool)} (p : c.length ≤ d) : Cost d [c] 1 :=
+theorem SizeBound.row {c : List (A × Bool)} (p : c.length ≤ d) : SizeBound d [c] 1 :=
   ⟨by simpa, le_rfl⟩
 
 end B0013.Wide

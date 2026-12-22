@@ -42,13 +42,9 @@ private theorem norm_sum_mul_le_sqrt_mul_sqrt {ι : Type*} [Fintype ι] (a b : �
 
 private theorem norm_sum_mul_sq_le {ι : Type*} [Fintype ι] (a b : ι → ℂ) :
     ‖∑ i, a i * b i‖ ^ 2 ≤ (∑ i, ‖a i‖ ^ 2) * ∑ i, ‖b i‖ ^ 2 := by
-  have h1 : ‖∑ i, a i * b i‖ ≤ ∑ i, ‖a i‖ * ‖b i‖ :=
-    (norm_sum_le Finset.univ (fun i => a i * b i)).trans_eq
-      (Finset.sum_congr rfl (fun i _ => norm_mul (a i) (b i)))
-  calc ‖∑ i, a i * b i‖ ^ 2 ≤ (∑ i, ‖a i‖ * ‖b i‖) ^ 2 :=
-        pow_le_pow_left₀ (norm_nonneg _) h1 2
-    _ ≤ (∑ i, ‖a i‖ ^ 2) * ∑ i, ‖b i‖ ^ 2 :=
-      Finset.sum_mul_sq_le_sq_mul_sq Finset.univ (fun i => ‖a i‖) (fun i => ‖b i‖)
+  have h := pow_le_pow_left₀ (norm_nonneg _) (norm_sum_mul_le_sqrt_mul_sqrt a b) 2
+  rwa [mul_pow, Real.sq_sqrt (Finset.sum_nonneg fun i _ => sq_nonneg _),
+    Real.sq_sqrt (Finset.sum_nonneg fun i _ => sq_nonneg _)] at h
 
 private theorem exists_gram_factor {ι : Type*} [Fintype ι] {σ : Matrix ι ι ℂ}
     (hσ : σ.PosSemidef) : ∃ (m : ℕ) (B : Matrix (Fin m) ι ℂ), σ = Bᴴ * B := by

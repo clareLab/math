@@ -176,8 +176,8 @@ theorem trace_g0_sub_le {X Y K : Matrix ι ι ℂ} (hX0 : 0 ≤ X) (hX1 : X ≤ 
     rw [e]
     exact smul_nonneg_complex (add_nonneg hL (smul_nonneg_complex one_nonneg_matrix
       (ofNat_nonneg_complex 215))) (real_nonneg_complex (by norm_num))
-  have hC : IsContr Z := by
-    unfold IsContr
+  have hC : IsContraction Z := by
+    unfold IsContraction
     rw [hZh.eq]
     exact mul_self_le_one hZh hZ2 hZ1
   have hM := norm_trace_mul_le h₁ h₂ hC

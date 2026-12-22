@@ -22,7 +22,7 @@ def encode (R : Rows A) : CNF := R.map fun c => c.map fun l => (tag l.1, l.2)
 theorem encoded (R : Rows A) (a : Assignment) : eval (encode R) a = true ↔ Sat (a ∘ tag) R := by
   simp [encode, eval, Sat, List.all_eq_true, List.any_eq_true]
 
-theorem within {R : Rows A} {d b : Nat} (ok : Cost d R b) :
+theorem within {R : Rows A} {d b : Nat} (ok : SizeBound d R b) :
     Width (encode R) d ∧ (encode R).length ≤ b ∧ Indexed (encode R) (size A) := by
   refine ⟨?_, by simpa only [encode, List.length_map] using ok.count, ?_⟩
   · intro l hl
@@ -50,10 +50,10 @@ def later (h m n : Nat) : Block :=
   (region (cell (h := h) (m := m) (n := n)), region (answer (h := h) (m := m) (n := n)))
 def initial (h m n : Nat) : Block := (Y h m n, X h m n)
 
-def matrix (F : Payload h m n) := encode (emit F)
+def matrix (F : ThreeDNF h m n) := encode (emit F)
 
 theorem scope_eq (h m n : Nat) :
-    scope [initial h m n, later h m n] = range (size (Wire h m n)) := by
+    scope [initial h m n, later h m n] = range (size (Var h m n)) := by
   ext i
   rw [mem_range]
   constructor
@@ -62,7 +62,7 @@ theorem scope_eq (h m n : Nat) :
       List.mem_map, listed, true_and, Function.comp_apply] at hi
     rcases hi with ⟨x, rfl⟩ | ⟨x, rfl⟩ | ⟨x, rfl⟩ | ⟨x, rfl⟩ <;> exact (key _).isLt
   intro lt
-  let w : Wire h m n := key.symm ⟨i, lt⟩
+  let w : Var h m n := key.symm ⟨i, lt⟩
   have eq : tag w = i := by simp [tag, w]
   rw [← eq]
   simp only [initial, Y, X, later, scope, union_empty, mem_union, region_mem]
@@ -72,13 +72,13 @@ theorem scope_eq (h m n : Nat) :
   · exact Or.inr (Or.inr (Or.inl ⟨x, rfl⟩))
   exact Or.inr (Or.inr (Or.inr ⟨x, rfl⟩))
 
-theorem closed (pos : 0 < h) (F : Payload h m n) :
+theorem closed (pos : 0 < h) (F : ThreeDNF h m n) :
     vars (matrix F).toFinset ⊆ scope [initial h m n, later h m n] := by
   rw [scope_eq]
   intro i hi
   obtain ⟨c, hc, m⟩ := mem_biUnion.mp hi
   obtain ⟨l, hl, rfl⟩ := List.mem_map.mp (List.mem_toFinset.mp m)
-  exact mem_range.mpr ((within (emit_cost pos F)).2.2 _ (List.mem_toFinset.mp hc) _ hl)
+  exact mem_range.mpr ((within (emit_size pos F)).2.2 _ (List.mem_toFinset.mp hc) _ hl)
 
 theorem ordered (h m n : Nat) : Ordered (Y h m n) (X h m n) (later h m n) := by
   simp only [Ordered, remaining, scope, union_empty, Y, X, later]

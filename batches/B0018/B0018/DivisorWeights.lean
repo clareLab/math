@@ -17,7 +17,7 @@ namespace B0018
 open Finset Nat ArithmeticFunction
 open scoped ArithmeticFunction.Moebius
 
-def mass (D : ℕ) : ℚ := ∑ t ∈ Icc 1 D, (μ t : ℚ)^2 / t
+def squarefreeHarmonic (D : ℕ) : ℚ := ∑ t ∈ Icc 1 D, (μ t : ℚ)^2 / t
 
 def coefTerm (d t : ℕ) : ℚ :=
   if d ∣ t then (μ (t/d) : ℚ) * (μ t : ℚ) / t else 0
@@ -26,11 +26,8 @@ def coef (D d : ℕ) : ℚ := d * ∑ t ∈ Icc 1 D, coefTerm d t
 
 variable {D k d t : ℕ}
 
-theorem coef_one (D : ℕ) : coef D 1 = mass D := by
-  simp [coef, mass, coefTerm, sq]
-
-theorem mu_bound (n : ℕ) : |(μ n : ℚ)| ≤ 1 := by
-  exact_mod_cast (abs_moebius_le_one (n := n))
+theorem coef_one (D : ℕ) : coef D 1 = squarefreeHarmonic D := by
+  simp [coef, squarefreeHarmonic, coefTerm, sq]
 
 theorem coef_bound (D d : ℕ) : |coef D d| ≤ D := by
   unfold coef
@@ -42,7 +39,8 @@ theorem coef_bound (D d : ℕ) : |coef D d| ≤ D := by
     · rename_i dv
       rw [← mul_div_assoc, abs_div, abs_of_pos pos, div_le_iff₀ pos, one_mul, abs_mul,
         Nat.abs_cast, abs_mul]
-      have h := mul_le_mul (mu_bound (t/d)) (mu_bound t) (abs_nonneg _) zero_le_one
+      have h := mul_le_mul (show |(μ (t/d) : ℚ)| ≤ 1 by exact_mod_cast abs_moebius_le_one)
+        (show |(μ t : ℚ)| ≤ 1 by exact_mod_cast abs_moebius_le_one) (abs_nonneg _) zero_le_one
       rw [one_mul] at h
       exact (mul_le_of_le_one_right (Nat.cast_nonneg _) h).trans
         (by exact_mod_cast Nat.le_of_dvd (mem_Icc.mp ht).1 dv)

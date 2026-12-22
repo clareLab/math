@@ -1,6 +1,6 @@
-import B0001.Reductions.LinkerKt
+import B0001.Reductions.ConcatKt
 
-namespace B0001.Link
+namespace B0001.Concat
 
 open B0001.Univ
 open B0001.Statements.LevinReduction (Runs1 Runs2)
@@ -33,49 +33,49 @@ def la2_T (cf₁ cg₂ cg₁ : List Bool) : ℕ := cf₁.length + cg₂.length +
 
 def la2_M (cf₁ cg₂ cg₁ : List Bool) : ℕ := cf₁.length + cg₂.length + cg₁.length + 10
 
-def la2_slots (cf₁ cg₂ cg₁ : List Bool) : List Prog :=
-  [ la_glue 12 0 1 0 [0, 1, 2, 3] (la_hsS 2 3 4 5),
-    la_glue 12 1 2 2 (la_tN (la2_T cf₁ cg₂ cg₁)) (la_hsMv 6 5 0),
-    la_bslot 12 2 3 (la2_T cf₁ cg₂ cg₁) la2_sf1 (ofWord cf₁),
-    la_glue 12 3 4 7 (la_tN (la2_T cf₁ cg₂ cg₁)) (la_hsMv 8 5 0),
-    la_glue 12 4 5 4 (la_tN (la2_T cf₁ cg₂ cg₁)) (la_hsMv 9 5 2),
-    la_glue 12 5 6 8 (la_tN (la2_T cf₁ cg₂ cg₁)) (la_hsMv 9 5 0),
-    la_bslot 12 6 7 (la2_T cf₁ cg₂ cg₁) la2_sg2 (ofWord cg₂),
-    la_glue 12 7 8 10 (la_tN (la2_T cf₁ cg₂ cg₁)) (la_hsMv 11 5 0),
-    la_glue 12 8 9 11 (la_tN (la2_T cf₁ cg₂ cg₁)) (la_hsMv 12 5 2),
-    la_glue 12 9 10 3 (la_tN (la2_T cf₁ cg₂ cg₁)) (la_hsMv 12 5 0),
-    la_bslot 12 10 11 (la2_T cf₁ cg₂ cg₁) la2_sg1 (ofWord cg₁),
+def la2_parts (cf₁ cg₂ cg₁ : List Bool) : List Prog :=
+  [ la_move 12 0 1 0 [0, 1, 2, 3] (la_hsS 2 3 4 5),
+    la_move 12 1 2 2 (la_tN (la2_T cf₁ cg₂ cg₁)) (la_hsMv 6 5 0),
+    la_bpart 12 2 3 (la2_T cf₁ cg₂ cg₁) la2_sf1 (ofWord cf₁),
+    la_move 12 3 4 7 (la_tN (la2_T cf₁ cg₂ cg₁)) (la_hsMv 8 5 0),
+    la_move 12 4 5 4 (la_tN (la2_T cf₁ cg₂ cg₁)) (la_hsMv 9 5 2),
+    la_move 12 5 6 8 (la_tN (la2_T cf₁ cg₂ cg₁)) (la_hsMv 9 5 0),
+    la_bpart 12 6 7 (la2_T cf₁ cg₂ cg₁) la2_sg2 (ofWord cg₂),
+    la_move 12 7 8 10 (la_tN (la2_T cf₁ cg₂ cg₁)) (la_hsMv 11 5 0),
+    la_move 12 8 9 11 (la_tN (la2_T cf₁ cg₂ cg₁)) (la_hsMv 12 5 2),
+    la_move 12 9 10 3 (la_tN (la2_T cf₁ cg₂ cg₁)) (la_hsMv 12 5 0),
+    la_bpart 12 10 11 (la2_T cf₁ cg₂ cg₁) la2_sg1 (ofWord cg₁),
     [Instr.halt] ]
 
 def la2_bwdQ (cf₁ cg₂ cg₁ : List Bool) : Prog :=
-  la_layout 12 (la2_M cf₁ cg₂ cg₁) (la2_slots cf₁ cg₂ cg₁)
+  la_interleave 12 (la2_M cf₁ cg₂ cg₁) (la2_parts cf₁ cg₂ cg₁)
 
-theorem la2_glue_read (cf₁ cg₂ cg₁ : List Bool) {j X src : ℕ} {tbl : List ℕ}
+theorem la2_move_read (cf₁ cg₂ cg₁ : List Bool) {j X src : ℕ} {tbl : List ℕ}
     {hs : List ((ℕ × ℕ) × (ℕ × ℕ))} (hj : j < 12)
-    (hcon : (la2_slots cf₁ cg₂ cg₁).getD j [] = la_glue 12 j X src tbl hs)
+    (hcon : (la2_parts cf₁ cg₂ cg₁).getD j [] = la_move 12 j X src tbl hs)
     (hM : 2 * hs.length + 1 ≤ la2_M cf₁ cg₂ cg₁) :
     ∀ m < 2 * hs.length + 1,
       (la2_bwdQ cf₁ cg₂ cg₁).getD (12 * m + j) .halt = la_gat 12 j X src tbl hs m := by
   intro m hm
-  have hl : (la_glue 12 j X src tbl hs).length = 2 * hs.length + 1 := la_glue_length _ _ _ _ _ _
-  exact (la_slot (B := 12) (M := la2_M cf₁ cg₂ cg₁) (slots := la2_slots cf₁ cg₂ cg₁) (j := j)
-    (s := la_glue 12 j X src tbl hs) hj hcon (by rw [hl]; exact hM) m
-    (by rw [hl]; exact hm)).trans (la_glue_getD _ _ _ _ _ _ hm)
+  have hl : (la_move 12 j X src tbl hs).length = 2 * hs.length + 1 := la_move_length _ _ _ _ _ _
+  exact (la_part (B := 12) (M := la2_M cf₁ cg₂ cg₁) (parts := la2_parts cf₁ cg₂ cg₁) (j := j)
+    (s := la_move 12 j X src tbl hs) hj hcon (by rw [hl]; exact hM) m
+    (by rw [hl]; exact hm)).trans (la_move_getD _ _ _ _ _ _ hm)
 
 theorem la2_block_read (cf₁ cg₂ cg₁ : List Bool) {j X : ℕ} {σ : ℕ → ℕ} {P : List Bool} (hj : j < 12)
-    (hcon : (la2_slots cf₁ cg₂ cg₁).getD j [] =
-      la_bslot 12 j X (la2_T cf₁ cg₂ cg₁) σ (ofWord P))
+    (hcon : (la2_parts cf₁ cg₂ cg₁).getD j [] =
+      la_bpart 12 j X (la2_T cf₁ cg₂ cg₁) σ (ofWord P))
     (hM : (ofWord P).length + 1 ≤ la2_M cf₁ cg₂ cg₁) :
     ∀ m < (ofWord P ++ [Instr.halt]).length,
       (la2_bwdQ cf₁ cg₂ cg₁).getD (12 * m + j) .halt =
         la_relI 12 j X (la2_T cf₁ cg₂ cg₁) (ofWord P ++ [Instr.halt]).length σ
           ((ofWord P ++ [Instr.halt]).getD m .halt) := by
   intro m hm
-  have hl : (la_bslot 12 j X (la2_T cf₁ cg₂ cg₁) σ (ofWord P)).length =
-      (ofWord P ++ [Instr.halt]).length := by rw [la_bslot_length]; simp
-  exact (la_slot (B := 12) (M := la2_M cf₁ cg₂ cg₁) (slots := la2_slots cf₁ cg₂ cg₁) (j := j)
-    (s := la_bslot 12 j X (la2_T cf₁ cg₂ cg₁) σ (ofWord P)) hj hcon
-    (by rw [hl]; simpa using hM) m (by rw [hl]; exact hm)).trans (la_bslot_getD _ _ _ _ _ _ hm)
+  have hl : (la_bpart 12 j X (la2_T cf₁ cg₂ cg₁) σ (ofWord P)).length =
+      (ofWord P ++ [Instr.halt]).length := by rw [la_bpart_length]; simp
+  exact (la_part (B := 12) (M := la2_M cf₁ cg₂ cg₁) (parts := la2_parts cf₁ cg₂ cg₁) (j := j)
+    (s := la_bpart 12 j X (la2_T cf₁ cg₂ cg₁) σ (ofWord P)) hj hcon
+    (by rw [hl]; simpa using hM) m (by rw [hl]; exact hm)).trans (la_bpart_getD _ _ _ _ _ _ hm)
 
 theorem la2_bwd_size (cf₁ cg₂ cg₁ : List Bool) :
     (toWord (la2_bwdQ cf₁ cg₂ cg₁)).length ≤
@@ -85,38 +85,38 @@ theorem la2_bwd_size (cf₁ cg₂ cg₁ : List Bool) :
   have hM : la2_M cf₁ cg₂ cg₁ = S + 10 := by rw [hS]; rfl
   have hlen4 : (la_hsS 2 3 4 5).length = 4 := rfl
   have htbl4 : ([0, 1, 2, 3] : List ℕ).length = 4 := rfl
-  show (toWord (la_layout 12 (la2_M cf₁ cg₂ cg₁) (la2_slots cf₁ cg₂ cg₁))).length ≤ _
-  have hL := la_layout_size 12 (la2_M cf₁ cg₂ cg₁) (la2_slots cf₁ cg₂ cg₁)
+  show (toWord (la_interleave 12 (la2_M cf₁ cg₂ cg₁) (la2_parts cf₁ cg₂ cg₁))).length ≤ _
+  have hL := la_interleave_size 12 (la2_M cf₁ cg₂ cg₁) (la2_parts cf₁ cg₂ cg₁)
   simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add] at hL
-  rw [show (la2_slots cf₁ cg₂ cg₁).getD 0 [] = la_glue 12 0 1 0 [0,1,2,3] (la_hsS 2 3 4 5) from rfl,
-    show (la2_slots cf₁ cg₂ cg₁).getD 1 [] =
-      la_glue 12 1 2 2 (la_tN (la2_T cf₁ cg₂ cg₁)) (la_hsMv 6 5 0) from rfl,
-    show (la2_slots cf₁ cg₂ cg₁).getD 2 [] =
-      la_bslot 12 2 3 (la2_T cf₁ cg₂ cg₁) la2_sf1 (ofWord cf₁) from rfl,
-    show (la2_slots cf₁ cg₂ cg₁).getD 3 [] =
-      la_glue 12 3 4 7 (la_tN (la2_T cf₁ cg₂ cg₁)) (la_hsMv 8 5 0) from rfl,
-    show (la2_slots cf₁ cg₂ cg₁).getD 4 [] =
-      la_glue 12 4 5 4 (la_tN (la2_T cf₁ cg₂ cg₁)) (la_hsMv 9 5 2) from rfl,
-    show (la2_slots cf₁ cg₂ cg₁).getD 5 [] =
-      la_glue 12 5 6 8 (la_tN (la2_T cf₁ cg₂ cg₁)) (la_hsMv 9 5 0) from rfl,
-    show (la2_slots cf₁ cg₂ cg₁).getD 6 [] =
-      la_bslot 12 6 7 (la2_T cf₁ cg₂ cg₁) la2_sg2 (ofWord cg₂) from rfl,
-    show (la2_slots cf₁ cg₂ cg₁).getD 7 [] =
-      la_glue 12 7 8 10 (la_tN (la2_T cf₁ cg₂ cg₁)) (la_hsMv 11 5 0) from rfl,
-    show (la2_slots cf₁ cg₂ cg₁).getD 8 [] =
-      la_glue 12 8 9 11 (la_tN (la2_T cf₁ cg₂ cg₁)) (la_hsMv 12 5 2) from rfl,
-    show (la2_slots cf₁ cg₂ cg₁).getD 9 [] =
-      la_glue 12 9 10 3 (la_tN (la2_T cf₁ cg₂ cg₁)) (la_hsMv 12 5 0) from rfl,
-    show (la2_slots cf₁ cg₂ cg₁).getD 10 [] =
-      la_bslot 12 10 11 (la2_T cf₁ cg₂ cg₁) la2_sg1 (ofWord cg₁) from rfl,
-    show (la2_slots cf₁ cg₂ cg₁).getD 11 [] = [Instr.halt] from rfl] at hL
+  rw [show (la2_parts cf₁ cg₂ cg₁).getD 0 [] = la_move 12 0 1 0 [0,1,2,3] (la_hsS 2 3 4 5) from rfl,
+    show (la2_parts cf₁ cg₂ cg₁).getD 1 [] =
+      la_move 12 1 2 2 (la_tN (la2_T cf₁ cg₂ cg₁)) (la_hsMv 6 5 0) from rfl,
+    show (la2_parts cf₁ cg₂ cg₁).getD 2 [] =
+      la_bpart 12 2 3 (la2_T cf₁ cg₂ cg₁) la2_sf1 (ofWord cf₁) from rfl,
+    show (la2_parts cf₁ cg₂ cg₁).getD 3 [] =
+      la_move 12 3 4 7 (la_tN (la2_T cf₁ cg₂ cg₁)) (la_hsMv 8 5 0) from rfl,
+    show (la2_parts cf₁ cg₂ cg₁).getD 4 [] =
+      la_move 12 4 5 4 (la_tN (la2_T cf₁ cg₂ cg₁)) (la_hsMv 9 5 2) from rfl,
+    show (la2_parts cf₁ cg₂ cg₁).getD 5 [] =
+      la_move 12 5 6 8 (la_tN (la2_T cf₁ cg₂ cg₁)) (la_hsMv 9 5 0) from rfl,
+    show (la2_parts cf₁ cg₂ cg₁).getD 6 [] =
+      la_bpart 12 6 7 (la2_T cf₁ cg₂ cg₁) la2_sg2 (ofWord cg₂) from rfl,
+    show (la2_parts cf₁ cg₂ cg₁).getD 7 [] =
+      la_move 12 7 8 10 (la_tN (la2_T cf₁ cg₂ cg₁)) (la_hsMv 11 5 0) from rfl,
+    show (la2_parts cf₁ cg₂ cg₁).getD 8 [] =
+      la_move 12 8 9 11 (la_tN (la2_T cf₁ cg₂ cg₁)) (la_hsMv 12 5 2) from rfl,
+    show (la2_parts cf₁ cg₂ cg₁).getD 9 [] =
+      la_move 12 9 10 3 (la_tN (la2_T cf₁ cg₂ cg₁)) (la_hsMv 12 5 0) from rfl,
+    show (la2_parts cf₁ cg₂ cg₁).getD 10 [] =
+      la_bpart 12 10 11 (la2_T cf₁ cg₂ cg₁) la2_sg1 (ofWord cg₁) from rfl,
+    show (la2_parts cf₁ cg₂ cg₁).getD 11 [] = [Instr.halt] from rfl] at hL
   refine le_trans hL ?_
-  have b0 := la_glue_size 12 0 1 0 [0,1,2,3] (la_hsS 2 3 4 5) 108 (by norm_num) (by norm_num)
+  have b0 := la_move_size 12 0 1 0 [0,1,2,3] (la_hsS 2 3 4 5) 108 (by norm_num) (by norm_num)
     (by decide) (by intro i hi; rw [hlen4] at hi; interval_cases i <;> decide) (by decide)
   rw [hlen4, htbl4] at b0
   norm_num at b0
   have mv : ∀ (j X src d v₀ : ℕ), src ≤ 72 → X ≤ 72 → 12 * 5 + j ≤ 72 → d ≤ 72 → v₀ + 1 ≤ 72 →
-      (toWord (la_glue 12 j X src (la_tN (la2_T cf₁ cg₂ cg₁)) (la_hsMv d 5 v₀))).length ≤
+      (toWord (la_move 12 j X src (la_tN (la2_T cf₁ cg₂ cg₁)) (la_hsMv d 5 v₀))).length ≤
         5 * ((S + 8) * 74) := by
     intro j X src d v₀ h1 h2 h3 h4 h6
     have hmv := la_mv_size (B := 12) (j := j) (X := X) (src := src) (d := d) (J := 5) (v₀ := v₀)
@@ -131,10 +131,10 @@ theorem la2_bwd_size (cf₁ cg₂ cg₁ : List Bool) :
   have b9 := mv 9 10 3 12 0 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
   have blk : ∀ (j X : ℕ) (σ : ℕ → ℕ) (c : List Bool), j < 12 → X ≤ 11 →
       (∀ k, σ k ≤ 15 * (k + 1)) → c.length ≤ S →
-      (toWord (la_bslot 12 j X (la2_T cf₁ cg₂ cg₁) σ (ofWord c))).length ≤
+      (toWord (la_bpart 12 j X (la2_T cf₁ cg₂ cg₁) σ (ofWord c))).length ≤
         (S + 1) * (98 * S + 336) := by
     intro j X σ c hj hX hσ hc
-    have hbs := la_bslot_size (B := 12) (j := j) (X := X) (T := la2_T cf₁ cg₂ cg₁) (A := 15) hj hσ c
+    have hbs := la_bpart_size (B := 12) (j := j) (X := X) (T := la2_T cf₁ cg₂ cg₁) (A := 15) hj hσ c
     refine hbs.trans ?_
     rw [hT]
     exact Nat.mul_le_mul (by omega) (by omega)
@@ -179,25 +179,25 @@ theorem la2_bwd_run {cf₁ cg₂ cg₁ : List Bool} {q : Polynomial ℕ} {f₁ :
     HaltsWithin (la2_bwdQ cf₁ cg₂ cg₁) (pairCode a b)
       ((la2_qbound q).eval (a.length + b.length)) ((g₁ (a, g₂ (f₁ a, b))).map bitCode) := by
   have huf : HaltsWithin (ofWord cf₁) (a.map bitCode) (q.eval a.length) ((f₁ a).map bitCode) :=
-    (stackBridge cf₁ _ _ _).1 (hf₁ a)
+    (haltsWithin_iff cf₁ _ _ _).1 (hf₁ a)
   have hug2 : HaltsWithin (ofWord cg₂) (pairCode (f₁ a) b)
       (q.eval ((f₁ a).length + b.length)) ((g₂ (f₁ a, b)).map bitCode) :=
-    (stackBridge cg₂ _ _ _).1 (hg₂ (f₁ a) b)
+    (haltsWithin_iff cg₂ _ _ _).1 (hg₂ (f₁ a) b)
   have hug1 : HaltsWithin (ofWord cg₁) (pairCode a (g₂ (f₁ a, b)))
       (q.eval (a.length + (g₂ (f₁ a, b)).length)) ((g₁ (a, g₂ (f₁ a, b))).map bitCode) :=
-    (stackBridge cg₁ _ _ _).1 (hg₁ a (g₂ (f₁ a, b)))
+    (haltsWithin_iff cg₁ _ _ _).1 (hg₁ a (g₂ (f₁ a, b)))
   have hT2 : 2 ≤ la2_T cf₁ cg₂ cg₁ := by unfold la2_T; omega
   have hinitE : ∀ (e : List ℕ) (i : ℕ), i ≠ 0 → (init e).stk i = [] := by
     intro e i hi; show (if i = 0 then e else []) = []; exact if_neg hi
   obtain ⟨S1, hsp, hspA, hspB, hspW, hspU⟩ := la_split
-    (la2_glue_read cf₁ cg₂ cg₁ (show (0:ℕ) < 12 by norm_num) rfl
+    (la2_move_read cf₁ cg₂ cg₁ (show (0:ℕ) < 12 by norm_num) rfl
       (show (9:ℕ) ≤ la2_M cf₁ cg₂ cg₁ by unfold la2_M; omega))
     (show (2:ℕ) ≠ 0 by norm_num) (show (3:ℕ) ≠ 0 by norm_num) (show (4:ℕ) ≠ 0 by norm_num)
     (show (5:ℕ) ≠ 0 by norm_num) (show (2:ℕ) ≠ 3 by norm_num) (show (2:ℕ) ≠ 4 by norm_num)
     (show (2:ℕ) ≠ 5 by norm_num) (show (3:ℕ) ≠ 4 by norm_num) (show (3:ℕ) ≠ 5 by norm_num)
     (show (4:ℕ) ≠ 5 by norm_num) (x := a) (w := b) (S := (init (pairCode a b)).stk) rfl
   obtain ⟨S2, hmv1, hmv1d, hmv1U⟩ := la_mv
-    (la2_glue_read cf₁ cg₂ cg₁ (show (1:ℕ) < 12 by norm_num) rfl
+    (la2_move_read cf₁ cg₂ cg₁ (show (1:ℕ) < 12 by norm_num) rfl
       (show (5:ℕ) ≤ la2_M cf₁ cg₂ cg₁ by unfold la2_M; omega))
     (show (6:ℕ) ≠ 2 by norm_num) (show (5:ℕ) ≠ 2 by norm_num) (show (6:ℕ) ≠ 5 by norm_num)
     (show S1 2 = (a.map bitCode).reverse by rw [hspA, hinitE (pairCode a b) 2 (by norm_num)]; simp)
@@ -233,7 +233,7 @@ theorem la2_bwd_run {cf₁ cg₂ cg₁ : List Bool} {q : Polynomial ℕ} {f₁ :
       hmv1U 4 (by norm_num) (by norm_num) (by norm_num), hspW,
       hinitE (pairCode a b) 4 (by norm_num)]; simp
   obtain ⟨S4, hmv2, hmv2d, hmv2U⟩ := la_mv
-    (la2_glue_read cf₁ cg₂ cg₁ (show (3:ℕ) < 12 by norm_num) rfl
+    (la2_move_read cf₁ cg₂ cg₁ (show (3:ℕ) < 12 by norm_num) rfl
       (show (5:ℕ) ≤ la2_M cf₁ cg₂ cg₁ by unfold la2_M; omega))
     (show (8:ℕ) ≠ 7 by norm_num) (show (5:ℕ) ≠ 7 by norm_num) (show (8:ℕ) ≠ 5 by norm_num)
     hS3_7 (fun x hx => la_sbits_lt (f₁ a) hT2 x hx)
@@ -241,7 +241,7 @@ theorem la2_bwd_run {cf₁ cg₂ cg₁ : List Bool} {q : Polynomial ℕ} {f₁ :
     rw [hmv2d, la2_mv_fwd 0 (f₁ a), hS3_8]; simp
   have hS4_4 : S4 4 = (b.map bitCode).reverse := by simp_all
   obtain ⟨S5, hmv3, hmv3d, hmv3U⟩ := la_mv
-    (la2_glue_read cf₁ cg₂ cg₁ (show (4:ℕ) < 12 by norm_num) rfl
+    (la2_move_read cf₁ cg₂ cg₁ (show (4:ℕ) < 12 by norm_num) rfl
       (show (5:ℕ) ≤ la2_M cf₁ cg₂ cg₁ by unfold la2_M; omega))
     (show (9:ℕ) ≠ 4 by norm_num) (show (5:ℕ) ≠ 4 by norm_num) (show (9:ℕ) ≠ 5 by norm_num)
     hS4_4 (by intro x hx; rw [List.mem_reverse] at hx; exact la_sbits_lt b hT2 x hx)
@@ -255,7 +255,7 @@ theorem la2_bwd_run {cf₁ cg₂ cg₁ : List Bool} {q : Polynomial ℕ} {f₁ :
     rw [hmv3d, la2_mv_rev 2 b, List.reverse_reverse, hS4_9]; simp
   have hS5_8 : S5 8 = ((f₁ a).map bitCode).reverse := by simp_all
   obtain ⟨S6, hmv4, hmv4d, hmv4U⟩ := la_mv
-    (la2_glue_read cf₁ cg₂ cg₁ (show (5:ℕ) < 12 by norm_num) rfl
+    (la2_move_read cf₁ cg₂ cg₁ (show (5:ℕ) < 12 by norm_num) rfl
       (show (5:ℕ) ≤ la2_M cf₁ cg₂ cg₁ by unfold la2_M; omega))
     (show (9:ℕ) ≠ 8 by norm_num) (show (5:ℕ) ≠ 8 by norm_num) (show (9:ℕ) ≠ 5 by norm_num)
     hS5_8 (by intro x hx; rw [List.mem_reverse] at hx; exact la_sbits_lt (f₁ a) hT2 x hx)
@@ -289,7 +289,7 @@ theorem la2_bwd_run {cf₁ cg₂ cg₁ : List Bool} {q : Polynomial ℕ} {f₁ :
   have hS7_10 : S7 10 = (g₂ (f₁ a, b)).map bitCode := by
     have h := h6stk 1; rw [show la2_sg2 1 = 10 from rfl, la_runFor_app] at h; exact h.trans hug2.2
   obtain ⟨S8, hmv5, hmv5d, hmv5U⟩ := la_mv
-    (la2_glue_read cf₁ cg₂ cg₁ (show (7:ℕ) < 12 by norm_num) rfl
+    (la2_move_read cf₁ cg₂ cg₁ (show (7:ℕ) < 12 by norm_num) rfl
       (show (5:ℕ) ≤ la2_M cf₁ cg₂ cg₁ by unfold la2_M; omega))
     (show (11:ℕ) ≠ 10 by norm_num) (show (5:ℕ) ≠ 10 by norm_num) (show (11:ℕ) ≠ 5 by norm_num)
     hS7_10 (fun x hx => la_sbits_lt (g₂ (f₁ a, b)) hT2 x hx)
@@ -305,7 +305,7 @@ theorem la2_bwd_run {cf₁ cg₂ cg₁ : List Bool} {q : Polynomial ℕ} {f₁ :
         hinitE (pairCode a b) 11 (by norm_num)]
     rw [hmv5d, la2_mv_fwd 0 (g₂ (f₁ a, b)), hS7_11]; simp
   obtain ⟨S9, hmv6, hmv6d, hmv6U⟩ := la_mv
-    (la2_glue_read cf₁ cg₂ cg₁ (show (8:ℕ) < 12 by norm_num) rfl
+    (la2_move_read cf₁ cg₂ cg₁ (show (8:ℕ) < 12 by norm_num) rfl
       (show (5:ℕ) ≤ la2_M cf₁ cg₂ cg₁ by unfold la2_M; omega))
     (show (12:ℕ) ≠ 11 by norm_num) (show (5:ℕ) ≠ 11 by norm_num) (show (12:ℕ) ≠ 5 by norm_num)
     hS8_11 (by intro x hx; rw [List.mem_reverse] at hx; exact la_sbits_lt (g₂ (f₁ a, b)) hT2 x hx)
@@ -333,7 +333,7 @@ theorem la2_bwd_run {cf₁ cg₂ cg₁ : List Bool} {q : Polynomial ℕ} {f₁ :
       hinitE (pairCode a b) 3 (by norm_num)]
     simp
   obtain ⟨S10, hmv7, hmv7d, hmv7U⟩ := la_mv
-    (la2_glue_read cf₁ cg₂ cg₁ (show (9:ℕ) < 12 by norm_num) rfl
+    (la2_move_read cf₁ cg₂ cg₁ (show (9:ℕ) < 12 by norm_num) rfl
       (show (5:ℕ) ≤ la2_M cf₁ cg₂ cg₁ by unfold la2_M; omega))
     (show (12:ℕ) ≠ 3 by norm_num) (show (5:ℕ) ≠ 3 by norm_num) (show (12:ℕ) ≠ 5 by norm_num)
     hS9_3 (by intro x hx; rw [List.mem_reverse] at hx; exact la_sbits_lt a hT2 x hx)
@@ -384,12 +384,12 @@ theorem la2_bwd_run {cf₁ cg₂ cg₁ : List Bool} {q : Polynomial ℕ} {f₁ :
   have hS11_1 : S11 1 = (g₁ (a, g₂ (f₁ a, b))).map bitCode := by
     have h := h11stk 1; rw [show la2_sg1 1 = 1 from rfl, la_runFor_app] at h; exact h.trans hug1.2
   have hR11 : (la2_bwdQ cf₁ cg₂ cg₁).getD 11 .halt = .halt :=
-    la_layout_getD 12 (la2_M cf₁ cg₂ cg₁) (la2_slots cf₁ cg₂ cg₁) (show (11:ℕ) < 12 by norm_num)
+    la_interleave_getD 12 (la2_M cf₁ cg₂ cg₁) (la2_parts cf₁ cg₂ cg₁) (show (11:ℕ) < 12 by norm_num)
       (show 0 < la2_M cf₁ cg₂ cg₁ by unfold la2_M; omega)
   have e_halt : (step (la2_bwdQ cf₁ cg₂ cg₁))^[1] ⟨some 11, S11⟩ = ⟨none, S11⟩ := by
     rw [Function.iterate_one]; exact la_step_halt hR11
-  have chain := la_iter_trans (la_iter_trans (la_iter_trans (la_iter_trans (la_iter_trans
-    (la_iter_trans (la_iter_trans (la_iter_trans (la_iter_trans (la_iter_trans (la_iter_trans
+  have chain := iterate_trans (iterate_trans (iterate_trans (iterate_trans (iterate_trans
+    (iterate_trans (iterate_trans (iterate_trans (iterate_trans (iterate_trans (iterate_trans
     hsp hmv1) (la_cfg_eta h2pc)) hmv2) hmv3) hmv4) (la_cfg_eta h6pc)) hmv5) hmv6) hmv7)
     (la_cfg_eta h11pc)) e_halt
   have Lfa : (f₁ a).length ≤ q.eval a.length := B0001.Reductions.lr_runs1_len hf₁ a
@@ -432,7 +432,7 @@ theorem la2_bwd_runs2 {cf₁ cg₂ cg₁ : List Bool} {q : Polynomial ℕ} {f₁
   intro x y
   show Statements.Stack.HaltsWithin (Statements.Stack.ofWord (toWord (la2_bwdQ cf₁ cg₂ cg₁)))
     (Statements.LevinReduction.pairCode x y) _ _
-  rw [stackBridge, ofWord_toWord]
+  rw [haltsWithin_iff, ofWord_toWord]
   exact la2_bwd_run hf₁ hg₂ hg₁ x y
 
 open Polynomial in
@@ -451,4 +451,4 @@ theorem levinRedCompSpec : LevinRedCompSpec := by
   have hb := la2_bwd_size cf₁ cg₂ cg₁
   grind
 
-end B0001.Link
+end B0001.Concat

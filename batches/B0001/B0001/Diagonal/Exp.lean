@@ -6,7 +6,7 @@ noncomputable section
 
 namespace B0001.Diagonal
 
-open Turing Computability B0001.FragLib B0001.Univ
+open Turing Computability B0001.TM2Block B0001.Univ
 
 section Comp
 
@@ -43,7 +43,7 @@ def dx_comp (M₁ : TM2ComputableInTime ea eb f) (M₂ : TM2ComputableInPolyTime
 
 end Comp
 
-def dx_timeTM (D : Frag UK (Option Bool)) (f : List Bool → List Bool) (T : ℕ → ℕ)
+def dx_timeTM (D : Block UK (Option Bool)) (f : List Bool → List Bool) (T : ℕ → ℕ)
     (h : ∀ x : List Bool, RunsLe D none (fun k => if k = UK.inp then x else []) none
       (fun k => if k = UK.out then f x else []) (T x.length)) :
     TM2ComputableInTime (encodingList Bool).encode (encodingList Bool).encode f where
@@ -68,7 +68,7 @@ def dx_readB : TM2.Stmt (BΓ UK) Unit (Option Bool) :=
   .push ud_W0 (fun v => v.getD false) (.push ud_W1 (fun v => v.getD false)
     (.push ud_W2 (fun _ => true) (.push ud_W3 (fun _ => true) (.load (fun _ => none) .halt))))
 
-def dx_read : Frag UK (Option Bool) := loop (popTest UK.inp) (blk dx_readB)
+def dx_read : Block UK (Option Bool) := loop (popTest UK.inp) (blk dx_readB)
 
 theorem dx_readB_step (b : Bool) (s : ud_St) : TM2.stepAux dx_readB (some b) s.toS =
     ⟨none, none, { s with
@@ -96,7 +96,7 @@ theorem dx_read_run : ∀ (x : List Bool) (v : Option Bool) (s : ud_St), s.inp =
       congr 1
       all_goals simp [List.replicate_succ']
 
-def dx_dbl : Frag UK (Option Bool) := seq (Search.SC.scale ud_W5 ud_W6 2) (mv ud_W6 ud_W5)
+def dx_dbl : Block UK (Option Bool) := seq (Search.SC.scale ud_W5 ud_W6 2) (mv ud_W6 ud_W5)
 
 theorem dx_dbl_run (m : ℕ) (v : Option Bool) (s : ud_St) (h5 : s.w5 = u m) (h6 : s.w6 = []) :
     RunsLe dx_dbl v s.toS none { s with w5 := u (m * 2) }.toS (6 * m + 2) := by
@@ -115,7 +115,7 @@ def dx_cost : ℕ → ℕ → ℕ
   | _, 0 => 1
   | m, k + 1 => dx_cost (m * 2) k + (6 * m + 2) + 1
 
-def dx_pow : Frag UK (Option Bool) := loop (popTest ud_W3) dx_dbl
+def dx_pow : Block UK (Option Bool) := loop (popTest ud_W3) dx_dbl
 
 theorem dx_pow_run : ∀ (k m : ℕ) (v : Option Bool) (s : ud_St), s.w3 = u k → s.w5 = u m →
     s.w6 = [] →
@@ -144,7 +144,7 @@ theorem dx_cost_le : ∀ k m : ℕ, dx_cost m k + 6 * m ≤ 6 * (m * 2 ^ k) + 3 
       simp only [dx_cost]
       omega
 
-def dx_M : Frag UK (Option Bool) :=
+def dx_M : Block UK (Option Bool) :=
   seq dx_read
   (seq (ud_mvb ud_W0 UK.out)
   (seq (ud_mvb ud_W1 UK.out)
@@ -328,7 +328,7 @@ theorem dx_decPoly : Nonempty (TM2ComputableInPolyTime (encodingList Bool).encod
     funext z
     exact congrArg not (BoundedHalting.bh_ans_eq z [])
   rw [← h]
-  exact ⟨TMComp.compPoly (BoundedHalting.bh_decPoly universalInterp) dx_notComp false⟩
+  exact ⟨TMComp.compPoly (BoundedHalting.bh_decPoly universalSimulator) dx_notComp false⟩
 
 def dx_decTM (M₂ : TM2ComputableInPolyTime (encodingList Bool).encode encodingBoolBool.encode
       (fun z => !B0001.BoundedHalting.bhVerify (z, []))) :

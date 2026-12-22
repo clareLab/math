@@ -226,8 +226,8 @@ theorem isProduct_prefixProd {d : ℕ} (ax : Fin m → BoolFun n) (hd : ∀ i, d
   rw [h1]
   exact Nat.zero_le d
 
-theorem scalarSpan_add {core : Finset (BoolFun n)} {f g : BoolFun n} (hf : ScalarSpan core f)
-    (hg : ScalarSpan core g) : ScalarSpan core (f + g) := by
+theorem scalarSpan_add {products : Finset (BoolFun n)} {f g : BoolFun n}
+    (hf : ScalarSpan products f) (hg : ScalarSpan products g) : ScalarSpan products (f + g) := by
   obtain ⟨c, hc⟩ := hf
   obtain ⟨c', hc'⟩ := hg
   refine ⟨c + c', ?_⟩
@@ -235,8 +235,8 @@ theorem scalarSpan_add {core : Finset (BoolFun n)} {f g : BoolFun n} (hf : Scala
   refine sum_congr rfl fun T _ => ?_
   rw [Pi.add_apply, add_smul]
 
-theorem scalarSpan_of_mem {core : Finset (BoolFun n)} {T : BoolFun n} (hT : T ∈ core) :
-    ScalarSpan core T := by
+theorem scalarSpan_of_mem {products : Finset (BoolFun n)} {T : BoolFun n} (hT : T ∈ products) :
+    ScalarSpan products T := by
   refine ⟨fun T' => if T' = T then 1 else 0, ?_⟩
   simp [ite_smul, hT]
 
@@ -270,9 +270,10 @@ theorem refutes_prefix (ax : Fin m → BoolFun n) (hU : Unsatisfiable ax) (hm : 
     rw [prefixProd_apply, prod_range_succ, ← prefixProd_apply, h1, hx2]
     decide
 
-theorem prefix_core (ax : Fin m → BoolFun n) (hU : Unsatisfiable ax) (d : ℕ)
+theorem prefix_refutation (ax : Fin m → BoolFun n) (hU : Unsatisfiable ax) (d : ℕ)
     (hd : ∀ i, degree (ax i) ≤ d) :
-    ∃ core : Finset (BoolFun n), BinaryScalarRefutation ax d core ∧ productCount core ≤ m := by
+    ∃ products : Finset (BoolFun n),
+      ScalarSpanRefutation ax d products ∧ productCount products ≤ m := by
   have hm : 0 < m := by
     rcases m with _ | m
     · obtain ⟨i, _⟩ := hU fun _ => false
@@ -311,7 +312,7 @@ theorem prefix_core (ax : Fin m → BoolFun n) (hU : Unsatisfiable ax) (d : ℕ)
 
 theorem widthFactorsShort : WidthFactorsShort := by
   intro n b m S σ hU
-  exact prefix_core (axioms S σ) hU b fun i => (degree_clauseAxiom _ _).trans_eq (S i).2
+  exact prefix_refutation (axioms S σ) hU b fun i => (degree_clauseAxiom _ _).trans_eq (S i).2
 
 theorem card_agree (s : Finset (Fin n)) (x : Point n) :
     (univ.filter fun w : Point n => ∀ v ∈ s, x v = w v).card = 2 ^ (n - s.card) := by

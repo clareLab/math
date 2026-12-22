@@ -12,20 +12,20 @@ open B0010.Statements
 
 variable {t N : ℕ}
 
-theorem card_coreDep_le (G : TwoCycle N) (x : Core t N) : (coreDep G x).card ≤ 6 := by
+theorem card_coreDep_le (G : CycleUnion N) (x : Core t N) : (coreDep G x).card ≤ 6 := by
   cases x with
   | flag i v => simp [coreDep]
   | value i j e c => simp [coreDep]
   | select τ ρ => exact card_tableScope_le G τ
   | node τ tree l => exact card_tableScope_le G τ
 
-theorem card_dep_le (G : TwoCycle N) (x : Fin (numVars t G)) : (dep G x).card ≤ 6 := by
+theorem card_dep_le (G : CycleUnion N) (x : Fin (numVars t G)) : (dep G x).card ≤ 6 := by
   unfold dep
   cases role t G x with
   | inl c => exact card_coreDep_le G c
   | inr _ => simp [paddedDep]
 
-theorem rowCode_congr (G : TwoCycle N) (τ : Table t N) (a b : NativeAssignment t N)
+theorem rowCode_congr (G : CycleUnion N) (τ : Table t N) (a b : FlowAssignment t N)
     (h : ∀ y ∈ tableScope G τ, a y = b y) : rowCode G τ a = rowCode G τ b := by
   funext y
   unfold rowCode
@@ -33,7 +33,7 @@ theorem rowCode_congr (G : TwoCycle N) (τ : Table t N) (a b : NativeAssignment 
   · rw [h y hy]
   · rfl
 
-theorem coreValue_congr (G : TwoCycle N) (a b : NativeAssignment t N) (x : Core t N)
+theorem coreValue_congr (G : CycleUnion N) (a b : FlowAssignment t N) (x : Core t N)
     (h : ∀ y ∈ coreDep G x, a y = b y) : coreValue G a x = coreValue G b x := by
   cases x with
   | flag i v =>
@@ -49,7 +49,7 @@ theorem coreValue_congr (G : TwoCycle N) (a b : NativeAssignment t N) (x : Core 
     simp only [coreValue]
     rw [rowCode_congr G τ a b h]
 
-theorem lift_congr (G : TwoCycle N) (a b : NativeAssignment t N) (x : Fin (numVars t G))
+theorem lift_congr (G : CycleUnion N) (a b : FlowAssignment t N) (x : Fin (numVars t G))
     (h : ∀ y ∈ dep G x, a y = b y) : lift G a x = lift G b x := by
   unfold lift
   unfold dep at h
@@ -120,8 +120,8 @@ theorem equal_dep {α β : Type} (d : α → β) (s : β) (p a : α × Bool) (ha
   · exact ⟨neg a, by simp, ha⟩
   · exact ⟨a, by simp, ha⟩
 
-theorem chain_sat (G : TwoCycle N) (a : NativeAssignment t N) (τ : Table t N)
-    (tree : Option (NativeVar t N × ℕ)) (p : Core t N × Bool) (l : List (NativeVar t N → ℕ))
+theorem chain_sat (G : CycleUnion N) (a : FlowAssignment t N) (τ : Table t N)
+    (tree : Option (FlowVar t N × ℕ)) (p : Core t N × Bool) (l : List (FlowVar t N → ℕ))
     (hl : l.Nodup) (hp : coreValue G a p.1 = p.2 ↔ rowCode G τ a ∈ l) :
     ∀ C ∈ chain τ tree p l, ∀ cl ∈ C.clauses, ∃ q ∈ cl, coreValue G a q.1 = q.2 := by
   induction l generalizing p with
@@ -167,8 +167,8 @@ theorem chain_sat (G : TwoCycle N) (a : NativeAssignment t N) (τ : Table t N)
       · exact ih (.node τ tree (σ :: σ' :: l), true) (List.nodup_cons.1 hl).2
           (by simp [coreValue]) C hC
 
-theorem chain_dep (G : TwoCycle N) (τ : Table t N) (tree : Option (NativeVar t N × ℕ))
-    (p : Core t N × Bool) (l : List (NativeVar t N → ℕ))
+theorem chain_dep (G : CycleUnion N) (τ : Table t N) (tree : Option (FlowVar t N × ℕ))
+    (p : Core t N × Bool) (l : List (FlowVar t N → ℕ))
     (hp : l = [] → coreDep G p.1 = tableScope G τ) :
     ∀ C ∈ chain τ tree p l, ∀ cl ∈ C.clauses, ∃ q ∈ cl, coreDep G q.1 = tableScope G τ := by
   induction l generalizing p with
@@ -198,7 +198,7 @@ theorem chain_dep (G : TwoCycle N) (τ : Table t N) (tree : Option (NativeVar t 
       · exact sum_dep (coreDep G) _ _ _ _ rfl rfl
       · exact ih _ (fun h => absurd h (List.cons_ne_nil _ _)) C hC
 
-theorem valueLit_true (G : TwoCycle N) (a : NativeAssignment t N) (x : NativeVar t N) (c : ℕ)
+theorem valueLit_true (G : CycleUnion N) (a : FlowAssignment t N) (x : FlowVar t N) (c : ℕ)
     (hc : c < domainSize x) :
     coreValue G a (valueLit x c).1 = (valueLit x c).2 ↔ code x (a x) = c := by
   cases x with
@@ -209,7 +209,7 @@ theorem valueLit_true (G : TwoCycle N) (a : NativeAssignment t N) (x : NativeVar
     exact key _ c hc
   | edge i j e => simp [valueLit, coreValue]
 
-theorem exists_code (x : NativeVar t N) (c : ℕ) (hc : c < domainSize x) :
+theorem exists_code (x : FlowVar t N) (c : ℕ) (hc : c < domainSize x) :
     ∃ w : Value x, code x w = c := by
   cases x with
   | flag i v =>
@@ -223,15 +223,15 @@ theorem exists_code (x : NativeVar t N) (c : ℕ) (hc : c < domainSize x) :
     simp only [code]
     exact ZMod.val_cast_of_lt hc
 
-def constantAssignment (b : Bool) : NativeAssignment t N
+def constantAssignment (b : Bool) : FlowAssignment t N
   | .flag _ _ => b
   | .edge i _ _ => (0 : ZMod (modulus i.val))
 
-theorem divergence_constant (G : TwoCycle N) (b : Bool) (i : Fin t) (j v : Fin N) :
+theorem divergence_constant (G : CycleUnion N) (b : Bool) (i : Fin t) (j v : Fin N) :
     divergence G (flow (constantAssignment b) i j) v = 0 := by
   simp [divergence, flow, constantAssignment]
 
-theorem exists_row (G : TwoCycle N) (τ : Table t N) (x : NativeVar t N)
+theorem exists_row (G : CycleUnion N) (τ : Table t N) (x : FlowVar t N)
     (hx : x ∈ tableScope G τ) (c : ℕ) (hc : c < domainSize x) :
     ∃ ρ ∈ rows G τ, ρ x = c := by
   classical
@@ -263,7 +263,7 @@ theorem exists_row (G : TwoCycle N) (τ : Table t N) (x : NativeVar t N)
       · simp [flagValue, Function.update_of_ne (Ne.symm hxg), constantAssignment] at hflag
     · simp [rowCode, hx, Function.update_self, hw]
 
-theorem table_clause_dep (G : TwoCycle N) (τ : Table t N) :
+theorem table_clause_dep (G : CycleUnion N) (τ : Table t N) :
     ∀ C ∈ tableConstraints G τ, ∀ cl ∈ C.clauses, ∃ q ∈ cl,
       coreDep G q.1 = tableScope G τ := by
   intro C hC
@@ -284,7 +284,7 @@ theorem table_clause_dep (G : TwoCycle N) (τ : Table t N) :
     rw [hnil] at this
     simp at this
 
-theorem table_sat (G : TwoCycle N) (τ : Table t N) (a : NativeAssignment t N)
+theorem table_sat (G : CycleUnion N) (τ : Table t N) (a : FlowAssignment t N)
     (h : TableHolds G τ a) :
     ∀ C ∈ tableConstraints G τ, ∀ cl ∈ C.clauses, ∃ q ∈ cl, coreValue G a q.1 = q.2 := by
   have hrow : rowCode G τ a ∈ rowList G τ := by
@@ -307,7 +307,7 @@ theorem table_sat (G : TwoCycle N) (τ : Table t N) (a : NativeAssignment t N)
     simp only [List.mem_filter, hrow, true_and, decide_eq_true_eq]
     simp [rowCode, hx]
 
-theorem edge_sat (G : TwoCycle N) (a : NativeAssignment t N) (i : Fin t) (j : Fin N)
+theorem edge_sat (G : CycleUnion N) (a : FlowAssignment t N) (i : Fin t) (j : Fin N)
     (e : Fin (2 * N)) :
     ∀ C ∈ edgeConstraints i j e, ∀ cl ∈ C.clauses, ∃ q ∈ cl, coreValue G a q.1 = q.2 := by
   intro C hC cl hcl
@@ -322,7 +322,7 @@ theorem edge_sat (G : TwoCycle N) (a : NativeAssignment t N) (i : Fin t) (j : Fi
     · simp [coreValue]
   · simp only [Constraint.clauses, List.mem_singleton] at hcl
     subst hcl
-    by_cases hv : code (NativeVar.edge i j e) (a (.edge i j e)) = c'
+    by_cases hv : code (FlowVar.edge i j e) (a (.edge i j e)) = c'
     · refine ⟨(.value i j e c, false), by simp, ?_⟩
       simp only [coreValue, decide_eq_false_iff_not]
       omega
@@ -330,7 +330,7 @@ theorem edge_sat (G : TwoCycle N) (a : NativeAssignment t N) (i : Fin t) (j : Fi
       simp only [coreValue, decide_eq_false_iff_not]
       exact hv
 
-theorem unit_violated (G : TwoCycle N) (a : NativeAssignment t N) (C : Constraint (Core t N))
+theorem unit_violated (G : CycleUnion N) (a : FlowAssignment t N) (C : Constraint (Core t N))
     (hC : C ∈ unitConstraints t G) (cl : List (Core t N × Bool)) (hcl : cl ∈ C.clauses)
     (hv : ∀ q ∈ cl, coreValue G a q.1 ≠ q.2) : ¬ UnitsHold G a := by
   intro hU
@@ -344,7 +344,7 @@ theorem unit_violated (G : TwoCycle N) (a : NativeAssignment t N) (C : Constrain
     subst hcl
     exact hv _ (List.mem_singleton_self _) (by simpa [coreValue] using hU.2)
 
-theorem core_violated (G : TwoCycle N) (a : NativeAssignment t N) (cl : List (Core t N × Bool))
+theorem core_violated (G : CycleUnion N) (a : FlowAssignment t N) (cl : List (Core t N × Bool))
     (hcl : cl ∈ coreClauses t G) (hv : ∀ q ∈ cl, coreValue G a q.1 ≠ q.2) :
     ¬ UnitsHold G a ∨
       ∃ τ, ¬ TableHolds G τ a ∧ ∃ q ∈ cl, coreDep G q.1 = tableScope G τ := by
@@ -359,7 +359,7 @@ theorem core_violated (G : TwoCycle N) (a : NativeAssignment t N) (cl : List (Co
   · exact Or.inr ⟨(i, j, v), fun h => hsat (table_sat G _ a h C hC cl hcl),
       table_clause_dep G _ C hC cl hcl⟩
 
-theorem padded_violated (G : TwoCycle N) (a : NativeAssignment t N) (k : ℕ)
+theorem padded_violated (G : CycleUnion N) (a : FlowAssignment t N) (k : ℕ)
     (cl : List (Core t N × Bool)) (T : Fin 3 → Padded t N × Bool) (hT : T ∈ padClause k cl)
     (hv : ∀ q, paddedValue G a (T q).1 ≠ (T q).2) :
     (∀ l ∈ cl, coreValue G a l.1 ≠ l.2) ∧ ∀ l ∈ cl, ∃ q, (T q).1 = .inl l.1 := by
@@ -391,7 +391,7 @@ theorem padded_violated (G : TwoCycle N) (a : NativeAssignment t N) (k : ℕ)
   | [], hT => simp [padClause] at hT
   | _ :: _ :: _ :: _ :: _, hT => simp [padClause] at hT
 
-theorem lift_sat_local (G : TwoCycle N) (a : NativeAssignment t N) (c : Clause (numVars t G))
+theorem lift_sat_local (G : CycleUnion N) (a : FlowAssignment t N) (c : Clause (numVars t G))
     (hc : c ∈ formula t G) (hv : ¬ ∃ l ∈ c, lift G a l.1 = l.2) :
     ¬ UnitsHold G a ∨
       ∃ τ, ¬ TableHolds G τ a ∧ ∃ l ∈ c, dep G l.1 = tableScope G τ := by

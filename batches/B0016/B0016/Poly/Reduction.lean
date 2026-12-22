@@ -255,7 +255,7 @@ end Empty
 section Top
 
 def redBig (q : Polynomial ℕ) (s₀ N₀ : ℕ) (G : CNF) : Sampler × Sampler :=
-  let p := planOf s₀ N₀ G
+  let p := paramsOf s₀ N₀ G
   let f := decodeFml G p.n₀ (2 ^ deg p.s) p.rounds
   let P := f.sd p.len (toSD p.len f.leaves.length) (p.edPair q)
   (closeS p.len P.1, closeS p.len P.2)
@@ -371,12 +371,12 @@ theorem sd_decode (k : ℕ) (T : Sampler × Sampler → Sampler × Sampler)
 
 def closeP (k : ℕ) (P : Sampler × Sampler) : Sampler × Sampler := (closeS k P.1, closeS k P.2)
 
-def leafPair (p : Plan) (q : Polynomial ℕ) (occ i : ℕ) (b : Bool) : Sampler × Sampler :=
+def leafPair (p : Params) (q : Polynomial ℕ) (occ i : ℕ) (b : Bool) : Sampler × Sampler :=
   toSD p.len occ (if b then p.edPair q i else swapS (p.edPair q i))
 
 def tabRed (q : Polynomial ℕ) (s₀ N₀ : ℕ) (G : CNF) :
     ℕ × (Sampler × Sampler) × List (List (List (Sampler × Sampler))) :=
-  let p := planOf s₀ N₀ G
+  let p := paramsOf s₀ N₀ G
   let occ := (decodeFml G p.n₀ (2 ^ deg p.s) p.rounds).leaves.length
   (p.len, leafPair p q occ 0 true, tabOf G p.n₀ (2 ^ deg p.s) p.rounds (leafPair p q occ))
 
@@ -395,12 +395,12 @@ theorem sd_decode_of (k : ℕ) (T : Sampler × Sampler → Sampler × Sampler)
 theorem redBig_eq (q : Polynomial ℕ) (s₀ N₀ : ℕ) (G : CNF) :
     redBig q s₀ N₀ G = closeP (tabRed q s₀ N₀ G).1
       (nest (tabRed q s₀ N₀ G).1 (tabRed q s₀ N₀ G).2.1 (tabRed q s₀ N₀ G).2.2) := by
-  have h := sd_decode_of (planOf s₀ N₀ G).len
-    (toSD (planOf s₀ N₀ G).len (decodeFml G (planOf s₀ N₀ G).n₀ (2 ^ deg (planOf s₀ N₀ G).s)
-      (planOf s₀ N₀ G).rounds).leaves.length) ((planOf s₀ N₀ G).edPair q) G
-    (planOf s₀ N₀ G).n₀ (2 ^ deg (planOf s₀ N₀ G).s) (planOf s₀ N₀ G).rounds
-    (leafPair (planOf s₀ N₀ G) q (decodeFml G (planOf s₀ N₀ G).n₀ (2 ^ deg (planOf s₀ N₀ G).s)
-      (planOf s₀ N₀ G).rounds).leaves.length) (fun i b => by cases b <;> rfl)
+  have h := sd_decode_of (paramsOf s₀ N₀ G).len
+    (toSD (paramsOf s₀ N₀ G).len (decodeFml G (paramsOf s₀ N₀ G).n₀ (2 ^ deg (paramsOf s₀ N₀ G).s)
+      (paramsOf s₀ N₀ G).rounds).leaves.length) ((paramsOf s₀ N₀ G).edPair q) G
+    (paramsOf s₀ N₀ G).n₀ (2 ^ deg (paramsOf s₀ N₀ G).s) (paramsOf s₀ N₀ G).rounds
+    (leafPair (paramsOf s₀ N₀ G) q (decodeFml G (paramsOf s₀ N₀ G).n₀ (2 ^ deg (paramsOf s₀ N₀ G).s)
+      (paramsOf s₀ N₀ G).rounds).leaves.length) (fun i b => by cases b <;> rfl)
   simp only [redBig, tabRed, closeP]
   rw [h]
   rfl
@@ -484,7 +484,7 @@ theorem gstep_loc (l P R : List ℕ) (g : Instr) (h : l = P ++ (serInstr g ++ R)
       unfold gstepF
       rw [h0]
       simp [serInstr]
-  | ask N body r =>
+  | oracle N body r =>
       have h0 := hg 0
       have h2 := hg 2
       simp only [Nat.add_zero, serInstr, List.cons_append, List.getD_cons_zero,

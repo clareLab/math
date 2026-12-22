@@ -13,13 +13,9 @@ variable {D K : Type*} [Fintype D] [DecidableEq D] [Ring K]
 
 def xm (i j : D) (u : K) : Matrix D D K := 1 + Matrix.single i j u
 
-theorem single_mul_single_self {i j : D} (h : i ≠ j) (u v : K) :
-    Matrix.single i j u * Matrix.single i j v = 0 :=
-  Matrix.single_mul_single_of_ne u i j i (Ne.symm h) v
-
 theorem xm_mul_xm {i j : D} (h : i ≠ j) (u v : K) : xm i j u * xm i j v = xm i j (u + v) := by
-  simp only [xm, add_mul, mul_add, one_mul, mul_one, single_mul_single_self h, add_zero,
-    Matrix.single_add]
+  simp only [xm, add_mul, mul_add, one_mul, mul_one,
+    Matrix.single_mul_single_of_ne u i j i h.symm v, add_zero, Matrix.single_add]
   abel
 
 omit [Fintype D] in
@@ -78,7 +74,8 @@ theorem xg_comm {i j k : D} (hij : i ≠ j) (hjk : j ≠ k) (hik : i ≠ k) (u v
   refine Units.ext ?_
   rw [commutatorElement_def, xg_inv hij, xg_inv hjk]
   simp only [Units.val_mul, coe_xg hij, coe_xg hjk, coe_xg hik, xm, ← Matrix.single_neg]
-  rw [one_add_commutator (single_mul_single_self hij u u) (single_mul_single_self hjk v v)
+  rw [one_add_commutator (Matrix.single_mul_single_of_ne u i j i hij.symm u)
+    (Matrix.single_mul_single_of_ne v j k j hjk.symm v)
     (Matrix.single_mul_single_of_ne v j k i (Ne.symm hik) u), Matrix.single_mul_single_same]
 
 theorem rnest_path : ∀ {r : ℕ} (κ : Fin (r + 2) → D), Function.Injective κ →

@@ -41,10 +41,6 @@ theorem upd_inr (P : ∀ k, List (tm₁.Γ k)) (Q : ∀ k, List (tm₂.Γ k)) (a
     Function.update (stk tm₁ tm₂ P Q a) (.inr (.inl k)) x =
       stk tm₁ tm₂ P (Function.update Q k x) a := by aesop
 
-theorem upd_aux (P : ∀ k, List (tm₁.Γ k)) (Q : ∀ k, List (tm₂.Γ k)) (a : List (tm₂.Γ tm₂.k₀))
-    (x : List (tm₂.Γ tm₂.k₀)) :
-    Function.update (stk tm₁ tm₂ P Q a) (.inr (.inr ())) x = stk tm₁ tm₂ P Q x := by aesop
-
 def tr₁ : TM2.Stmt tm₁.Γ tm₁.Λ tm₁.σ → TM2.Stmt (CΓ tm₁ tm₂) (CΛ tm₁ tm₂) (Cσ tm₁ tm₂)
   | .push k f q => .push (.inl k) (fun s => f s.1) (tr₁ q)
   | .peek k f q => .peek (.inl k) (fun s o => (f s.1 o, s.2)) (tr₁ q)

@@ -1,12 +1,12 @@
 import B0001.Search.OracleSpec
 import B0001.Search.Spec
-import B0001.TM2.RegDSL
+import B0001.TM2.RegisterProg
 
 noncomputable section
 
 namespace B0001.Search
 
-open Turing Computability B0001.FragLib
+open Turing Computability B0001.TM2Block
 
 inductive SK
   | inp
@@ -35,7 +35,7 @@ abbrev onesTest (a : K) : TM2.Stmt (BΓ K) Unit (Option Bool) :=
   .pop a (fun _ o => o) (.branch (fun s => s.getD false) (.goto fun _ => ())
     (.load (fun _ => none) .halt))
 
-abbrev popOnes (a b : K) : Frag K (Option Bool) := loop (onesTest a) (blk (push1 b))
+abbrev popOnes (a b : K) : Block K (Option Bool) := loop (onesTest a) (blk (push1 b))
 
 theorem runs_popOnes {a b : K} (hab : a ≠ b) : ∀ (l : List Bool) (v : Option Bool)
     (S : ∀ k, List (BΓ K k)), S a = l →
@@ -66,7 +66,7 @@ theorem runs_popOnes {a b : K} (hab : a ≠ b) : ∀ (l : List Bool) (v : Option
       simp only [onesR]
       stk_eq
 
-abbrev dup (a b c : K) : Frag K (Option Bool) :=
+abbrev dup (a b c : K) : Block K (Option Bool) :=
   loop (popTest a) (blk (.push b (fun v => v.getD false) (.push c (fun v => v.getD false)
     (.load (fun _ => none) .halt))))
 
@@ -93,7 +93,7 @@ theorem runs_dup {a b c : K} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) :
         (by simp only [List.length_cons]; omega)
       stk_eq
 
-abbrev scale (a b : K) (c : ℕ) : Frag K (Option Bool) := loop (popTest a) (blk (pushU b c))
+abbrev scale (a b : K) (c : ℕ) : Block K (Option Bool) := loop (popTest a) (blk (pushU b c))
 
 theorem runs_scale {a b : K} (hab : a ≠ b) (c : ℕ) : ∀ (m : ℕ) (v : Option Bool)
     (S : ∀ k, List (BΓ K k)), S a = u m →
@@ -114,19 +114,19 @@ theorem runs_scale {a b : K} (hab : a ≠ b) (c : ℕ) : ∀ (m : ℕ) (v : Opti
       rw [← hu]
       stk_eq
 
-abbrev peekB (a : K) : Frag K (Option Bool) := blk (.peek a (fun _ o => o) .halt)
+abbrev peekB (a : K) : Block K (Option Bool) := blk (.peek a (fun _ o => o) .halt)
 
 theorem runs_peekB (a : K) (v : Option Bool) (S : ∀ k, List (BΓ K k)) :
     RunsLe (peekB a) v S (S a).head? S 1 := RunsLe.blk rfl
 
-abbrev setB (a : K) (y : Bool) : Frag K (Option Bool) :=
+abbrev setB (a : K) (y : Bool) : Block K (Option Bool) :=
   blk (.pop a (fun _ _ => none) (.push a (fun _ => y) .halt))
 
 theorem runs_setB (a : K) (y : Bool) (v : Option Bool) (S : ∀ k, List (BΓ K k)) :
     RunsLe (setB a y) v S none (Function.update S a (y :: (S a).tail)) 1 :=
   RunsLe.blk (by simp [TM2.stepAux])
 
-abbrev cpBits (a b t : K) : Frag K (Option Bool) := seq (mvBits a t) (dup t b a)
+abbrev cpBits (a b t : K) : Block K (Option Bool) := seq (mvBits a t) (dup t b a)
 
 theorem runs_cpBits {a b t : K} (hab : a ≠ b) (hat : a ≠ t) (hbt : b ≠ t) (l : List Bool)
     (v : Option Bool) (S : ∀ k, List (BΓ K k)) (ha : S a = l) (ht : S t = []) :
@@ -148,35 +148,35 @@ def isBit : SPh → Bool
   | .bit => true
   | _ => false
 
-abbrev unitW (x : SK) (o : ℕ) (b : Bool) : Frag SK (Option Bool) :=
+abbrev unitW (x : SK) (o : ℕ) (b : Bool) : Block SK (Option Bool) :=
   seq (ticks .cc x .tm) (blk (pushBits x (u (2 * o) ++ [b, !b, false, false])))
 
-abbrev askQ (o : ℕ) : Frag SK (Option Bool) := seq (cpBits .bs .qk .tm) (unitW .qk o true)
+abbrev askQ (o : ℕ) : Block SK (Option Bool) := seq (cpBits .bs .qk .tm) (unitW .qk o true)
 
-abbrev askC (o₀ o₁ : ℕ) : Frag SK (Option Bool) := seq (peekB .ph) (br (askQ o₀) (askQ o₁))
+abbrev askC (o₀ o₁ : ℕ) : Block SK (Option Bool) := seq (peekB .ph) (br (askQ o₀) (askQ o₁))
 
-abbrev lenYes (o₀ : ℕ) : Frag SK (Option Bool) :=
+abbrev lenYes (o₀ : ℕ) : Block SK (Option Bool) :=
   seq (unitW .bs o₀ true) (seq (clr .cc) (seq (cp .c0 .cc .tm) (setB .pl false)))
 
-abbrev lenNo (w : ℕ) : Frag SK (Option Bool) := blk (pushU .cc w)
+abbrev lenNo (w : ℕ) : Block SK (Option Bool) := blk (pushU .cc w)
 
-abbrev empYes : Frag SK (Option Bool) := clr .cnt
+abbrev empYes : Block SK (Option Bool) := clr .cnt
 
-abbrev empNo (o₀ : ℕ) : Frag SK (Option Bool) := seq (unitW .bs o₀ false) (setB .ph true)
+abbrev empNo (o₀ : ℕ) : Block SK (Option Bool) := seq (unitW .bs o₀ false) (setB .ph true)
 
-abbrev bitA (o₁ w : ℕ) (a : Bool) : Frag SK (Option Bool) :=
+abbrev bitA (o₁ w : ℕ) (a : Bool) : Block SK (Option Bool) :=
   seq (unitW .bs o₁ a) (seq (blk (pushBits .an [a])) (seq (blk (pushU .cc w)) (setB .ph false)))
 
-abbrev useC (o₀ o₁ w : ℕ) : Frag SK (Option Bool) :=
+abbrev useC (o₀ o₁ w : ℕ) : Block SK (Option Bool) :=
   br (seq (peekB .pl) (br (seq (peekB .ph) (br (empNo o₀) (bitA o₁ w false))) (lenNo w)))
     (seq (peekB .pl) (br (seq (peekB .ph) (br empYes (bitA o₁ w true))) (lenYes o₀)))
 
-abbrev preC (w : ℕ) : Frag SK (Option Bool) :=
+abbrev preC (w : ℕ) : Block SK (Option Bool) :=
   seq (mvBits .inp .bs) (seq (popOnes .bs .tm) (seq (popOnes .bs .c0) (seq (scale .tm .cnt 3)
     (seq (blk (pushU .cnt 2)) (seq (scale .c0 .cc w) (seq (cp .cc .c0 .tm)
       (seq (blk (pushBits .pl [true])) (blk (pushBits .ph [false])))))))))
 
-abbrev postC : Frag SK (Option Bool) :=
+abbrev postC : Block SK (Option Bool) :=
   seq (clr .bs) (seq (clr .cc) (seq (clr .c0) (seq (clr .pl) (seq (clr .ph) (mvBits .an .out)))))
 
 end SC
@@ -553,7 +553,7 @@ theorem trace_runs (d : List Bool → Bool) (T : ℕ → ℕ) (hT : ∀ x y, x �
       · rw [hsteps]; exact h2
       · rw [hsteps]; exact h3
 
-theorem budget_le (Tp : Polynomial ℕ) (L eL n Q w o₀ o₁ N usF ccF anF c₀ R CM M UM : ℕ)
+theorem clock_le (Tp : Polynomial ℕ) (L eL n Q w o₀ o₁ N usF ccF anF c₀ R CM M UM : ℕ)
     (hL : eL + n + Q ≤ L) (hc₀ : c₀ = n * w) (hR : R = 3 * Q + 2) (hCM : CM = c₀ + R * w)
     (hM : M = 2 * (CM + o₀ + o₁) + 4) (hUM : UM = R * M) (hN : N ≤ R) (hcc : ccF ≤ CM)
     (hus : usF ≤ UM) (han : anF ≤ R) :
@@ -639,7 +639,7 @@ theorem srch_hyp {d : List Bool → Bool}
   · rw [Finset.sum_const, Finset.card_range, smul_eq_mul]
     simp only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow,
       Polynomial.eval_X, Polynomial.eval_one, Polynomial.eval_comp]
-    exact budget_le Md.time z.length e.length n Q w o₀ o₁ N _ _ _ (n * w) (3 * Q + 2)
+    exact clock_le Md.time z.length e.length n Q w o₀ o₁ N _ _ _ (n * w) (3 * Q + 2)
       (n * w + (3 * Q + 2) * w) (2 * (n * w + (3 * Q + 2) * w + o₀ + o₁) + 4)
       ((3 * Q + 2) * (2 * (n * w + (3 * Q + 2) * w + o₀ + o₁) + 4)) hlen rfl rfl rfl rfl rfl hN
       hcF huF haF

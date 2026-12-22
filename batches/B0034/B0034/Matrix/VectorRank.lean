@@ -168,11 +168,7 @@ theorem vecTwoBases_isBase_iff (A : Matrix (Fin n) (Fin n) K) (hA : IsUnit A)
   unfold RankFn.IsBase RankFn.Indep
   rw [hr, hu, card_disjSum, card_compl, Fintype.card_fin]
   have hJ := card_finset_fin_le J
-  constructor
-  · rintro ⟨h1, h2⟩
-    constructor <;> omega
-  · rintro ⟨h1, h2⟩
-    constructor <;> omega
+  constructor <;> rintro ⟨h1, h2⟩ <;> constructor <;> omega
 
 theorem vecTwoBases_numBases (A : Matrix (Fin n) (Fin n) K) (hA : IsUnit A) :
     (vecTwoBases A hA).numBases = minorCount A := by

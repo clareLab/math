@@ -10,7 +10,7 @@ inductive Instr : Type where
   | coin : Instr
   | const : Bool → Instr
   | nand : ℕ → ℕ → Instr
-  | ask : ℕ → List (Clause × ℕ) → ℕ → Instr
+  | oracle : ℕ → List (Clause × ℕ) → ℕ → Instr
 
 structure Sampler where
   instrs : List Instr
@@ -27,7 +27,7 @@ noncomputable def expect (A : Approximator) : List Instr → Word → (Word → 
   | .coin :: gs, w, f => (expect A gs (w ++ [false]) f + expect A gs (w ++ [true]) f) / 2
   | .const b :: gs, w, f => expect A gs (w ++ [b]) f
   | .nand i j :: gs, w, f => expect A gs (w ++ [!(bitAt w i && bitAt w j)]) f
-  | .ask N body r :: gs, w, f =>
+  | .oracle N body r :: gs, w, f =>
     expect A gs (w ++ List.ofFn (A.out N (query w body) (coinWord A N (query w body) w r))) f
 
 noncomputable def prob (A : Approximator) (C : Sampler) (y : Word) : ℝ :=
@@ -42,7 +42,7 @@ def serInstr : Instr → List ℕ
   | .coin => [0]
   | .const b => [1, bitNat b]
   | .nand i j => [2, i, j]
-  | .ask N body r => [3, N, body.length] ++ body.flatMap (fun e => serClause e.1 ++ [e.2]) ++ [r]
+  | .oracle N body r => [3, N, body.length] ++ body.flatMap (fun e => serClause e.1 ++ [e.2]) ++ [r]
 
 def serSampler (C : Sampler) : List ℕ :=
   (C.instrs.length :: C.instrs.flatMap serInstr) ++ (C.out.length :: C.out)

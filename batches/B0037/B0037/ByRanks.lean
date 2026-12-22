@@ -47,7 +47,7 @@ theorem finrank_Bs_sigma (m : Fin t → ℕ) :
 variable (Y : FinMod.{u, v, w₂} K R)
 
 omit [Fintype ι] in
-theorem pieces_indep (F : Bs A τ →ₗ[R] Y.carrier) (S : Finset ι)
+theorem iSupIndep_map_supported_single (F : Bs A τ →ₗ[R] Y.carrier) (S : Finset ι)
     (hF : ∀ x ∈ supported A τ S, F x = 0 → x = 0) (e : Fin S.card ≃ ↥S) :
     iSupIndep (fun k => (supported A τ {(e k).1}).map F) := by
   classical
@@ -129,12 +129,12 @@ theorem hyperfinite_by_ranks : Statements.HyperfiniteByRanks.{u, v, w₁, w₂} 
     rw [hγdef]
     field_simp
   have hev : ∀ᶠ n in atTop, ∀ U : ∀ c, Submodule K (A c).carrier,
-      |normRank (M n) (toMat (jointTest A U)) - normRank (N n) (toMat (jointTest A U))| < γ ∧
-      |normRank (M n) (toMat (homTest A U)) - normRank (N n) (toMat (homTest A U))| < γ := by
+      |normRank (M n) (toMat (jointRankMat A U)) - normRank (N n) (toMat (jointRankMat A U))| < γ ∧
+      |normRank (M n) (toMat (homRankMat A U)) - normRank (N n) (toMat (homRankMat A U))| < γ := by
     rw [Filter.eventually_all]
     intro U
-    have h1 := (hlim (toMat (jointTest A U))).eventually (Metric.ball_mem_nhds (0 : ℝ) hγ)
-    have h2 := (hlim (toMat (homTest A U))).eventually (Metric.ball_mem_nhds (0 : ℝ) hγ)
+    have h1 := (hlim (toMat (jointRankMat A U))).eventually (Metric.ball_mem_nhds (0 : ℝ) hγ)
+    have h2 := (hlim (toMat (homRankMat A U))).eventually (Metric.ball_mem_nhds (0 : ℝ) hγ)
     filter_upwards [h1, h2] with n hn1 hn2
     rw [Real.dist_eq, sub_zero] at hn1 hn2
     exact ⟨hn1, hn2⟩
@@ -180,7 +180,7 @@ theorem hyperfinite_by_ranks : Statements.HyperfiniteByRanks.{u, v, w₁, w₂} 
         sigmaU A τs U ≤ finrank K (jointImage A U (N n)) + β := by
       intro U
       obtain ⟨hjoint, hhom⟩ := hn₁ n hn U
-      have h1 := lower_bound A τ (M n) j U
+      have h1 := sigmaU_le_finrank_ker_add A τ (M n) j U
       rw [hker, zero_add, sigmaU_eq_mult] at h1
       have hEM := finrank_jointImage_real A U (M n) (hM n)
       have hEN := finrank_jointImage_real A U (N n) (hN n)
@@ -202,10 +202,10 @@ theorem hyperfinite_by_ranks : Statements.HyperfiniteByRanks.{u, v, w₁, w₂} 
         have := Nat.le_ceil (2 * γ * (N n).dim)
         nlinarith [mul_le_mul_of_nonneg_left h1' hlam]
       exact_mod_cast h4
-    obtain ⟨S, F, hScard, hFinj⟩ := packing A τs (N n) β c₀ hc₀ hsig
+    obtain ⟨S, F, hScard, hFinj⟩ := exists_map_supported_injective A τs (N n) β c₀ hc₀ hsig
     let e : Fin S.card ≃ ↥S := S.equivFin.symm
-    refine ⟨S.card, fun k => (supported A τs {(e k).1}).map F, pieces_indep A τs (N n) F S hFinj e,
-      fun k => ?_, ?_⟩
+    refine ⟨S.card, fun k => (supported A τs {(e k).1}).map F,
+      iSupIndep_map_supported_single A τs (N n) F S hFinj e, fun k => ?_, ?_⟩
     · calc finrank K ↥((supported A τs {(e k).1}).map F)
           ≤ finrank K ↥(supported A τs {(e k).1}) :=
             Submodule.finrank_map_le (F.restrictScalars K)

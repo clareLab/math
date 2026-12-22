@@ -11,7 +11,7 @@ namespace Upper
 
 open B0010.Statements B0010.Encoding
 
-variable {t N : ℕ} {G : TwoCycle N}
+variable {t N : ℕ} {G : CycleUnion N}
 
 theorem firstSlot_role {p : Padded t N} {x : Fin (numVars t G)}
     (h : firstSlot t G p = some x) : role t G x = p := by
@@ -49,8 +49,8 @@ theorem pick_repMap {y0 : Core t N → Fin (numVars t G)} (hy : RepMap t G y0) :
     rw [pick_eq h]
     exact firstSlot_role h
 
-theorem chain_occurs (τ : Table t N) (tree : Option (NativeVar t N × ℕ)) (p : Core t N × Bool)
-    (L : List (NativeVar t N → ℕ)) :
+theorem chain_occurs (τ : Table t N) (tree : Option (FlowVar t N × ℕ)) (p : Core t N × Bool)
+    (L : List (FlowVar t N → ℕ)) :
     ∃ C ∈ chain τ tree p L, ∃ cl ∈ Constraint.clauses C, ∃ l ∈ cl, l.1 = p.1 := by
   match L with
   | [] =>
@@ -70,8 +70,8 @@ theorem chain_occurs (τ : Table t N) (tree : Option (NativeVar t N × ℕ)) (p 
       List.mem_cons.2 (Or.inl rfl), p,
       List.mem_cons.2 (Or.inr (List.mem_cons.2 (Or.inl rfl))), rfl⟩
 
-theorem exists_role_of_chain {τ : Table t N} {tree : Option (NativeVar t N × ℕ)}
-    {p : Core t N × Bool} {L : List (NativeVar t N → ℕ)}
+theorem exists_role_of_chain {τ : Table t N} {tree : Option (FlowVar t N × ℕ)}
+    {p : Core t N × Bool} {L : List (FlowVar t N → ℕ)}
     (hL : ∀ C ∈ chain τ tree p L, C ∈ coreConstraints t G) :
     ∃ w : Fin (numVars t G), role t G w = .inl p.1 := by
   obtain ⟨C, hC, cl, hcl, l, hl, e⟩ := chain_occurs τ tree p L
@@ -79,8 +79,8 @@ theorem exists_role_of_chain {τ : Table t N} {tree : Option (NativeVar t N × �
   exact ⟨w, by rw [hw, e]⟩
 
 theorem flag_rep (i : Fin t) (v : Fin N) : ∃ x, representative t G i.castSucc v = some x := by
-  have hx : NativeVar.flag i.castSucc v ∈ tableScope G (i, v, v) := Finset.mem_insert_self _ _
-  have hd : 0 < domainSize (NativeVar.flag i.castSucc v : NativeVar t N) := by
+  have hx : FlowVar.flag i.castSucc v ∈ tableScope G (i, v, v) := Finset.mem_insert_self _ _
+  have hd : 0 < domainSize (FlowVar.flag i.castSucc v : FlowVar t N) := by
     simp [domainSize]
   obtain ⟨w, hw⟩ := exists_role_of_chain (value_chain_mem (G := G) hx hd)
   obtain ⟨x, hx⟩ := firstSlot_isSome hw

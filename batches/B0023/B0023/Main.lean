@@ -1,6 +1,7 @@
 module
 
 public import B0023.Transfer
+public import B0023.Tuples
 public import B0023.Statements.Main
 
 @[expose] public section
@@ -13,9 +14,9 @@ theorem properStableCompression : ProperStableCompression := by
   have : NeZero n := ⟨pos.ne'⟩
   constructor
   · rintro ⟨C⟩
-    exact (optimal n b k).mp (of_hollow point_hollow C)
-  · intro price
-    obtain ⟨C⟩ := (optimal n b k).mpr price
+    exact (optimal n b k).mp (of_hollowStar point_hollowStar C)
+  · intro hk
+    obtain ⟨C⟩ := (optimal n b k).mpr hk
     exact of_scheme C _
 
 end B0023

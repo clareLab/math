@@ -10,13 +10,13 @@ open Statements
 
 theorem sofic_gaussian_action : SoficGaussianAction := by
   intro hH
-  obtain ⟨C, hCpos, hC⟩ := exists_pairLawComparison hH
-  exact soficGaussianAction_of_pairLawComparison hCpos hC
+  obtain ⟨C, hCpos, hC⟩ := exists_entropyEnergyComparison hH
+  exact soficGaussianAction_of_entropyEnergyComparison hCpos hC
 
 theorem sofic_proper_action : SoficProperAction := by
   intro hH Γ _ _ hΓ
-  obtain ⟨C, hCpos, hC⟩ := exists_pairLawComparison hH
-  obtain ⟨X, hX, ρ, o, hρ⟩ := soficProperAction_of_pairLawComparison hCpos hC Γ hΓ
+  obtain ⟨C, hCpos, hC⟩ := exists_entropyEnergyComparison hH
+  obtain ⟨X, hX, ρ, o, hρ⟩ := soficProperAction_of_entropyEnergyComparison hCpos hC Γ hΓ
   exact ⟨X, ⟨o⟩, hX, ρ, hρ⟩
 
 theorem residually_finite_proper_action : ResiduallyFiniteProperAction :=
@@ -24,8 +24,8 @@ theorem residually_finite_proper_action : ResiduallyFiniteProperAction :=
 
 theorem finite_or_not_sofic : FiniteOrNotSofic := by
   intro hH Γ _ _ hFP
-  obtain ⟨C, hCpos, hC⟩ := exists_pairLawComparison hH
-  exact finite_or_not_sofic_of_pairLawComparison hCpos hC Γ hFP
+  obtain ⟨C, hCpos, hC⟩ := exists_entropyEnergyComparison hH
+  exact finite_or_not_sofic_of_entropyEnergyComparison hCpos hC Γ hFP
 
 theorem hadamard_expanders_of_sofic_fixed_point : HadamardExpandersOfSoficFixedPoint := by
   intro Γ _ _ _ hΓ hFP hH

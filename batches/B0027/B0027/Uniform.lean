@@ -21,7 +21,7 @@ theorem uniform_lower {b n k : ℕ}
   have mem_split (s : Sample Unit ((Σ _ : Fin b, Fin n) × Bool)) (i : Fin b) (x : Fin n)
       (y : Bool) : (x, y) ∈ split s i ↔ ((⟨i, x⟩ : Σ _ : Fin b, Fin n), y) ∈ s () := by
     simp [split]
-  have live {t : Sample (Fin b) (Fin n × Bool)} (h : ∃ a, Agrees point t a) :
+  have realizable {t : Sample (Fin b) (Fin n × Bool)} (h : ∃ a, Agrees point t a) :
       ∃ a, Agrees (fitsOf (tupleEval (fun _ : Fin b => n))) (join t) a := by
     obtain ⟨a, ha⟩ := h
     refine ⟨fun _ => a, ?_⟩
@@ -29,18 +29,18 @@ theorem uniform_lower {b n k : ℕ}
     exact ha i (x, y) ((mem_join t i x y).mp hz)
   refine ⟨⟨fun t => split (C.keep (join t)), fun t i => C.out (join t) () i, ?_, ?_, ?_, ?_⟩⟩
   · rintro t h i ⟨x, y⟩ hz
-    exact (mem_join t i x y).mp (C.subset _ (live h) () ((mem_split _ i x y).mp hz))
+    exact (mem_join t i x y).mp (C.subset _ (realizable h) () ((mem_split _ i x y).mp hz))
   · rintro t h i ⟨x, y⟩ hz
-    exact C.correct _ (live h) () (⟨i, x⟩, y) ((mem_join t i x y).mpr hz)
+    exact C.correct _ (realizable h) () (⟨i, x⟩, y) ((mem_join t i x y).mpr hz)
   · intro s t h kept sub
     have same : C.out (join s) = C.out (join t) := by
-      refine C.stays _ _ (live h) ?_ ?_ <;> rintro ⟨⟩ ⟨⟨i, x⟩, y⟩ hz
+      refine C.stays _ _ (realizable h) ?_ ?_ <;> rintro ⟨⟩ ⟨⟨i, x⟩, y⟩ hz
       · exact (mem_join t i x y).mpr (kept i ((mem_split _ i x y).mpr hz))
       · exact (mem_join s i x y).mpr (sub i ((mem_join t i x y).mp hz))
     funext i
     rw [same]
   · intro t h
-    have total : (C.keep (join t) ()).card ≤ k := by simpa using C.bound _ (live h)
+    have total : (C.keep (join t) ()).card ≤ k := by simpa using C.bound _ (realizable h)
     refine le_trans ?_ total
     show ∑ i, (split (C.keep (join t)) i).card ≤ _
     rw [← card_sigma]

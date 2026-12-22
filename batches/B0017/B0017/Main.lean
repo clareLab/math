@@ -3,10 +3,10 @@ module
 public import B0017.Statements.Main
 public import B0017.Balanced
 public import B0017.Subgroups
-public import B0017.Multiplier
+public import B0017.RankFamily
 public import B0017.TorsionCount
-public import B0017.Threshold
-public import B0017.DigitChart
+public import B0017.EightSubgroups
+public import B0017.CarryEquiv
 public import B0017.IndexTwo
 
 @[expose] public section
@@ -16,8 +16,8 @@ namespace B0017
 open Statements
 
 theorem abelianEntropyEscapes : AbelianEntropyEscapes :=
-  ⟨fun _ _ _ _ _ _ A B C D E F G X => rank_score_nonpos A B C D E F G X, mixed_nonpos,
-    Witness.separated.1, Witness.separated.2, Subgroups.strict_eight⟩
+  ⟨fun _ _ _ _ _ _ A B C D E F G X => rank_ineqT_nonpos A B C D E F G X, mixed_nonpos,
+    Witness.separated.1, Witness.separated.2, Subgroups.fq_ssubset_abelian⟩
 
 theorem balancedSeparation : BalancedSeparation :=
   ⟨fun i => Balanced.on_atom functional i,
@@ -29,22 +29,22 @@ theorem balancedSeparation : BalancedSeparation :=
     Balanced.balanced_witness, Balanced.outside_shifted⟩
 
 theorem rankInequalityFamily : RankInequalityFamily :=
-  fun _ _ _ _ _ _ _ _ A D G X a l ne => Multiplier.all_multipliers A D G X a l ne
+  fun _ _ _ _ _ _ _ _ A D G X a l ne => RankFamily.rankInequalityFamily_of_any_char A D G X a l ne
 
 theorem torsionCount : TorsionCount :=
   fun _ _ _ _ _ m count a l ne => Torsion.card_identity m count a l ne
 
 theorem eightThreshold : EightThreshold :=
-  fun _ _ _ exp => Threshold.threshold exp
+  fun _ _ _ exp => Z4Cube.seven_mixed_eight_not exp
 
 theorem sixRecode : SixRecode :=
-  fun _ _ _ _ exp small H => Threshold.at_most_six exp small H
+  fun _ _ _ _ exp small H => Z4Cube.at_most_six exp small H
 
 theorem carryChart : CarryChart :=
-  fun _ _ _ _ _ _ _ _ _ _ _ pos kill zero add exp H =>
-    Threshold.Chart.with_tail ⟨pos, kill, zero, add⟩ exp H
+  fun _ _ _ _ _ _ _ _ _ _ _ pos torsion zero add exp H =>
+    Z4Cube.CarryCompatibleEquiv.with_tail ⟨pos, torsion, zero, add⟩ exp H
 
 theorem indexTwoSplit : IndexTwoSplit :=
-  fun _ _ _ _ bit onto H => Threshold.coset_charge bit H onto
+  fun _ _ _ _ bit onto H => Z4Cube.logIndex_eq_kernelPart_add bit H onto
 
 end B0017

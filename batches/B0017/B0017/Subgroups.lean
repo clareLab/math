@@ -12,14 +12,14 @@ noncomputable section
 namespace B0017.Subgroups
 open B0017.Statements
 
-theorem included : closedCone IsFiniteFieldProfile ⊆ closedCone IsAbelianProfile := by
+theorem included : closedCone IsFqCharacterizable ⊆ closedCone IsAbelianCharacterizable := by
   apply closure_mono
   rintro r ⟨n, a, h, valid, eq⟩
   refine ⟨n, a, h, fun i => ⟨(valid i).1, ?_⟩, eq⟩
   obtain ⟨K, V, field, fk, add, modu, fd, fv, W, eq'⟩ := (valid i).2
   exact ⟨V, add, fv, _, eq'⟩
 
-theorem finite_field_nonpos {r : SetFunction} (h : IsFiniteFieldProfile r) : setScore r ≤ 0 := by
+theorem finite_field_nonpos {r : SetFunction} (h : IsFqCharacterizable r) : setIneqT r ≤ 0 := by
   obtain ⟨K, V, field, fk, add, modu, fd, fv, W, rfl⟩ := h
   let v : Fin 8 → Submodule K (Module.Dual K V) := fun i => (W i).dualAnnihilator
   let u : SetFunction := fun s => dim (s.sup v)
@@ -35,9 +35,9 @@ theorem finite_field_nonpos {r : SetFunction} (h : IsFiniteFieldProfile r) : set
   let c := Real.log (Nat.card K) / Real.log 2
   have cp : 0 ≤ c := div_nonneg (Real.log_nonneg (Nat.one_le_cast.mpr Nat.card_pos))
     (Real.log_nonneg (by norm_num))
-  have eq : profile 2 (fun i => (W i).toAddSubgroup) = c • u := by
+  have eq : logIndex 2 (fun i => (W i).toAddSubgroup) = c • u := by
     funext s
-    rw [profile, incl, Pi.smul_apply, smul_eq_mul]
+    rw [logIndex, incl, Pi.smul_apply, smul_eq_mul]
     change (Real.log (Nat.card V) - Real.log (Nat.card ↥(s.inf W))) / Real.log 2 =
       c * dim (s.sup v)
     rw [du, Module.natCard_eq_pow_finrank (K := K) (V := V),
@@ -46,24 +46,17 @@ theorem finite_field_nonpos {r : SetFunction} (h : IsFiniteFieldProfile r) : set
       ← Subspace.finrank_add_finrank_dualAnnihilator_eq (s.inf W), Nat.cast_add]
     unfold c
     ring
-  have nonpos : setScore u ≤ 0 := by
+  have nonpos : setIneqT u ≤ 0 := by
     unfold u
-    rw [setScore_sup]
-    exact rank_score_nonpos _ _ _ _ _ _ _ _
+    rw [setIneqT_sup]
+    exact rank_ineqT_nonpos _ _ _ _ _ _ _ _
   rw [eq]
   change functional (c • u) ≤ 0
   rw [map_smul, smul_eq_mul]
   exact mul_nonpos_of_nonneg_of_nonpos cp nonpos
 
-theorem mixed_nonpositive : closedCone IsFiniteFieldProfile ⊆ {r | setScore r ≤ 0} := by
-  apply closure_minimal
-  · rintro _ ⟨n, a, h, valid, rfl⟩
-    change functional (∑ i, a i • h i) ≤ 0
-    rw [map_sum]
-    refine sum_nonpos fun i _ => ?_
-    rw [map_smul, smul_eq_mul]
-    exact mul_nonpos_of_nonneg_of_nonpos (valid i).1 (finite_field_nonpos (valid i).2)
-  · exact isClosed_le functional.continuous_of_finiteDimensional continuous_const
+theorem mixed_nonpositive : closedCone IsFqCharacterizable ⊆ {r | setIneqT r ≤ 0} :=
+  closedCone_subset functional fun _ => finite_field_nonpos
 
 open B0017.Witness
 
@@ -74,7 +67,7 @@ def varHom (i : Fin 8) : Cube →+ Out where
     simpa using e.symm
   map_add' := additive i
 
-theorem witness : IsAbelianProfile witnessEntropy := by
+theorem witness : IsAbelianCharacterizable witnessEntropy := by
   let H := fun i => (varHom i).ker
   have mem (s : Subsets) (x : Cube) : x ∈ s.inf H ↔ ∀ i ∈ s, witnessVar i x = 0 := by
     induction s using Finset.induction_on with
@@ -91,7 +84,7 @@ theorem witness : IsAbelianProfile witnessEntropy := by
     apply congrArg Finset.card
     exact filter_congr fun x _ => mem s x
   obtain ⟨k, _, eq⟩ := size_pow s
-  rw [profile, card, witnessEntropy_eq, bits, eq, Nat.log2_eq_log_two,
+  rw [logIndex, card, witnessEntropy_eq, bits, eq, Nat.log2_eq_log_two,
     Nat.log_pow (by decide : 1 < 2),
     show Nat.card Cube = 2^6 by simp [Nat.card_eq_fintype_card, Cube],
     Nat.cast_pow, Nat.cast_pow, Nat.cast_ofNat, Real.log_pow, Real.log_pow]
@@ -99,14 +92,15 @@ theorem witness : IsAbelianProfile witnessEntropy := by
   push_cast
   field_simp
 
-theorem strict_eight : closedCone IsFiniteFieldProfile ⊂ closedCone IsAbelianProfile := by
+theorem fq_ssubset_abelian :
+    closedCone IsFqCharacterizable ⊂ closedCone IsAbelianCharacterizable := by
   apply (Set.ssubset_iff_of_subset included).mpr
   refine ⟨witnessEntropy, ?_, ?_⟩
   · apply subset_closure
     exact ⟨1, fun _ => 1, fun _ => witnessEntropy, fun _ => ⟨zero_le_one, witness⟩,
       by simp⟩
   · intro hm
-    have le : setScore witnessEntropy ≤ 0 := mixed_nonpositive hm
+    have le : setIneqT witnessEntropy ≤ 0 := mixed_nonpositive hm
     rw [separated.1] at le
     exact one_pos.not_ge le
 

@@ -1,11 +1,11 @@
 module
 
-public import B0017.Shadows
+public import B0017.ProjImages
 import Mathlib.Tactic.Abel
 
 @[expose] public section
 
-namespace B0017.Threshold
+namespace B0017.Z4Cube
 open B0017.Statements
 open Finset
 noncomputable section
@@ -35,18 +35,18 @@ def toggle (E : Type) [AddCommGroup E] (w t : V) : Equiv.Perm (W × E) :=
 
 theorem shift_mem (exp : ∀ t : E, t + t = 0) {w t : V}
     {H : AddSubgroup (W × E)} (x : W × E)
-    (h : w ∉ shadow H ∨ t ∈ shadow H) : shift w t x ∈ H ↔ x ∈ H := by
+    (h : w ∉ projImage H ∨ t ∈ projImage H) : shift w t x ∈ H ↔ x ∈ H := by
   have f (y : W × E) (hy : y ∈ H) : shift w t y ∈ H := by
     unfold shift bump
     split
     · next eq =>
-      have hw : w ∈ shadow H := ⟨y, hy, eq⟩
+      have hw : w ∈ projImage H := ⟨y, hy, eq⟩
       exact H.add_mem hy (double_mem exp (h.resolve_left (fun off => off hw)))
     rwa [map_zero, add_zero]
   exact ⟨fun h => (shift_twice w t x) ▸ f (shift w t x) h, f _⟩
 
 theorem shift_swap (exp : ∀ t : E, t + t = 0) {H : AddSubgroup (W × E)}
-    (w t r : V) (same : t+r ∈ shadow H) (x : W × E) :
+    (w t r : V) (same : t+r ∈ projImage H) (x : W × E) :
     shift w t (shift w r x) ∈ H ↔ x ∈ H := by
   have eq : shift w t (shift w r x) = shift w (t+r) x := by
     rw [shift, proj_shift, shift, shift, add_assoc, ← map_add]
@@ -71,4 +71,4 @@ theorem shift_add (i : Label) (w t : V) (x y : W × E) :
   abel
 
 end
-end B0017.Threshold
+end B0017.Z4Cube

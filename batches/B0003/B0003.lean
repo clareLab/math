@@ -1,6 +1,6 @@
+import B0003.Decoder.Checks
 import B0003.Decoder.Fourier
 import B0003.Decoder.Main
-import B0003.Decoder.Masks
 import B0003.Decoder.Prog
 import B0003.Decoder.Round
 import B0003.Gadget.Gates
@@ -8,6 +8,7 @@ import B0003.Gadget.Lift
 import B0003.Gadget.Main
 import B0003.Gadget.Shape
 import B0003.Gadget.Side
+import B0003.HalfRadius
 import B0003.Isolation.Compile
 import B0003.Isolation.Field
 import B0003.Isolation.Main
@@ -20,5 +21,4 @@ import B0003.Statements.Decoder
 import B0003.Statements.Gadget
 import B0003.Statements.Isolation
 import B0003.Statements.Padding
-import B0003.TheoremA
 import B0003.Verify

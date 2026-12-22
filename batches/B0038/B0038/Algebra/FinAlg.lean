@@ -1,8 +1,8 @@
 module
 
-public import B0038.Algebra.Model
+public import B0038.Algebra.AdjoinRootPow
 public import B0038.Linear.Fitting
-public import B0038.Linear.Seed
+public import B0038.Linear.Generators
 public import Mathlib.FieldTheory.Minpoly.Finite
 public import Mathlib.LinearAlgebra.Basis.Bilinear
 
@@ -95,22 +95,22 @@ end General
 
 section Lift
 
-def liftT (T : Module.End k V) (q : k[X]) (hT : aeval T q = 0) :
+def aevalLift (T : Module.End k V) (q : k[X]) (hT : aeval T q = 0) :
     AdjoinRoot q →ₐ[k] Module.End k V :=
   Ideal.Quotient.liftₐ (Ideal.span {q}) (aeval T) fun a ha => by
     obtain ⟨b, rfl⟩ := Ideal.mem_span_singleton'.1 ha
     rw [map_mul, hT, mul_zero]
 
-theorem liftT_mk (T : Module.End k V) (q : k[X]) (hT : aeval T q = 0) (p : k[X]) :
-    liftT T q hT (AdjoinRoot.mk q p) = aeval T p := rfl
+theorem aevalLift_mk (T : Module.End k V) (q : k[X]) (hT : aeval T q = 0) (p : k[X]) :
+    aevalLift T q hT (AdjoinRoot.mk q p) = aeval T p := rfl
 
-theorem liftT_root (T : Module.End k V) (q : k[X]) (hT : aeval T q = 0) :
-    liftT T q hT (AdjoinRoot.root q) = T := by
-  rw [← AdjoinRoot.mk_X, liftT_mk, aeval_X]
+theorem aevalLift_root (T : Module.End k V) (q : k[X]) (hT : aeval T q = 0) :
+    aevalLift T q hT (AdjoinRoot.root q) = T := by
+  rw [← AdjoinRoot.mk_X, aevalLift_mk, aeval_X]
 
-theorem rk_comm_liftT_le [FiniteDimensional k V] (T U : Module.End k V) (q : k[X]) (hq : q.Monic)
-    (hq0 : 0 < q.natDegree) (hT : aeval T q = 0) (s : AdjoinRoot q) :
-    rk (comm (liftT T q hT s) U) ≤ q.natDegree * (q.natDegree * rk (comm T U)) := by
+theorem rk_comm_aevalLift_le [FiniteDimensional k V] (T U : Module.End k V) (q : k[X])
+    (hq : q.Monic) (hq0 : 0 < q.natDegree) (hT : aeval T q = 0) (s : AdjoinRoot q) :
+    rk (comm (aevalLift T q hT s) U) ≤ q.natDegree * (q.natDegree * rk (comm T U)) := by
   have hq1 : q ≠ 1 := by
     rintro rfl
     simp at hq0
@@ -118,7 +118,7 @@ theorem rk_comm_liftT_le [FiniteDimensional k V] (T U : Module.End k V) (q : k[X
   have h1 : AdjoinRoot.mk q (p %ₘ q) = AdjoinRoot.mk q p := by
     rw [← AdjoinRoot.modByMonicHom_mk hq]
     exact AdjoinRoot.mk_leftInverse hq _
-  rw [← h1, liftT_mk]
+  rw [← h1, aevalLift_mk]
   exact rk_comm_aeval_le T U _ (natDegree_modByMonic_lt _ hq hq1)
 
 end Lift
@@ -180,7 +180,7 @@ theorem exists_invariant_rep [FiniteDimensional k V] (T U : Module.End k V) (g :
   have hNt : (g ^ h).natDegree = g.natDegree * h := by rw [hg.natDegree_pow, mul_comm]
   have hNt0 : 0 < (g ^ h).natDegree := by rw [hNt]; positivity
   have : Nontrivial S := nontrivial_adjoinRoot (g ^ h) hgh hNt0
-  set ψ : S →ₐ[k] Module.End k V := liftT T (g ^ h) hT
+  set ψ : S →ₐ[k] Module.End k V := aevalLift T (g ^ h) hT
   set Pm := P.map (AdjoinRoot.mk (g ^ h)) with hPmeq
   have hPm : Pm.Monic := hP.map _
   have hPmdeg : Pm.natDegree = P.natDegree := hP.natDegree_map _
@@ -194,7 +194,7 @@ theorem exists_invariant_rep [FiniteDimensional k V] (T U : Module.End k V) (g :
   set r := rk (comm T U)
   have hB : ∀ s : S, rk (comm ((ψ : S →+* Module.End k V) s) U) ≤ Nt * (Nt * r) := by
     intro s
-    have := rk_comm_liftT_le T U (g ^ h) hgh hNt0 hT s
+    have := rk_comm_aevalLift_le T U (g ^ h) hgh hNt0 hT s
     rw [hNt] at this
     exact this
   let evL : S[X] →ₗ[k] Module.End k V :=
@@ -342,8 +342,8 @@ theorem exists_invariant_rep [FiniteDimensional k V] (T U : Module.End k V) (g :
         rw [degree_eq_natDegree hQ.ne_zero, hQdeg]
         exact (degree_C_le).trans_lt (by exact_mod_cast (show 0 < Nu by omega))),
       eval₂_C]
-    show liftT T (g ^ h) hT (AdjoinRoot.root (g ^ h)) w = T w
-    rw [liftT_root]
+    show aevalLift T (g ^ h) hT (AdjoinRoot.root (g ^ h)) w = T w
+    rw [aevalLift_root]
   · rw [hρ, hΨ, ← AdjoinRoot.mk_X, AdjoinRoot.modByMonicHom_mk,
       (modByMonic_eq_self_iff hQ).2 (by
         rw [degree_X, degree_eq_natDegree hQ.ne_zero, hQdeg]

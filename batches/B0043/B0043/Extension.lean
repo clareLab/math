@@ -104,7 +104,7 @@ theorem exists_le_rank_pow_of_card [Field K] [Field F] [Algebra K F] [Fintype I]
       (sliceMatrix (tensorPower S M) i j v).rank := by
   obtain ⟨u, hu⟩ := exists_rank_le_sliceMatrix S i j w Λ hΛ
   refine ⟨fun k y => ∏ t, u k (y t), ?_⟩
-  rw [sliceMatrix_tensorPower, B0028.parallel_rank]
+  rw [sliceMatrix_tensorPower, B0028.rank_kroneckerPow]
   exact Nat.pow_le_pow_left hu M
 
 theorem single_map [CommSemiring K] [CommSemiring L] [DecidableEq I] (f : K →+* L) (A a : I) :
@@ -194,7 +194,7 @@ theorem exists_le_rank_pow_of_extension [Field K] [Field F] [Algebra K F] [Field
     simp [tensorPower]
   have hL : (sliceMatrix (algebraMap K L ∘ tensorPower S M) i j
       (fun k y => ∏ t, u k (y t))).rank = (sliceMatrix (algebraMap K L ∘ S) i j u).rank ^ M := by
-    rw [hT, sliceMatrix_tensorPower, B0028.parallel_rank]
+    rw [hT, sliceMatrix_tensorPower, B0028.rank_kroneckerPow]
   have hd : 0 < Module.finrank K L := by omega
   have hne : (Fintype.piFinset (basisIndices i j (Module.finrank K L) hd)).Nonempty :=
     Fintype.piFinset_nonempty.mpr fun k => by

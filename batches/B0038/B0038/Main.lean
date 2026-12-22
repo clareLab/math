@@ -17,14 +17,14 @@ namespace System
 
 variable {σ : Setting.{u}}
 
-theorem fully_repairable (S : System σ) (hS : S.Admissible) : S.FullyRepairable := by
+theorem isRankStable_of_admissible (S : System σ) (hS : S.Admissible) : S.IsRankStable := by
   classical
-  refine S.fullyRepairable_of_forall fun τ hτ => ?_
+  refine S.isRankStable_of_forall fun τ hτ => ?_
   obtain ⟨one, -⟩ : ∃ one : σ.PolySeq, ∀ i, one.1 i = 1 :=
     ⟨⟨fun _ => 1, ⟨0, Eventually.of_forall fun _ => ⟨BoxLE.one 0, one_ne_zero⟩⟩⟩, fun _ => rfl⟩
-  have hne : (Set.range S.kerLen).Nonempty := ⟨_, one, rfl⟩
+  have hne : (Set.range S.kerDensity).Nonempty := ⟨_, one, rfl⟩
   obtain ⟨_, ⟨f, rfl⟩, hf⟩ := exists_lt_of_lt_csSup hne
-    (show sSup (Set.range S.kerLen) - τ / 4 < sSup (Set.range S.kerLen) by linarith)
+    (show sSup (Set.range S.kerDensity) - τ / 4 < sSup (Set.range S.kerDensity) by linarith)
   obtain ⟨N, hN⟩ := f.2
   have hfbox : ∀ᶠ i in (σ.ω : Filter ℕ), BoxLE N (f.1 i) := hN.mono fun i hi => hi.1
   obtain ⟨V, θ, hθ, hVdef, hVdisj, hdec⟩ := S.fitting_decomp
@@ -50,7 +50,7 @@ theorem fully_repairable (S : System σ) (hS : S.Admissible) : S.FullyRepairable
   obtain ⟨fJ, hfJ⟩ : ∃ fJ : σ.PolySeq, ∀ i, fJ.1 i = f.1 i ^ J :=
     ⟨⟨fun i => f.1 i ^ J, ⟨J * N, hN.mono fun i hi => ⟨hi.1.pow J, pow_ne_zero _ hi.2⟩⟩⟩,
       fun _ => rfl⟩
-  have hRZ : (S.restrict Z (fun i => V i ⊔ C₀ i) hZ₁ hAZ hBZ).FullyRepairable := by
+  have hRZ : (S.restrict Z (fun i => V i ⊔ C₀ i) hZ₁ hAZ hBZ).IsRankStable := by
     refine (S.restrict Z _ hZ₁ hAZ hBZ).torsion_blocks
       (S.restrict_admissible hS Z _ hZ₁ hAZ hBZ) fJ ?_
     have h0 : σ.Negl fun i => (rk (compress (hZ₁ i)
@@ -87,7 +87,7 @@ theorem fully_repairable (S : System σ) (hS : S.Admissible) : S.FullyRepairable
           J * ((J * N) * (J * N + 1) ^ 4) *
             rk (comm (compress (hZ₁ i) (S.A i)) (compress (hZ₁ i) (S.B i))) := by omega
     exact_mod_cast h5
-  refine ⟨_, ?_, S.repairable_glue V Z C₀ hV₁ hZ₁ hAV hBV hAZ hBZ _ (τ / 8) (θ J + τ / 8) hRV
+  refine ⟨_, ?_, S.hasCommApprox_dsum V Z C₀ hV₁ hZ₁ hAV hBV hAZ hBZ _ (τ / 8) (θ J + τ / 8) hRV
     (hRZ (τ / 8) (by positivity)) (hC₀ (τ / 8) (by positivity)) (τ / 8) (by positivity)⟩
   have h1 : (1 : ℝ) / L ≤ τ / 8 := by
     rw [div_le_iff₀ hLpos]
@@ -201,7 +201,7 @@ theorem commuting_pairs_rank_stable : Statements.CommutingPairsRankStable.{u} :=
       show (finrank (σ.k i) (LinearMap.ker (Matrix.toLinAlgEquiv' (B i) :
         Module.End (σ.k i) (Fin (n i) → σ.k i))) : ℝ) ≤ 0
       rw [this, finrank_bot, Nat.cast_zero]
-  have hrep := S.fully_repairable hS (ε / 2) (by positivity)
+  have hrep := S.isRankStable_of_admissible hS (ε / 2) (by positivity)
   have hα' : ∀ᶠ i in (ω : Filter ℕ), IsUnit (A i) → σ.α := by
     by_cases ha : σ.α
     · exact Eventually.of_forall fun _ _ => ha

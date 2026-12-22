@@ -1,22 +1,22 @@
 module
 
-public import B0041.Action.Chart
+public import B0041.Action.LatticePath
 public import B0041.Action.Local
 public import B0041.Action.LocalGroup
-public import B0041.Action.SyncPath
+public import B0041.Action.Word
 public import B0041.Basic.Count
 public import B0041.Basic.QVec
 public import B0041.Basic.Vec
-public import B0041.Centre.Chart
-public import B0041.Centre.Close
-public import B0041.Centre.Dup
-public import B0041.Centre.Neighbour
-public import B0041.Centre.Region
-public import B0041.Centre.Volume
-public import B0041.Closure.Descent
-public import B0041.Closure.Glue
-public import B0041.Closure.Product
-public import B0041.Closure.Tiles
+public import B0041.Center.Close
+public import B0041.Center.Coords
+public import B0041.Center.Dup
+public import B0041.Center.Neighbor
+public import B0041.Center.Region
+public import B0041.Center.Volume
+public import B0041.Commuting.Basic
+public import B0041.Commuting.Descent
+public import B0041.Commuting.Product
+public import B0041.Commuting.Tiles
 public import B0041.Cover.Assemble
 public import B0041.Cover.Final
 public import B0041.Cover.Overlap
@@ -31,8 +31,8 @@ public import B0041.Lower.Shift
 public import B0041.Main
 public import B0041.Section.Canon
 public import B0041.Section.Congr
+public import B0041.Section.Displacement
 public import B0041.Section.Enum
-public import B0041.Section.Seam
 public import B0041.Section.Size
 public import B0041.Statements.Main
 public import B0041.Verify

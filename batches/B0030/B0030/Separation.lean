@@ -9,7 +9,7 @@ open Finset Function
 
 variable {I : Type}
 
-structure Flat (L : ℕ) (p : Levels I) (i : I) : Prop where
+structure EqualOnlyAt (L : ℕ) (p : Levels I) (i : I) : Prop where
   bound : ∀ j b, p j b < L
   same : p i false = p i true
   diff : ∀ j, j ≠ i → p j false ≠ p j true
@@ -18,8 +18,8 @@ def Embeds (p : Levels I) (s : Cells I) (q : Levels I) : Prop :=
   ∀ e ∈ s, ∃ b, p e.1 e.2 = q e.1 b
 
 def Separating (L k : ℕ) (f : I → Levels I → Cells I) : Prop :=
-  (∀ i p, Flat L p i → (f i p).card ≤ k) ∧
-  ∀ i j p q, Flat L p i → Flat L q j →
+  (∀ i p, EqualOnlyAt L p i → (f i p).card ≤ k) ∧
+  ∀ i j p q, EqualOnlyAt L p i → EqualOnlyAt L q j →
     Embeds p (f i p) q → Embeds q (f j q) p → i = j ∧ p i false = q j false
 
 variable [DecidableEq I]
@@ -37,18 +37,19 @@ theorem embeds_collapse {s : Cells I} {i j : I} (ne : i ≠ j) (p : Levels I) (a
     exact ⟨b, by simp [collapse, eq, show c = b from this]⟩
   exact ⟨c, by simp [collapse, eq, other]⟩
 
-theorem separating_bound [Fintype I] [Nonempty I] :
-    ∃ L, 0 < L ∧ ∀ k (f : I → Levels I → Cells I), Separating L k f →
-      2 * (Fintype.card I / 2) + 1 ≤ k := by
-  obtain ⟨L, pos, pick⟩ := exists_collapse_agree (Cells I) (univ : Finset I)
-  refine ⟨L, pos, fun k f sep => ?_⟩
-  obtain ⟨p, small, same⟩ := pick f
+theorem separating_bound [Fintype I] [Nonempty I] (k : ℕ) (f : I → Levels I → Cells I)
+    (sep : Separating
+      (towerBound (Fintype.card I) (Fintype.card (Cells I)) (Fintype.card I)) k f) :
+    2 * (Fintype.card I / 2) + 1 ≤ k := by
+  obtain ⟨p, small, same⟩ := collapse_agree (Cells I) (univ : Finset I) f
+  rw [card_univ] at small
+  set L := towerBound (Fintype.card I) (Fintype.card (Cells I)) (Fintype.card I)
   let t (i : I) := f i (collapse p i false)
   have fixed (i : I) (b : Bool) : f i (collapse p i b) = t i := by
     cases b
     · rfl
     exact (same i (mem_univ _)).2.symm
-  have good (i : I) (b : Bool) : Flat L (collapse p i b) i := by
+  have good (i : I) (b : Bool) : EqualOnlyAt L (collapse p i b) i := by
     refine ⟨fun j a => ?_, by simp [collapse], fun j ne => ?_⟩
     · by_cases eq : j = i
       · subst j; simpa [collapse] using small i b
@@ -63,8 +64,8 @@ theorem separating_bound [Fintype I] [Nonempty I] :
       rintro ⟨l, c⟩ h
       have ne : l ≠ i := by rintro rfl; exact missing c h
       exact ⟨c, by simp [collapse, ne]⟩
-    have clash := sep.2 i i _ _ (good i false) (good i true) (inc false true) (inc true false)
-    exact (same i (mem_univ _)).1 (by simpa [collapse] using clash.2)
+    have h := sep.2 i i _ _ (good i false) (good i true) (inc false true) (inc true false)
+    exact (same i (mem_univ _)).1 (by simpa [collapse] using h.2)
   intro i j ne
   by_contra! neither
   obtain ⟨b, hb⟩ := one_side_of_not_covers neither.1

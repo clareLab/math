@@ -4,7 +4,7 @@ noncomputable section
 
 namespace B0001.Univ
 
-open Turing B0001.FragLib
+open Turing B0001.TM2Block
 
 def ls_E : UK := UK.ws 0
 def ls_B : UK := UK.ws 1
@@ -23,7 +23,7 @@ structure ls_St where
   out : List Bool
   desc : List Bool
   ext : List Bool
-  budget : List Bool
+  clock : List Bool
   res : List Bool
   E : List Bool
   B : List Bool
@@ -44,7 +44,7 @@ def ls_toS (s : ls_St) : ∀ k : UK, List (BΓ UK k) := fun j =>
   if j = UK.out then s.out else
   if j = UK.desc then s.desc else
   if j = UK.ext then s.ext else
-  if j = UK.budget then s.budget else
+  if j = UK.clock then s.clock else
   if j = UK.res then s.res else
   if j = ls_E then s.E else
   if j = ls_B then s.B else
@@ -63,7 +63,7 @@ def ls_toS (s : ls_St) : ∀ k : UK, List (BΓ UK k) := fun j =>
 @[simp] theorem ls_p_out (s : ls_St) : ls_toS s UK.out = s.out := rfl
 @[simp] theorem ls_p_desc (s : ls_St) : ls_toS s UK.desc = s.desc := rfl
 @[simp] theorem ls_p_ext (s : ls_St) : ls_toS s UK.ext = s.ext := rfl
-@[simp] theorem ls_p_budget (s : ls_St) : ls_toS s UK.budget = s.budget := rfl
+@[simp] theorem ls_p_clock (s : ls_St) : ls_toS s UK.clock = s.clock := rfl
 @[simp] theorem ls_p_res (s : ls_St) : ls_toS s UK.res = s.res := rfl
 @[simp] theorem ls_p_E (s : ls_St) : ls_toS s ls_E = s.E := rfl
 @[simp] theorem ls_p_B (s : ls_St) : ls_toS s ls_B = s.B := rfl
@@ -105,10 +105,10 @@ theorem ls_u_ext (s : ls_St) (l : List Bool) :
   · subst h; rw [Function.update_self]; rfl
   · rw [Function.update_of_ne h]; simp [ls_toS, h]
 
-theorem ls_u_budget (s : ls_St) (l : List Bool) :
-    Function.update (ls_toS s) UK.budget l = ls_toS { s with budget := l } := by
+theorem ls_u_clock (s : ls_St) (l : List Bool) :
+    Function.update (ls_toS s) UK.clock l = ls_toS { s with clock := l } := by
   funext j
-  by_cases h : j = UK.budget
+  by_cases h : j = UK.clock
   · subst h; rw [Function.update_self]; rfl
   · rw [Function.update_of_ne h]; simp [ls_toS, h]
 
@@ -196,15 +196,15 @@ theorem ls_u_T2 (s : ls_St) (l : List Bool) :
   · subst h; rw [Function.update_self]; rfl
   · rw [Function.update_of_ne h]; simp [ls_toS, h]
 
-theorem ls_toS_priv (s : ls_St) : ∀ j, IPriv j → ls_toS s j = [] := by
+theorem ls_toS_free (s : ls_St) : ∀ j, IFree j → ls_toS s j = [] := by
   intro j hj
-  have hn : ∀ K : UK, ¬ IPriv K → ¬ j = K := fun K hK hjK => hK (hjK ▸ hj)
+  have hn : ∀ K : UK, ¬ IFree K → ¬ j = K := fun K hK hjK => hK (hjK ▸ hj)
   simp only [ls_toS,
     if_neg (hn UK.inp (by decide)),
     if_neg (hn UK.out (by decide)),
     if_neg (hn UK.desc (by decide)),
     if_neg (hn UK.ext (by decide)),
-    if_neg (hn UK.budget (by decide)),
+    if_neg (hn UK.clock (by decide)),
     if_neg (hn UK.res (by decide)),
     if_neg (hn ls_E (by decide)),
     if_neg (hn ls_B (by decide)),
@@ -226,8 +226,8 @@ def ls_sY : Option (List Bool) → List Bool
   | none => []
   | some y => y.reverse
 
-abbrev ls_ts (s : ls_St) (desc ext budget res A Y T Y1 Y2 : List Bool) : ls_St :=
-  { s with desc := desc, ext := ext, budget := budget, res := res, A := A, Y := Y, T := T,
+abbrev ls_ts (s : ls_St) (desc ext clock res A Y T Y1 Y2 : List Bool) : ls_St :=
+  { s with desc := desc, ext := ext, clock := clock, res := res, A := A, Y := Y, T := T,
            Y1 := Y1, Y2 := Y2 }
 
 abbrev ls_ps (E : List Bool) (b : ℕ) (st : Option (List Bool)) (W N : List Bool) : ls_St :=
@@ -236,56 +236,56 @@ abbrev ls_ps (E : List Bool) (b : ℕ) (st : Option (List Bool)) (W N : List Boo
 abbrev ls_H (E : List Bool) (i : ℕ) : ls_St := { ls_e with E := E, B := u (2 ^ i), C := [true] }
 
 macro "ls_rec" loc:(Lean.Parser.Tactic.location)? : tactic => `(tactic| simp only [
-  ls_u_inp, ls_u_out, ls_u_desc, ls_u_ext, ls_u_budget, ls_u_res, ls_u_E, ls_u_B, ls_u_C, ls_u_A,
+  ls_u_inp, ls_u_out, ls_u_desc, ls_u_ext, ls_u_clock, ls_u_res, ls_u_E, ls_u_B, ls_u_C, ls_u_A,
   ls_u_Y, ls_u_W, ls_u_N, ls_u_T, ls_u_Y1, ls_u_Y2, ls_u_T2, ls_p_inp, ls_p_out, ls_p_desc,
-  ls_p_ext, ls_p_budget, ls_p_res, ls_p_E, ls_p_B, ls_p_C, ls_p_A, ls_p_Y, ls_p_W, ls_p_N, ls_p_T,
+  ls_p_ext, ls_p_clock, ls_p_res, ls_p_E, ls_p_B, ls_p_C, ls_p_A, ls_p_Y, ls_p_W, ls_p_N, ls_p_T,
   ls_p_Y1, ls_p_Y2, ls_p_T2, ls_ts, ls_ps, ls_H, ls_e, List.append_nil, List.nil_append,
   List.reverse_reverse, List.reverse_nil] $[$loc]?)
 
-theorem ls_interpOut (S : ∀ k : UK, List (BΓ UK k)) (c : Cfg) :
-    interpOut S c = Function.update (Function.update (Function.update S UK.ext []) UK.budget [])
+theorem ls_simOut (S : ∀ k : UK, List (BΓ UK k)) (c : Cfg) :
+    simOut S c = Function.update (Function.update (Function.update S UK.ext []) UK.clock [])
       UK.res (resBits c) := by
   funext j
   by_cases h1 : j = UK.res
-  · subst h1; simp [interpOut, show UK.res ≠ UK.ext by decide, show UK.res ≠ UK.budget by decide]
+  · subst h1; simp [simOut, show UK.res ≠ UK.ext by decide, show UK.res ≠ UK.clock by decide]
   · by_cases h2 : j = UK.ext
     · aesop
-    · by_cases h3 : j = UK.budget
-      · subst h3; simp [interpOut, show UK.budget ≠ UK.res by decide]
-      · simp [interpOut, h1, h2, h3]
+    · by_cases h3 : j = UK.clock
+      · subst h3; simp [simOut, show UK.clock ≠ UK.res by decide]
+      · simp [simOut, h1, h2, h3]
 
-theorem ls_interpOut_toS (s : ls_St) (c : Cfg) :
-    interpOut (ls_toS s) c = ls_toS { s with ext := [], budget := [], res := resBits c } := by
-  rw [ls_interpOut]; ls_rec
+theorem ls_simOut_toS (s : ls_St) (c : Cfg) :
+    simOut (ls_toS s) c = ls_toS { s with ext := [], clock := [], res := resBits c } := by
+  rw [ls_simOut]; ls_rec
 
 def ls_VH (vcode : List Bool) (V : List Bool × List Bool → Bool) (cV qV : ℕ) : Prop :=
   ∀ x y : List Bool, HaltsWithin (ofWord vcode) (pairCode x y)
     (cV * (x.length + y.length + 1) ^ qV) [bitCode (V (x, y))]
 
-def ls_RF (I : Interp) (Q : ℕ) : ℕ := I.a * (Q + 1) ^ I.d
+def ls_RF (I : Simulator) (Q : ℕ) : ℕ := I.a * (Q + 1) ^ I.d
 
-def ls_R (I : Interp) (Q : ℕ) : ℕ := ls_RF I Q * ls_mp I.F
+def ls_R (I : Simulator) (Q : ℕ) : ℕ := ls_RF I Q * ls_mp I.F
 
-def ls_RH (I : Interp) (vl cV qV Q : ℕ) : ℕ :=
+def ls_RH (I : Simulator) (vl cV qV Q : ℕ) : ℕ :=
   I.a * (vl + Q + 4 * ls_R I Q + cV * (Q + ls_R I Q + 1) ^ qV + 1) ^ I.d
 
-def ls_TC (I : Interp) (vl cV qV Q : ℕ) : ℕ :=
+def ls_TC (I : Simulator) (vl cV qV Q : ℕ) : ℕ :=
   16 * (Q + ls_R I Q + vl) + ls_RF I Q + ls_RH I vl cV qV Q + 64
 
-theorem ls_RF_mono (I : Interp) {Q Q' : ℕ} (h : Q ≤ Q') : ls_RF I Q ≤ ls_RF I Q' :=
+theorem ls_RF_mono (I : Simulator) {Q Q' : ℕ} (h : Q ≤ Q') : ls_RF I Q ≤ ls_RF I Q' :=
   Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (by omega) _)
 
-theorem ls_R_mono (I : Interp) {Q Q' : ℕ} (h : Q ≤ Q') : ls_R I Q ≤ ls_R I Q' :=
+theorem ls_R_mono (I : Simulator) {Q Q' : ℕ} (h : Q ≤ Q') : ls_R I Q ≤ ls_R I Q' :=
   Nat.mul_le_mul_right _ (ls_RF_mono I h)
 
-theorem ls_RH_mono (I : Interp) (vl cV qV : ℕ) {Q Q' : ℕ} (h : Q ≤ Q') :
+theorem ls_RH_mono (I : Simulator) (vl cV qV : ℕ) {Q Q' : ℕ} (h : Q ≤ Q') :
     ls_RH I vl cV qV Q ≤ ls_RH I vl cV qV Q' := by
   have h1 := ls_R_mono I h
   have h2 : (Q + ls_R I Q + 1) ^ qV ≤ (Q' + ls_R I Q' + 1) ^ qV := Nat.pow_le_pow_left (by omega) _
   have h3 := Nat.mul_le_mul_left cV h2
   exact Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (by omega) _)
 
-theorem ls_TC_mono (I : Interp) (vl cV qV : ℕ) {Q Q' : ℕ} (h : Q ≤ Q') :
+theorem ls_TC_mono (I : Simulator) (vl cV qV : ℕ) {Q Q' : ℕ} (h : Q ≤ Q') :
     ls_TC I vl cV qV Q ≤ ls_TC I vl cV qV Q' := by
   have h1 := ls_R_mono I h
   have h2 := ls_RF_mono I h
@@ -293,23 +293,23 @@ theorem ls_TC_mono (I : Interp) (vl cV qV : ℕ) {Q Q' : ℕ} (h : Q ≤ Q') :
   unfold ls_TC
   omega
 
-abbrev ls_skip : Frag UK (Option Bool) := blk (.load (fun _ => none) .halt)
+abbrev ls_skip : Block UK (Option Bool) := blk (.load (fun _ => none) .halt)
 
-abbrev ls_guard (F : Frag UK (Option Bool)) : Frag UK (Option Bool) :=
+abbrev ls_guard (F : Block UK (Option Bool)) : Block UK (Option Bool) :=
   seq (blk (.peek ls_A (fun _ o => o) .halt)) (br F ls_skip)
 
-theorem ls_run_guard_go (F : Frag UK (Option Bool)) (s s' : ls_St) (hA : s.A = [])
+theorem ls_run_guard_go (F : Block UK (Option Bool)) (s s' : ls_St) (hA : s.A = [])
     (v : Option Bool) (c : ℕ) (h : RunsLe F none (ls_toS s) none (ls_toS s') c) :
     RunsLe (ls_guard F) v (ls_toS s) none (ls_toS s') (c + 2) := by
-  have h0 : RunsLe (blk (.peek ls_A (fun _ o => o) .halt) : Frag UK (Option Bool)) v
+  have h0 : RunsLe (blk (.peek ls_A (fun _ o => o) .halt) : Block UK (Option Bool)) v
       (ls_toS s) none (ls_toS s) 1 := by
     refine RunsLe.blk ?_
     simp only [TM2.stepAux, ls_p_A, hA, List.head?_nil]
   exact (h0.seq (ls_brN h)).mono (by omega)
 
-theorem ls_run_guard_skip (F : Frag UK (Option Bool)) (s : ls_St) (hA : s.A = [true])
+theorem ls_run_guard_skip (F : Block UK (Option Bool)) (s : ls_St) (hA : s.A = [true])
     (v : Option Bool) : RunsLe (ls_guard F) v (ls_toS s) none (ls_toS s) 3 := by
-  have h0 : RunsLe (blk (.peek ls_A (fun _ o => o) .halt) : Frag UK (Option Bool)) v
+  have h0 : RunsLe (blk (.peek ls_A (fun _ o => o) .halt) : Block UK (Option Bool)) v
       (ls_toS s) (some true) (ls_toS s) 1 := by
     refine RunsLe.blk ?_
     simp only [TM2.stepAux, ls_p_A, hA, List.head?_cons]
@@ -333,9 +333,9 @@ abbrev ls_pop2 : TM2.Stmt (BΓ UK) Unit (Option Bool) :=
 abbrev ls_raise : TM2.Stmt (BΓ UK) Unit (Option Bool) :=
   .pop UK.res (fun _ _ => none) (.push ls_A (fun _ => true) (.load (fun _ => none) .halt))
 
-abbrev ls_accept : Frag UK (Option Bool) := seq (blk ls_raise) (mvBits ls_Y2 ls_Y)
+abbrev ls_accept : Block UK (Option Bool) := seq (blk ls_raise) (mvBits ls_Y2 ls_Y)
 
-def ls_ver (I : Interp) (vcode : List Bool) : Frag UK (Option Bool) :=
+def ls_ver (I : Simulator) (vcode : List Bool) : Block UK (Option Bool) :=
   seq (ls_dec UK.res ls_Y1)
   (seq (ls_encK ls_Y1 UK.ext ls_Y2 (fun b => 2 + bitCode b))
   (seq (Search.SC.cpBits ls_E UK.ext ls_T)
@@ -345,14 +345,14 @@ def ls_ver (I : Interp) (vcode : List Bool) : Frag UK (Option Bool) :=
   (seq (blk ls_pop2)
   (br (clr ls_Y2) ls_accept)))))))
 
-def ls_core (I : Interp) (vcode : List Bool) : Frag UK (Option Bool) :=
+def ls_core (I : Simulator) (vcode : List Bool) : Block UK (Option Bool) :=
   seq (Search.SC.cpBits ls_E UK.ext ls_T)
   (seq I.F
   (seq (clr UK.desc)
   (seq (blk (ls_pop1 UK.res))
   (br ls_skip (ls_ver I vcode)))))
 
-theorem ls_run_ver (I : Interp) (vcode : List Bool) (V : List Bool × List Bool → Bool)
+theorem ls_run_ver (I : Simulator) (vcode : List Bool) (V : List Bool × List Bool → Bool)
     (cV qV : ℕ) (hV : ls_VH vcode V cV qV) (x : List Bool) (o : List ℕ) (s : ls_St)
     (hE : s.E = ulist (x.map bitCode)) (v : Option Bool) :
     RunsLe (ls_ver I vcode) v (ls_toS (ls_ts s [] [] [] (ulist o) [] [] [] [] [])) none
@@ -410,8 +410,8 @@ theorem ls_run_ver (I : Interp) (vcode : List Bool) (V : List Bool × List Bool 
   obtain ⟨tH, htH, hrH⟩ := I.H_spec
     (ls_toS (ls_ts s vcode (s.E ++ ulist ((decodeBits o).map fun b => 2 + bitCode b)) [] [] [] []
       [] [] (decodeBits o))) vcode (pairCode x (decodeBits o))
-    (cV * (x.length + (decodeBits o).length + 1) ^ qV) rfl hpc.symm rfl rfl (ls_toS_priv _) hH1
-  rw [ls_interpOut_toS] at hrH
+    (cV * (x.length + (decodeBits o).length + 1) ^ qV) rfl hpc.symm rfl rfl (ls_toS_free _) hH1
+  rw [ls_simOut_toS] at hrH
   cases hv : V (x, decodeBits o)
   · have hrb : resBits (runFor (ofWord vcode) (pairCode x (decodeBits o))
         (cV * (x.length + (decodeBits o).length + 1) ^ qV)) = [true, false] := by
@@ -483,7 +483,7 @@ theorem ls_run_ver (I : Interp) (vcode : List Bool) (V : List Bool × List Bool 
     refine (ha.seq (hb.seq (hc.seq (hd.seq (he.seq (hf.seq (hg.seq hh))))))).mono ?_
     omega
 
-theorem ls_run_core (I : Interp) (vcode : List Bool) (V : List Bool × List Bool → Bool)
+theorem ls_run_core (I : Simulator) (vcode : List Bool) (V : List Bool × List Bool → Bool)
     (cV qV : ℕ) (hV : ls_VH vcode V cV qV) (x p : List Bool) (f : ℕ) (s : ls_St)
     (hE : s.E = ulist (x.map bitCode)) (v : Option Bool) :
     RunsLe (ls_core I vcode) v (ls_toS (ls_ts s p [] (u f) [] [] [] [] [] [])) none
@@ -497,9 +497,9 @@ theorem ls_run_core (I : Interp) (vcode : List Bool) (V : List Bool × List Bool
     ls_rec at h
     exact h
   obtain ⟨tF, htF, hrF⟩ := I.F_spec (ls_toS (ls_ts s p s.E (u f) [] [] [] [] [] [])) p
-    (x.map bitCode) f rfl hE rfl rfl (ls_toS_priv _)
+    (x.map bitCode) f rfl hE rfl rfl (ls_toS_free _)
   have hlen := ls_runs_len hrF UK.res
-  rw [ls_interpOut_toS] at hrF hlen
+  rw [ls_simOut_toS] at hrF hlen
   have hlen' : (resBits (runFor (ofWord p) (x.map bitCode) f)).length ≤ tF * ls_mp I.F := by
     simp_all
   have h2 : RunsLe I.F none (ls_toS (ls_ts s p s.E (u f) [] [] [] [] [] [])) none
@@ -582,11 +582,11 @@ theorem ls_run_core (I : Interp) (vcode : List Bool) (V : List Bool × List Bool
     unfold ls_TC
     omega
 
-def ls_tryD (I : Interp) (vcode : List Bool) : Frag UK (Option Bool) :=
+def ls_tryD (I : Simulator) (vcode : List Bool) : Block UK (Option Bool) :=
   ls_guard (seq (Search.SC.cpBits ls_W UK.desc ls_T)
-    (seq (cp ls_B UK.budget ls_T) (ls_core I vcode)))
+    (seq (cp ls_B UK.clock ls_T) (ls_core I vcode)))
 
-theorem ls_run_tryD (I : Interp) (vcode : List Bool) (V : List Bool × List Bool → Bool)
+theorem ls_run_tryD (I : Simulator) (vcode : List Bool) (V : List Bool × List Bool → Bool)
     (cV qV : ℕ) (hV : ls_VH vcode V cV qV) (x E : List Bool) (hE : E = ulist (x.map bitCode))
     (b : ℕ) (W N : List Bool) (st : Option (List Bool)) (v : Option Bool) :
     RunsLe (ls_tryD I vcode) v (ls_toS (ls_ps E b st W N)) none
@@ -602,10 +602,10 @@ theorem ls_run_tryD (I : Interp) (vcode : List Bool) (V : List Bool × List Bool
           (by decide) (by decide) W none (ls_toS (ls_ps E b none W N)) rfl rfl
         ls_rec at h
         exact h
-      have i2 : RunsLe (cp ls_B UK.budget ls_T) none
+      have i2 : RunsLe (cp ls_B UK.clock ls_T) none
           (ls_toS (ls_ts (ls_ps E b none W N) W [] [] [] [] [] [] [] [])) none
           (ls_toS (ls_ts (ls_ps E b none W N) W [] (u b) [] [] [] [] [] [])) (4 * b + 2) := by
-        have h := runs_cp (a := ls_B) (b := UK.budget) (t := ls_T) (by decide) (by decide)
+        have h := runs_cp (a := ls_B) (b := UK.clock) (t := ls_T) (by decide) (by decide)
           (by decide) b none (ls_toS (ls_ts (ls_ps E b none W N) W [] [] [] [] [] [] [] [])) rfl
           rfl
         ls_rec at h
@@ -618,10 +618,10 @@ theorem ls_run_tryD (I : Interp) (vcode : List Bool) (V : List Bool × List Bool
       exact (ls_run_guard_go _ (ls_ps E b none W N) _ rfl v _ (i1.seq (i2.seq i3))).mono
         (by omega)
 
-abbrev ls_dloop (I : Interp) (vcode : List Bool) : Frag UK (Option Bool) :=
+abbrev ls_dloop (I : Simulator) (vcode : List Bool) : Block UK (Option Bool) :=
   loop (popTest ls_N) (seq (ls_tryD I vcode) (ls_succW ls_W ls_T))
 
-theorem ls_run_dloop (I : Interp) (vcode : List Bool) (V : List Bool × List Bool → Bool)
+theorem ls_run_dloop (I : Simulator) (vcode : List Bool) (V : List Bool × List Bool → Bool)
     (cV qV : ℕ) (hV : ls_VH vcode V cV qV) (x E : List Bool) (hE : E = ulist (x.map bitCode))
     (b : ℕ) : ∀ (m k : ℕ) (st : Option (List Bool)) (v : Option Bool), k + m ≤ b * 2 →
       RunsLe (ls_dloop I vcode) v (ls_toS (ls_ps E b st (ls_wd k) (u m))) none
@@ -655,10 +655,10 @@ theorem ls_run_dloop (I : Interp) (vcode : List Bool) (V : List Bool × List Boo
       refine (RunsLe.iter h0 (h1.seq h2) ih).mono ?_
       grind
 
-def ls_enum (I : Interp) (vcode : List Bool) : Frag UK (Option Bool) :=
+def ls_enum (I : Simulator) (vcode : List Bool) : Block UK (Option Bool) :=
   seq (cp ls_B ls_T2 ls_T) (seq (Search.SC.scale ls_T2 ls_N 2) (seq (ls_dloop I vcode) (clr ls_W)))
 
-theorem ls_run_enum (I : Interp) (vcode : List Bool) (V : List Bool × List Bool → Bool)
+theorem ls_run_enum (I : Simulator) (vcode : List Bool) (V : List Bool × List Bool → Bool)
     (cV qV : ℕ) (hV : ls_VH vcode V cV qV) (x E : List Bool) (hE : E = ulist (x.map bitCode))
     (b : ℕ) (st : Option (List Bool)) (v : Option Bool) :
     RunsLe (ls_enum I vcode) v (ls_toS (ls_ps E b st [] [])) none
@@ -690,7 +690,7 @@ theorem ls_run_enum (I : Interp) (vcode : List Bool) (V : List Bool × List Bool
   have hl := ls_wd_len (0 + b * 2)
   exact (i1.seq (i2.seq (i3.seq (i4 _)))).mono (by omega)
 
-def ls_phaseF (I : Interp) (vcode : List Bool) : Frag UK (Option Bool) :=
+def ls_phaseF (I : Simulator) (vcode : List Bool) : Block UK (Option Bool) :=
   ls_enum I vcode
 
 def ls_cands (b : ℕ) : List (List Bool × ℕ) :=
@@ -699,10 +699,10 @@ def ls_cands (b : ℕ) : List (List Bool × ℕ) :=
 def ls_out (V : List Bool × List Bool → Bool) (x : List Bool) (b : ℕ) : Option (List Bool) :=
   (ls_cands b).foldl (ls_stp V x) none
 
-def ls_PB0 (I : Interp) (vl cV qV : ℕ) (e b : ℕ) : ℕ :=
+def ls_PB0 (I : Simulator) (vl cV qV : ℕ) (e b : ℕ) : ℕ :=
   b * 2 * (20 * b + 16 + ls_TC I vl cV qV (3 * b + e)) + 10 * b + 6
 
-theorem ls_run_phase (I : Interp) (vcode : List Bool) (V : List Bool × List Bool → Bool)
+theorem ls_run_phase (I : Simulator) (vcode : List Bool) (V : List Bool × List Bool → Bool)
     (cV qV : ℕ) (hV : ls_VH vcode V cV qV) (x E : List Bool) (hE : E = ulist (x.map bitCode))
     (b : ℕ) (v : Option Bool) :
     RunsLe (ls_phaseF I vcode) v (ls_toS (ls_ps E b none [] [])) none
@@ -731,19 +731,19 @@ theorem ls_mem_word {b : ℕ} {p : List Bool} (h : ls_num p < b * 2) :
   refine List.mem_map.2 ⟨ls_num p, ?_, by rw [ls_wd_num]⟩
   simp only [List.mem_range'_1]; omega
 
-def ls_next : Frag UK (Option Bool) :=
+def ls_next : Block UK (Option Bool) :=
   seq (Search.SC.scale ls_B ls_T2 2) (seq (mv ls_T2 ls_B) (blk (push1 ls_C)))
 
-def ls_finish : Frag UK (Option Bool) :=
+def ls_finish : Block UK (Option Bool) :=
   seq (mvBits ls_Y UK.out) (seq (clr ls_E) (clr ls_B))
 
-def ls_body (I : Interp) (vcode : List Bool) : Frag UK (Option Bool) :=
+def ls_body (I : Simulator) (vcode : List Bool) : Block UK (Option Bool) :=
   seq (ls_phaseF I vcode) (seq (blk (ls_pop1 ls_A)) (br ls_next ls_finish))
 
 theorem ls_H_succ (E : List Bool) (i : ℕ) :
     ls_toS (ls_H E (i + 1)) = ls_toS { ls_e with E := E, B := u (2 ^ i * 2), C := [true] } := by rfl
 
-theorem ls_run_body_none (I : Interp) (vcode : List Bool) (V : List Bool × List Bool → Bool)
+theorem ls_run_body_none (I : Simulator) (vcode : List Bool) (V : List Bool × List Bool → Bool)
     (cV qV : ℕ) (hV : ls_VH vcode V cV qV) (x E : List Bool) (hE : E = ulist (x.map bitCode))
     (i : ℕ) (h : ls_out V x (2 ^ i) = none) (v : Option Bool) :
     RunsLe (ls_body I vcode) v (ls_toS (ls_ps E (2 ^ i) none [] [])) none
@@ -771,7 +771,7 @@ theorem ls_run_body_none (I : Interp) (vcode : List Bool) (V : List Bool × List
   rw [ls_H_succ]
   exact (h1.seq (h2.seq (ls_brN h3))).mono (by omega)
 
-theorem ls_run_body_some (I : Interp) (vcode : List Bool) (V : List Bool × List Bool → Bool)
+theorem ls_run_body_some (I : Simulator) (vcode : List Bool) (V : List Bool × List Bool → Bool)
     (cV qV : ℕ) (hV : ls_VH vcode V cV qV) (x E : List Bool) (hE : E = ulist (x.map bitCode))
     (i : ℕ) (y : List Bool) (h : ls_out V x (2 ^ i) = some y) (v : Option Bool) :
     RunsLe (ls_body I vcode) v (ls_toS (ls_ps E (2 ^ i) none [] [])) none
@@ -800,7 +800,7 @@ theorem ls_run_body_some (I : Interp) (vcode : List Bool) (V : List Bool × List
     (a1.seq (a2.seq a3)).mono (by simp only [List.length_reverse, List.length_replicate]; omega)
   exact (h1.seq (h2.seq (RunsLe.brT h3))).mono (by omega)
 
-def ls_pre : Frag UK (Option Bool) :=
+def ls_pre : Block UK (Option Bool) :=
   seq (mvBits UK.inp ls_T)
     (seq (ls_encK ls_T ls_E ls_T2 bitCode) (seq (clr ls_T2) (blk (push2 ls_B ls_C))))
 

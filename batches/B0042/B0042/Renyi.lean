@@ -39,7 +39,7 @@ theorem tau_pos (hK : 0 < K) (ht₀ : t₀ ≠ 0) (hΔ : 0 < Δ) (hD : 0 < D) :
 theorem tau_le_pi (K t₀ Δ : ℝ) (D : ℕ) : tau K t₀ Δ D ≤ 1 / (4 * Real.pi) :=
   (min_le_left _ _).trans (min_le_right _ _)
 
-theorem tau_le_lip (K t₀ Δ : ℝ) (D : ℕ) :
+theorem tau_le_third (K t₀ Δ : ℝ) (D : ℕ) :
     tau K t₀ Δ D ≤ sExp Δ D * Δ / (4 * K * (D : ℝ) ^ sExp Δ D) :=
   min_le_right _ _
 
@@ -383,7 +383,7 @@ theorem log_lpNorm_interval (e : T₁ × T₂ ≃ V) (eY : T₃ × T₄ ≃ V) {
   have hs₀ : 0 < sExp Δ (Fintype.card T₃) := sExp_pos hΔ hDpos
   have hs₁ : sExp Δ (Fintype.card T₃) ≤ 1 / 8 := sExp_le Δ _
   have hsD : 8 * (Fintype.card T₃ : ℝ) * sExp Δ (Fintype.card T₃) ≤ Δ := sExp_mul_le hDpos
-  have hτ := tau_le_lip K t₀ Δ (Fintype.card T₃)
+  have hτ := tau_le_third K t₀ Δ (Fintype.card T₃)
   have hstep : Real.log (lpNorm (sExp Δ (Fintype.card T₃))
       fun j => Real.sqrt (bornProb eY b (complexModularFlow e ψ (t₀ * I)) j)) ≤
       sExp Δ (Fintype.card T₃) * (h - Δ + Δ / 4) := by

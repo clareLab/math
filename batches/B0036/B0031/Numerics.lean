@@ -74,7 +74,7 @@ theorem phi_anti {q q' : ℝ} (h₁ : 1 / 4 ≤ q') (h₂ : q' ≤ q) (h₃ : q 
   rw [min_eq_right hm] at h
   exact h
 
-theorem pval_window (t : ℝ) (h₁ : 15 ≤ Real.exp (-4 * Real.pi * t))
+theorem pval_bounds (t : ℝ) (h₁ : 15 ≤ Real.exp (-4 * Real.pi * t))
     (h₂ : Real.exp (-4 * Real.pi * t) ≤ 65537) : 0.6015 ≤ pval t ∧ pval t ≤ 1 := by
   have hl3 := Real.log_three_gt_d9
   have hl3' := Real.log_three_lt_d9
@@ -134,7 +134,7 @@ theorem pval_window (t : ℝ) (h₁ : 15 ≤ Real.exp (-4 * Real.pi * t))
 theorem phi_cube_le (t : ℝ) (h₁ : 15 ≤ Real.exp (-4 * Real.pi * t))
     (h₂ : Real.exp (-4 * Real.pi * t) ≤ 65537) :
     phi (pval t) ^ 3 ≤ 2 * Real.sqrt 3 * Real.exp (-(37 / 1000)) := by
-  obtain ⟨hlo, hhi⟩ := pval_window t h₁ h₂
+  obtain ⟨hlo, hhi⟩ := pval_bounds t h₁ h₂
   have hΦ : phi (pval t) ≤ phi 0.6015 := phi_anti (by norm_num) hlo hhi
   have hy1 : (0.6015 : ℝ) ^ ((2 : ℝ) / 3) ≤ 0.71257 :=
     rpow_two_thirds_le (by norm_num) (by norm_num) (by norm_num)

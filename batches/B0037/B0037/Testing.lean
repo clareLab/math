@@ -71,7 +71,7 @@ theorem dim_sumMod (d : Fin t → ℕ) : (sumMod A d).dim = ∑ c, d c * (A c).d
 
 end Sums
 
-theorem tiling [Fintype K] [FiniteDimensional K R]
+theorem exists_submodule_normRank_eq [Fintype K] [FiniteDimensional K R]
     (hall : Hyperfinite (Set.univ : Set (FinMod.{u, v, w} K R))) {lam : ℝ} (hlam : 0 < lam)
     (hlam1 : lam < 1) :
     ∃ (s n₁ : ℕ) (Q : Fin s → FinMod.{u, v, w} K R), (∀ j, 0 < (Q j).dim) ∧
@@ -230,7 +230,7 @@ theorem stable_testable : Statements.StableTestable.{u, v, w} := by
   classical
   obtain ⟨-, hiso, hsub, hlim⟩ := hp
   obtain ⟨δ₁, hδ₁, hδ₁p⟩ := hsub (ε / 8) (by positivity)
-  obtain ⟨t, T, δ₂', hδ₂', hfin⟩ := finite_test hall δ₁ hδ₁
+  obtain ⟨t, T, δ₂', hδ₂', hfin⟩ := epsClose_of_normRank_close hall δ₁ hδ₁
   obtain ⟨δ₂, hδ₂def⟩ : ∃ δ₂ : ℝ, δ₂ = min δ₂' (1 / 2) := ⟨_, rfl⟩
   have hδ₂0 : 0 < δ₂ := by rw [hδ₂def]; exact lt_min hδ₂' (by norm_num)
   have hδ₂le : δ₂ ≤ δ₂' := by rw [hδ₂def]; exact min_le_left _ _
@@ -259,7 +259,7 @@ theorem stable_testable : Statements.StableTestable.{u, v, w} := by
     have h := mul_le_mul_of_nonneg_left (show lam ≤ δ₂ / (4 * w) by
       rw [hlamdef]; exact min_le_right _ _) hw0.le
     rwa [mul_div_assoc', mul_comm (4 : ℝ) w, mul_div_mul_left _ _ hw0.ne'] at h
-  obtain ⟨s, n₁, Q, hQpos, htile⟩ := tiling hall hlam0 hlam1
+  obtain ⟨s, n₁, Q, hQpos, hsubm⟩ := exists_submodule_normRank_eq hall hlam0 hlam1
   choose v hv using fun j => hlim (Q j)
   have hcj : ∀ j, ∃ c : ℕ, ∀ k ≥ c, |p ((Q j).pow k) - v j| < ε / 4 := by
     intro j
@@ -275,11 +275,11 @@ theorem stable_testable : Statements.StableTestable.{u, v, w} := by
   have hn₁ : n₁ ≤ M.dim := le_trans (le_trans (le_max_left _ _) (le_max_right _ _)) hM
   have hMpos : 0 < M.dim := lt_of_lt_of_le Nat.one_pos (le_trans (le_max_left _ _) hM)
   have hMd : (0 : ℝ) < M.dim := by exact_mod_cast hMpos
-  obtain ⟨j₀, C, hC, hCr⟩ := htile M hn₁
+  obtain ⟨j₀, C, hC, hCr⟩ := hsubm M hn₁
   have hCpos : 0 < finrank K C := by
     have : (0 : ℝ) < finrank K C := by nlinarith
     exact_mod_cast this
-  have htile_close : ∀ i, |normRank M (T i) - normRank (Q j₀) (T i)| ≤ δ₂ / 4 := by
+  have hsubm_close : ∀ i, |normRank M (T i) - normRank (Q j₀) (T i)| ≤ δ₂ / 4 := by
     intro i
     have h := normRank_submodule_sub M C hCpos (T i)
     rw [hCr] at h
@@ -298,7 +298,7 @@ theorem stable_testable : Statements.StableTestable.{u, v, w} := by
   have hex : ∃ j, ∀ i, |x i - normRank (Q j) (T i)| ≤ δ₂ / 2 := by
     refine ⟨j₀, fun i => ?_⟩
     have h1 := hx i
-    have h2 := htile_close i
+    have h2 := hsubm_close i
     rw [abs_le] at h1 h2 ⊢
     constructor <;> linarith [h1.1, h1.2, h2.1, h2.2]
   set j := hex.choose with hjdef

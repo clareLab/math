@@ -1,12 +1,12 @@
 import B0001.Machine.BoundedHalting
 import B0001.Machine.LevinBasic
-import B0001.Reductions.HostBasic
+import B0001.Reductions.SimulationBasic
 
 noncomputable section
 
 namespace B0001.BoundedHalting
 
-open Turing Computability B0001.FragLib B0001.Univ
+open Turing Computability B0001.TM2Block B0001.Univ
 
 section Generic
 
@@ -17,7 +17,7 @@ def bh_takeB (a d f : K) : TM2.Stmt (BΓ K) Unit (Option Bool) :=
     (.push d (fun s => s.getD false) (.load (fun _ => none) .halt))
     (.push f (fun _ => true) (.load (fun _ => none) .halt)))
 
-abbrev bh_take (c a d f : K) : Frag K (Option Bool) := loop (popTest c) (blk (bh_takeB a d f))
+abbrev bh_take (c a d f : K) : Block K (Option Bool) := loop (popTest c) (blk (bh_takeB a d f))
 
 theorem bh_take_run {c a d f : K} (hca : c ≠ a) (hcd : c ≠ d) (hcf : c ≠ f) (had : a ≠ d)
     (haf : a ≠ f) (hdf : d ≠ f) : ∀ (n : List Bool) (v : Option Bool) (S : ∀ k, List (BΓ K k)),
@@ -76,7 +76,7 @@ def bh_acc (R f : List Bool) : Bool :=
   bh_v4 (bh_v4 (bh_v3 (bh_v2 (bh_v1 R.head?) R.tail.head?) R.tail.tail.head?)
     R.tail.tail.tail.head?) f.head? == some true
 
-def bh_verdict : TM2.Stmt (BΓ UK) Unit (Option Bool) :=
+def bh_accept : TM2.Stmt (BΓ UK) Unit (Option Bool) :=
   .pop UK.res (fun _ o => bh_v1 o)
     (.pop UK.res bh_v2
       (.pop UK.res bh_v3
@@ -84,21 +84,21 @@ def bh_verdict : TM2.Stmt (BΓ UK) Unit (Option Bool) :=
           (.pop ud_W4 bh_v4
             (.push UK.out (fun s => s == some true) (.load (fun _ => none) .halt))))))
 
-theorem bh_verdict_step (v : Option Bool) (s : ud_St) :
-    TM2.stepAux bh_verdict v s.toS =
+theorem bh_accept_step (v : Option Bool) (s : ud_St) :
+    TM2.stepAux bh_accept v s.toS =
       ⟨none, none, { s with
         res := s.res.tail.tail.tail.tail, w4 := s.w4.tail,
         out := bh_acc s.res s.w4 :: s.out }.toS⟩ := by
-  simp [bh_verdict, TM2.stepAux, bh_acc]
+  simp [bh_accept, TM2.stepAux, bh_acc]
 
 theorem bh_acc_iff (R f : List Bool) : bh_acc R f = true ↔ R = [true, true, false] ∧ f = [] := by
   rcases R with _ | ⟨a, _ | ⟨b, _ | ⟨c, _ | ⟨d, R⟩⟩⟩⟩ <;> rcases f with _ | ⟨e, f⟩ <;>
     simp [bh_acc, bh_v1, bh_v2, bh_v3, bh_v4, and_assoc]
 
-def bh_fin (I : Interp) : Frag UK (Option Bool) :=
-  seq I.F (seq (blk bh_verdict) (seq (clr UK.res) (seq (clr ud_W4) (clr UK.desc))))
+def bh_fin (I : Simulator) : Block UK (Option Bool) :=
+  seq I.F (seq (blk bh_accept) (seq (clr UK.res) (seq (clr ud_W4) (clr UK.desc))))
 
-theorem bh_fin_run (I : Interp) (p : List Bool) (e : List ℕ) (t : ℕ) (F : List Bool) :
+theorem bh_fin_run (I : Simulator) (p : List Bool) (e : List ℕ) (t : ℕ) (F : List Bool) :
     RunsLe (bh_fin I) none
       (⟨[], [], p, ulist e, u t, [], [], [], [], [], F, [], [], []⟩ : ud_St).toS none
       (⟨[], [bh_acc (resBits (runFor (ofWord p) e t)) F], [], [], [], [], [], [], [], [], [], [],
@@ -112,18 +112,18 @@ theorem bh_fin_run (I : Interp) (p : List Bool) (e : List ℕ) (t : ℕ) (F : Li
         ud_St).toS
       (I.a * (p.length + (ulist e).length + t + 1) ^ I.d) := by
     have h := I.F_spec (⟨[], [], p, ulist e, u t, [], [], [], [], [], F, [], [], []⟩ : ud_St).toS
-      p e t (by simp) (by simp) (by simp) (by simp) (ud_priv _)
-    rw [ud_interpOut] at h
+      p e t (by simp) (by simp) (by simp) (by simp) (ud_free _)
+    rw [ud_simOut] at h
     exact h
   have hres := ud_runsLe_len r1 UK.res
   simp only [ud_g_res, List.length_nil, zero_add] at hres
-  have r2 : RunsLe (blk bh_verdict) none
+  have r2 : RunsLe (blk bh_accept) none
       (⟨[], [], p, [], [], resBits (runFor (ofWord p) e t), [], [], [], [], F, [], [], []⟩ :
         ud_St).toS none
       (⟨[], [bh_acc (resBits (runFor (ofWord p) e t)) F], p, [], [],
         (resBits (runFor (ofWord p) e t)).tail.tail.tail.tail, [], [], [], [], F.tail, [], [],
         []⟩ : ud_St).toS 1 :=
-    RunsLe.blk (bh_verdict_step none _)
+    RunsLe.blk (bh_accept_step none _)
   have r3 : RunsLe (clr UK.res) none
       (⟨[], [bh_acc (resBits (runFor (ofWord p) e t)) F], p, [], [],
         (resBits (runFor (ofWord p) e t)).tail.tail.tail.tail, [], [], [], [], F.tail, [], [],
@@ -150,14 +150,14 @@ theorem bh_fin_run (I : Interp) (p : List Bool) (e : List ℕ) (t : ℕ) (F : Li
   refine (r1.seq (r2.seq (r3.seq (r4.seq r5)))).mono ?_
   grind
 
-def bh_load : Frag UK (Option Bool) :=
+def bh_load : Block UK (Option Bool) :=
   seq (Search.SC.dup ud_W3 ud_W6 ud_W7)
   (seq (ud_mvb UK.inp ud_W1)
   (seq (ls_encK ud_W1 UK.ext ud_W0 (fun b => 2 + bitCode b))
   (seq (bh_take ud_W0 ud_W7 ud_W2 ud_W4)
   (seq (clr ud_W7)
   (seq (clr ud_W2)
-  (seq (Search.SC.popOnes ud_W6 UK.budget)
+  (seq (Search.SC.popOnes ud_W6 UK.clock)
   (seq (Search.SC.popOnes ud_W6 ud_W5)
   (seq (bh_take ud_W5 ud_W6 ud_W0 ud_W4)
   (seq (ud_mvb ud_W0 UK.desc)
@@ -216,12 +216,12 @@ theorem bh_load_run (z w r1 r2 : List Bool) (t k : ℕ) (h1 : Search.onesR z = (
       (2 * (z.take w.length).reverse.length + 1) := by
     refine (runs_clr ud_W2 _ none _ (by simp)).stk ?_
     simp
-  have a7 : RunsLe (Search.SC.popOnes ud_W6 UK.budget) none
+  have a7 : RunsLe (Search.SC.popOnes ud_W6 UK.clock) none
       (⟨[], [], [], ulist (w.map fun b => 2 + bitCode b), [], [], [], [], [], [],
         u (w.length - z.length), [], z, []⟩ : ud_St).toS none
       (⟨[], [], [], ulist (w.map fun b => 2 + bitCode b), u t, [], [], [], [], [],
         u (w.length - z.length), [], r1, []⟩ : ud_St).toS (2 * t + 1) := by
-    refine ((Search.SC.runs_popOnes (a := ud_W6) (b := UK.budget) (by decide) z none _
+    refine ((Search.SC.runs_popOnes (a := ud_W6) (b := UK.clock) (by decide) z none _
       (by simp)).stk ?_).mono (by simp [h1])
     simp [h1]
   have a8 : RunsLe (Search.SC.popOnes ud_W6 ud_W5) none
@@ -300,7 +300,7 @@ def bh_ans (z w : List Bool) : Bool :=
 
 def bh_Q (a d n : ℕ) : ℕ := a * (8 * n + 1) ^ d
 
-theorem bh_tail_run (I : Interp) (z w r1 r2 : List Bool) (t k : ℕ)
+theorem bh_tail_run (I : Simulator) (z w r1 r2 : List Bool) (t k : ℕ)
     (h1 : Search.onesR z = (t, r1)) (h2 : Search.onesR r1 = (k, r2)) :
     RunsLe (seq bh_load (bh_fin I)) none
       (⟨w, [], [], [], [], [], [], [], [], z.reverse, [], [], [], []⟩ : ud_St).toS none
@@ -321,7 +321,7 @@ theorem bh_tail_run (I : Interp) (z w r1 r2 : List Bool) (t k : ℕ)
     (u (k - r2.length) ++ u (w.length - z.length))
   refine (a.seq b).mono ?_
   have hp : (r2.take k).length ≤ z.length := by grind
-  have hpair := B0001.Link.lh_len_pair (r2.drop k) w
+  have hpair := B0001.Concat.lh_len_pair (r2.drop k) w
   have hQ : I.a * ((r2.take k).length + (ulist (pairCode (r2.drop k) w)).length + t + 1) ^ I.d ≤
       bh_Q I.a I.d (z.length + w.length) := by
     unfold bh_Q
@@ -330,14 +330,14 @@ theorem bh_tail_run (I : Interp) (z w r1 r2 : List Bool) (t k : ℕ)
   have hM := Nat.mul_le_mul_left (ud_mp I.F) hQ
   grind
 
-def bh_dec (I : Interp) : Frag UK (Option Bool) :=
+def bh_dec (I : Simulator) : Block UK (Option Bool) :=
   seq (ud_mvb UK.inp ud_W3) (seq bh_load (bh_fin I))
 
 def bh_B (a d mp n : ℕ) : ℕ :=
   (2 * n + 1) + ((21 * n + 13) + (bh_Q a d n + (1 + ((2 * (mp * bh_Q a d n) + 1) +
     ((2 * n + 1) + (2 * n + 1))))))
 
-theorem bh_dec_run (I : Interp) (x : List Bool) :
+theorem bh_dec_run (I : Simulator) (x : List Bool) :
     RunsLe (bh_dec I) none (fun k => if k = UK.inp then x else []) none
       (fun k => if k = UK.out then [bh_ans x []] else [])
       (bh_B I.a I.d (ud_mp I.F) x.length) := by
@@ -363,7 +363,7 @@ theorem bh_P_eval (a d mp n : ℕ) : (bh_P a d mp).eval n = bh_B a d mp n := by
 
 def bh_decF (x : List Bool) : Bool := bh_ans x []
 
-def bh_decPoly (I : Interp) :
+def bh_decPoly (I : Simulator) :
     TM2ComputableInPolyTime (encodingList Bool).encode encodingBoolBool.encode bh_decF :=
   ud_polyTM (bh_dec I) bh_decF (bh_P I.a I.d (ud_mp I.F)) (fun x => by
     rw [bh_P_eval]
@@ -405,7 +405,7 @@ theorem bh_halts_unique' {P : Prog} {e : List ℕ} {f g : ℕ} {o o' : List ℕ}
   exact h1.2.symm.trans h2.2
 
 theorem bh_nil_no {e : List ℕ} {t : ℕ} (h : HaltsWithin (ofWord []) e t [1]) : False := by
-  have h' := bh_halts_unique' h (B0001.Link.lh_nil_halts e)
+  have h' := bh_halts_unique' h (B0001.Concat.lh_nil_halts e)
   simp at h'
 
 theorem bh_onesR_spec : ∀ (l r : List Bool) (n : ℕ), Search.onesR l = (n, r) →
@@ -433,7 +433,7 @@ theorem bh_ans_core (z w r1 r2 : List Bool) (t k : ℕ) (h1 : Search.onesR z = (
   · rintro ⟨hh, hk, hw⟩
     rcases bh_onesR_spec z r1 t h1 with hz | ⟨hz, hz'⟩
     · rcases bh_onesR_spec r1 r2 k h2 with hr | ⟨hr, hr'⟩
-      · refine ⟨hw, r2.take k, r2.drop k, t, ?_, (stackBridge _ _ _ _).2 hh⟩
+      · refine ⟨hw, r2.take k, r2.drop k, t, ?_, (haltsWithin_iff _ _ _ _).2 hh⟩
         rw [hz, hr]
         unfold B0001.BoundedHalting.bhInst B0001.Statements.LevinReduction.tagWord
         rw [List.take_append_drop, List.length_take, Nat.min_eq_left hk]
@@ -462,7 +462,7 @@ theorem bh_ans_core (z w r1 r2 : List Bool) (t k : ℕ) (h1 : Search.onesR z = (
     have e3 : (p ++ x).take p.length = p := by simp
     have e4 : (p ++ x).drop p.length = x := by simp
     rw [e3, e4]
-    exact ⟨(stackBridge _ _ _ _).1 hh, by simp, hw⟩
+    exact ⟨(haltsWithin_iff _ _ _ _).1 hh, by simp, hw⟩
 
 theorem bh_ans_eq (z w : List Bool) : bh_ans z w = B0001.BoundedHalting.bhVerify (z, w) := by
   apply Bool.eq_iff_iff.2

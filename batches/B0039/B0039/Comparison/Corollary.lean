@@ -144,8 +144,9 @@ theorem one_div_log_two_lt : 1 / Real.log 2 < 2 := by
   rw [div_lt_iff₀ (by linarith)]
   linarith
 
-theorem pairLawComparison_of_kernelComparison {C : ℝ} (hCpos : 0 < C) (hC : KernelComparison C) :
-    PairLawComparison (12 * C) := by
+theorem entropyEnergyComparison_of_kernelEntropyComparison {C : ℝ} (hCpos : 0 < C)
+    (hC : KernelEntropyComparison C) :
+    EntropyEnergyComparison (12 * C) := by
   classical
   intro V _ μ α β hμ hα hβ hen
   have hμs0 := symm2_nonneg hμ.1

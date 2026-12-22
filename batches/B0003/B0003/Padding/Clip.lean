@@ -33,7 +33,7 @@ theorem split_range2 (g : ℕ → ℤ) (N : ℕ) (hN1 : 1 ≤ N) :
       ∑ j ∈ Finset.range (N - 1), g j + ∑ i ∈ Finset.range N, g (N - 1 + i) := by
   rw [show 2 * N - 1 = (N - 1) + N by omega, Finset.sum_range_add]
 
-def ccN (N M : ℕ) (y : Fin M → Bool) (k : ℕ) : Bool :=
+def clipCompressNat (N M : ℕ) (y : Fin M → Bool) (k : ℕ) : Bool :=
   if k < N - 1 then ext y k
   else decide (((k - (N - 1) : ℕ) : ℤ) < ((N : ℤ) - clip N (linkSum N M y)) / 2)
 
@@ -63,7 +63,7 @@ theorem clip_sign (N : ℕ) (A R s : ℤ) (hs : s = 1 ∨ s = -1) (hA : |A| ≤ 
 theorem clipSurplus : ClipSurplus := by
   intro N M y z hN hM hNM hcopy hdist
   have hN1 : 1 ≤ N := by omega
-  have h0 := surplus_of_close y z hM hdist
+  have h0 := one_le_sum_sgn_of_close y z hM hdist
   have e0 : ∑ j : Fin M, sgn (y j) * sgn (z j) =
       ∑ j ∈ Finset.range M, sgn (ext y j) * sgn (ext z j) := by
     rw [Finset.sum_range (fun j => sgn (ext y j) * sgn (ext z j))]
@@ -81,18 +81,18 @@ theorem clipSurplus : ClipSurplus := by
   have hcomp : ∑ j : Fin (2 * N - 1), sgn (clipCompress N M y j) *
       sgn (ext z (if j.val < N - 1 then j.val else N - 1)) =
       ∑ j ∈ Finset.range (2 * N - 1),
-        sgn (ccN N M y j) * sgn (ext z (if j < N - 1 then j else N - 1)) := by
+        sgn (clipCompressNat N M y j) * sgn (ext z (if j < N - 1 then j else N - 1)) := by
     rw [Finset.sum_range
-      (fun j => sgn (ccN N M y j) * sgn (ext z (if j < N - 1 then j else N - 1)))]
+      (fun j => sgn (clipCompressNat N M y j) * sgn (ext z (if j < N - 1 then j else N - 1)))]
     rfl
   rw [hcomp, split_range2 _ N hN1]
-  have hlow : ∑ j ∈ Finset.range (N - 1), sgn (ccN N M y j) *
+  have hlow : ∑ j ∈ Finset.range (N - 1), sgn (clipCompressNat N M y j) *
       sgn (ext z (if j < N - 1 then j else N - 1)) =
       ∑ j ∈ Finset.range (N - 1), sgn (ext y j) * sgn (ext z j) := by
     apply Finset.sum_congr rfl
     intro j hj
     have hj' := Finset.mem_range.mp hj
-    simp only [ccN, if_pos hj']
+    simp only [clipCompressNat, if_pos hj']
   have hRodd : linkSum N M y % 2 = 1 := by
     have e := sum_sgn_range (M - N) (fun u => ext y (N + u))
     have e2 : linkSum N M y =
@@ -100,17 +100,17 @@ theorem clipSurplus : ClipSurplus := by
     rw [e2, e]
     rcases sgn_cases (ext y (N - 1)) with h | h <;> rw [h] <;> omega
   obtain ⟨hcodd, hclo, hchi⟩ := clip_odd N (linkSum N M y) hN hRodd
-  have hhigh : ∑ i ∈ Finset.range N, sgn (ccN N M y (N - 1 + i)) *
+  have hhigh : ∑ i ∈ Finset.range N, sgn (clipCompressNat N M y (N - 1 + i)) *
       sgn (ext z (if N - 1 + i < N - 1 then N - 1 + i else N - 1)) =
       sgn (ext z (N - 1)) * clip N (linkSum N M y) := by
-    have e1 : ∀ i ∈ Finset.range N, sgn (ccN N M y (N - 1 + i)) *
+    have e1 : ∀ i ∈ Finset.range N, sgn (clipCompressNat N M y (N - 1 + i)) *
         sgn (ext z (if N - 1 + i < N - 1 then N - 1 + i else N - 1)) =
         sgn (ext z (N - 1)) *
           sgn (decide ((i : ℤ) < ((N : ℤ) - clip N (linkSum N M y)) / 2)) := by
       intro i _
       have hlt : ¬(N - 1 + i < N - 1) := by omega
       have hsub : N - 1 + i - (N - 1) = i := by omega
-      simp only [ccN, if_neg hlt, hsub]
+      simp only [clipCompressNat, if_neg hlt, hsub]
       ring
     rw [Finset.sum_congr rfl e1, ← Finset.mul_sum,
       sum_sgn_range N (fun i => decide ((i : ℤ) < ((N : ℤ) - clip N (linkSum N M y)) / 2)),

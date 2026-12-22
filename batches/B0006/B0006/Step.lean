@@ -14,7 +14,7 @@ def Covers (G H : BlockCNF) : Prop := ∀ C ∈ H, Covered G C
 def Tracks (G H : BlockCNF) : Prop := Covers G H ∧ blocks G ⊆ blocks H
 
 variable {F G H T : BlockCNF} {A B C : Clause} {J V : Finset Nat}
-    {D : Family} {read : Readout} {s : Nat}
+    {D : Family} {read : BlockFunction} {s : Nat}
 
 theorem uses_iff : blocks G ⊆ V ↔ ∀ C ∈ G, Uses V C := by
   simp [blocks, Uses, biUnion_subset_iff_forall_subset, image_subset_iff]
@@ -42,7 +42,7 @@ theorem clause_count (clean : ∀ C ∈ G, ProperClause C) : G.card ≤ 3^(block
     else if (i.val, false) ∈ C.val then some false else none
   have inside (C : G) (i : ↥(blocks G)) (b : Bool) :
       code C i = some b ↔ (i.val, b) ∈ C.val := by
-    have h := (proper_iff_disjoint _).mp (clean C C.property) i
+    have h : (i.val, true) ∈ C.val → (i.val, false) ∉ C.val := clean C C.property _
     unfold code
     split
     · rename_i ht
@@ -64,14 +64,14 @@ theorem relax_projection {E : Family} (h : Covers G (projection D read J))
   exact covers_subclause h clean named fun a ha =>
     projection_precise.1 a (relax a ha) C hc
 
-structure Need (G : BlockCNF) (A C : Clause) : Prop where
+structure ResolvesTo (G : BlockCNF) (A C : Clause) : Prop where
   clean : ProperClause (A ∪ C)
-  reason : ∀ l ∈ A, l ∉ C → ∃ U ∈ G, opposite l ∈ U ∧ U ⊆ insert (opposite l) C
+  opposite_clause : ∀ l ∈ A, l ∉ C → ∃ U ∈ G, opposite l ∈ U ∧ U ⊆ insert (opposite l) C
 
-theorem need_of_download {E : Family}
+theorem resolvesTo_of_download {E : Family}
     (h : Covers G (projection D read J)) (named : Uses J A)
     (add : ∀ a, Models D a → Hit read a A → Models E a)
-    (hc : C ∈ projection E read J) (new : ¬Covered G C) : Need G A C := by
+    (hc : C ∈ projection E read J) (new : ¬Covered G C) : ResolvesTo G A C := by
   obtain ⟨names, clean, _⟩ := mem_projection.mp hc
   have force (a : Assignment) (ha : Models D a) (yes : Hit read a A) : Hit read a C :=
     projection_precise.1 a (add a ha yes) C hc
@@ -106,11 +106,11 @@ theorem need_of_download {E : Family}
     exact new ⟨U, hu, fun q hq =>
       (mem_insert.mp (sub hq)).resolve_left (fun e => miss (e ▸ hq))⟩
 
-theorem Need.support (h : Need G A C) (hc : C ∈ H) : Uses (blocks G ∪ blocks H) A := by
+theorem ResolvesTo.uses (h : ResolvesTo G A C) (hc : C ∈ H) : Uses (blocks G ∪ blocks H) A := by
   intro l hl
   by_cases hit : l ∈ C
   · exact mem_union_right _ (mem_blocks hc hit)
-  · obtain ⟨U, hu, ho, _⟩ := h.reason l hl hit
+  · obtain ⟨U, hu, ho, _⟩ := h.opposite_clause l hl hit
     exact mem_union_left _ (mem_blocks (l := opposite l) hu ho)
 
 end B0006

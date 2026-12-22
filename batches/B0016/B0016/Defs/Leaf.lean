@@ -10,16 +10,16 @@ open B0016.Statements
 
 structure RandLayout : Type where
   len : ℕ
-  piv0 : ℕ
-  piv1 : ℕ
+  vec0 : ℕ
+  vec1 : ℕ
   pin : ℕ
 
 def coefRows (σ : RandLayout) (d n : ℕ) (i : ℕ) (t : Bits d) : List (Bool × List ℕ) :=
   (List.range n).flatMap fun l =>
     (List.finRange d).map fun k =>
       (decide (l = i) && t k,
-        (σ.piv0 + l * d + k.val) ::
-          ((List.finRange d).filter (mulMat d t k)).map (fun k' => σ.piv1 + l * d + k'.val))
+        (σ.vec0 + l * d + k.val) ::
+          ((List.finRange d).filter (mulMat d t k)).map (fun k' => σ.vec1 + l * d + k'.val))
 
 def srcPos (d n np : ℕ) : Src → ℕ
   | .one => 0
@@ -44,7 +44,7 @@ def leafBlock (q : Polynomial ℕ) (σ : RandLayout) (s n : ℕ) (G : CNF) (pins
   let gw : Guard → ℕ := fun g =>
     if g.2 then srcs.getD (srcPos d n pins.length g.1) 0 else wn + srcPos d n pins.length g.1
   (c.1 ++ [.const true] ++ List.replicate (2 ^ d) .coin ++ guardG srcs ++
-      List.replicate K .coin ++ [.ask N ((qfBody s n G pins).map fun e => (e.1, gw e.2)) wa],
+      List.replicate K .coin ++ [.oracle N ((qfBody s n G pins).map fun e => (e.1, gw e.2)) wa],
     (List.range N).map (wa + K + ·) ++ [w₁ + 1 + tagIdx d u v t b])
 
 def nonzero (d : ℕ) : List (Bits d) := (List.range (2 ^ d)).tail.map (natBits d)

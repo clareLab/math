@@ -10,9 +10,9 @@ open Finset
 namespace B0035
 open Statements
 
-def dd (n : ℕ) (x y : ZMod n) : ℤ := |lift n (x - y)|
+def circDist (n : ℕ) (x y : ZMod n) : ℤ := |lift n (x - y)|
 
-def mm (n a : ℕ) (x y : ZMod n) : ℤ := min (dd n x y) a
+def truncDist (n a : ℕ) (x y : ZMod n) : ℤ := min (circDist n x y) a
 
 def isoF (n : ℕ) (c0 : ZMod n) (ε : ℤ) (x : ZMod n) : ZMod n := c0 + (ε : ZMod n) * x
 
@@ -77,72 +77,76 @@ theorem two_mul_abs_lift_le (x : ZMod n) : 2 * |lift n x| ≤ n := by
   rcases abs_cases (lift n x) with ⟨e, _⟩ | ⟨e, _⟩ <;> rw [e] <;> omega
 
 omit [NeZero n] in
-theorem dd_nonneg (x y : ZMod n) : 0 ≤ dd n x y := abs_nonneg _
+theorem circDist_nonneg (x y : ZMod n) : 0 ≤ circDist n x y := abs_nonneg _
 
-theorem dd_le_of_cast (x y : ZMod n) (t : ℤ) (h : (t : ZMod n) = x - y) : dd n x y ≤ |t| :=
+theorem circDist_le_of_cast (x y : ZMod n) (t : ℤ) (h : (t : ZMod n) = x - y) :
+    circDist n x y ≤ |t| :=
   abs_lift_le_of_cast _ t h
 
-theorem dd_eq_of_cast (x y : ZMod n) (t : ℤ) (h : (t : ZMod n) = x - y) (ht : 2 * |t| ≤ n) :
-    dd n x y = |t| := abs_lift_eq_of_cast _ t h ht
+theorem circDist_eq_of_cast (x y : ZMod n) (t : ℤ) (h : (t : ZMod n) = x - y) (ht : 2 * |t| ≤ n) :
+    circDist n x y = |t| := abs_lift_eq_of_cast _ t h ht
 
-theorem dd_comm (x y : ZMod n) : dd n x y = dd n y x := by
+theorem circDist_comm (x y : ZMod n) : circDist n x y = circDist n y x := by
   apply le_antisymm
-  · have := dd_le_of_cast x y (-lift n (y - x)) (by rw [Int.cast_neg, lift_cast]; ring)
+  · have := circDist_le_of_cast x y (-lift n (y - x)) (by rw [Int.cast_neg, lift_cast]; ring)
     rwa [abs_neg] at this
-  · have := dd_le_of_cast y x (-lift n (x - y)) (by rw [Int.cast_neg, lift_cast]; ring)
+  · have := circDist_le_of_cast y x (-lift n (x - y)) (by rw [Int.cast_neg, lift_cast]; ring)
     rwa [abs_neg] at this
 
-theorem dd_triangle (x y z : ZMod n) : dd n x z ≤ dd n x y + dd n y z :=
-  (dd_le_of_cast x z (lift n (x - y) + lift n (y - z))
+theorem circDist_triangle (x y z : ZMod n) : circDist n x z ≤ circDist n x y + circDist n y z :=
+  (circDist_le_of_cast x z (lift n (x - y) + lift n (y - z))
     (by rw [Int.cast_add, lift_cast, lift_cast]; ring)).trans (abs_add_le _ _)
 
-theorem dd_self (x : ZMod n) : dd n x x = 0 :=
-  le_antisymm (by simpa using dd_le_of_cast x x 0 (by simp)) (dd_nonneg x x)
+theorem circDist_self (x : ZMod n) : circDist n x x = 0 :=
+  le_antisymm (by simpa using circDist_le_of_cast x x 0 (by simp)) (circDist_nonneg x x)
 
 omit [NeZero n] in
-theorem dd_add_left (c x y : ZMod n) : dd n (c + x) (c + y) = dd n x y := by
-  unfold dd; congr 2; ring
+theorem circDist_add_left (c x y : ZMod n) : circDist n (c + x) (c + y) = circDist n x y := by
+  unfold circDist; congr 2; ring
 
-theorem dd_neg (x y : ZMod n) : dd n (-x) (-y) = dd n x y := by
-  rw [dd_comm (-x) (-y)]; unfold dd; congr 2; ring
+theorem circDist_neg (x y : ZMod n) : circDist n (-x) (-y) = circDist n x y := by
+  rw [circDist_comm (-x) (-y)]; unfold circDist; congr 2; ring
 
-theorem dd_sub_left (c x y : ZMod n) : dd n (c - x) (c - y) = dd n x y := by
-  rw [dd_comm (c - x) (c - y)]; unfold dd; congr 2; ring
+theorem circDist_sub_left (c x y : ZMod n) : circDist n (c - x) (c - y) = circDist n x y := by
+  rw [circDist_comm (c - x) (c - y)]; unfold circDist; congr 2; ring
 
-theorem dd_off (x0 : ZMod n) (s s' : ℤ) (h : 2 * |s - s'| ≤ n) :
-    dd n (x0 + (s : ZMod n)) (x0 + (s' : ZMod n)) = |s - s'| :=
-  dd_eq_of_cast _ _ (s - s') (by push_cast; ring) h
+theorem circDist_off (x0 : ZMod n) (s s' : ℤ) (h : 2 * |s - s'| ≤ n) :
+    circDist n (x0 + (s : ZMod n)) (x0 + (s' : ZMod n)) = |s - s'| :=
+  circDist_eq_of_cast _ _ (s - s') (by push_cast; ring) h
 
-theorem dd_off_zero (x0 : ZMod n) (s : ℤ) (h : 2 * |s| ≤ n) :
-    dd n (x0 + (s : ZMod n)) x0 = |s| := by
-  have := dd_off x0 s 0 (by simpa using h)
+theorem circDist_off_zero (x0 : ZMod n) (s : ℤ) (h : 2 * |s| ≤ n) :
+    circDist n (x0 + (s : ZMod n)) x0 = |s| := by
+  have := circDist_off x0 s 0 (by simpa using h)
   simpa using this
 
 theorem exists_off (x0 x : ZMod n) : ∃ s : ℤ, x = x0 + (s : ZMod n) ∧ 2 * |s| ≤ n :=
   ⟨lift n (x - x0), by rw [lift_cast]; ring, two_mul_abs_lift_le _⟩
 
 omit [NeZero n] in
-theorem dd_eq_abs_arc (i u : ZMod n) : dd n u i = |arc n i u| := rfl
+theorem circDist_eq_abs_arc (i u : ZMod n) : circDist n u i = |arc n i u| := rfl
 
 section
 
 variable {a : ℕ}
 
-theorem mm_comm (x y : ZMod n) : mm n a x y = mm n a y x := by unfold mm; rw [dd_comm]
+theorem truncDist_comm (x y : ZMod n) : truncDist n a x y = truncDist n a y x := by
+  unfold truncDist; rw [circDist_comm]
 
 theorem abs_min_sub_min (p q c : ℤ) : |min p c - min q c| ≤ |p - q| := by
   have h := abs_min_sub_min_le_max p c q c
   rwa [sub_self, abs_zero, max_eq_left (abs_nonneg _)] at h
 
-theorem abs_mm_sub_left (x y z : ZMod n) : |mm n a x z - mm n a y z| ≤ dd n x y := by
+theorem abs_truncDist_sub_left (x y z : ZMod n) :
+    |truncDist n a x z - truncDist n a y z| ≤ circDist n x y := by
   refine (abs_min_sub_min _ _ _).trans ?_
-  have h1 := dd_triangle x y z
-  have h2 := dd_triangle y x z
-  rw [dd_comm y x] at h2
+  have h1 := circDist_triangle x y z
+  have h2 := circDist_triangle y x z
+  rw [circDist_comm y x] at h2
   rw [abs_le]; constructor <;> linarith
 
-theorem abs_mm_sub_right (x y z : ZMod n) : |mm n a z x - mm n a z y| ≤ dd n x y := by
-  rw [mm_comm z x, mm_comm z y]; exact abs_mm_sub_left x y z
+theorem abs_truncDist_sub_right (x y z : ZMod n) :
+    |truncDist n a z x - truncDist n a z y| ≤ circDist n x y := by
+  rw [truncDist_comm z x, truncDist_comm z y]; exact abs_truncDist_sub_left x y z
 
 end
 
@@ -150,17 +154,17 @@ omit [NeZero n] in
 theorem cast_eps_sq {ε : ℤ} (hε : ε = 1 ∨ ε = -1) : (ε : ZMod n) * ε = 1 := by
   rcases hε with rfl | rfl <;> simp
 
-theorem dd_isoF (c0 : ZMod n) {ε : ℤ} (hε : ε = 1 ∨ ε = -1) (x y : ZMod n) :
-    dd n (isoF n c0 ε x) (isoF n c0 ε y) = dd n x y := by
+theorem circDist_isoF (c0 : ZMod n) {ε : ℤ} (hε : ε = 1 ∨ ε = -1) (x y : ZMod n) :
+    circDist n (isoF n c0 ε x) (isoF n c0 ε y) = circDist n x y := by
   unfold isoF
-  rw [dd_add_left]
+  rw [circDist_add_left]
   rcases hε with rfl | rfl
   · simp
-  · simp only [Int.cast_neg, Int.cast_one, neg_one_mul, dd_neg]
+  · simp only [Int.cast_neg, Int.cast_one, neg_one_mul, circDist_neg]
 
-theorem mm_isoF {a : ℕ} (c0 : ZMod n) {ε : ℤ} (hε : ε = 1 ∨ ε = -1) (x y : ZMod n) :
-    mm n a (isoF n c0 ε x) (isoF n c0 ε y) = mm n a x y := by
-  unfold mm; rw [dd_isoF c0 hε]
+theorem truncDist_isoF {a : ℕ} (c0 : ZMod n) {ε : ℤ} (hε : ε = 1 ∨ ε = -1) (x y : ZMod n) :
+    truncDist n a (isoF n c0 ε x) (isoF n c0 ε y) = truncDist n a x y := by
+  unfold truncDist; rw [circDist_isoF c0 hε]
 
 omit [NeZero n] in
 theorem isoF_inv (c0 : ZMod n) {ε : ℤ} (hε : ε = 1 ∨ ε = -1) (w : ZMod n) :

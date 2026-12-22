@@ -41,11 +41,11 @@ def scope : List Block → Finset ℕ
 def vars (K : ClauseSet) : Finset ℕ :=
   K.biUnion fun c => (c.map Prod.fst).toFinset
 
-def Miss (K : ClauseSet) (a : Assignment) : Prop :=
+def Falsified (K : ClauseSet) (a : Assignment) : Prop :=
   ∃ c ∈ K, ¬ Holds c a
 
 def Lose (K : ClauseSet) : List Block → Assignment → Prop
-  | [], a => Miss K a
+  | [], a => Falsified K a
   | p :: ps, a => ∃ y, ∀ x, Lose K ps (step a p y x)
 
 def remaining (X : Finset ℕ) (q : Block) : Finset ℕ :=
@@ -57,7 +57,7 @@ def Fails (X : Finset ℕ) (q : Block) (K : ClauseSet) (a : Assignment) : Prop :
 def Ordered (Y X : Finset ℕ) (q : Block) : Prop :=
   Disjoint Y (remaining X q) ∧ Disjoint X (q.1 ∪ q.2) ∧ Disjoint q.1 q.2
 
-def Budget (d k s : ℕ) : Prop :=
+def CertificateBound (d k s : ℕ) : Prop :=
   ∀ (f : CNF) (Y X : Finset ℕ) (q : Block) (a : Assignment),
     Width f d → Ordered Y X q → vars f.toFinset ⊆ Y ∪ remaining X q →
     X.card + q.2.card ≤ k → Fails X q f.toFinset a →
@@ -139,9 +139,9 @@ def HasSolution {n M : ℕ} (f : Three n M) : Prop :=
   (2(7(d−2)²+8(d−2)+5))^e·s < k^e suffices for all such formulas -/
 def SharpWidth : Prop :=
   ∀ d k : ℕ, 3 ≤ d → 7 * (d - 2) ^ 2 + 8 * (d - 2) + 5 ≤ k →
-    Budget d k ((1 + 2 * (2 * d + 3) ^ (d - 2)) * d * (k + 1) ^ (1 + (d - 1) * (d - 2))) ∧
+    CertificateBound d k ((1 + 2 * (2 * d + 3) ^ (d - 2)) * d * (k + 1) ^ (1 + (d - 1) * (d - 2))) ∧
     ∀ s, (2 * (7 * (d - 2) ^ 2 + 8 * (d - 2) + 5)) ^ (1 + (d - 1) * (d - 2)) * s <
-      k ^ (1 + (d - 1) * (d - 2)) → ¬ Budget d k s
+      k ^ (1 + (d - 1) * (d - 2)) → ¬ CertificateBound d k s
 
 /-- R0042 OR encodings with one more alternation at every width: for every h ≥ 1 and every m
   some CNF of width at most h+2 with all its variables among m^(1+h(h+1)) inputs and blocks ∃X

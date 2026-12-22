@@ -62,7 +62,7 @@ theorem countP_eq_sum_map {α : Type*} (L : List α) (p : α → Bool) :
     simp only [List.countP_cons, List.map_cons, List.sum_cons, ih]
     omega
 
-theorem card_incident_le (G : TwoCycle N) (v : Fin N) : (incident G v).card ≤ 4 := by
+theorem card_incident_le (G : CycleUnion N) (v : Fin N) : (incident G v).card ≤ 4 := by
   have hv := v.isLt
   have h1 := ((finRotate N).symm v).isLt
   have h2 := (G.next₂.symm v).isLt
@@ -88,42 +88,42 @@ theorem card_incident_le (G : TwoCycle N) (v : Fin N) : (incident G v).card ≤ 
         omega
   exact (Finset.card_le_card hsub).trans Finset.card_le_four
 
-theorem card_tableScope_le (G : TwoCycle N) (τ : Table t N) : (tableScope G τ).card ≤ 6 := by
+theorem card_tableScope_le (G : CycleUnion N) (τ : Table t N) : (tableScope G τ).card ≤ 6 := by
   unfold tableScope
-  have h1 := Finset.card_union_le ((incident G τ.2.2).image (NativeVar.edge τ.1 τ.2.1))
-    (if τ.2.2 = root G then ({NativeVar.flag τ.1.succ τ.2.1} : Finset (NativeVar t N)) else ∅)
-  have h2 : ((incident G τ.2.2).image (NativeVar.edge τ.1 τ.2.1)).card ≤ 4 :=
+  have h1 := Finset.card_union_le ((incident G τ.2.2).image (FlowVar.edge τ.1 τ.2.1))
+    (if τ.2.2 = root G then ({FlowVar.flag τ.1.succ τ.2.1} : Finset (FlowVar t N)) else ∅)
+  have h2 : ((incident G τ.2.2).image (FlowVar.edge τ.1 τ.2.1)).card ≤ 4 :=
     Finset.card_image_le.trans (card_incident_le G τ.2.2)
-  have h3 : (if τ.2.2 = root G then ({NativeVar.flag τ.1.succ τ.2.1} : Finset (NativeVar t N))
+  have h3 : (if τ.2.2 = root G then ({FlowVar.flag τ.1.succ τ.2.1} : Finset (FlowVar t N))
       else ∅).card ≤ 1 := by
     split_ifs <;> simp
-  have h4 := Finset.card_insert_le (NativeVar.flag τ.1.castSucc τ.2.2)
-    ((incident G τ.2.2).image (NativeVar.edge τ.1 τ.2.1) ∪
-      if τ.2.2 = root G then {NativeVar.flag τ.1.succ τ.2.1} else ∅)
+  have h4 := Finset.card_insert_le (FlowVar.flag τ.1.castSucc τ.2.2)
+    ((incident G τ.2.2).image (FlowVar.edge τ.1 τ.2.1) ∪
+      if τ.2.2 = root G then {FlowVar.flag τ.1.succ τ.2.1} else ∅)
   omega
 
-theorem domainSize_le (x : NativeVar t N) : domainSize x ≤ 3 := by
+theorem domainSize_le (x : FlowVar t N) : domainSize x ≤ 3 := by
   cases x with
   | flag i v => simp [domainSize]
   | edge i j e =>
     simp only [domainSize, modulus]
     split_ifs <;> omega
 
-theorem code_lt (x : NativeVar t N) (w : Value x) : code x w < domainSize x := by
+theorem code_lt (x : FlowVar t N) (w : Value x) : code x w < domainSize x := by
   cases x with
   | flag i v => exact Bool.toNat_lt w
   | edge i j e => exact ZMod.val_lt (n := modulus i.val) w
 
-theorem rowCode_lt (G : TwoCycle N) (τ : Table t N) (a : NativeAssignment t N)
-    (x : NativeVar t N) : rowCode G τ a x < 3 := by
+theorem rowCode_lt (G : CycleUnion N) (τ : Table t N) (a : FlowAssignment t N)
+    (x : FlowVar t N) : rowCode G τ a x < 3 := by
   unfold rowCode
   split_ifs
   · exact lt_of_lt_of_le (code_lt x (a x)) (domainSize_le x)
   · omega
 
-theorem card_rows_le (G : TwoCycle N) (τ : Table t N) : (rows G τ).card ≤ 729 := by
+theorem card_rows_le (G : CycleUnion N) (τ : Table t N) : (rows G τ).card ≤ 729 := by
   classical
-  let f : (NativeVar t N → ℕ) → ({x // x ∈ tableScope G τ} → Fin 3) :=
+  let f : (FlowVar t N → ℕ) → ({x // x ∈ tableScope G τ} → Fin 3) :=
     fun ρ x => ⟨min (ρ x.1) 2, by omega⟩
   have hinj : Set.InjOn f (rows G τ) := by
     intro ρ hρ σ hσ h
@@ -146,8 +146,8 @@ theorem card_rows_le (G : TwoCycle N) (τ : Table t N) : (rows G τ).card ≤ 72
     _ ≤ 3 ^ 6 := Nat.pow_le_pow_right (by norm_num) (card_tableScope_le G τ)
     _ = 729 := by norm_num
 
-theorem length_chain_le (τ : Table t N) (tree : Option (NativeVar t N × ℕ))
-    (p : Core t N × Bool) (l : List (NativeVar t N → ℕ)) :
+theorem length_chain_le (τ : Table t N) (tree : Option (FlowVar t N × ℕ))
+    (p : Core t N × Bool) (l : List (FlowVar t N → ℕ)) :
     (chain τ tree p l).length ≤ l.length + 1 := by
   induction l generalizing p with
   | nil => simp [chain]
@@ -161,8 +161,8 @@ theorem length_chain_le (τ : Table t N) (tree : Option (NativeVar t N × ℕ))
       simp only [chain, List.length_cons]
       omega
 
-theorem chain_sized (τ : Table t N) (tree : Option (NativeVar t N × ℕ))
-    (p : Core t N × Bool) (l : List (NativeVar t N → ℕ)) :
+theorem chain_sized (τ : Table t N) (tree : Option (FlowVar t N × ℕ))
+    (p : Core t N × Bool) (l : List (FlowVar t N → ℕ)) :
     ∀ C ∈ chain τ tree p l, ∀ cl ∈ C.clauses, 1 ≤ cl.length ∧ cl.length ≤ 3 := by
   induction l generalizing p with
   | nil => simp [chain, Constraint.clauses]
@@ -177,7 +177,7 @@ theorem chain_sized (τ : Table t N) (tree : Option (NativeVar t N × ℕ))
       · simp [Constraint.clauses]
       · exact ih _ C hC
 
-theorem table_sized (G : TwoCycle N) (τ : Table t N) :
+theorem table_sized (G : CycleUnion N) (τ : Table t N) :
     ∀ C ∈ tableConstraints G τ, ∀ cl ∈ C.clauses, 1 ≤ cl.length ∧ cl.length ≤ 3 := by
   intro C hC
   simp only [tableConstraints, List.mem_cons, List.mem_append, List.mem_flatMap] at hC
@@ -186,7 +186,7 @@ theorem table_sized (G : TwoCycle N) (τ : Table t N) :
   · exact chain_sized τ none _ _ C hC
   · exact chain_sized τ _ _ _ C hC
 
-theorem coreClauses_sized (t : ℕ) (G : TwoCycle N) :
+theorem coreClauses_sized (t : ℕ) (G : CycleUnion N) :
     ∀ cl ∈ coreClauses t G, 1 ≤ cl.length ∧ cl.length ≤ 3 := by
   intro cl hcl
   simp only [coreClauses, List.mem_flatMap] at hcl
@@ -230,7 +230,7 @@ theorem length_padClause (k : ℕ) (cl : List (Core t N × Bool)) (h1 : 1 ≤ cl
     simp at h3
     omega
 
-theorem clauseCount_bounds (t : ℕ) (G : TwoCycle N) :
+theorem clauseCount_bounds (t : ℕ) (G : CycleUnion N) :
     (coreClauses t G).length ≤ clauseCount t G ∧
       clauseCount t G ≤ 4 * (coreClauses t G).length := by
   have hmem : ∀ q ∈ (coreClauses t G).zipIdx,
@@ -244,7 +244,7 @@ theorem clauseCount_bounds (t : ℕ) (G : TwoCycle N) :
   simp only [List.length_zipIdx] at h1 h2
   constructor <;> omega
 
-theorem coreClauses_bounds (t : ℕ) (G : TwoCycle N) :
+theorem coreClauses_bounds (t : ℕ) (G : CycleUnion N) :
     (coreConstraints t G).length ≤ (coreClauses t G).length ∧
       (coreClauses t G).length ≤ 4 * (coreConstraints t G).length := by
   unfold coreClauses
@@ -259,7 +259,7 @@ theorem length_edgeConstraints (i : Fin t) (j : Fin N) (e : Fin (2 * N)) :
   unfold edgeConstraints modulus
   split_ifs <;> simp [List.range_succ]
 
-theorem length_tableConstraints_le (G : TwoCycle N) (τ : Table t N) :
+theorem length_tableConstraints_le (G : CycleUnion N) (τ : Table t N) :
     (tableConstraints G τ).length ≤ 16384 := by
   have hR : (rowList G τ).length ≤ 729 := by
     simp only [rowList, Finset.length_toList]
@@ -273,7 +273,7 @@ theorem length_tableConstraints_le (G : TwoCycle N) (τ : Table t N) :
     intro x _
     refine (length_flatMap_le _ _ 730 fun c _ => ?_).trans ?_
     · refine (length_chain_le _ _ _ _).trans ?_
-      have := List.length_filter_le (fun ρ : NativeVar t N → ℕ => decide (ρ x = c)) (rowList G τ)
+      have := List.length_filter_le (fun ρ : FlowVar t N → ℕ => decide (ρ x = c)) (rowList G τ)
       omega
     · simp only [List.length_range]
       exact Nat.mul_le_mul_right _ (domainSize_le x)
@@ -286,7 +286,7 @@ theorem length_tableConstraints_le (G : TwoCycle N) (τ : Table t N) :
     Nat.mul_le_mul_right _ h3
   omega
 
-theorem coreConstraints_bounds (t : ℕ) (G : TwoCycle N) :
+theorem coreConstraints_bounds (t : ℕ) (G : CycleUnion N) :
     t * (N * (2 * N * 1)) ≤ (coreConstraints t G).length ∧
       (coreConstraints t G).length ≤
         (N + 1) + t * (N * (2 * N * 4)) + t * (N * (N * 16384)) := by
@@ -309,14 +309,14 @@ theorem coreConstraints_bounds (t : ℕ) (G : TwoCycle N) :
 
 def sizeConstant : ℕ := 2 ^ 22
 
-theorem linkClauses_length_le (t : ℕ) (G : TwoCycle N) :
+theorem linkClauses_length_le (t : ℕ) (G : CycleUnion N) :
     (linkClauses t G).length ≤ numVars t G * 2 := by
   unfold linkClauses
   apply length_flatMap_finRange_le
   intro x
   split <;> simp
 
-theorem length_formula (t : ℕ) (G : TwoCycle N) :
+theorem length_formula (t : ℕ) (G : CycleUnion N) :
     clauseCount t G ≤ (formula t G).length ∧ (formula t G).length ≤ 7 * clauseCount t G := by
   have h := linkClauses_length_le t G
   have hn : numVars t G = clauseCount t G * 3 := rfl
@@ -324,7 +324,7 @@ theorem length_formula (t : ℕ) (G : TwoCycle N) :
   rw [formula, List.length_append, hm]
   constructor <;> omega
 
-theorem clauseCount_tN (t : ℕ) (G : TwoCycle N) (ht : 1 ≤ t) :
+theorem clauseCount_tN (t : ℕ) (G : CycleUnion N) (ht : 1 ≤ t) :
     t * N ^ 2 ≤ clauseCount t G ∧ clauseCount t G ≤ 2 ^ 19 * (t * N ^ 2) := by
   have hN : 1 ≤ N := G.pos
   obtain ⟨a1, a2⟩ := coreConstraints_bounds t G
@@ -340,13 +340,13 @@ theorem clauseCount_tN (t : ℕ) (G : TwoCycle N) (ht : 1 ≤ t) :
   rw [e2, e3] at a2
   constructor <;> omega
 
-theorem card_vars_bounds (t : ℕ) (G : TwoCycle N) (ht : 1 ≤ t) :
+theorem card_vars_bounds (t : ℕ) (G : CycleUnion N) (ht : 1 ≤ t) :
     t * N ^ 2 ≤ sizeConstant * numVars t G ∧ numVars t G ≤ sizeConstant * (t * N ^ 2) := by
   obtain ⟨h1, h2⟩ := clauseCount_tN t G ht
   simp only [numVars, sizeConstant]
   constructor <;> omega
 
-theorem card_clauses_bounds (t : ℕ) (G : TwoCycle N) (ht : 1 ≤ t) :
+theorem card_clauses_bounds (t : ℕ) (G : CycleUnion N) (ht : 1 ≤ t) :
     t * N ^ 2 ≤ sizeConstant * (formula t G).length ∧
       (formula t G).length ≤ sizeConstant * (t * N ^ 2) := by
   obtain ⟨h1, h2⟩ := clauseCount_tN t G ht
@@ -354,7 +354,7 @@ theorem card_clauses_bounds (t : ℕ) (G : TwoCycle N) (ht : 1 ≤ t) :
   simp only [sizeConstant]
   constructor <;> omega
 
-theorem width_le_three (t : ℕ) (G : TwoCycle N) : WidthAtMost (formula t G) 3 := by
+theorem width_le_three (t : ℕ) (G : CycleUnion N) : WidthAtMost (formula t G) 3 := by
   intro c hc
   simp only [formula, List.mem_append] at hc
   rcases hc with hc | hc
@@ -368,11 +368,11 @@ theorem width_le_three (t : ℕ) (G : TwoCycle N) : WidthAtMost (formula t G) 3 
       rcases hx with rfl | rfl <;> simp
     · simp at hx
 
-theorem role_slot (t : ℕ) (G : TwoCycle N) (c : Fin (clauseCount t G)) (q : Fin 3) :
+theorem role_slot (t : ℕ) (G : CycleUnion N) (c : Fin (clauseCount t G)) (q : Fin 3) :
     role t G (slot t G c q) = (literalAt t G c q).1 := by
   simp [role, slot]
 
-theorem nextSlot_spec (t : ℕ) (G : TwoCycle N) (x y : Fin (numVars t G)) :
+theorem nextSlot_spec (t : ℕ) (G : CycleUnion N) (x y : Fin (numVars t G)) :
     nextSlot t G x = some y ↔
       x < y ∧ role t G y = role t G x ∧ ∀ z, x < z → z < y → role t G z ≠ role t G x := by
   classical
@@ -398,7 +398,7 @@ theorem nextSlot_spec (t : ℕ) (G : TwoCycle N) (x y : Fin (numVars t G)) :
     intro hx hr
     exact h3 ⟨j, hj'⟩ hx (by simp [Fin.lt_def]; exact hj) hr
 
-theorem nextSlot_unique (t : ℕ) (G : TwoCycle N) {x y y' : Fin (numVars t G)}
+theorem nextSlot_unique (t : ℕ) (G : CycleUnion N) {x y y' : Fin (numVars t G)}
     (h : nextSlot t G y = some x) (h' : nextSlot t G y' = some x) : y = y' := by
   rw [nextSlot_spec] at h h'
   obtain ⟨h1, h2, h3⟩ := h
@@ -418,7 +418,7 @@ theorem occurrences_flatMap {n : ℕ} {α : Type*} (L : List α) (f : α → CNF
   | nil => simp [occurrences]
   | cons y L ih => simp [occurrences_append, ih]
 
-theorem occurrences_main (t : ℕ) (G : TwoCycle N) (x : Fin (numVars t G)) :
+theorem occurrences_main (t : ℕ) (G : CycleUnion N) (x : Fin (numVars t G)) :
     occurrences (mainClauses t G) x = 1 := by
   classical
   have h : occurrences (mainClauses t G) x =
@@ -442,7 +442,7 @@ theorem occurrences_main (t : ℕ) (G : TwoCycle N) (x : Fin (numVars t G)) :
       simp [slot]
     simp [hpx]
 
-theorem occurrences_link_le (t : ℕ) (G : TwoCycle N) (x : Fin (numVars t G)) :
+theorem occurrences_link_le (t : ℕ) (G : CycleUnion N) (x : Fin (numVars t G)) :
     occurrences (linkClauses t G) x ≤ 4 := by
   classical
   have hu : ∑ y : Fin (numVars t G), (if nextSlot t G y = some x then 1 else 0) ≤ 1 := by
@@ -468,13 +468,13 @@ theorem occurrences_link_le (t : ℕ) (G : TwoCycle N) (x : Fin (numVars t G)) :
         rw [Finset.sum_add_distrib, Finset.mul_sum, Finset.mul_sum]
     _ ≤ 4 := by omega
 
-theorem occurrences_le_five (t : ℕ) (G : TwoCycle N) : OccurrencesAtMost (formula t G) 5 := by
+theorem occurrences_le_five (t : ℕ) (G : CycleUnion N) : OccurrencesAtMost (formula t G) 5 := by
   intro x
   rw [formula, occurrences_append, occurrences_main]
   have := occurrences_link_le t G x
   omega
 
-theorem link_mem (t : ℕ) (G : TwoCycle N) {x y : Fin (numVars t G)}
+theorem link_mem (t : ℕ) (G : CycleUnion N) {x y : Fin (numVars t G)}
     (h : nextSlot t G x = some y) :
     [(x, false), (y, true)] ∈ formula t G ∧ [(y, false), (x, true)] ∈ formula t G := by
   constructor <;>
@@ -485,11 +485,11 @@ theorem link_mem (t : ℕ) (G : TwoCycle N) {x y : Fin (numVars t G)}
     rw [h]
     simp
 
-theorem main_mem (t : ℕ) (G : TwoCycle N) (c : Fin (clauseCount t G)) :
+theorem main_mem (t : ℕ) (G : CycleUnion N) (c : Fin (clauseCount t G)) :
     (List.finRange 3).map (fun q => (slot t G c q, (literalAt t G c q).2)) ∈ formula t G :=
   List.mem_append.2 (Or.inl (List.mem_map.2 ⟨c, List.mem_finRange c, rfl⟩))
 
-theorem exists_slot (t : ℕ) (G : TwoCycle N) (T : Fin 3 → Padded t N × Bool)
+theorem exists_slot (t : ℕ) (G : CycleUnion N) (T : Fin 3 → Padded t N × Bool)
     (hT : T ∈ paddedClauses t G) :
     ∃ c : Fin (clauseCount t G), ∀ q, literalAt t G c q = T q := by
   obtain ⟨c, rfl⟩ := List.mem_iff_get.1 hT

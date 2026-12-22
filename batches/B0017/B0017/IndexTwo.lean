@@ -6,7 +6,7 @@ import Mathlib.Tactic.FieldSimp
 
 @[expose] public section
 
-namespace B0017.Threshold
+namespace B0017.Z4Cube
 open B0017.Statements
 open Finset
 noncomputable section
@@ -43,8 +43,8 @@ private theorem split_card (s : Finset I) :
     simp only [AddSubgroup.mem_comap, mem_meet, kernelPart]
   rw [eq, kernel_card bit]
 
-theorem coset_charge [Finite G] (onto : Function.Surjective bit) :
-    profile 2 H = profile 2 (kernelPart bit H) + oddCharge bit H := by
+theorem logIndex_eq_kernelPart_add [Finite G] (onto : Function.Surjective bit) :
+    logIndex 2 H = logIndex 2 (kernelPart bit H) + kernelIndicator bit H := by
   classical
   have all : ∃ x ∈ (∅ : Finset I).inf H, bit x = 1 := by
     obtain ⟨x, hx⟩ := onto 1
@@ -53,7 +53,7 @@ theorem coset_charge [Finite G] (onto : Function.Surjective bit) :
   rw [image_size, ite_eq_left all, inf_empty, inf_empty, AddSubgroup.card_top,
     AddSubgroup.card_top] at top
   funext s
-  rw [profile, Pi.add_apply, profile, oddCharge, top, split_card bit H s, image_size,
+  rw [logIndex, Pi.add_apply, logIndex, kernelIndicator, top, split_card bit H s, image_size,
     Nat.cast_mul, Nat.cast_ofNat, Nat.cast_mul]
   have pos := Real.log_pos (by norm_num : (1:ℝ) < 2)
   have hk : (Nat.card bit.ker : ℝ) ≠ 0 := by exact_mod_cast (Nat.card_pos (α := ↥bit.ker)).ne'
@@ -65,4 +65,4 @@ theorem coset_charge [Finite G] (onto : Function.Surjective bit) :
     <;> field_simp <;> ring
 
 end
-end B0017.Threshold
+end B0017.Z4Cube

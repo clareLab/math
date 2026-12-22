@@ -117,7 +117,7 @@ variable {K : Type u} {R : Type v} [Field K] [Ring R] [Algebra K R]
 theorem normRank_mem_box (N : FinMod.{u, v, w} K R) : normRank N ∈ box R :=
   fun A _ => ⟨normRank_nonneg N A, normRank_le N A⟩
 
-theorem metric_form [Fintype K] [FiniteDimensional K R] {H : Set (FinMod.{u, v, w} K R)}
+theorem epsClose_of_dist_lt [Fintype K] [FiniteDimensional K R] {H : Set (FinMod.{u, v, w} K R)}
     (hH : Hyperfinite H) (d : MetricSpace (Syl R))
     (hd : d.toUniformSpace.toTopologicalSpace = (inferInstance : TopologicalSpace (Syl R)))
     (ε : ℝ) (hε : 0 < ε) :
@@ -125,7 +125,7 @@ theorem metric_form [Fintype K] [FiniteDimensional K R] {H : Set (FinMod.{u, v, 
       x.1 = normRank M → y.1 = normRank N → 0 < N.dim →
       1 - δ ≤ (M.dim : ℝ) / N.dim → (M.dim : ℝ) / N.dim ≤ 1 + δ →
       @dist (Syl R) d.toDist x y < δ → EpsClose ε M N := by
-  obtain ⟨t, T, δt, hδt, hfin⟩ := finite_test hH ε hε
+  obtain ⟨t, T, δt, hδt, hfin⟩ := epsClose_of_normRank_close hH ε hε
   obtain ⟨δ₂, hδ₂, hbr⟩ := uniform_close_on_compact d hd isCompact_sylBox
     (fun i (x : Syl R) => x.1 (T i))
     (fun i => (continuous_apply (T i)).comp continuous_subtype_val) hδt

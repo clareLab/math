@@ -1,7 +1,7 @@
 module
 
 public import B0031.Products
-public import B0031.CutHolder
+public import B0031.Holder
 public import B0031.Numerics
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
@@ -31,9 +31,9 @@ private theorem dvecPow_differentiable (n : ℕ) (y : Fin n → Word) :
   unfold dvecPow
   exact Differentiable.fun_finsetProd fun i _ => dvec_differentiable (y i)
 
-theorem ovl_differentiable (n : ℕ) (σ : Matrix (Fin n → Word) (Fin n → Word) ℂ) :
-    Differentiable ℂ (ovl n σ) := by
-  have hdef : ovl n σ = fun z => ∑ x, star (statePow n) x * ∑ y, σ x y * dvecPow n z y := rfl
+theorem overlap_differentiable (n : ℕ) (σ : Matrix (Fin n → Word) (Fin n → Word) ℂ) :
+    Differentiable ℂ (overlap n σ) := by
+  have hdef : overlap n σ = fun z => ∑ x, star (statePow n) x * ∑ y, σ x y * dvecPow n z y := rfl
   have hin : ∀ x, Differentiable ℂ (fun z => ∑ y, σ x y * dvecPow n z y) := fun x =>
     Differentiable.fun_sum fun y _ => (dvecPow_differentiable n y).const_mul (σ x y)
   have hs : Differentiable ℂ
@@ -42,14 +42,15 @@ theorem ovl_differentiable (n : ℕ) (σ : Matrix (Fin n → Word) (Fin n → Wo
   rw [hdef]
   exact hs
 
-theorem ovl_zero (n : ℕ) (σ : Matrix (Fin n → Word) (Fin n → Word) ℂ) :
-    ovl n σ 0 = star (statePow n) ⬝ᵥ (σ *ᵥ statePow n) := by
-  rw [ovl, dvecPow_zero]
+theorem overlap_zero (n : ℕ) (σ : Matrix (Fin n → Word) (Fin n → Word) ℂ) :
+    overlap n σ 0 = star (statePow n) ⬝ᵥ (σ *ᵥ statePow n) := by
+  rw [overlap, dvecPow_zero]
 
-theorem norm_ovl_le_growth {n : ℕ} {σ : Matrix (Fin n → Word) (Fin n → Word) ℂ} (hσ : σ.PosSemidef)
+theorem norm_overlap_le_growth {n : ℕ} {σ : Matrix (Fin n → Word) (Fin n → Word) ℂ}
+    (hσ : σ.PosSemidef)
     (htr : σ.trace.re ≤ 1) (z : ℂ) :
-    ‖ovl n σ z‖ ≤
-      Real.sqrt (ovl n σ 0).re * Real.exp (n * (Real.log 3 ^ 2 / 4) * z.re ^ 2) := by
+    ‖overlap n σ z‖ ≤
+      Real.sqrt (overlap n σ 0).re * Real.exp (n * (Real.log 3 ^ 2 / 4) * z.re ^ 2) := by
   have hcs := psd_cauchy_schwarz hσ (statePow n) (dvecPow n z)
   have hq := quad_le_trace hσ (dvecPow n z)
   have hnorm := re_normSq_dvecPow n z
@@ -80,22 +81,23 @@ theorem norm_ovl_le_growth {n : ℕ} {σ : Matrix (Fin n → Word) (Fin n → Wo
             Real.exp (n * (Real.log 3 ^ 2 / 4) * z.re ^ 2)) := Real.sqrt_le_sqrt hQ
       _ = Real.exp (n * (Real.log 3 ^ 2 / 4) * z.re ^ 2) :=
         Real.sqrt_mul_self (Real.exp_pos _).le
-  have h0 : ovl n σ 0 = star (statePow n) ⬝ᵥ (σ *ᵥ statePow n) := ovl_zero n σ
-  calc ‖ovl n σ z‖ = ‖star (statePow n) ⬝ᵥ (σ *ᵥ dvecPow n z)‖ := rfl
+  have h0 : overlap n σ 0 = star (statePow n) ⬝ᵥ (σ *ᵥ statePow n) := overlap_zero n σ
+  calc ‖overlap n σ z‖ = ‖star (statePow n) ⬝ᵥ (σ *ᵥ dvecPow n z)‖ := rfl
     _ ≤ Real.sqrt (star (statePow n) ⬝ᵥ (σ *ᵥ statePow n)).re *
           Real.sqrt (star (dvecPow n z) ⬝ᵥ (σ *ᵥ dvecPow n z)).re := hcs
     _ ≤ Real.sqrt (star (statePow n) ⬝ᵥ (σ *ᵥ statePow n)).re *
           Real.exp (n * (Real.log 3 ^ 2 / 4) * z.re ^ 2) :=
         mul_le_mul_of_nonneg_left hsq (Real.sqrt_nonneg _)
-    _ = Real.sqrt (ovl n σ 0).re * Real.exp (n * (Real.log 3 ^ 2 / 4) * z.re ^ 2) := by
+    _ = Real.sqrt (overlap n σ 0).re * Real.exp (n * (Real.log 3 ^ 2 / 4) * z.re ^ 2) := by
         rw [h0]
 
-theorem norm_ovl_quarter_le {n : ℕ} {σ : Matrix (Fin n → Word) (Fin n → Word) ℂ} (hσ : σ.PosSemidef)
+theorem norm_overlap_quarter_le {n : ℕ} {σ : Matrix (Fin n → Word) (Fin n → Word) ℂ}
+    (hσ : σ.PosSemidef)
     (hAB : (marginal cutAB σ * marginal cutAB σ).trace.re ≤ Real.exp (-(n * rate)))
     (y : ℝ) :
-    ‖ovl n σ (1 / 4 + y * I)‖ ≤
-      Real.sqrt (ovl n σ 0).re * Real.exp (n * (1 / 1000) / 4) := by
-  have key := cut_holder (cutEquiv eAB n) hσ uJ uJ_orthonormal vJ vJ_normalised
+    ‖overlap n σ (1 / 4 + y * I)‖ ≤
+      Real.sqrt (overlap n σ 0).re * Real.exp (n * (1 / 1000) / 4) := by
+  have key := holder_bipartite (cutEquiv eAB n) hσ uJ uJ_orthonormal vJ vJ_normalised
     (fun J => lamJ J (1 / 4 + y * I)) (dvecPow n (1 / 4 + y * I))
     (fun a c => dvecPow_cutAB n (1 / 4 + y * I) a c) (statePow n)
   have hP0 : 0 ≤ (marginal cutAB σ * marginal cutAB σ).trace.re := by
@@ -112,28 +114,29 @@ theorem norm_ovl_quarter_le {n : ℕ} {σ : Matrix (Fin n → Word) (Fin n → W
       (n : ℝ) * (1 / 1000) / 4 := by
     unfold rate
     ring
-  calc ‖ovl n σ (1 / 4 + y * I)‖
+  calc ‖overlap n σ (1 / 4 + y * I)‖
       ≤ Real.sqrt (star (statePow n) ⬝ᵥ (σ *ᵥ statePow n)).re *
           (margOf (cutEquiv eAB n) σ * margOf (cutEquiv eAB n) σ).trace.re ^ ((1 : ℝ) / 4) *
           (∑ J : Fin n → Fin 4, ‖lamJ J (1 / 4 + y * I)‖ ^ ((4 : ℝ) / 3)) ^ ((3 : ℝ) / 4) :=
         key
-    _ = Real.sqrt (ovl n σ 0).re *
+    _ = Real.sqrt (overlap n σ 0).re *
           (marginal cutAB σ * marginal cutAB σ).trace.re ^ ((1 : ℝ) / 4) *
           Real.exp ((Real.log 2 + Real.log 3 / 2) * ((n : ℝ) / 4)) := by
-        rw [hS, marginal_cutAB, ovl_zero]
-    _ ≤ Real.sqrt (ovl n σ 0).re * Real.exp (-(n * rate) * (1 / 4)) *
+        rw [hS, marginal_cutAB, overlap_zero]
+    _ ≤ Real.sqrt (overlap n σ 0).re * Real.exp (-(n * rate) * (1 / 4)) *
           Real.exp ((Real.log 2 + Real.log 3 / 2) * ((n : ℝ) / 4)) :=
         mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hP4 (Real.sqrt_nonneg _))
           (Real.exp_pos _).le
-    _ = Real.sqrt (ovl n σ 0).re * Real.exp (n * (1 / 1000) / 4) := by
+    _ = Real.sqrt (overlap n σ 0).re * Real.exp (n * (1 / 1000) / 4) := by
         rw [mul_assoc, ← Real.exp_add, he]
 
-theorem norm_ovl_axis_le {n : ℕ} {σ : Matrix (Fin n → Word) (Fin n → Word) ℂ} (hσ : σ.PosSemidef)
+theorem norm_overlap_axis_le {n : ℕ} {σ : Matrix (Fin n → Word) (Fin n → Word) ℂ}
+    (hσ : σ.PosSemidef)
     (hAC : (marginal cutAC σ * marginal cutAC σ).trace.re ≤ Real.exp (-(n * rate)))
     (t : ℝ) (h₁ : 15 ≤ Real.exp (-4 * Real.pi * t))
     (h₂ : Real.exp (-4 * Real.pi * t) ≤ 65537) :
-    ‖ovl n σ (t * I)‖ ≤ Real.sqrt (ovl n σ 0).re * Real.exp (-(n * (9 / 1000))) := by
-  have key := cut_holder (cutEquiv eAC n) hσ uJ uJ_orthonormal vJ vJ_normalised
+    ‖overlap n σ (t * I)‖ ≤ Real.sqrt (overlap n σ 0).re * Real.exp (-(n * (9 / 1000))) := by
+  have key := holder_bipartite (cutEquiv eAC n) hσ uJ uJ_orthonormal vJ vJ_normalised
     (fun J => kapJ J t) (dvecPow n (t * I)) (fun a c => dvecPow_cutAC n t a c) (statePow n)
   have hP0 : 0 ≤ (marginal cutAC σ * marginal cutAC σ).trace.re := by
     rw [marginal_cutAC, purity_eq (margOf_posSemidef (cutEquiv eAC n) hσ).isHermitian]
@@ -143,7 +146,7 @@ theorem norm_ovl_axis_le {n : ℕ} {σ : Matrix (Fin n → Word) (Fin n → Word
     rw [Real.exp_mul]
     exact Real.rpow_le_rpow hP0 hAC (by norm_num)
   have hX0 : 0 ≤ phi (pval t) := by
-    obtain ⟨hlo, hhi⟩ := pval_window t h₁ h₂
+    obtain ⟨hlo, hhi⟩ := pval_bounds t h₁ h₂
     have e1 := Real.rpow_nonneg (show (0 : ℝ) ≤ pval t by linarith) ((2 : ℝ) / 3)
     have e2 := Real.rpow_nonneg
       (show (0 : ℝ) ≤ (1 - pval t) / 3 from div_nonneg (by linarith) (by norm_num)) ((2 : ℝ) / 3)
@@ -170,20 +173,20 @@ theorem norm_ovl_axis_le {n : ℕ} {σ : Matrix (Fin n → Word) (Fin n → Word
       -((n : ℝ) * (9 / 1000)) := by
     unfold rate
     ring
-  calc ‖ovl n σ (t * I)‖
+  calc ‖overlap n σ (t * I)‖
       ≤ Real.sqrt (star (statePow n) ⬝ᵥ (σ *ᵥ statePow n)).re *
           (margOf (cutEquiv eAC n) σ * margOf (cutEquiv eAC n) σ).trace.re ^ ((1 : ℝ) / 4) *
           (∑ J : Fin n → Fin 4, ‖kapJ J t‖ ^ ((4 : ℝ) / 3)) ^ ((3 : ℝ) / 4) :=
         key
-    _ = Real.sqrt (ovl n σ 0).re *
+    _ = Real.sqrt (overlap n σ 0).re *
           (marginal cutAC σ * marginal cutAC σ).trace.re ^ ((1 : ℝ) / 4) *
           (∑ J : Fin n → Fin 4, ‖kapJ J t‖ ^ ((4 : ℝ) / 3)) ^ ((3 : ℝ) / 4) := by
-        rw [marginal_cutAC, ovl_zero]
-    _ ≤ Real.sqrt (ovl n σ 0).re * Real.exp (-(n * rate) * (1 / 4)) *
+        rw [marginal_cutAC, overlap_zero]
+    _ ≤ Real.sqrt (overlap n σ 0).re * Real.exp (-(n * rate) * (1 / 4)) *
           Real.exp ((Real.log 2 + Real.log 3 / 2 + -(37 / 1000)) * ((n : ℝ) / 4)) :=
         mul_le_mul (mul_le_mul_of_nonneg_left hP4 (Real.sqrt_nonneg _)) hK hK0
           (mul_nonneg (Real.sqrt_nonneg _) (Real.exp_pos _).le)
-    _ = Real.sqrt (ovl n σ 0).re * Real.exp (-(n * (9 / 1000))) := by
+    _ = Real.sqrt (overlap n σ 0).re * Real.exp (-(n * (9 / 1000))) := by
         rw [mul_assoc, ← Real.exp_add, he]
 
 end

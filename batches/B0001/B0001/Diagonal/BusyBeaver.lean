@@ -2,13 +2,13 @@ import Mathlib
 import B0001.Statements.Halting
 import B0001.Machine.Compile
 import B0001.Search.Ctl
-import B0001.Reductions.LinkerKt
+import B0001.Reductions.ConcatKt
 
 noncomputable section
 
 namespace B0001.Halting
 
-open Turing Computability B0001.FragLib B0001.Univ B0001.Link
+open Turing Computability B0001.TM2Block B0001.Univ B0001.Concat
 
 theorem bw_pow_le (A d : ℕ) : ∃ L₀ : ℕ, ∀ L : ℕ, L₀ ≤ L → A * (L + 1) ^ d ≤ 2 ^ L := by
   refine ⟨2 * (A * (2 * d + 1) ^ d), fun L hL => ?_⟩
@@ -91,10 +91,10 @@ def bw_S (l o : List Bool) (a t : ℕ) : ∀ k : bw_K, List (BΓ bw_K k)
 def bw_bit : TM2.Stmt (BΓ bw_K) Unit (Option Bool) :=
   .branch (fun s => s == some true) (push1 bw_K.tmp) (.load (fun _ => none) .halt)
 
-def bw_round : Frag bw_K (Option Bool) :=
+def bw_round : Block bw_K (Option Bool) :=
   seq (blk bw_bit) (seq (Search.SC.scale bw_K.acc bw_K.tmp 2) (mv bw_K.tmp bw_K.acc))
 
-def bw_conv : Frag bw_K (Option Bool) :=
+def bw_conv : Block bw_K (Option Bool) :=
   seq (loop (popTest bw_K.inp) bw_round) (mv bw_K.acc bw_K.out)
 
 theorem bw_bit_true (S : ∀ k, List (BΓ bw_K k)) :
@@ -155,7 +155,7 @@ theorem bw_conv_run (x : List Bool) :
   funext k
   cases k <;> simp [bw_S, bw_unary, bw_val]
 
-def bw_tm {K : Type} [DecidableEq K] [Fintype K] (D : Frag K (Option Bool)) (kin kout : K)
+def bw_tm {K : Type} [DecidableEq K] [Fintype K] (D : Block K (Option Bool)) (kin kout : K)
     (f : List Bool → List Bool)
     (h : ∀ x : List Bool, ∃ B, RunsLe D none (fun k => if k = kin then x else []) none
       (fun k => if k = kout then f x else []) B) :
@@ -352,11 +352,11 @@ theorem busyBeaverDominates : B0001.Statements.Halting.BusyBeaverDominates := by
         x.length * (x.length + 8) + 2 * (toWord P).length + 3 := by omega
     exact hs.trans ((Nat.mul_le_mul_left _ (Nat.pow_le_pow_left h1 2)).trans
       (hN₀ n x.length (by omega) hl))
-  · have h := (stackBridge (toWord (la_seqQ (bw_push 0 x.reverse) P T)) [] N
+  · have h := (haltsWithin_iff (toWord (la_seqQ (bw_push 0 x.reverse) P T)) [] N
       ((List.replicate (g n) true).map bitCode)).2 (by rw [ofWord_toWord]; exact hrun)
     exact ⟨N, _, h⟩
   · rintro ⟨o, ho⟩
-    have ho' := (stackBridge _ _ _ _).1 ho
+    have ho' := (haltsWithin_iff _ _ _ _).1 ho
     rw [ofWord_toWord] at ho'
     have h1 := (bw_run_len (la_seqQ (bw_push 0 x.reverse) P T) [] (g n)).2 ho'.1
     have h2 := (hrun.mono (le_max_left N (g n))).2

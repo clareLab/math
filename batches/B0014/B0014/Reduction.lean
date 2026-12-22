@@ -126,10 +126,10 @@ theorem normalOn_sum_smul {ι : Type} (X : Set (Point n)) (t : Finset ι) (a : �
   rw [normalOn_sum]
   simp only [normalOn_smul]
 
-theorem retainedOn_of_subst {X Y : Set (Point n)} {V : Finset (Fin n)} {ρ : Point n}
+theorem standardOn_of_subst {X Y : Set (Point n)} {V : Finset (Fin n)} {ρ : Point n}
     (hXY : ∀ x ∈ X, (fun u => if u ∈ V then ρ u else x u) ∈ Y) {D : Finset (Fin n)}
-    (hD : Disjoint D V) (h : RetainedOn X D) : RetainedOn Y D := by
-  unfold RetainedOn retained at h ⊢
+    (hD : Disjoint D V) (h : StandardOn X D) : StandardOn Y D := by
+  unfold StandardOn NotInLowerSpan at h ⊢
   intro hY
   apply h
   set φ : X → Y := fun x => ⟨fun u => if u ∈ V then ρ u else x.1 u, hXY x.1 x.2⟩ with hφ
@@ -331,7 +331,7 @@ theorem normalOn_local (hexp : Expanding S s c) (hB : (B + 1 : ℝ) ≤ c * s / 
     (fun K' hK' hKA => subset_boundaryClosure S hK' hKA) _ K rfl hK hKs
   obtain ⟨h1, h2⟩ := normalOn_spec (Sat (axioms S σ) (boundaryClosure S s A)) (mono A)
   refine normalOn_unique _ (fun D hD => ?_) (fun x hx => h2 x (sat_anti hK hx))
-  refine retainedOn_of_subst hV (disjoint_left.2 fun v hvD hvV => ?_) (h1 D hD)
+  refine standardOn_of_subst hV (disjoint_left.2 fun v hvD hvV => ?_) (h1 D hD)
   rcases mem_union.1 (support_normalOn_mono S σ A _ hD hvD) with hvA | hvJ
   · exact disjoint_left.1 hVA hvV hvA
   · exact disjoint_left.1 hVJ hvV hvJ
@@ -584,7 +584,7 @@ theorem count_le_rank {k : ℕ} (hk : k ≤ B) :
     intro A hA
     replace hA := LayerDeletion.mem.1 hA
     rw [reduce_mono S σ (hA.1.2.trans_le hk), boundaryClosure_eq_empty S hA.2, sat_empty]
-    exact normalOn_mono_of_retained (retainedOn_univ A)
+    exact normalOn_mono_of_standardOn (standardOn_univ A)
   have hmem : ∀ A ∈ LayerDeletion.good univ (boundaryFamily S s) k, mono A ∈ degLE n k := by
     intro A hA
     replace hA := LayerDeletion.mem.1 hA

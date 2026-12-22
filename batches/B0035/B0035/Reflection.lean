@@ -14,7 +14,7 @@ variable {n a L : ℕ} [NeZero n] {Q : Matrix (ZMod n) (ZMod n) ℝ}
 
 theorem neg_sub_one_ediv (z : ℤ) : (-z - 1) / (n : ℤ) = -(z / n) - 1 := by
   have hn := npos (n := n)
-  obtain ⟨q, r, hz, hr0, hr1, hdiv, -⟩ := decomp hn z
+  obtain ⟨q, r, hz, hr0, hr1, hdiv, -⟩ := exists_ediv_emod hn z
   rw [hdiv]
   exact (ediv_emod_of hn (z := -z - 1) (q := -q - 1) (r := n - r - 1) (by linarith) (by omega)
     (by omega)).1
@@ -52,7 +52,7 @@ theorem circle_ineq {a : ℕ} (P : Params n a) (w : ℤ) :
   have hn := npos (n := n)
   have h2a : 2 * (a : ℤ) ≤ n := by exact_mod_cast P.two_a
   have ha0 : (0 : ℤ) < a := by exact_mod_cast P.a_pos
-  obtain ⟨q, W, hw, hW0, hW1, -, -⟩ := decomp hn w
+  obtain ⟨q, W, hw, hW0, hW1, -, -⟩ := exists_ediv_emod hn w
   have h1 := abs_lift_le ((-w : ℤ) : ZMod n)
   have h2 := abs_lift_le (((a : ℤ) - w : ℤ) : ZMod n)
   rw [ZMod.val_intCast] at h1 h2

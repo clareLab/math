@@ -117,13 +117,13 @@ namespace System
 variable {σ : Setting.{u}} (S : System σ)
 
 theorem bivariate_selection (f : σ.PolySeq) (η : ℝ)
-    (hf : sSup (Set.range S.kerLen) - η < S.kerLen f)
+    (hf : sSup (Set.range S.kerDensity) - η < S.kerDensity f)
     (V C : ∀ i, Submodule (σ.k i) (S.X i)) (hVC : ∀ i, IsCompl (V i) (C i))
     (hA : σ.Negl fun i => (defect (S.A i) (V i) : ℝ))
     (hB : σ.Negl fun i => (defect (S.B i) (V i) : ℝ))
     (hdisj : ∀ᶠ i in (σ.ω : Filter ℕ),
       Disjoint (LinearMap.ker (ev2 (S.A i) (S.B i) (f.1 i))) (V i)) :
-    ∀ g : σ.PolySeq, (S.restrict V C hVC hA hB).kerLen g < η := by
+    ∀ g : σ.PolySeq, (S.restrict V C hVC hA hB).kerDensity g < η := by
   intro g
   obtain ⟨N, hN⟩ := f.exists_boxLE₂ g
   have hneg : σ.Negl fun i => ((2 * (N * (N + 1) ^ 4 * rk (comm (S.A i) (S.B i))) +
@@ -136,7 +136,7 @@ theorem bivariate_selection (f : σ.PolySeq) (η : ℝ)
         (Eventually.of_forall fun i => le_of_eq ?_)
     push_cast
     ring
-  have key : S.kerLen f + (S.restrict V C hVC hA hB).kerLen g ≤ S.kerLen (f.mul g) := by
+  have key : S.kerDensity f + (S.restrict V C hVC hA hB).kerDensity g ≤ S.kerDensity (f.mul g) := by
     refine Setting.add_limUnder_ratio_le
       (x := fun i => finrank (σ.k i) (LinearMap.ker (ev2 (S.A i) (S.B i) ((f.mul g).1 i))))
       (y := fun i => finrank (σ.k i) (LinearMap.ker (ev2 (S.A i) (S.B i) (f.1 i))))
@@ -148,18 +148,18 @@ theorem bivariate_selection (f : σ.PolySeq) (η : ℝ)
     filter_upwards [hN, hdisj] with i hi hd
     have h1 := finrank_ker_ev2_mul_ge (S.A i) (S.B i) hi.1 hi.2 (hVC i) hd
     exact_mod_cast h1
-  have hs : S.kerLen (f.mul g) ≤ sSup (Set.range S.kerLen) :=
-    le_csSup S.bddAbove_kerLen ⟨_, rfl⟩
+  have hs : S.kerDensity (f.mul g) ≤ sSup (Set.range S.kerDensity) :=
+    le_csSup S.bddAbove_kerDensity ⟨_, rfl⟩
   linarith
 
 theorem univariate_selection (D : ℕ) (g : σ.PolySeq1) (γ : ℝ)
-    (hg : sSup (Set.range (S.kerLen1 D)) - γ < S.kerLen1 D g)
+    (hg : sSup (Set.range (S.kerDensity1 D)) - γ < S.kerDensity1 D g)
     (V C : ∀ i, Submodule (σ.k i) (S.X i)) (hVC : ∀ i, IsCompl (V i) (C i))
     (hA : σ.Negl fun i => (defect (S.A i) (V i) : ℝ))
     (hB : σ.Negl fun i => (defect (S.B i) (V i) : ℝ))
     (hdisj : ∀ᶠ i in (σ.ω : Filter ℕ),
       Disjoint (LinearMap.ker (Polynomial.aeval (S.A i - S.B i ^ D) (g.1 i))) (V i)) :
-    ∀ h : σ.PolySeq1, (S.restrict V C hVC hA hB).kerLen1 D h < γ := by
+    ∀ h : σ.PolySeq1, (S.restrict V C hVC hA hB).kerDensity1 D h < γ := by
   intro h
   obtain ⟨N, hN⟩ := g.exists_natDegree_le₂ h
   have hneg : σ.Negl fun i => (((N + 1) * ((N + 1) * (N * (D * defect (S.B i) (V i)))) +
@@ -169,7 +169,8 @@ theorem univariate_selection (D : ℕ) (g : σ.PolySeq1) (γ : ℝ)
         (Eventually.of_forall fun i => le_of_eq ?_)
     push_cast
     ring
-  have key : S.kerLen1 D g + (S.restrict V C hVC hA hB).kerLen1 D h ≤ S.kerLen1 D (g.mul h) := by
+  have key : S.kerDensity1 D g + (S.restrict V C hVC hA hB).kerDensity1 D h ≤
+      S.kerDensity1 D (g.mul h) := by
     refine Setting.add_limUnder_ratio_le
       (x := fun i => finrank (σ.k i) (LinearMap.ker (aeval (S.A i - S.B i ^ D) ((g.mul h).1 i))))
       (y := fun i => finrank (σ.k i) (LinearMap.ker (aeval (S.A i - S.B i ^ D) (g.1 i))))
@@ -181,8 +182,8 @@ theorem univariate_selection (D : ℕ) (g : σ.PolySeq1) (γ : ℝ)
     filter_upwards [hN, hdisj] with i hi hd
     have h1 := finrank_ker_aeval_mul_ge (S.A i) (S.B i) D hi.2 (hVC i) hd
     exact_mod_cast h1
-  have hs : S.kerLen1 D (g.mul h) ≤ sSup (Set.range (S.kerLen1 D)) :=
-    le_csSup (S.bddAbove_kerLen1 D) ⟨_, rfl⟩
+  have hs : S.kerDensity1 D (g.mul h) ≤ sSup (Set.range (S.kerDensity1 D)) :=
+    le_csSup (S.bddAbove_kerDensity1 D) ⟨_, rfl⟩
   linarith
 
 end System

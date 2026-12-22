@@ -8,10 +8,10 @@ section Sparse
 
 variable {V : Type} [DecidableEq V]
 
-def CNF.exceptions (F : CNF V) (x : V → Bool) : ℕ :=
+def CNF.twoTrueCount (F : CNF V) (x : V → Bool) : ℕ :=
   (F.filter fun c => (c.filter fun l => x l.1 = l.2).card = 2).card
 
-def CNF.SparseSat (F : CNF V) (k : ℕ) : Prop := ∃ x : V → Bool, F.Holds x ∧ F.exceptions x ≤ k
+def CNF.SatFewTwoTrue (F : CNF V) (k : ℕ) : Prop := ∃ x : V → Bool, F.Holds x ∧ F.twoTrueCount x ≤ k
 
 end Sparse
 
@@ -37,7 +37,7 @@ variable {k Q : ℕ}
 def vPrefixEq (a : Fin k) (p : Fin Q) : List (VSym k Q) :=
   if (p : ℕ) = 0 then [.pre a p, .sel a p] else [.pre a p, .pre a (predPos p), .sel a p]
 
-def vPrefixGate (a : Fin k) (p : Fin Q) : Gate (VSym k Q) :=
+def vPrefixCond (a : Fin k) (p : Fin Q) : CondXor (VSym k Q) :=
   ⟨.sel a p, if (p : ℕ) = 0 then [] else [.pre a (predPos p)]⟩
 
 def vecSystem (I : VecInst) (k : ℕ) : System (VSym k (I.cols.length + 1)) where
@@ -48,16 +48,16 @@ def vecSystem (I : VecInst) (k : ℕ) : System (VSym k (I.cols.length + 1)) wher
       (.one :: (List.finRange k).flatMap fun a =>
         ((List.finRange I.cols.length).filter fun p => I.cols.get p i).map fun p => .sel a p.succ,
         !I.target i)
-  gates := (List.finRange k).flatMap fun a =>
-    (List.finRange (I.cols.length + 1)).map (vPrefixGate a)
+  conds := (List.finRange k).flatMap fun a =>
+    (List.finRange (I.cols.length + 1)).map (vPrefixCond a)
 
 def reduceVec (I : VecInst) (k : ℕ) : CNF (vecSystem I k).Var := (vecSystem I k).compile
 
 end VectorSystem
 
 def CompilerExceptions : Prop :=
-  ∀ (P : CSP) (e : ℕ) (x : (daSystem P e).Var → Bool), (reduceCSP P e).Holds x →
-    (reduceCSP P e).exceptions x = 18 * P.cons.length
+  ∀ (P : CSP) (e : ℕ) (x : (addrSystem P e).Var → Bool), (reduceCSP P e).Holds x →
+    (reduceCSP P e).twoTrueCount x = 18 * P.cons.length
 
 /-- R0016 Binary vector sum to exact 3-SAT with 6k two-true clauses: an explicit map, running time
   not claimed, sends n binary vectors of length h, a target and k to an exact 3-CNF with at most
@@ -67,8 +67,8 @@ def CompilerExceptions : Prop :=
 def VectorToSparse : Prop :=
   ∀ (I : VecInst) (k : ℕ),
     (reduceVec I k).Exact3 ∧ ((reduceVec I k).Sat ↔ I.Yes k) ∧
-      (∀ x, (reduceVec I k).Holds x → (reduceVec I k).exceptions x = 6 * k) ∧
-      ((reduceVec I k).SparseSat (6 * k) ↔ I.Yes k) ∧
+      (∀ x, (reduceVec I k).Holds x → (reduceVec I k).twoTrueCount x = 6 * k) ∧
+      ((reduceVec I k).SatFewTwoTrue (6 * k) ↔ I.Yes k) ∧
       (reduceVec I k).card ≤ 256 * (k + 1) * (I.cols.length + 2) * (I.h + 1)
 
 end B0004.Statements

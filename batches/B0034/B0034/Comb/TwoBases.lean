@@ -229,8 +229,6 @@ theorem e_eq (I : Finset (Fin n)) : T.e I = 2 * ((T.ρ I (T.exchange I) : ℤ) -
   rw [T.card_exchange]
   ring
 
-theorem e_nonneg (I : Finset (Fin n)) : 0 ≤ T.e I := T.d_nonneg _ _
-
 theorem two_pow_le_b (I : Finset (Fin n)) : 2 ^ (T.ρ I (T.exchange I) - I.card) ≤ T.b I := by
   classical
   obtain ⟨Z, hZ, hind, hr⟩ := RankFn.exists_indep_extension (T.indep_inl I)

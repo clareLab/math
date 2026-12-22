@@ -303,7 +303,7 @@ def initCl (inA : Bool ⊕ Bool → tm.Γ tm.k₀) (x : List Bool) (Q H : ℕ) :
   (kList tm).flatMap (fun k =>
     if k = tm.k₀ then [] else (List.range H).map fun i => [(D.cell 0 k i none, true)])
 
-def deepCl (T H : ℕ) : GCNF (D tm) :=
+def boundaryCl (T H : ℕ) : GCNF (D tm) :=
   (List.range (T + 1)).flatMap fun r => (kList tm).flatMap fun k =>
     ((List.range H).filter (H - slack tm ≤ ·)).map fun i => [(D.cell r k i none, true)]
 
@@ -315,7 +315,7 @@ def finalCl (T H : ℕ) (hc : TM2.Cfg tm.Γ tm.Λ tm.σ) : GCNF (D tm) :=
 
 def tab (inA : Bool ⊕ Bool → tm.Γ tm.k₀) (x : List Bool) (Q T H : ℕ)
     (hc : TM2.Cfg tm.Γ tm.Λ tm.σ) : GCNF (D tm) :=
-  initCl tm inA x Q H ++ deepCl tm T H ++
+  initCl tm inA x Q H ++ boundaryCl tm T H ++
     (List.range T).flatMap (fun r => (wins tm).flatMap (transCl tm H r)) ++ finalCl tm T H hc
 
 def asgOf (cs : ℕ → TM2.Cfg tm.Γ tm.Λ tm.σ) : D tm → Bool
@@ -500,10 +500,10 @@ theorem init_ok (x w : List Bool) (hw : w.length ≤ QQ q x) :
       exact ⟨_, List.mem_singleton_self _,
         asg_cell M |>.2 (by rw [run_zero, initCfg_ne M.tm hk]; simp)⟩
 
-theorem deep_ok (x w : List Bool) (hw : w.length ≤ QQ q x) :
-    ∀ c ∈ deepCl M.tm (TT M q x) (HH M q x), ∃ l ∈ c, asgOf M.tm (run M x w) l.1 = l.2 := by
+theorem boundary_ok (x w : List Bool) (hw : w.length ≤ QQ q x) :
+    ∀ c ∈ boundaryCl M.tm (TT M q x) (HH M q x), ∃ l ∈ c, asgOf M.tm (run M x w) l.1 = l.2 := by
   intro c hc
-  simp only [deepCl, List.mem_flatMap, List.mem_range, List.mem_map, List.mem_filter,
+  simp only [boundaryCl, List.mem_flatMap, List.mem_range, List.mem_map, List.mem_filter,
     decide_eq_true_eq] at hc
   obtain ⟨r, hr, k, -, i, ⟨hiH, hi⟩, rfl⟩ := hc
   refine ⟨_, List.mem_singleton_self _, asg_cell M |>.2 (List.getElem?_eq_none ?_)⟩
@@ -577,7 +577,7 @@ theorem tab_complete (x w : List Bool) (hw : w.length ≤ QQ q x) (hV : V (x, w)
   simp only [theTab, tab, List.mem_append] at hc
   rcases hc with ((hI | hD) | hT) | hF
   · exact init_ok M q x w hw c hI
-  · exact deep_ok M q x w hw c hD
+  · exact boundary_ok M q x w hw c hD
   · exact trans_ok M q x w hw c hT
   · exact final_ok M q x w hw hV c hF
 
@@ -606,8 +606,8 @@ theorem mem_tab_init {x : List Bool} {c : List (D M.tm × Bool)}
     (h : c ∈ initCl M.tm (inA M) x (QQ q x) (HH M q x)) : c ∈ theTab M q x := by
   simp only [theTab, tab, List.mem_append]; exact Or.inl (Or.inl (Or.inl h))
 
-theorem mem_tab_deep {x : List Bool} {c : List (D M.tm × Bool)}
-    (h : c ∈ deepCl M.tm (TT M q x) (HH M q x)) : c ∈ theTab M q x := by
+theorem mem_tab_boundary {x : List Bool} {c : List (D M.tm × Bool)}
+    (h : c ∈ boundaryCl M.tm (TT M q x) (HH M q x)) : c ∈ theTab M q x := by
   simp only [theTab, tab, List.mem_append]; exact Or.inl (Or.inl (Or.inr h))
 
 theorem mem_tab_trans {x : List Bool} {c : List (D M.tm × Bool)} {r : ℕ} (hr : r < TT M q x)
@@ -676,8 +676,8 @@ theorem enc_step (x w : List Bool) (hw : w.length ≤ QQ q x) (α : D M.tm → B
           rw [this] at hlh; exact Bool.noConfusion hlh
         · rw [hn]
           grind
-      · have hd : α (D.cell (r + 1) k i none) = true := unit_true M hα (mem_tab_deep M q (by
-          simp only [deepCl, List.mem_flatMap, List.mem_range, List.mem_map, List.mem_filter,
+      · have hd : α (D.cell (r + 1) k i none) = true := unit_true M hα (mem_tab_boundary M q (by
+          simp only [boundaryCl, List.mem_flatMap, List.mem_range, List.mem_map, List.mem_filter,
             decide_eq_true_eq]
           exact ⟨r + 1, by omega, k, mem_kList M.tm k, i, ⟨hi, by omega⟩, rfl⟩))
         have hnone : ((run M x w (r + 1)).stk k)[i]? = none := by

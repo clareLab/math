@@ -164,7 +164,7 @@ theorem restrictsAfterMerging_of_flatteningRank_le [Field K] [Fintype I] [Fintyp
   classical
   obtain ⟨α, β, hfac⟩ : ∃ (α : Matrix J I K) (β : Matrix ({l // l ≠ k} → I) ({l // l ≠ k} → J) K),
       flattening T k = α * flattening S k * β := by
-    obtain ⟨PT, UT, -, hT, -⟩ := B0028.support (flattening T k)
+    obtain ⟨PT, UT, -, hT, -⟩ := B0028.exists_rank_factorization (flattening T k)
     obtain ⟨XC, YC, hC⟩ := exists_mul_mul_eq_one (Λ := Fin (flattening T k).rank)
       (flattening S k) (by rw [Fintype.card_fin]; exact h)
     refine ⟨PT * XC, YC * (UT * flattening T k), ?_⟩

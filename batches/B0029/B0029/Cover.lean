@@ -1,6 +1,6 @@
 module
 
-public import B0029.Arc
+public import B0029.Admissible
 public import Mathlib.Data.Finset.Powerset
 import Mathlib.Data.Finset.Max
 public import Mathlib.Data.Finset.Union
@@ -13,15 +13,15 @@ import Mathlib.Tactic.Linarith
 namespace B0029
 open Finset
 
-variable {A B X : Face} {n d q : ℕ}
+variable {A B X : Finset ℕ} {n d q : ℕ}
 
-theorem floor_le (n q : ℕ) (A : Face) : A ⊆ roof n q A := subset_union_left
+theorem subset_upperEnd (n q : ℕ) (A : Finset ℕ) : A ⊆ upperEnd n q A := subset_union_left
 
-theorem roof_le (q : ℕ) (inside : A ⊆ range n) : roof n q A ⊆ range n :=
+theorem upperEnd_subset_range (q : ℕ) (inside : A ⊆ range n) : upperEnd n q A ⊆ range n :=
   union_subset inside (filter_subset ..)
 
-theorem ordered (size : q ≤ n) (a : Ready n q A) (b : Ready n q B)
-    (le : A.card ≤ B.card) (left : A ⊆ roof n q B) (right : B ⊆ roof n q A) : A ⊆ B := by
+theorem subset_of_mutual (size : q ≤ n) (a : Admissible n q A) (b : Admissible n q B)
+    (le : A.card ≤ B.card) (left : A ⊆ upperEnd n q B) (right : B ⊆ upperEnd n q A) : A ⊆ B := by
   by_contra miss
   have other : ¬B ⊆ A := fun sub => miss (eq_of_subset_of_card_le sub le).symm.subset
   have s := sdiff_nonempty.mpr miss
@@ -34,35 +34,35 @@ theorem ordered (size : q ≤ n) (a : Ready n q A) (b : Ready n q B)
   have snd (i) (hi : i ∈ B \ A) : y ≤ i := min'_le _ _ hi
   by_cases eq : A.card = B.card
   · rcases lt_trichotomy x y with h|h|h
-    · exact apart size a b le ax hy fst snd (fun _ => h) left right
+    · exact false_of_mutual size a b le ax hy fst snd (fun _ => h) left right
     · exact (mem_sdiff.mp hy).2 (h ▸ (mem_sdiff.mp ax).1)
-    exact apart size b a eq.ge hy ax snd fst (fun _ => h) right left
-  exact apart size a b le ax hy fst snd (fun h => (eq h).elim) left right
+    exact false_of_mutual size b a eq.ge hy ax snd fst (fun _ => h) right left
+  exact false_of_mutual size a b le ax hy fst snd (fun h => (eq h).elim) left right
 
 def layer (n d : ℕ) := (range n).powersetCard d
-def shadow (U A : Face) := (U \ A).image (fun x => insert x A)
+def upShadowIn (U A : Finset ℕ) := (U \ A).image (fun x => insert x A)
 
 theorem layer_size (n d : ℕ) : (layer n d).card = n.choose d := by
   simp [layer]
 
-theorem shadow_mem {U : Face} (sub : A ⊆ U) (hX : X ∈ shadow U A) :
+theorem mem_upShadowIn {U : Finset ℕ} (sub : A ⊆ U) (hX : X ∈ upShadowIn U A) :
     A ⊆ X ∧ X ⊆ U ∧ X.card = A.card + 1 := by
   obtain ⟨x, hx, rfl⟩ := mem_image.mp hX
   have pair := mem_sdiff.mp hx
   exact ⟨subset_insert .., insert_subset pair.1 sub, card_insert_of_notMem pair.2⟩
 
-theorem shadow_size {U : Face} (sub : A ⊆ U) : (shadow U A).card = U.card - A.card := by
+theorem card_upShadowIn {U : Finset ℕ} (sub : A ⊆ U) : (upShadowIn U A).card = U.card - A.card := by
   refine (card_image_of_injOn ?_).trans (card_sdiff_of_subset sub)
   intro x hx y _ eq
   change insert x A = insert y A at eq
   have mem : x ∈ insert y A := by rw [← eq]; exact mem_insert_self ..
   exact (mem_insert.mp mem).resolve_right (mem_sdiff.mp hx).2
 
-theorem first_full (pos : 0 < d) (lt : d < q) (size : q ≤ n)
+theorem exists_lower_of_tight (pos : 0 < d) (lt : d < q) (size : q ≤ n)
     (exactly : n - d = (q - d) * (d + 1)) (hX : X ∈ layer n (d + 1)) :
-    ∃ A ∈ layer n d, A ⊆ X ∧ X ⊆ roof n q A := by
-  let children := fun A => shadow (roof n q A) A
-  have ready (A : Face) (ha : A ∈ layer n d) : Ready n q A := by
+    ∃ A ∈ layer n d, A ⊆ X ∧ X ⊆ upperEnd n q A := by
+  let children := fun A => upShadowIn (upperEnd n q A) A
+  have adm (A : Finset ℕ) (ha : A ∈ layer n d) : Admissible n q A := by
     obtain ⟨sub, eq⟩ := mem_powersetCard.mp ha
     refine ⟨sub, eq.symm ▸ pos, by omega, ?_⟩
     rw [eq, Nat.mul_comm]
@@ -71,17 +71,17 @@ theorem first_full (pos : 0 < d) (lt : d < q) (size : q ≤ n)
   have dis : Set.PairwiseDisjoint (↑(layer n d)) children := by
     intro A ha B hb ne
     refine disjoint_left.mpr fun Y h g => ne ?_
-    have a := shadow_mem (floor_le n q A) h
-    have b := shadow_mem (floor_le n q B) g
+    have a := mem_upShadowIn (subset_upperEnd n q A) h
+    have b := mem_upShadowIn (subset_upperEnd n q B) g
     have eq : A.card = B.card := by omega
     exact eq_of_subset_of_card_le
-      (ordered size (ready _ ha) (ready _ hb) eq.le (a.1.trans b.2.1) (b.1.trans a.2.1)) eq.ge
+      (subset_of_mutual size (adm _ ha) (adm _ hb) eq.le (a.1.trans b.2.1) (b.1.trans a.2.1)) eq.ge
   have sub : (layer n d).biUnion children ⊆ layer n (d + 1) := by
     intro Y hy
     obtain ⟨A, ha, h⟩ := mem_biUnion.mp hy
-    have a := shadow_mem (floor_le n q A) h
+    have a := mem_upShadowIn (subset_upperEnd n q A) h
     obtain ⟨s, e⟩ := mem_powersetCard.mp ha
-    exact mem_powersetCard.mpr ⟨a.2.1.trans (roof_le q s), by rw [a.2.2, e]⟩
+    exact mem_powersetCard.mpr ⟨a.2.1.trans (upperEnd_subset_range q s), by rw [a.2.2, e]⟩
   have count : (layer n (d + 1)).card ≤ ((layer n d).biUnion children).card := by
     rw [card_biUnion dis]
     have eq : (layer n (d + 1)).card = (layer n d).card * (q - d) := by
@@ -90,16 +90,16 @@ theorem first_full (pos : 0 < d) (lt : d < q) (size : q ≤ n)
     rw [eq, ← sum_const_nat (s := layer n d) (f := fun _ => q - d) (fun _ _ => rfl)]
     apply sum_le_sum
     intro A ha
-    have v := ready _ ha
-    have len := tall v.inside v.pos v.short.le size
+    have v := adm _ ha
+    have len := le_card_upperEnd v.inside v.pos v.card_lt.le size
     have e := (mem_powersetCard.mp ha).2
     unfold children
-    rw [shadow_size (floor_le n q A)]
+    rw [card_upShadowIn (subset_upperEnd n q A)]
     omega
   have cover := eq_of_subset_of_card_le sub count
   rw [← cover] at hX
   obtain ⟨A, ha, h⟩ := mem_biUnion.mp hX
-  have yes := shadow_mem (floor_le n q A) h
+  have yes := mem_upShadowIn (subset_upperEnd n q A) h
   exact ⟨A, ha, yes.1, yes.2.1⟩
 
 end B0029

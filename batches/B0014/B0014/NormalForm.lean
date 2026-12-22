@@ -11,8 +11,8 @@ open Finset Module Statements
 variable {K V ι : Type} [Field K] [AddCommGroup V] [Module K V] [Fintype ι]
 
 omit [Fintype ι] in
-theorem linearIndependent_retained (key : ι → ℕ) (hkey : Function.Injective key) (v : ι → V) :
-    LinearIndependent K (fun i : {i // retained K key v i} => v i) := by
+theorem linearIndependent_notInLowerSpan (key : ι → ℕ) (hkey : Function.Injective key) (v : ι → V) :
+    LinearIndependent K (fun i : {i // NotInLowerSpan K key v i} => v i) := by
   rw [linearIndependent_iff']
   intro s g hg i hi
   by_contra hgi
@@ -39,16 +39,16 @@ theorem linearIndependent_retained (key : ι → ℕ) (hkey : Function.Injective
   exact Submodule.smul_mem _ _ (Submodule.neg_mem _ hmem)
 
 omit [Fintype ι] in
-theorem mem_span_retained (key : ι → ℕ) (v : ι → V) (i : ι) :
-    v i ∈ Submodule.span K (v '' {j | retained K key v j ∧ key j ≤ key i}) := by
+theorem mem_span_notInLowerSpan (key : ι → ℕ) (v : ι → V) (i : ι) :
+    v i ∈ Submodule.span K (v '' {j | NotInLowerSpan K key v j ∧ key j ≤ key i}) := by
   suffices h : ∀ N, ∀ i, key i = N →
-      v i ∈ Submodule.span K (v '' {j | retained K key v j ∧ key j ≤ key i}) from h _ i rfl
+      v i ∈ Submodule.span K (v '' {j | NotInLowerSpan K key v j ∧ key j ≤ key i}) from h _ i rfl
   intro N
   refine Nat.strong_induction_on N ?_
   intro N ih i hi
-  by_cases hr : retained K key v i
+  by_cases hr : NotInLowerSpan K key v i
   · exact Submodule.subset_span ⟨i, ⟨hr, le_rfl⟩, rfl⟩
-  · unfold retained at hr
+  · unfold NotInLowerSpan at hr
     rw [not_not] at hr
     refine Submodule.span_le.2 ?_ hr
     rintro _ ⟨j, hj, rfl⟩
@@ -175,14 +175,14 @@ theorem exists_of_mem_span (X : Set (Point n)) (T : Set (Finset (Fin n))) (f : B
 theorem restrict_mem_span (X : Set (Point n)) (f : BoolFun n) :
     (fun x : X => f x) ∈ Submodule.span (ZMod 2)
       ((fun B : Finset (Fin n) => fun x : X => mono B x) ''
-        {A | RetainedOn X A ∧ A.card ≤ degree f}) := by
+        {A | StandardOn X A ∧ A.card ≤ degree f}) := by
   rw [restrict_eq_sum]
   refine Submodule.sum_mem _ fun A _ => ?_
   by_cases hA : anfCoeff f A = 0
   · rw [hA, zero_smul]
     exact Submodule.zero_mem _
   · refine Submodule.smul_mem _ _ ?_
-    refine Submodule.span_mono ?_ (mem_span_retained (K := ZMod 2) (monoKey n)
+    refine Submodule.span_mono ?_ (mem_span_notInLowerSpan (K := ZMod 2) (monoKey n)
       (fun B : Finset (Fin n) => fun x : X => mono B x) A)
     refine Set.image_mono fun B hB => ⟨hB.1, ?_⟩
     have h1 : B.card ≤ A.card := by
@@ -191,19 +191,19 @@ theorem restrict_mem_span (X : Set (Point n)) (f : BoolFun n) :
     exact h1.trans (le_degree hA)
 
 theorem exists_normal (X : Set (Point n)) (f : BoolFun n) :
-    ∃ g : BoolFun n, (∀ A, anfCoeff g A ≠ 0 → RetainedOn X A ∧ A.card ≤ degree f) ∧
+    ∃ g : BoolFun n, (∀ A, anfCoeff g A ≠ 0 → StandardOn X A ∧ A.card ≤ degree f) ∧
       ∀ x ∈ X, g x = f x :=
   exists_of_mem_span X _ f (restrict_mem_span X f)
 
-theorem eq_of_retained (X : Set (Point n)) (p q : BoolFun n)
-    (hp : ∀ A, anfCoeff p A ≠ 0 → RetainedOn X A)
-    (hq : ∀ A, anfCoeff q A ≠ 0 → RetainedOn X A) (h : ∀ x ∈ X, p x = q x) : p = q := by
+theorem eq_of_standardOn (X : Set (Point n)) (p q : BoolFun n)
+    (hp : ∀ A, anfCoeff p A ≠ 0 → StandardOn X A)
+    (hq : ∀ A, anfCoeff q A ≠ 0 → StandardOn X A) (h : ∀ x ∈ X, p x = q x) : p = q := by
   classical
   have hli : LinearIndependent (ZMod 2)
-      (fun i : {A // RetainedOn X A} => fun x : X => mono i.1 x) :=
-    linearIndependent_retained (monoKey n) (monoKey_injective n)
+      (fun i : {A // StandardOn X A} => fun x : X => mono i.1 x) :=
+    linearIndependent_notInLowerSpan (monoKey n) (monoKey_injective n)
       (fun B : Finset (Fin n) => fun x : X => mono B x)
-  have hdr : ∀ A, anfCoeff (p + q) A ≠ 0 → RetainedOn X A := by
+  have hdr : ∀ A, anfCoeff (p + q) A ≠ 0 → StandardOn X A := by
     intro A hA
     rw [anfCoeff_add] at hA
     by_cases hpA : anfCoeff p A = 0
@@ -214,11 +214,11 @@ theorem eq_of_retained (X : Set (Point n)) (p q : BoolFun n)
     intro x hx
     rw [Pi.add_apply, h x hx]
     exact zmod_two_add_self _
-  have hs : ∑ i : {A // RetainedOn X A}, anfCoeff (p + q) i.1 • (fun x : X => mono i.1 x) =
+  have hs : ∑ i : {A // StandardOn X A}, anfCoeff (p + q) i.1 • (fun x : X => mono i.1 x) =
       0 := by
-    refine (Finset.sum_subtype (univ.filter fun A => RetainedOn X A) (fun A => by simp)
+    refine (Finset.sum_subtype (univ.filter fun A => StandardOn X A) (fun A => by simp)
       (fun A => anfCoeff (p + q) A • (fun x : X => mono A x))).symm.trans ?_
-    show ∑ A ∈ univ.filter (fun A => RetainedOn X A),
+    show ∑ A ∈ univ.filter (fun A => StandardOn X A),
       anfCoeff (p + q) A • (fun x : X => mono A x) = 0
     rw [Finset.sum_filter_of_ne fun A _ hA => hdr A fun hc => hA (by rw [hc, zero_smul]),
       ← restrict_eq_sum]
@@ -235,10 +235,10 @@ theorem eq_of_retained (X : Set (Point n)) (p q : BoolFun n)
   exact key _ _ (congrFun hd0 x)
 
 theorem normalOn_spec (X : Set (Point n)) (f : BoolFun n) :
-    (∀ A, anfCoeff (normalOn X f) A ≠ 0 → RetainedOn X A) ∧
+    (∀ A, anfCoeff (normalOn X f) A ≠ 0 → StandardOn X A) ∧
       ∀ x ∈ X, normalOn X f x = f x := by
   obtain ⟨g, hg, hgf⟩ := exists_normal X f
-  have hex : ∃ g : BoolFun n, (∀ A, anfCoeff g A ≠ 0 → RetainedOn X A) ∧
+  have hex : ∃ g : BoolFun n, (∀ A, anfCoeff g A ≠ 0 → StandardOn X A) ∧
       ∀ x ∈ X, g x = f x :=
     ⟨g, fun A hA => (hg A hA).1, hgf⟩
   unfold normalOn
@@ -246,10 +246,10 @@ theorem normalOn_spec (X : Set (Point n)) (f : BoolFun n) :
   exact hex.choose_spec
 
 theorem normalOn_unique (X : Set (Point n)) {f g : BoolFun n}
-    (hg : ∀ A, anfCoeff g A ≠ 0 → RetainedOn X A) (h : ∀ x ∈ X, g x = f x) :
+    (hg : ∀ A, anfCoeff g A ≠ 0 → StandardOn X A) (h : ∀ x ∈ X, g x = f x) :
     normalOn X f = g := by
   obtain ⟨h1, h2⟩ := normalOn_spec X f
-  exact eq_of_retained X (normalOn X f) g h1 hg fun x hx => (h2 x hx).trans (h x hx).symm
+  exact eq_of_standardOn X (normalOn X f) g h1 hg fun x hx => (h2 x hx).trans (h x hx).symm
 
 theorem normalOn_add (X : Set (Point n)) (f g : BoolFun n) :
     normalOn X (f + g) = normalOn X f + normalOn X g := by
@@ -277,8 +277,8 @@ theorem degree_normalOn_le (X : Set (Point n)) (f : BoolFun n) :
   rw [normalOn_unique X (fun A hA => (hg A hA).1) hgf]
   exact degree_le_iff.2 fun A hA => (hg A hA).2
 
-theorem normalOn_mono_of_retained {X : Set (Point n)} {A : Finset (Fin n)}
-    (hA : RetainedOn X A) : normalOn X (mono A) = mono A := by
+theorem normalOn_mono_of_standardOn {X : Set (Point n)} {A : Finset (Fin n)}
+    (hA : StandardOn X A) : normalOn X (mono A) = mono A := by
   refine normalOn_unique X (fun B hB => ?_) (fun _ _ => rfl)
   rw [anfCoeff_mono] at hB
   by_cases h : A = B
@@ -287,8 +287,8 @@ theorem normalOn_mono_of_retained {X : Set (Point n)} {A : Finset (Fin n)}
   · rw [ite_eq_right h] at hB
     exact absurd rfl hB
 
-theorem retainedOn_univ (A : Finset (Fin n)) : RetainedOn Set.univ A := by
-  unfold RetainedOn retained
+theorem standardOn_univ (A : Finset (Fin n)) : StandardOn Set.univ A := by
+  unfold StandardOn NotInLowerSpan
   intro hA
   obtain ⟨g, hg, hgf⟩ := exists_of_mem_span Set.univ _ (mono A) hA
   have hgA : g = mono A := funext fun x => hgf x (Set.mem_univ x)

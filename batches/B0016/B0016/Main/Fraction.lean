@@ -5,7 +5,7 @@ public import B0016.Isolation.VV
 public import B0016.Isolation.Compile
 public import B0016.Normal
 public import B0016.Leaf.Shift
-public import B0016.Defs.Pivot
+public import B0016.Defs.Vec
 
 @[expose] public section
 
@@ -229,33 +229,33 @@ theorem readBits_ofFn_add {a b : ℕ} (ω : Fin (a + b) → Bool) :
   show (ω (Fin.natAdd a j)).toNat * 2 ^ (j : ℕ) = if ω (Fin.natAdd a j) then 2 ^ (j : ℕ) else 0
   cases ω (Fin.natAdd a j) <;> simp
 
-theorem pivot_bound {n d : ℕ} (l : Fin n) (k : Fin d) : l.val * d + k.val < n * d := by
+theorem vec_index_bound {n d : ℕ} (l : Fin n) (k : Fin d) : l.val * d + k.val < n * d := by
   have h1 : (l.val + 1) * d ≤ n * d := Nat.mul_le_mul_right d (show l.val + 1 ≤ n from l.isLt)
   have h2 : k.val < d := k.isLt
   rw [Nat.add_mul, one_mul] at h1
   omega
 
-theorem pivotOf_append {u v : Word} {c d n : ℕ} (h : c + n * d ≤ u.length) :
-    pivotOf (u ++ v) c d n = pivotOf u c d n := by
+theorem vecOf_append {u v : Word} {c d n : ℕ} (h : c + n * d ≤ u.length) :
+    vecOf (u ++ v) c d n = vecOf u c d n := by
   funext l k
-  unfold pivotOf
+  unfold vecOf
   apply bitAt_append_lt
-  have := pivot_bound l k
+  have := vec_index_bound l k
   omega
 
-def pivotPair (n d : ℕ) (w : Word) : (Fin n → Bits d) × (Fin n → Bits d) :=
-  (pivotOf w 0 d n, pivotOf w (n * d) d n)
+def vecPair (n d : ℕ) (w : Word) : (Fin n → Bits d) × (Fin n → Bits d) :=
+  (vecOf w 0 d n, vecOf w (n * d) d n)
 
-theorem pivotPair_append_ofFn {n d b : ℕ} (u : Fin (2 * n * d) → Bool) (v : Fin b → Bool) :
-    pivotPair n d (List.ofFn u ++ List.ofFn v) = pivotPair n d (List.ofFn u) := by
+theorem vecPair_append_ofFn {n d b : ℕ} (u : Fin (2 * n * d) → Bool) (v : Fin b → Bool) :
+    vecPair n d (List.ofFn u ++ List.ofFn v) = vecPair n d (List.ofFn u) := by
   have hl : (List.ofFn u).length = 2 * n * d := List.length_ofFn
   have h2 : 2 * n * d = n * d + n * d := by ring
-  have e0 : pivotOf (List.ofFn u ++ List.ofFn v) 0 d n = pivotOf (List.ofFn u) 0 d n :=
-    pivotOf_append (by omega)
-  have e1 : pivotOf (List.ofFn u ++ List.ofFn v) (n * d) d n =
-      pivotOf (List.ofFn u) (n * d) d n :=
-    pivotOf_append (by omega)
-  unfold pivotPair
+  have e0 : vecOf (List.ofFn u ++ List.ofFn v) 0 d n = vecOf (List.ofFn u) 0 d n :=
+    vecOf_append (by omega)
+  have e1 : vecOf (List.ofFn u ++ List.ofFn v) (n * d) d n =
+      vecOf (List.ofFn u) (n * d) d n :=
+    vecOf_append (by omega)
+  unfold vecPair
   rw [e0, e1]
 
 theorem bitAt_ofFn_append_add {a b : ℕ} (u : Fin a → Bool) (v : Fin b → Bool) (q : ℕ) :
@@ -263,8 +263,8 @@ theorem bitAt_ofFn_append_add {a b : ℕ} (u : Fin a → Bool) (v : Fin b → Bo
   have := bitAt_append_add (List.ofFn u) (List.ofFn v) q
   rwa [List.length_ofFn] at this
 
-theorem pivotPair_bijective (n d : ℕ) :
-    Function.Bijective fun u : Fin (2 * n * d) → Bool => pivotPair n d (List.ofFn u) := by
+theorem vecPair_bijective (n d : ℕ) :
+    Function.Bijective fun u : Fin (2 * n * d) → Bool => vecPair n d (List.ofFn u) := by
   rw [Fintype.bijective_iff_injective_and_card]
   refine ⟨fun u u' h => ?_, ?_⟩
   · have h2 : 2 * n * d = n * d + n * d := by ring
@@ -275,14 +275,14 @@ theorem pivotPair_bijective (n d : ℕ) :
       · have hl : q / d < n := (Nat.div_lt_iff_lt_mul hd).2 h1
         have hk : q % d < d := Nat.mod_lt q hd
         have e := congrFun (congrFun (congrArg Prod.fst h) ⟨q / d, hl⟩) ⟨q % d, hk⟩
-        simp only [pivotPair, pivotOf] at e
+        simp only [vecPair, vecOf] at e
         rwa [Nat.zero_add, Nat.div_add_mod'] at e
       · have h3 : q - n * d < n * d := by omega
         have hl : (q - n * d) / d < n := (Nat.div_lt_iff_lt_mul hd).2 h3
         have hk : (q - n * d) % d < d := Nat.mod_lt _ hd
         have e := congrFun (congrFun (congrArg Prod.snd h) ⟨(q - n * d) / d, hl⟩)
           ⟨(q - n * d) % d, hk⟩
-        simp only [pivotPair, pivotOf] at e
+        simp only [vecPair, vecOf] at e
         have e3 : n * d + (q - n * d) = q := by omega
         rwa [Nat.add_assoc, Nat.div_add_mod', e3] at e
     funext q
@@ -293,7 +293,7 @@ theorem pivotPair_bijective (n d : ℕ) :
     congr 1
     ring
 
-def checkWord {n k L : ℕ} (ω : Checks n k) : Fin L → Bool := fun q => isoPins ω.1 ω.2 q.val
+def checkWord {n k L : ℕ} (ω : LinSystem n k) : Fin L → Bool := fun q => isoPins ω.1 ω.2 q.val
 
 theorem checkWord_bijective {n k L : ℕ} (hL : L = k * n + k) :
     Function.Bijective (checkWord (n := n) (k := k) (L := L)) := by
@@ -316,7 +316,7 @@ theorem checkWord_bijective {n k L : ℕ} (hL : L = k * n + k) :
       simp only [checkWord] at e
       rwa [isoPins_rhs, isoPins_rhs] at e
     rw [hc, hb]
-  · rw [card_checks, Fintype.card_fun, Fintype.card_bool, Fintype.card_fin, hL, mul_pow,
+  · rw [card_linSystem, Fintype.card_fun, Fintype.card_bool, Fintype.card_fin, hL, mul_pow,
       ← pow_mul, ← pow_add]
     congr 1
     ring
@@ -463,7 +463,7 @@ theorem score_pin_congr {A : Approximator} {s n : ℕ} {G : CNF} {pins : List �
     {π π' : ℕ → Bool} (h : ∀ k < pins.length, π k = π' k) (A₀ A₁ : Fin n → Bits (deg s))
     (i : Fin n) (u v : Bits (deg s)) (b : Bool) :
     score A s n G pins A₀ A₁ π i u v b = score A s n G pins A₀ A₁ π' i u v b := by
-  unfold score info replyJoint
+  unfold score info answerJoint
   simp only [qf_pin_congr h]
 
 def Resolved (A : Approximator) (s n : ℕ) (G : CNF) (pins : List ℕ)
@@ -477,10 +477,10 @@ theorem resolved_congr {A : Approximator} {s n : ℕ} {G : CNF} {pins : List ℕ
     Resolved A s n G pins A₀ A₁ π ↔ Resolved A s n G pins A₀ A₁ π' := by
   simp only [Resolved, uniquePinned_congr h, score_pin_congr h]
 
-def segHit (A : Approximator) (s n : ℕ) (G : CNF) (pins : List ℕ)
+def segResolved (A : Approximator) (s n : ℕ) (G : CNF) (pins : List ℕ)
     (f : Fin (2 * n * deg s + pins.length) → Bool) : Prop :=
-  Resolved A s n G pins (pivotPair n (deg s) (List.ofFn f)).1
-    (pivotPair n (deg s) (List.ofFn f)).2 (fun q => bitAt (List.ofFn f) (2 * n * deg s + q))
+  Resolved A s n G pins (vecPair n (deg s) (List.ofFn f)).1
+    (vecPair n (deg s) (List.ofFn f)).2 (fun q => bitAt (List.ofFn f) (2 * n * deg s + q))
 
 theorem frac_iso {n k : ℕ} {F : CNF} (hn : 1 ≤ n) (hF : Exact3 n F)
     (hs : 1 ≤ #(univ.filter fun x : Fin n → Bool => Solution n F x))
@@ -491,9 +491,9 @@ theorem frac_iso {n k : ℕ} {F : CNF} (hn : 1 ≤ n) (hF : Exact3 n F)
         (fun q => bitAt (List.ofFn g) q) x) := by
   have hL : (isoForm n k F).2.2.length = k * n + k := by simp [isoForm, isoPinList]
   have hbij := checkWord_bijective (n := n) (k := k) hL
-  have h8 : (1 : ℝ) / 8 ≤ cfrac (fun ω : Checks n k =>
+  have h8 : (1 : ℝ) / 8 ≤ cfrac (fun ω : LinSystem n k =>
       #((univ.filter fun x : Fin n → Bool => Solution n F x).filter
-        (Survives ω.1 ω.2)) = 1) := by
+        (SatisfiesLin ω.1 ω.2)) = 1) := by
     exact le_of_le_of_eq (prob_isolating _ hs hlo hhi) (cfrac_eq _ _).symm
   refine h8.trans (le_of_le_of_eq (cfrac_mono fun ω hω => ?_)
     (cfrac_equiv (Equiv.ofBijective _ hbij) _))
@@ -513,19 +513,19 @@ theorem frac_seg (A : Approximator) (s n : ℕ) (G : CNF) (pins : List ℕ) {ε 
       cfrac (fun w : (Fin n → Bits (deg s)) × (Fin n → Bits (deg s)) =>
         ∃ i, score A s n G pins w.1 w.2 π i (tag w.1 x) (tag w.2 x) (x i) -
           score A s n G pins w.1 w.2 π i (tag w.1 x) (tag w.2 x) (!x i) ≤ 2) ≤ ε) :
-    cfrac (fun f : Fin (2 * n * deg s + pins.length) → Bool => ¬ segHit A s n G pins f) ≤
+    cfrac (fun f : Fin (2 * n * deg s + pins.length) → Bool => ¬ segResolved A s n G pins f) ≤
       1 - θ * (1 - ε) := by
   let Bad2 : (Fin (2 * n * deg s) → Bool) → (Fin pins.length → Bool) → Prop := fun u g =>
-    ¬ Resolved A s n G pins (pivotPair n (deg s) (List.ofFn u)).1
-      (pivotPair n (deg s) (List.ofFn u)).2 (fun q => bitAt (List.ofFn g) q)
-  have hP : ∀ f : Fin (2 * n * deg s + pins.length) → Bool, ¬ segHit A s n G pins f ↔
+    ¬ Resolved A s n G pins (vecPair n (deg s) (List.ofFn u)).1
+      (vecPair n (deg s) (List.ofFn u)).2 (fun q => bitAt (List.ofFn g) q)
+  have hP : ∀ f : Fin (2 * n * deg s + pins.length) → Bool, ¬ segResolved A s n G pins f ↔
       Bad2 (fun i => f (Fin.castAdd _ i)) (fun j => f (Fin.natAdd _ j)) := by
     intro f
-    unfold segHit
-    rw [List.ofFn_add, pivotPair_append_ofFn]
+    unfold segResolved
+    rw [List.ofFn_add, vecPair_append_ofFn]
     simp only [bitAt_ofFn_append_add]
     exact Iff.rfl
-  calc cfrac (fun f : Fin (2 * n * deg s + pins.length) → Bool => ¬ segHit A s n G pins f)
+  calc cfrac (fun f : Fin (2 * n * deg s + pins.length) → Bool => ¬ segResolved A s n G pins f)
       = cfrac (fun f : Fin (2 * n * deg s + pins.length) → Bool =>
           Bad2 (fun i => f (Fin.castAdd _ i)) (fun j => f (Fin.natAdd _ j))) := cfrac_congr hP
     _ = cfrac (fun x : (Fin (2 * n * deg s) → Bool) × (Fin pins.length → Bool) =>
@@ -539,7 +539,7 @@ theorem frac_seg (A : Approximator) (s n : ℕ) (G : CNF) (pins : List ℕ) {ε 
         obtain ⟨x, hx⟩ := hg
         have hB := hgap (fun q => bitAt (List.ofFn g) q) x hx
         refine le_trans ?_ (le_of_eq_of_le
-          (cfrac_equiv (Equiv.ofBijective _ (pivotPair_bijective n (deg s))) _) hB)
+          (cfrac_equiv (Equiv.ofBijective _ (vecPair_bijective n (deg s))) _) hB)
         refine cfrac_mono fun u hu => ?_
         by_contra hne
         exact hu ⟨x, hx, fun i => lt_of_not_ge fun hi => hne ⟨i, hi⟩⟩
@@ -560,35 +560,37 @@ theorem randOff_mono (d n : ℕ) (F : CNF) {a b : ℕ} (h : a ≤ b) :
     rw [randOff_add_one]
     omega
 
-def Plan.pinOf (p : Plan) (τ : ℕ) (w : Word) : ℕ → Bool := fun k => bitAt w ((p.layout τ).pin + k)
+def Params.pinOf (p : Params) (τ : ℕ) (w : Word) : ℕ → Bool :=
+  fun k => bitAt w ((p.layout τ).pin + k)
 
-def Plan.Hit (p : Plan) (A : Approximator) (τ : ℕ) (w : Word) : Prop :=
+def Params.RoundResolved (p : Params) (A : Approximator) (τ : ℕ) (w : Word) : Prop :=
   Resolved A p.s (roundOf p.n p.F τ).1 (roundOf p.n p.F τ).2.1 (roundOf p.n p.F τ).2.2
-    (pivotOf w (p.layout τ).piv0 (deg p.s) (roundOf p.n p.F τ).1)
-    (pivotOf w (p.layout τ).piv1 (deg p.s) (roundOf p.n p.F τ).1) (p.pinOf τ w)
+    (vecOf w (p.layout τ).vec0 (deg p.s) (roundOf p.n p.F τ).1)
+    (vecOf w (p.layout τ).vec1 (deg p.s) (roundOf p.n p.F τ).1) (p.pinOf τ w)
 
-def Plan.leafCount (p : Plan) : ℕ := p.rounds * 2 ^ deg p.s * 2 ^ deg p.s * p.n₀
+def Params.leafCount (p : Params) : ℕ := p.rounds * 2 ^ deg p.s * 2 ^ deg p.s * p.n₀
 
-def Plan.Gray (p : Plan) (D : ℕ → Word → ℝ) (w : Word) : Prop :=
+def Params.NearThreshold (p : Params) (D : ℕ → Word → ℝ) (w : Word) : Prop :=
   ∃ idx < p.leafCount, |4 * (p.R : ℝ) * D idx w - 4 * (readBits w p.jw : ℝ)| ≤ 1
 
-def Plan.segLen (p : Plan) (τ : ℕ) : ℕ :=
+def Params.segLen (p : Params) (τ : ℕ) : ℕ :=
   2 * (roundOf p.n p.F τ).1 * deg p.s + (roundOf p.n p.F τ).2.2.length
 
-theorem gray_free_gap (p : Plan) (D : ℕ → Word → ℝ) (w : Word) (h : ¬ p.Gray D w) (idx : ℕ)
+theorem gap_of_not_nearThreshold (p : Params) (D : ℕ → Word → ℝ) (w : Word)
+    (h : ¬ p.NearThreshold D w) (idx : ℕ)
     (hidx : idx < p.leafCount) :
     ¬ |4 * (p.R : ℝ) * D idx w - 4 * (readBits w p.jw : ℝ)| ≤ 1 :=
   fun hle => h ⟨idx, hidx, hle⟩
 
-theorem seg_bound (p : Plan) (τ : ℕ) (hτ : randOff (deg p.s) p.n p.F (τ + 1) ≤ p.len) :
+theorem seg_bound (p : Params) (τ : ℕ) (hτ : randOff (deg p.s) p.n p.F (τ + 1) ≤ p.len) :
     randOff (deg p.s) p.n p.F τ + p.segLen τ ≤ p.len := by
   rw [randOff_add_one] at hτ
   exact hτ
 
-theorem hit_iff_seg (p : Plan) (A : Approximator) (τ : ℕ)
+theorem roundResolved_iff_seg (p : Params) (A : Approximator) (τ : ℕ)
     (hτ : randOff (deg p.s) p.n p.F (τ + 1) ≤ p.len) (ω : Fin p.len → Bool) :
-    p.Hit A τ (List.ofFn ω) ↔
-      segHit A p.s (roundOf p.n p.F τ).1 (roundOf p.n p.F τ).2.1 (roundOf p.n p.F τ).2.2
+    p.RoundResolved A τ (List.ofFn ω) ↔
+      segResolved A p.s (roundOf p.n p.F τ).1 (roundOf p.n p.F τ).2.1 (roundOf p.n p.F τ).2.2
         (fun b : Fin (p.segLen τ) => ω ⟨randOff (deg p.s) p.n p.F τ + b, by
           have := seg_bound p τ hτ
           have := b.isLt
@@ -607,40 +609,40 @@ theorem hit_iff_seg (p : Plan) (A : Approximator) (τ : ℕ)
       (roundOf p.n p.F τ).1 * deg p.s + (roundOf p.n p.F τ).1 * deg p.s := by ring
   have hseg : p.segLen τ = 2 * (roundOf p.n p.F τ).1 * deg p.s +
       (roundOf p.n p.F τ).2.2.length := rfl
-  have ha0 : pivotOf (List.ofFn ω) (p.layout τ).piv0 (deg p.s) (roundOf p.n p.F τ).1 =
-      (pivotPair (roundOf p.n p.F τ).1 (deg p.s) (List.ofFn (fun b : Fin (p.segLen τ) =>
+  have ha0 : vecOf (List.ofFn ω) (p.layout τ).vec0 (deg p.s) (roundOf p.n p.F τ).1 =
+      (vecPair (roundOf p.n p.F τ).1 (deg p.s) (List.ofFn (fun b : Fin (p.segLen τ) =>
         ω ⟨randOff (deg p.s) p.n p.F τ + b, by
           have := b.isLt
           omega⟩))).1 := by
     funext l k
-    have := pivot_bound l k
-    simp only [pivotPair, pivotOf, Plan.layout]
+    have := vec_index_bound l k
+    simp only [vecPair, vecOf, Params.layout]
     exact hw _ _ (by ring) (by omega)
-  have ha1 : pivotOf (List.ofFn ω) (p.layout τ).piv1 (deg p.s) (roundOf p.n p.F τ).1 =
-      (pivotPair (roundOf p.n p.F τ).1 (deg p.s) (List.ofFn (fun b : Fin (p.segLen τ) =>
+  have ha1 : vecOf (List.ofFn ω) (p.layout τ).vec1 (deg p.s) (roundOf p.n p.F τ).1 =
+      (vecPair (roundOf p.n p.F τ).1 (deg p.s) (List.ofFn (fun b : Fin (p.segLen τ) =>
         ω ⟨randOff (deg p.s) p.n p.F τ + b, by
           have := b.isLt
           omega⟩))).2 := by
     funext l k
-    have := pivot_bound l k
-    simp only [pivotPair, pivotOf, Plan.layout]
+    have := vec_index_bound l k
+    simp only [vecPair, vecOf, Params.layout]
     exact hw _ _ (by ring) (by omega)
-  unfold Plan.Hit segHit
+  unfold Params.RoundResolved segResolved
   rw [ha0, ha1]
   refine resolved_congr fun q hq => ?_
-  simp only [Plan.pinOf, Plan.layout]
+  simp only [Params.pinOf, Params.layout]
   exact hw _ _ (by ring) (by omega)
 
-theorem frac_gray (p : Plan) (D : ℕ → Word → ℝ)
+theorem frac_nearThreshold (p : Params) (D : ℕ → Word → ℝ)
     (hD : ∀ idx w w', (∀ q < p.base, bitAt w q = bitAt w' q) → D idx w = D idx w')
     (hR : p.R = 2 ^ p.jb) :
-    cfrac (fun ω : Fin p.len → Bool => p.Gray D (List.ofFn ω)) ≤ p.leafCount / p.R := by
+    cfrac (fun ω : Fin p.len → Bool => p.NearThreshold D (List.ofFn ω)) ≤ p.leafCount / p.R := by
   let Q : (Fin p.base → Bool) → (Fin p.jb → Bool) → Prop := fun u g =>
     ∃ idx < p.leafCount, |4 * (p.R : ℝ) * D idx (List.ofFn u) - 4 * (bitsNat g : ℝ)| ≤ 1
-  have key : ∀ ω : Fin (p.base + p.jb) → Bool, p.Gray D (List.ofFn ω) ↔
+  have key : ∀ ω : Fin (p.base + p.jb) → Bool, p.NearThreshold D (List.ofFn ω) ↔
       Q (fun i => ω (Fin.castAdd p.jb i)) (fun j => ω (Fin.natAdd p.base j)) := by
     intro ω
-    unfold Plan.Gray Plan.jw
+    unfold Params.NearThreshold Params.jw
     rw [readBits_ofFn_add]
     refine exists_congr fun idx => and_congr_right fun _ => ?_
     rw [hD idx (List.ofFn ω) (List.ofFn fun i => ω (Fin.castAdd p.jb i)) fun q hq => by
@@ -666,7 +668,7 @@ theorem frac_gray (p : Plan) (D : ℕ → Word → ℝ)
         exact ⟨mem_range.2 hb, _, List.mem_map.2 ⟨idx, List.mem_range.2 hidx, rfl⟩, hle⟩
       · intro g₁ _ g₂ _ h
         rw [← natBits_bitsNat g₁, h, natBits_bitsNat]
-    have hcard := gray_card xs p.R
+    have hcard := card_near_le xs p.R
     have hxs : xs.length = p.leafCount := by simp [xs]
     have hc : (Fintype.card (Fin p.jb → Bool) : ℝ) = p.R := by
       rw [Fintype.card_fun, Fintype.card_bool, Fintype.card_fin, hR]
@@ -674,7 +676,7 @@ theorem frac_gray (p : Plan) (D : ℕ → Word → ℝ)
     rw [hc]
     refine div_le_div_of_nonneg_right ?_ hR0.le
     exact_mod_cast (hsub.trans hcard).trans hxs.le
-  calc cfrac (fun ω : Fin p.len → Bool => p.Gray D (List.ofFn ω))
+  calc cfrac (fun ω : Fin p.len → Bool => p.NearThreshold D (List.ofFn ω))
       = cfrac (fun ω : Fin (p.base + p.jb) → Bool =>
           Q (fun i => ω (Fin.castAdd p.jb i)) (fun j => ω (Fin.natAdd p.base j))) :=
         cfrac_congr key
@@ -683,7 +685,7 @@ theorem frac_gray (p : Plan) (D : ℕ → Word → ℝ)
     _ = avgOf (fun u => cfrac (fun g => Q u g)) := cfrac_prod_left _
     _ ≤ p.leafCount / p.R := avgOf_le _ _ hfib
 
-theorem leaf_ratio (p : Plan) (hR : p.R = 2 ^ p.jb) (hJ : 1000 * (p.leafCount + 1) ≤ p.R) :
+theorem leaf_ratio (p : Params) (hR : p.R = 2 ^ p.jb) (hJ : 1000 * (p.leafCount + 1) ≤ p.R) :
     (p.leafCount : ℝ) / p.R ≤ 1 / 1000 := by
   have hR0 : (0 : ℝ) < p.R := by
     rw [hR]
@@ -702,7 +704,7 @@ theorem roundIdx_lt {n k : ℕ} {j₁ j₂ : Fin 80} (h : j₁.val < j₂.val) :
   unfold roundIdx
   omega
 
-theorem roundIdx_inj (p : Plan) (k : ℕ) :
+theorem roundIdx_inj (p : Params) (k : ℕ) :
     Function.Injective fun x : (Σ j : Fin 80, Fin (p.segLen (roundIdx p.n k j))) =>
       randOff (deg p.s) p.n p.F (roundIdx p.n k x.1) + x.2.val := by
   rintro ⟨j₁, b₁⟩ ⟨j₂, b₂⟩ h
@@ -728,7 +730,7 @@ theorem roundIdx_inj (p : Plan) (k : ℕ) :
   subst hb
   rfl
 
-theorem frac_nohit (p : Plan) (A : Approximator) (hT : p.rounds = 80 * (p.n + 1))
+theorem frac_not_roundResolved (p : Params) (A : Approximator) (hT : p.rounds = 80 * (p.n + 1))
     (hB : randOff (deg p.s) p.n p.F p.rounds ≤ p.len) (hn : 1 ≤ p.n) (hF : Exact3 p.n p.F)
     (hsol : ∃ x, Solution p.n p.F x)
     (hgap : ∀ τ < p.rounds, ∀ (π : ℕ → Bool) (x : Fin (roundOf p.n p.F τ).1 → Bool),
@@ -739,7 +741,7 @@ theorem frac_nohit (p : Plan) (A : Approximator) (hT : p.rounds = 80 * (p.n + 1)
             w.1 w.2 π i (tag w.1 x) (tag w.2 x) (x i) -
           score A p.s (roundOf p.n p.F τ).1 (roundOf p.n p.F τ).2.1 (roundOf p.n p.F τ).2.2
             w.1 w.2 π i (tag w.1 x) (tag w.2 x) (!x i) ≤ 2) ≤ 1 / 1000) :
-    cfrac (fun ω : Fin p.len → Bool => ∀ τ < p.rounds, ¬ p.Hit A τ (List.ofFn ω)) ≤
+    cfrac (fun ω : Fin p.len → Bool => ∀ τ < p.rounds, ¬ p.RoundResolved A τ (List.ofFn ω)) ≤
       (7001 / 8000 : ℝ) ^ 80 := by
   have hs : 1 ≤ #(univ.filter fun x : Fin p.n → Bool => Solution p.n p.F x) := by
     obtain ⟨x, hx⟩ := hsol
@@ -770,7 +772,7 @@ theorem frac_nohit (p : Plan) (A : Approximator) (hT : p.rounds = 80 * (p.n + 1)
       omega⟩
   have hι : Function.Injective ι := fun x y h => roundIdx_inj p k (congrArg Fin.val h)
   let Q : ∀ j : Fin 80, (Fin (p.segLen (roundIdx p.n k j)) → Bool) → Prop := fun j f =>
-    ¬ segHit A p.s (roundOf p.n p.F (roundIdx p.n k j)).1
+    ¬ segResolved A p.s (roundOf p.n p.F (roundIdx p.n k j)).1
       (roundOf p.n p.F (roundIdx p.n k j)).2.1 (roundOf p.n p.F (roundIdx p.n k j)).2.2 f
   have hseg : ∀ j, cfrac (Q j) ≤ 7001 / 8000 := by
     intro j
@@ -781,12 +783,12 @@ theorem frac_nohit (p : Plan) (A : Approximator) (hT : p.rounds = 80 * (p.n + 1)
       (ε := 1 / 1000) (by norm_num) hU (hgap (roundIdx p.n k j) (hτT j))
     refine h1.trans (le_of_eq ?_)
     norm_num
-  calc cfrac (fun ω : Fin p.len → Bool => ∀ τ < p.rounds, ¬ p.Hit A τ (List.ofFn ω))
+  calc cfrac (fun ω : Fin p.len → Bool => ∀ τ < p.rounds, ¬ p.RoundResolved A τ (List.ofFn ω))
       ≤ cfrac (fun ω : Fin p.len → Bool =>
           (fun f : (Σ j : Fin 80, Fin (p.segLen (roundIdx p.n k j))) → Bool =>
             ∀ j, Q j (fun b => f ⟨j, b⟩)) (fun x => ω (ι x))) := by
         refine cfrac_mono fun ω h j => ?_
-        exact (hit_iff_seg p A (roundIdx p.n k j) (hlt j) ω).not.1 (h _ (hτT j))
+        exact (roundResolved_iff_seg p A (roundIdx p.n k j) (hlt j) ω).not.1 (h _ (hτT j))
     _ = cfrac (fun f : (Σ j : Fin 80, Fin (p.segLen (roundIdx p.n k j))) → Bool =>
           ∀ j, Q j (fun b => f ⟨j, b⟩)) :=
         cfrac_comp_inj ι hι (fun f => ∀ j, Q j (fun b => f ⟨j, b⟩))
@@ -796,7 +798,7 @@ theorem frac_nohit (p : Plan) (A : Approximator) (hT : p.rounds = 80 * (p.n + 1)
     _ = (7001 / 8000 : ℝ) ^ 80 := by
         rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin]
 
-theorem frac_sat (p : Plan) (A : Approximator) (D : ℕ → Word → ℝ)
+theorem frac_sat (p : Params) (A : Approximator) (D : ℕ → Word → ℝ)
     (hT : p.rounds = 80 * (p.n + 1)) (hB : randOff (deg p.s) p.n p.F p.rounds ≤ p.len)
     (hn : 1 ≤ p.n) (hF : Exact3 p.n p.F) (hsol : ∃ x, Solution p.n p.F x)
     (hgap : ∀ τ < p.rounds, ∀ (π : ℕ → Bool) (x : Fin (roundOf p.n p.F τ).1 → Bool),
@@ -810,19 +812,21 @@ theorem frac_sat (p : Plan) (A : Approximator) (D : ℕ → Word → ℝ)
     (hD : ∀ idx w w', (∀ q < p.base, bitAt w q = bitAt w' q) → D idx w = D idx w')
     (hR : p.R = 2 ^ p.jb) (hJ : 1000 * (p.leafCount + 1) ≤ p.R) :
     98 / 100 ≤ cfrac (fun ω : Fin p.len → Bool =>
-      (∃ τ < p.rounds, p.Hit A τ (List.ofFn ω)) ∧ ¬ p.Gray D (List.ofFn ω)) := by
-  have h1 := frac_nohit p A hT hB hn hF hsol hgap
-  have h2 := (frac_gray p D hD hR).trans (leaf_ratio p hR hJ)
-  have h4 := cfrac_or_le (fun ω : Fin p.len → Bool => ∀ τ < p.rounds, ¬ p.Hit A τ (List.ofFn ω))
-    (fun ω => p.Gray D (List.ofFn ω))
+      (∃ τ < p.rounds, p.RoundResolved A τ (List.ofFn ω)) ∧ ¬ p.NearThreshold D (List.ofFn ω)) := by
+  have h1 := frac_not_roundResolved p A hT hB hn hF hsol hgap
+  have h2 := (frac_nearThreshold p D hD hR).trans (leaf_ratio p hR hJ)
+  have h4 := cfrac_or_le
+    (fun ω : Fin p.len → Bool => ∀ τ < p.rounds, ¬ p.RoundResolved A τ (List.ofFn ω))
+    (fun ω => p.NearThreshold D (List.ofFn ω))
   have h5 := cfrac_add_not (fun ω : Fin p.len → Bool =>
-    (∃ τ < p.rounds, p.Hit A τ (List.ofFn ω)) ∧ ¬ p.Gray D (List.ofFn ω))
+    (∃ τ < p.rounds, p.RoundResolved A τ (List.ofFn ω)) ∧ ¬ p.NearThreshold D (List.ofFn ω))
   have h6 : cfrac (fun ω : Fin p.len → Bool =>
-      ¬ ((∃ τ < p.rounds, p.Hit A τ (List.ofFn ω)) ∧ ¬ p.Gray D (List.ofFn ω))) =
+      ¬ ((∃ τ < p.rounds, p.RoundResolved A τ (List.ofFn ω)) ∧ ¬ p.NearThreshold D (List.ofFn ω))) =
       cfrac (fun ω : Fin p.len → Bool =>
-        (∀ τ < p.rounds, ¬ p.Hit A τ (List.ofFn ω)) ∨ p.Gray D (List.ofFn ω)) := by
+        (∀ τ < p.rounds, ¬ p.RoundResolved A τ (List.ofFn ω)) ∨
+          p.NearThreshold D (List.ofFn ω)) := by
     refine cfrac_congr fun ω => ⟨fun h => ?_, ?_⟩
-    · by_cases hg : p.Gray D (List.ofFn ω)
+    · by_cases hg : p.NearThreshold D (List.ofFn ω)
       · exact Or.inr hg
       · exact Or.inl fun τ hτ hh => h ⟨⟨τ, hτ, hh⟩, hg⟩
     · rintro (h | h) ⟨⟨τ, hτ, hh⟩, hg⟩
@@ -831,36 +835,36 @@ theorem frac_sat (p : Plan) (A : Approximator) (D : ℕ → Word → ℝ)
   have h7 : (7001 / 8000 : ℝ) ^ 80 ≤ 19 / 1000 := by norm_num
   linarith
 
-theorem frac_unsat (p : Plan) (D : ℕ → Word → ℝ) (hF : ¬ Sat p.F)
+theorem frac_unsat (p : Params) (D : ℕ → Word → ℝ) (hF : ¬ Sat p.F)
     (hD : ∀ idx w w', (∀ q < p.base, bitAt w q = bitAt w' q) → D idx w = D idx w')
     (hR : p.R = 2 ^ p.jb) (hJ : 1000 * (p.leafCount + 1) ≤ p.R) :
-    999 / 1000 ≤ cfrac (fun ω : Fin p.len → Bool => ¬ p.Gray D (List.ofFn ω) ∧
+    999 / 1000 ≤ cfrac (fun ω : Fin p.len → Bool => ¬ p.NearThreshold D (List.ofFn ω) ∧
       ∀ (τ : ℕ) (π : ℕ → Bool) (w : Fin (roundOf p.n p.F τ).1 → Bool),
         ¬ (Solution (roundOf p.n p.F τ).1 (roundOf p.n p.F τ).2.1 w ∧
           Pinned (roundOf p.n p.F τ).1 (roundOf p.n p.F τ).2.2 π w)) := by
-  have h2 := (frac_gray p D hD hR).trans (leaf_ratio p hR hJ)
-  have h5 := cfrac_add_not (fun ω : Fin p.len → Bool => p.Gray D (List.ofFn ω))
-  have h6 : cfrac (fun ω : Fin p.len → Bool => ¬ p.Gray D (List.ofFn ω) ∧
+  have h2 := (frac_nearThreshold p D hD hR).trans (leaf_ratio p hR hJ)
+  have h5 := cfrac_add_not (fun ω : Fin p.len → Bool => p.NearThreshold D (List.ofFn ω))
+  have h6 : cfrac (fun ω : Fin p.len → Bool => ¬ p.NearThreshold D (List.ofFn ω) ∧
       ∀ (τ : ℕ) (π : ℕ → Bool) (w : Fin (roundOf p.n p.F τ).1 → Bool),
         ¬ (Solution (roundOf p.n p.F τ).1 (roundOf p.n p.F τ).2.1 w ∧
           Pinned (roundOf p.n p.F τ).1 (roundOf p.n p.F τ).2.2 π w)) =
-      cfrac (fun ω : Fin p.len → Bool => ¬ p.Gray D (List.ofFn ω)) :=
+      cfrac (fun ω : Fin p.len → Bool => ¬ p.NearThreshold D (List.ofFn ω)) :=
     cfrac_congr fun ω => and_iff_left fun τ π w => iso_unsat hF π w
   linarith
 
-theorem planOf_R_pow (s₀ N₀ : ℕ) (G : CNF) :
-    (planOf s₀ N₀ G).R = 2 ^ (planOf s₀ N₀ G).jb := by
-  simp only [planOf]
+theorem paramsOf_R_pow (s₀ N₀ : ℕ) (G : CNF) :
+    (paramsOf s₀ N₀ G).R = 2 ^ (paramsOf s₀ N₀ G).jb := by
+  simp only [paramsOf]
   rw [Nat.log_pow (by norm_num)]
 
-theorem planOf_leafCount (s₀ N₀ : ℕ) (G : CNF) :
-    1000 * ((planOf s₀ N₀ G).leafCount + 1) ≤ (planOf s₀ N₀ G).R := by
-  simp only [planOf, Plan.leafCount]
+theorem paramsOf_leafCount (s₀ N₀ : ℕ) (G : CNF) :
+    1000 * ((paramsOf s₀ N₀ G).leafCount + 1) ≤ (paramsOf s₀ N₀ G).R := by
+  simp only [paramsOf, Params.leafCount]
   exact Nat.le_pow_clog one_lt_two _
 
-theorem planOf_base (s₀ N₀ : ℕ) (G : CNF) :
-    randOff (deg (planOf s₀ N₀ G).s) (planOf s₀ N₀ G).n (planOf s₀ N₀ G).F
-      (planOf s₀ N₀ G).rounds ≤ (planOf s₀ N₀ G).len :=
+theorem paramsOf_base (s₀ N₀ : ℕ) (G : CNF) :
+    randOff (deg (paramsOf s₀ N₀ G).s) (paramsOf s₀ N₀ G).n (paramsOf s₀ N₀ G).F
+      (paramsOf s₀ N₀ G).rounds ≤ (paramsOf s₀ N₀ G).len :=
   Nat.le_add_right _ _
 
 theorem checkCl_length (n k j : ℕ) : (checkCl n k j).length = 5 * n + 4 * (n - 1) + 4 := by
@@ -900,8 +904,8 @@ theorem sOf_round_le (X n : ℕ) (F : CNF) (τ : ℕ) :
   exact max_eq_left h3
 
 theorem sOf_round (s₀ N₀ : ℕ) (G : CNF) (τ : ℕ) :
-    sOf (planOf s₀ N₀ G).s (roundOf (planOf s₀ N₀ G).n (planOf s₀ N₀ G).F τ).1
-      (roundOf (planOf s₀ N₀ G).n (planOf s₀ N₀ G).F τ).2.1.length = (planOf s₀ N₀ G).s :=
+    sOf (paramsOf s₀ N₀ G).s (roundOf (paramsOf s₀ N₀ G).n (paramsOf s₀ N₀ G).F τ).1
+      (roundOf (paramsOf s₀ N₀ G).n (paramsOf s₀ N₀ G).F τ).2.1.length = (paramsOf s₀ N₀ G).s :=
   sOf_round_le _ _ _ _
 
 theorem not_sat_norm3 {G : CNF} (hG : ¬ Sat G) : ¬ Sat (norm3 G).2 := by
@@ -918,22 +922,22 @@ theorem rand_sat_frac (c : ℝ) (hc : √(Real.log 2) < c) (N₀ : ℕ) :
     ∃ s₀ : ℕ, 2 ≤ s₀ ∧ ∀ (s₁ : ℕ) (G : CNF) (A : Approximator) (D : ℕ → Word → ℝ),
       s₀ ≤ s₁ → Approximates A (fun N => if N < N₀ then 0 else 1 / 2 + c / √(N : ℝ)) →
       Sat G →
-      (∀ idx w w', (∀ q < (planOf s₁ N₀ G).base, bitAt w q = bitAt w' q) → D idx w = D idx w') →
-      98 / 100 ≤ cfrac (fun ω : Fin (planOf s₁ N₀ G).len → Bool =>
-        (∃ τ < (planOf s₁ N₀ G).rounds, (planOf s₁ N₀ G).Hit A τ (List.ofFn ω)) ∧
-          ¬ (planOf s₁ N₀ G).Gray D (List.ofFn ω)) := by
+      (∀ idx w w', (∀ q < (paramsOf s₁ N₀ G).base, bitAt w q = bitAt w' q) → D idx w = D idx w') →
+      98 / 100 ≤ cfrac (fun ω : Fin (paramsOf s₁ N₀ G).len → Bool =>
+        (∃ τ < (paramsOf s₁ N₀ G).rounds, (paramsOf s₁ N₀ G).RoundResolved A τ (List.ofFn ω)) ∧
+          ¬ (paramsOf s₁ N₀ G).NearThreshold D (List.ofFn ω)) := by
   obtain ⟨s₀, hs₀2, hgf⟩ := gap_frac c hc N₀
   refine ⟨s₀, hs₀2, fun s₁ G A D hs hA hG hD => ?_⟩
-  have hps : s₀ ≤ (planOf s₁ N₀ G).s :=
+  have hps : s₀ ≤ (paramsOf s₁ N₀ G).s :=
     hs.trans (le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) (le_sOf _ _ _))
-  have hn3 : 3 ≤ (planOf s₁ N₀ G).n := three_le_norm3 G
-  have hF : Exact3 (planOf s₁ N₀ G).n (planOf s₁ N₀ G).F := norm3_exact3 G
-  refine frac_sat (planOf s₁ N₀ G) A D rfl (planOf_base s₁ N₀ G) (by omega) hF
-    ((norm3_sat_iff G).1 hG) ?_ hD (planOf_R_pow s₁ N₀ G) (planOf_leafCount s₁ N₀ G)
+  have hn3 : 3 ≤ (paramsOf s₁ N₀ G).n := three_le_norm3 G
+  have hF : Exact3 (paramsOf s₁ N₀ G).n (paramsOf s₁ N₀ G).F := norm3_exact3 G
+  refine frac_sat (paramsOf s₁ N₀ G) A D rfl (paramsOf_base s₁ N₀ G) (by omega) hF
+    ((norm3_sat_iff G).1 hG) ?_ hD (paramsOf_R_pow s₁ N₀ G) (paramsOf_leafCount s₁ N₀ G)
   intro τ _ π x hu
-  obtain ⟨hN, h⟩ := hgf (planOf s₁ N₀ G).s
-    (roundOf (planOf s₁ N₀ G).n (planOf s₁ N₀ G).F τ).1
-    (roundOf (planOf s₁ N₀ G).n (planOf s₁ N₀ G).F τ).2.1.length hps
+  obtain ⟨hN, h⟩ := hgf (paramsOf s₁ N₀ G).s
+    (roundOf (paramsOf s₁ N₀ G).n (paramsOf s₁ N₀ G).F τ).1
+    (roundOf (paramsOf s₁ N₀ G).n (paramsOf s₁ N₀ G).F τ).2.1.length hps
   rw [sOf_round] at hN h
   refine (cfrac_eq _ _).trans_le (h A _ _ _ π x rfl (iso_exact3 (by omega) hF)
     (hn3.trans (iso_le_size _ _)) (iso_pins_lt _ _ _) hu hA ?_)
@@ -941,16 +945,17 @@ theorem rand_sat_frac (c : ℝ) (hc : √(Real.log 2) < c) (N₀ : ℕ) :
   simp only [not_lt.2 hN, ↓reduceIte, le_refl]
 
 theorem rand_unsat_frac (s₀ N₀ : ℕ) (G : CNF) (D : ℕ → Word → ℝ) (hG : ¬ Sat G)
-    (hD : ∀ idx w w', (∀ q < (planOf s₀ N₀ G).base, bitAt w q = bitAt w' q) → D idx w = D idx w') :
-    999 / 1000 ≤ cfrac (fun ω : Fin (planOf s₀ N₀ G).len → Bool =>
-      ¬ (planOf s₀ N₀ G).Gray D (List.ofFn ω) ∧
+    (hD : ∀ idx w w', (∀ q < (paramsOf s₀ N₀ G).base, bitAt w q = bitAt w' q) →
+      D idx w = D idx w') :
+    999 / 1000 ≤ cfrac (fun ω : Fin (paramsOf s₀ N₀ G).len → Bool =>
+      ¬ (paramsOf s₀ N₀ G).NearThreshold D (List.ofFn ω) ∧
         ∀ (τ : ℕ) (π : ℕ → Bool)
-          (w : Fin (roundOf (planOf s₀ N₀ G).n (planOf s₀ N₀ G).F τ).1 → Bool),
-          ¬ (Solution (roundOf (planOf s₀ N₀ G).n (planOf s₀ N₀ G).F τ).1
-              (roundOf (planOf s₀ N₀ G).n (planOf s₀ N₀ G).F τ).2.1 w ∧
-            Pinned (roundOf (planOf s₀ N₀ G).n (planOf s₀ N₀ G).F τ).1
-              (roundOf (planOf s₀ N₀ G).n (planOf s₀ N₀ G).F τ).2.2 π w)) :=
-  frac_unsat (planOf s₀ N₀ G) D (not_sat_norm3 hG) hD (planOf_R_pow s₀ N₀ G)
-    (planOf_leafCount s₀ N₀ G)
+          (w : Fin (roundOf (paramsOf s₀ N₀ G).n (paramsOf s₀ N₀ G).F τ).1 → Bool),
+          ¬ (Solution (roundOf (paramsOf s₀ N₀ G).n (paramsOf s₀ N₀ G).F τ).1
+              (roundOf (paramsOf s₀ N₀ G).n (paramsOf s₀ N₀ G).F τ).2.1 w ∧
+            Pinned (roundOf (paramsOf s₀ N₀ G).n (paramsOf s₀ N₀ G).F τ).1
+              (roundOf (paramsOf s₀ N₀ G).n (paramsOf s₀ N₀ G).F τ).2.2 π w)) :=
+  frac_unsat (paramsOf s₀ N₀ G) D (not_sat_norm3 hG) hD (paramsOf_R_pow s₀ N₀ G)
+    (paramsOf_leafCount s₀ N₀ G)
 
 end B0016

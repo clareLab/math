@@ -25,16 +25,6 @@ private theorem twoBits_injective {P : κ → Prop} {x y : κ} (hx : P x) (hy : 
   simp [twoBits, hxy.symm] at h2
   exact Prod.ext h1 h2
 
-omit [Fintype κ] in
-private theorem twoBits_surjective {P : κ → Prop} {x y : κ} (hx : P x) (hy : P y)
-    (hxy : x ≠ y) (hall : ∀ i, P i → i = x ∨ i = y) : Surjective (twoBits (P := P) x y) := by
-  intro u
-  refine ⟨(u ⟨x, hx⟩, u ⟨y, hy⟩), funext fun i => ?_⟩
-  obtain ⟨i, hi⟩ := i
-  rcases hall i hi with rfl | rfl
-  · simp [twoBits]
-  · simp [twoBits, hxy.symm]
-
 def inN (R : Finset κ) (x y : κ) {n : ℕ} (p : Fin n → Pair) : Fin n → {i // i ∈ R} → Fin 2 :=
   fun k => twoBits x y (p k)
 
@@ -45,12 +35,6 @@ omit [Fintype κ] in
 theorem inN_injective (R : Finset κ) {x y : κ} (hx : x ∈ R) (hy : y ∈ R) (hxy : x ≠ y) {n : ℕ} :
     Injective (inN R x y (n := n)) :=
   (twoBits_injective (P := fun i => i ∈ R) hx hy hxy).comp_left
-
-omit [Fintype κ] in
-theorem inN_bijective (R : Finset κ) {x y : κ} (hx : x ∈ R) (hy : y ∈ R) (hxy : x ≠ y)
-    (hall : ∀ i, i ∈ R → i = x ∨ i = y) {n : ℕ} : Bijective (inN R x y (n := n)) :=
-  ⟨(twoBits_injective (P := fun i => i ∈ R) hx hy hxy).comp_left,
-    (twoBits_surjective (P := fun i => i ∈ R) hx hy hxy hall).comp_left⟩
 
 private def slice (R : Finset κ) {n : ℕ} (σ : Matrix (Fin n → Config κ) (Fin n → Config κ) ℂ)
     (v : Fin n → {i // i ∉ R} → Fin 2) :
@@ -84,7 +68,8 @@ private theorem marginal_eq_sum (R : Finset κ) {n : ℕ}
   refine Finset.sum_congr rfl fun q _ => ?_
   congr 1 <;> exact funext fun k => hcut _ _
 
-theorem cut_facts (R : Finset κ) {n : ℕ} (σ : Matrix (Fin n → Config κ) (Fin n → Config κ) ℂ)
+theorem marginal_posSemidef_and_le (R : Finset κ) {n : ℕ}
+    (σ : Matrix (Fin n → Config κ) (Fin n → Config κ) ℂ)
     {x y z w : κ} (hz : z ∉ R) (hw : w ∉ R) (hzw : z ≠ w) {a b c d : κ}
     {ecut : Pair → Pair → Word} (hσ : σ.PosSemidef)
     (hcut : ∀ p q, place a b c d (ecut p q) = glue R (twoBits x y p) (twoBits z w q)) :
@@ -96,19 +81,6 @@ theorem cut_facts (R : Finset κ) {n : ℕ} (σ : Matrix (Fin n → Config κ) (
   rw [marginal_eq_sum R σ hcut, submatrix_marginalOn]
   refine ⟨Matrix.posSemidef_sum _ fun q _ => hG _, ?_⟩
   exact sub_partial_posSemidef _ hG (twoBits_injective (P := fun i => i ∉ R) hz hw hzw).comp_left
-
-theorem cut_eq_of_bij (R : Finset κ) {n : ℕ}
-    (σ : Matrix (Fin n → Config κ) (Fin n → Config κ) ℂ) {x y z w : κ} (hz : z ∉ R)
-    (hw : w ∉ R) (hzw : z ≠ w) (hall : ∀ i, i ∉ R → i = z ∨ i = w) {a b c d : κ}
-    {ecut : Pair → Pair → Word}
-    (hcut : ∀ p q, place a b c d (ecut p q) = glue R (twoBits x y p) (twoBits z w q)) :
-    (marginalOn R σ).submatrix (inN R x y) (inN R x y) =
-      marginal ecut (σ.submatrix (placeN a b c d) (placeN a b c d)) := by
-  have hb : Bijective (outN R z w (n := n)) :=
-    ⟨(twoBits_injective (P := fun i => i ∉ R) hz hw hzw).comp_left,
-      (twoBits_surjective (P := fun i => i ∉ R) hz hw hzw hall).comp_left⟩
-  rw [marginal_eq_sum R σ hcut, submatrix_marginalOn]
-  exact (hb.sum_comp fun v => (slice R σ v).submatrix (inN R x y) (inN R x y)).symm
 
 omit [Fintype κ] in
 theorem place_cutAB {a b c d : κ} {S : Finset κ} (h : Distinct a b c d) (haS : a ∈ S)

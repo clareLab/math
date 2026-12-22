@@ -33,47 +33,47 @@ theorem sIdx_ne_eIdx (k : Fin 4) : sIdx k ≠ eIdx k := by
   unfold sIdx eIdx
   split_ifs <;> decide
 
-def ctlStart : Side → Fin 4 → Coord p P w
+def chainStart : Side → Fin 4 → Coord p P w
   | .L, k => .r (sIdx k)
   | .R, k => .c (eIdx k)
 
-def ctlEnd : Side → Fin 4 → Coord p P w
+def chainEnd : Side → Fin 4 → Coord p P w
   | .L, k => .r (eIdx k)
   | .R, k => .c (sIdx k)
 
 def kap (σ : Side) (l : P.Letter) (k : Fin 4) (i : ℕ) : Coord p P w :=
-  if h0 : i = 0 then ctlStart σ k
-  else if h : i ≤ p - 2 then .ci ⟨σ, l, k, ⟨i - 1, by omega⟩⟩ else ctlEnd σ k
+  if h0 : i = 0 then chainStart σ k
+  else if h : i ≤ p - 2 then .ci ⟨σ, l, k, ⟨i - 1, by omega⟩⟩ else chainEnd σ k
 
 def tau (i : ℕ) : Coord p P w :=
   if h0 : i = 0 then .c 0 else if h : i ≤ p - 3 then .ri ⟨i - 1, by omega⟩ else .t
 
 def kpath (ι : Inst P w) (j : ℕ) : Coord p P w :=
   match ι with
-  | .ctl (.left l k) => if j < p then kap .L l k j else .c 0
-  | .ctl (.right d k) => if j = 0 then .r 0 else kap .R (d.1.1.getLast d.2) k (j - 1)
-  | .out _ => if j = 0 then .s else if j = 1 then .r 0 else tau (j - 2)
+  | .chain (.left l k) => if j < p then kap .L l k j else .c 0
+  | .chain (.right d k) => if j = 0 then .r 0 else kap .R (d.1.1.getLast d.2) k (j - 1)
+  | .endpt _ => if j = 0 then .s else if j = 1 then .r 0 else tau (j - 2)
 
 def lv (ι : Inst P w) (x : Coord p P w) : ℕ :=
   match ι, x with
-  | .ctl (.left _ k), .r i => if i = sIdx k then 0 else p - 1
-  | .ctl (.left _ _), .ci y => y.i.val + 1
-  | .ctl (.left _ _), .c _ => p
-  | .ctl (.right _ _), .r _ => 0
-  | .ctl (.right _ k), .c i => if i = eIdx k then 1 else p
-  | .ctl (.right _ _), .ci y => y.i.val + 2
-  | .out _, .s => 0
-  | .out _, .r _ => 1
-  | .out _, .c _ => 2
-  | .out _, .ri y => y.val + 3
-  | .out _, .t => p
+  | .chain (.left _ k), .r i => if i = sIdx k then 0 else p - 1
+  | .chain (.left _ _), .ci y => y.i.val + 1
+  | .chain (.left _ _), .c _ => p
+  | .chain (.right _ _), .r _ => 0
+  | .chain (.right _ k), .c i => if i = eIdx k then 1 else p
+  | .chain (.right _ _), .ci y => y.i.val + 2
+  | .endpt _, .s => 0
+  | .endpt _, .r _ => 1
+  | .endpt _, .c _ => 2
+  | .endpt _, .ri y => y.val + 3
+  | .endpt _, .t => p
   | _, _ => p + 1
 
 theorem lv_kpath (h3 : 3 ≤ p) (ι : Inst P w) {j : ℕ} (hj : j ≤ p) :
     lv (p := p) ι (kpath (p := p) ι j) = j := by
   have hse := sIdx_ne_eIdx
   cases ι with
-  | ctl c =>
+  | chain c =>
     cases c with
     | left l k =>
       simp only [kpath]
@@ -82,11 +82,11 @@ theorem lv_kpath (h3 : 3 ≤ p) (ι : Inst P w) {j : ℕ} (hj : j ≤ p) :
         unfold kap
         by_cases h0 : j = 0
         · subst h0
-          simp [ctlStart, lv]
+          simp [chainStart, lv]
         · by_cases hm : j ≤ p - 2
           · simp [h0, hm, lv]
             omega
-          · simp [h0, hm, ctlEnd, lv, (hse k).symm]
+          · simp [h0, hm, chainEnd, lv, (hse k).symm]
             omega
       · rw [ite_eq_right hjp]
         simp [lv]
@@ -99,14 +99,14 @@ theorem lv_kpath (h3 : 3 ≤ p) (ι : Inst P w) {j : ℕ} (hj : j ≤ p) :
       · rw [ite_eq_right h0]
         unfold kap
         by_cases h1 : j - 1 = 0
-        · simp [h1, ctlStart, lv]
+        · simp [h1, chainStart, lv]
           omega
         · by_cases hm : j - 1 ≤ p - 2
           · simp [h1, hm, lv]
             omega
-          · simp [h1, hm, ctlEnd, lv, hse k]
+          · simp [h1, hm, chainEnd, lv, hse k]
             omega
-  | out β =>
+  | endpt β =>
     simp only [kpath]
     by_cases h0 : j = 0
     · subst h0
@@ -145,7 +145,7 @@ theorem pvFree_of_stFree (x : Coord p P w) (h : StFree x) : PvFree x := by
 theorem stFree_kap (σ : Side) (l : P.Letter) (k : Fin 4) (i : ℕ) :
     StFree (kap (p := p) (w := w) σ l k i) := by
   unfold kap
-  cases σ <;> split_ifs <;> simp [StFree, ctlStart, ctlEnd]
+  cases σ <;> split_ifs <;> simp [StFree, chainStart, chainEnd]
 
 theorem pvFree_tau (i : ℕ) : PvFree (tau (p := p) (w := w) i) := by
   unfold tau
@@ -153,7 +153,7 @@ theorem pvFree_tau (i : ℕ) : PvFree (tau (p := p) (w := w) i) := by
 
 theorem pvFree_kpath (ι : Inst P w) (j : ℕ) : PvFree (kpath (p := p) ι j) := by
   cases ι with
-  | ctl c =>
+  | chain c =>
     cases c with
     | left l k =>
       simp only [kpath]
@@ -165,14 +165,14 @@ theorem pvFree_kpath (ι : Inst P w) (j : ℕ) : PvFree (kpath (p := p) ι j) :=
       split_ifs
       · simp [PvFree]
       · exact pvFree_of_stFree _ (stFree_kap _ _ _ _)
-  | out β =>
+  | endpt β =>
     simp only [kpath]
     split_ifs
     · simp [PvFree]
     · simp [PvFree]
     · exact pvFree_tau _
 
-theorem stFree_kpath_ctl (c : CInst P w) (j : ℕ) : StFree (kpath (p := p) (.ctl c) j) := by
+theorem stFree_kpath_chain (c : CInst P w) (j : ℕ) : StFree (kpath (p := p) (.chain c) j) := by
   cases c with
   | left l k =>
     simp only [kpath]
@@ -191,13 +191,13 @@ theorem kpath_ne_pv (ι : Inst P w) (j : ℕ) (ι' : Inst P w) (S : Co p) :
   rw [h] at this
   exact this
 
-theorem kpath_ctl_ne_s (c : CInst P w) (j : ℕ) : kpath (p := p) (.ctl c) j ≠ .s := fun h => by
-  have := stFree_kpath_ctl (p := p) c j
+theorem kpath_chain_ne_s (c : CInst P w) (j : ℕ) : kpath (p := p) (.chain c) j ≠ .s := fun h => by
+  have := stFree_kpath_chain (p := p) c j
   rw [h] at this
   exact this
 
-theorem kpath_ctl_ne_t (c : CInst P w) (j : ℕ) : kpath (p := p) (.ctl c) j ≠ .t := fun h => by
-  have := stFree_kpath_ctl (p := p) c j
+theorem kpath_chain_ne_t (c : CInst P w) (j : ℕ) : kpath (p := p) (.chain c) j ≠ .t := fun h => by
+  have := stFree_kpath_chain (p := p) c j
   rw [h] at this
   exact this
 

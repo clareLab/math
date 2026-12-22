@@ -110,14 +110,14 @@ theorem tendsto_limUnder_of_bounded (x : ℕ → ℝ) (a b : ℝ) (h : ∀ i, x 
 theorem ratio_mem_Icc {a m : ℕ} (h : a ≤ m) : (a : ℝ) / m ∈ Set.Icc (0 : ℝ) 1 :=
   ⟨by positivity, div_le_one_of_le₀ (by exact_mod_cast h) (Nat.cast_nonneg _)⟩
 
-theorem tendsto_ratio {x : ℕ → ℕ} (hx : ∀ i, x i ≤ σ.n i) :
+theorem tendsto_limUnder_ratio {x : ℕ → ℕ} (hx : ∀ i, x i ≤ σ.n i) :
     Tendsto (fun i => (x i : ℝ) / σ.n i) (σ.ω : Filter ℕ)
       (nhds (limUnder (σ.ω : Filter ℕ) fun i => (x i : ℝ) / σ.n i)) :=
   tendsto_limUnder_of_bounded _ 0 1 fun i => ratio_mem_Icc (hx i)
 
 theorem limUnder_ratio_mem_Icc {x : ℕ → ℕ} (hx : ∀ i, x i ≤ σ.n i) :
     limUnder (σ.ω : Filter ℕ) (fun i => (x i : ℝ) / σ.n i) ∈ Set.Icc (0 : ℝ) 1 :=
-  isClosed_Icc.mem_of_tendsto (tendsto_ratio hx)
+  isClosed_Icc.mem_of_tendsto (tendsto_limUnder_ratio hx)
     (Eventually.of_forall fun i => ratio_mem_Icc (hx i))
 
 theorem limUnder_ratio_le {x y : ℕ → ℕ} (hx : ∀ i, x i ≤ σ.n i) (hy : ∀ i, y i ≤ σ.n i)
@@ -125,7 +125,8 @@ theorem limUnder_ratio_le {x y : ℕ → ℕ} (hx : ∀ i, x i ≤ σ.n i) (hy :
     limUnder (σ.ω : Filter ℕ) (fun i => (x i : ℝ) / σ.n i) ≤
       limUnder (σ.ω : Filter ℕ) (fun i => (y i : ℝ) / σ.n i) := by
   refine _root_.le_of_forall_pos_le_add fun ε hε => ?_
-  refine le_of_tendsto_of_tendsto (tendsto_ratio hx) ((tendsto_ratio hy).add_const ε) ?_
+  refine le_of_tendsto_of_tendsto (tendsto_limUnder_ratio hx)
+    ((tendsto_limUnder_ratio hy).add_const ε) ?_
   filter_upwards [h, he ε hε, eventually_pos] with i hi hei hpos
   have hn : (0 : ℝ) < σ.n i := by exact_mod_cast hpos
   have h1 : (x i : ℝ) / σ.n i ≤ ((y i : ℝ) + ε * σ.n i) / σ.n i :=
@@ -142,8 +143,8 @@ theorem add_limUnder_ratio_le {x y z : ℕ → ℕ} (hx : ∀ i, x i ≤ σ.n i)
         limUnder (σ.ω : Filter ℕ) (fun i => (z i : ℝ) / σ.n i) ≤
       limUnder (σ.ω : Filter ℕ) (fun i => (x i : ℝ) / σ.n i) := by
   refine _root_.le_of_forall_pos_le_add fun ε hε => ?_
-  refine le_of_tendsto_of_tendsto ((tendsto_ratio hy).add (tendsto_ratio hz))
-    ((tendsto_ratio hx).add_const ε) ?_
+  refine le_of_tendsto_of_tendsto ((tendsto_limUnder_ratio hy).add (tendsto_limUnder_ratio hz))
+    ((tendsto_limUnder_ratio hx).add_const ε) ?_
   filter_upwards [h, he ε hε, eventually_pos] with i hi hei hpos
   have hn : (0 : ℝ) < σ.n i := by exact_mod_cast hpos
   have h1 : ((y i : ℝ) + z i) / σ.n i ≤ ((x i : ℝ) + ε * σ.n i) / σ.n i :=
@@ -156,7 +157,7 @@ theorem add_limUnder_ratio_le {x y z : ℕ → ℕ} (hx : ∀ i, x i ≤ σ.n i)
 theorem le_limUnder_ratio_of_eventually {x : ℕ → ℕ} (hx : ∀ i, x i ≤ σ.n i) {c : ℝ}
     (h : ∀ᶠ i in (σ.ω : Filter ℕ), c * σ.n i ≤ x i) :
     c ≤ limUnder (σ.ω : Filter ℕ) (fun i => (x i : ℝ) / σ.n i) := by
-  refine ge_of_tendsto (tendsto_ratio hx) ?_
+  refine ge_of_tendsto (tendsto_limUnder_ratio hx) ?_
   filter_upwards [h, eventually_pos] with i hi hpos
   have hn : (0 : ℝ) < σ.n i := by exact_mod_cast hpos
   rw [le_div_iff₀ hn]
@@ -165,7 +166,8 @@ theorem le_limUnder_ratio_of_eventually {x : ℕ → ℕ} (hx : ∀ i, x i ≤ �
 theorem eventually_lt_of_limUnder_ratio_lt {x : ℕ → ℕ} (hx : ∀ i, x i ≤ σ.n i) {c : ℝ}
     (h : limUnder (σ.ω : Filter ℕ) (fun i => (x i : ℝ) / σ.n i) < c) :
     ∀ᶠ i in (σ.ω : Filter ℕ), (x i : ℝ) ≤ c * σ.n i := by
-  filter_upwards [(tendsto_ratio hx).eventually (gt_mem_nhds h), eventually_pos] with i hi hpos
+  filter_upwards [(tendsto_limUnder_ratio hx).eventually (gt_mem_nhds h), eventually_pos]
+    with i hi hpos
   have hn : (0 : ℝ) < σ.n i := by exact_mod_cast hpos
   rw [div_lt_iff₀ hn] at hi
   exact hi.le
@@ -173,7 +175,8 @@ theorem eventually_lt_of_limUnder_ratio_lt {x : ℕ → ℕ} (hx : ∀ i, x i �
 theorem eventually_gt_of_lt_limUnder_ratio {x : ℕ → ℕ} (hx : ∀ i, x i ≤ σ.n i) {c : ℝ}
     (h : c < limUnder (σ.ω : Filter ℕ) (fun i => (x i : ℝ) / σ.n i)) :
     ∀ᶠ i in (σ.ω : Filter ℕ), c * σ.n i ≤ x i := by
-  filter_upwards [(tendsto_ratio hx).eventually (lt_mem_nhds h), eventually_pos] with i hi hpos
+  filter_upwards [(tendsto_limUnder_ratio hx).eventually (lt_mem_nhds h), eventually_pos]
+    with i hi hpos
   have hn : (0 : ℝ) < σ.n i := by exact_mod_cast hpos
   rw [lt_div_iff₀ hn] at hi
   exact hi.le

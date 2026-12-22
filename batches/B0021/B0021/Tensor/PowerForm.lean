@@ -15,38 +15,38 @@ def powerLayout (D : ℕ) {N m : ℕ} (π : Equiv.Perm (Fin 4)) (p : Fin N → G
   fun r => (graphLayout D (p (f r.1)) r.2).map (edgeMap π)
 
 def powerForm (s D m : ℕ) {N : ℕ} (π : Equiv.Perm (Fin 4)) (p : Fin N → Graph) :
-    Tensor ((Fin m → Fin N) × (Fin m × (Fin 6 × Fin D) → Slot s)) ℕ :=
-  flagSum fun f => rowTensor s (powerLayout D π p f)
+    Tensor ((Fin m → Fin N) × (Fin m × (Fin 6 × Fin D) → LocalIndex s)) ℕ :=
+  directSum fun f => rowTensor s (powerLayout D π p f)
 
-private theorem tensorPower_listTensor (K : Type*) [CommSemiring K] (s D m : ℕ) [NeZero s]
+private theorem tensorPower_graphFamilyTensor (K : Type*) [CommSemiring K] (s D m : ℕ) [NeZero s]
     {N : ℕ} (π : Equiv.Perm (Fin 4)) (p : Fin N → Graph) :
-    tensorPower (relabel π (castTensor K (listTensor s D p))) m =
-      castTensor K (reindex (flagPowerEquiv (Fin N) (Fin 6 × Fin D → Slot s) m)
-        (flagSum fun f : Fin m → Fin N =>
-          reindex (Equiv.curry (Fin m) (Fin 6 × Fin D) (Slot s))
+    tensorPower (relabel π (castTensor K (graphFamilyTensor s D p))) m =
+      castTensor K (reindex (piProdEquiv (Fin N) (Fin 6 × Fin D → LocalIndex s) m)
+        (directSum fun f : Fin m → Fin N =>
+          reindex (Equiv.curry (Fin m) (Fin 6 × Fin D) (LocalIndex s))
             (rowTensor s (powerLayout D π p f)))) := by
   rw [← castTensor_relabel, ← castTensor_tensorPower]
   congr 1
-  unfold listTensor
-  rw [relabel_flagSum, tensorPower_flagSum]
+  unfold graphFamilyTensor
+  rw [relabel_directSum, tensorPower_directSum]
   simp_rw [relabel_rowTensor, kronFamily_rowTensor]
   rfl
 
 theorem restricts_powerForm (K : Type*) [CommSemiring K] (s D m : ℕ) [NeZero s] {N : ℕ}
     (π : Equiv.Perm (Fin 4)) (p : Fin N → Graph) :
-    Restricts (tensorPower (relabel π (castTensor K (listTensor s D p))) m)
+    Restricts (tensorPower (relabel π (castTensor K (graphFamilyTensor s D p))) m)
       (castTensor K (powerForm s D m π p)) := by
-  rw [tensorPower_listTensor]
+  rw [tensorPower_graphFamilyTensor]
   refine restricts_cast K (restricts_trans (restricts_of_reindex _ _) ?_)
-  exact restricts_flagSum_embed (Equiv.refl _).toEmbedding fun f => restricts_of_reindex _ _
+  exact restricts_directSum_embed (Equiv.refl _).toEmbedding fun f => restricts_of_reindex _ _
 
 theorem restricts_of_powerForm (K : Type*) [CommSemiring K] (s D m : ℕ) [NeZero s] {N : ℕ}
     (π : Equiv.Perm (Fin 4)) (p : Fin N → Graph) :
     Restricts (castTensor K (powerForm s D m π p))
-      (tensorPower (relabel π (castTensor K (listTensor s D p))) m) := by
-  rw [tensorPower_listTensor]
+      (tensorPower (relabel π (castTensor K (graphFamilyTensor s D p))) m) := by
+  rw [tensorPower_graphFamilyTensor]
   refine restricts_cast K (restricts_trans ?_ (restricts_reindex _ _))
-  exact restricts_flagSum_embed (Equiv.refl _).toEmbedding fun f => restricts_reindex _ _
+  exact restricts_directSum_embed (Equiv.refl _).toEmbedding fun f => restricts_reindex _ _
 
 private theorem count_powerLayout_eq (D : ℕ) {N m : ℕ} (π : Equiv.Perm (Fin 4))
     (p : Fin N → Graph) (f : Fin m → Fin N) (t : Option (Fin 6)) :

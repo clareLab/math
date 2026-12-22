@@ -40,7 +40,7 @@ theorem card_hbox_succ_le {i : ℕ} (ho : Out Λ (chainSpan Λ i)) (R : ℕ) :
     ((hbox Λ (i + 1) R).card : ℚ) ≤
       (2 ^ (i + 1) * 2 ^ (d * d + 1) * R / cl Λ i + 1) * (hbox Λ i (gammaB d * R)).card := by
   classical
-  have hg := good_succ ho
+  have hg := hasPivots_succ ho
   have hpos := ht_pos ho
   have hα := cl_le_alpha_ht ho
   have hcl := one_le_cl Λ ho
@@ -109,7 +109,7 @@ theorem card_hbox_succ_le {i : ℕ} (ho : Out Λ (chainSpan Λ i)) (R : ℕ) :
       rw [e]
       calc |(h t : ℚ) - kf h * hv Λ i t| ≤ |(h t : ℚ)| + |(kf h : ℚ)| * |(hv Λ i t : ℚ)| := by
             rw [← abs_mul]
-            exact abs_sub_le_add _ _
+            exact abs_sub _ _
         _ ≤ R + K * (2 ^ (i + 1) * cl Λ i) := by
             refine add_le_add (h1.trans (by exact_mod_cast hnr)) ?_
             exact mul_le_mul hkK (h2.trans h3) (abs_nonneg _) (Nat.cast_nonneg _)

@@ -1,4 +1,4 @@
-import B0003.Decoder.Masks
+import B0003.Decoder.Checks
 
 namespace B0003
 
@@ -58,9 +58,8 @@ theorem list_bound {H J : Type} [Fintype H] [DecidableEq H] [Fintype J] [Nonempt
         ring
   exact_mod_cast le_of_mul_le_mul_right full (pow_pos hp 4)
 
-theorem tags_bound {D r : ℕ} (L : ℕ) (y : (Fin r → Bool) × (Fin r → Bool) → Fin D → Bool)
-    (T : Finset (Fin r → Bool))
-    (ok : ∀ τ ∈ T, ((2 ^ r) ^ 2 : ℤ) ≤ score L y (fun c => dot τ c)) : T.card ≤ D ^ 2 := by
+theorem listBound : ListBound := by
+  intro D r L y T ok
   refine list_bound (fun t c => (sgn (dot t c) : ℝ))
     (fun (je : Fin D × (Fin r → Bool)) c =>
       (sgn (y (if L ≤ je.1.val ∧ je.1.val < 2 * L then (je.2, c) else (c, je.2)) je.1) : ℝ))
@@ -74,13 +73,8 @@ theorem tags_bound {D r : ℕ} (L : ℕ) (y : (Fin r → Bool) × (Fin r → Boo
 theorem sgn_mul_le (a : Bool) (x : ℤ) : sgn a * x ≤ |x| := by
   cases a <;> simp [sgn, le_abs_self, neg_le_abs]
 
-theorem score_true {D r : ℕ} (L : ℕ) (y : (Fin r → Bool) × (Fin r → Bool) → Fin D → Bool)
-    (χ : (Fin r → Bool) → Bool) (T : (Fin r → Bool) → (Fin r → Bool) → Fin D → Bool)
-    (T0 T1 : (Fin r → Bool) → Fin D → Bool)
-    (hleft : ∀ c c' (j : Fin D), ¬(L ≤ j.val ∧ j.val < 2 * L) → T c c' j = (χ c ^^ T0 c' j))
-    (hright : ∀ c c' (j : Fin D), (L ≤ j.val ∧ j.val < 2 * L) → T c c' j = (χ c' ^^ T1 c j))
-    (hsur : ∀ c c', 1 ≤ ∑ j, sgn (y (c, c') j) * sgn (T c c' j)) :
-    ((2 ^ r) ^ 2 : ℤ) ≤ score L y χ := by
+theorem trueTagSurvives : TrueTagSurvives := by
+  intro D r L y χ T T0 T1 hleft hright hsur
   have hj (j : Fin D) : ∑ c, ∑ c', sgn (y (c, c') j) * sgn (T c c' j) ≤
       ∑ e, |∑ c, sgn (y (if L ≤ j.val ∧ j.val < 2 * L then (e, c) else (c, e)) j) * sgn (χ c)| := by
     split_ifs with hR
@@ -98,7 +92,7 @@ theorem score_true {D r : ℕ} (L : ℕ) (y : (Fin r → Bool) × (Fin r → Boo
     _ = ∑ j, ∑ c, ∑ c', sgn (y (c, c') j) * sgn (T c c' j) := sum_comm
     _ ≤ score L y χ := sum_le_sum fun j _ => hj j
 
-theorem surplus_of_close {N : ℕ} (y z : Fin N → Bool) (hodd : N % 2 = 1)
+theorem one_le_sum_sgn_of_close {N : ℕ} (y z : Fin N → Bool) (hodd : N % 2 = 1)
     (h : hammingDist y z ≤ N / 2) : 1 ≤ ∑ j, sgn (y j) * sgn (z j) := by
   have h1 (j : Fin N) : sgn (y j) * sgn (z j) = 1 - 2 * (if y j ≠ z j then (1 : ℤ) else 0) := by
     cases y j <;> cases z j <;> simp [sgn]

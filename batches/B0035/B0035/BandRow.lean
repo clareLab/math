@@ -23,7 +23,7 @@ def tau (n : ℕ) (i u : ZMod n) : ℤ := if 1 ≤ arc n i u then arc n i u - 1 
 def trow (n L : ℕ) [NeZero n] (Q : Matrix (ZMod n) (ZMod n) ℝ) (i : ZMod n) : ℝ :=
   ∑ u, qs n L Q i u * (tau n i u : ℝ)
 
-def own (n : ℕ) (i j v : ZMod n) : ℤ := if j = i ∧ 1 ≤ arc n j v then 1 else 0
+def rowInd (n : ℕ) (i j v : ZMod n) : ℤ := if j = i ∧ 1 ≤ arc n j v then 1 else 0
 
 end
 
@@ -143,21 +143,21 @@ theorem sum_abs_ncnt_c_succ (x ρ : ℤ) (h : |ρ| ≤ n) :
   rw [show x + ρ - 1 = x - 1 + ρ by ring]
   exact sum_abs_ncnt_c (x - 1) ρ h
 
-theorem sum_abs_cr_sub_own (j v : ZMod n) :
-    ∑ i : ZMod n, |cr n ((i.val : ℤ) + 1) j v - own n i j v| = tau n j v := by
+theorem sum_abs_cr_sub_rowInd (j v : ZMod n) :
+    ∑ i : ZMod n, |cr n ((i.val : ℤ) + 1) j v - rowInd n i j v| = tau n j v := by
   have hr : -(n : ℤ) < 2 * arc n j v ∧ 2 * arc n j v ≤ n := lift_range (v - j)
   have hrn : |arc n j v| ≤ n := abs_lift_le_n _
   unfold tau
   by_cases h : 1 ≤ arc n j v
   · rw [ite_eq_left h]
-    have hpt : ∀ i : ZMod n, |cr n ((i.val : ℤ) + 1) j v - own n i j v|
+    have hpt : ∀ i : ZMod n, |cr n ((i.val : ℤ) + 1) j v - rowInd n i j v|
         = cr n ((i.val : ℤ) + 1) j v - (if j = i then 1 else 0) := by
       intro i
       have hc : cr n ((i.val : ℤ) + 1) j v
           = if ((i.val : ℤ) + 1 - j.val - 1) % n < arc n j v then 1 else 0 := by
         show ncnt n ((i.val : ℤ) + 1) j.val ((j.val : ℤ) + arc n j v) = _
         exact ncnt_of_nonneg _ _ _ (by omega) (by omega)
-      unfold own
+      unfold rowInd
       by_cases hji : j = i
       · subst hji
         have h0 : ((j.val : ℤ) + 1 - j.val - 1) % n < arc n j v := by
@@ -175,29 +175,29 @@ theorem sum_abs_cr_sub_own (j v : ZMod n) :
       ite_eq_left (Finset.mem_univ _), hsum]
   · rw [ite_eq_right h]
     have hr0 : arc n j v ≤ 0 := by omega
-    have hpt : ∀ i : ZMod n, |cr n ((i.val : ℤ) + 1) j v - own n i j v|
+    have hpt : ∀ i : ZMod n, |cr n ((i.val : ℤ) + 1) j v - rowInd n i j v|
         = |ncnt n ((i.val : ℤ) + 1) j.val ((j.val : ℤ) + arc n j v)| := by
       intro i
-      unfold own
+      unfold rowInd
       rw [ite_eq_right (fun hh : j = i ∧ 1 ≤ arc n j v => h hh.2), sub_zero]
       rfl
     rw [Finset.sum_congr rfl fun i _ => hpt i, sum_abs_ncnt_c_succ _ _ hrn, abs_of_nonpos hr0]
 
-theorem sum_abs_cr_sub_own_real (j v : ZMod n) :
-    ∑ i : ZMod n, |(cr n ((i.val : ℤ) + 1) j v : ℝ) - (own n i j v : ℝ)| = (tau n j v : ℝ) := by
-  have h := sum_abs_cr_sub_own (n := n) j v
+theorem sum_abs_cr_sub_rowInd_real (j v : ZMod n) :
+    ∑ i : ZMod n, |(cr n ((i.val : ℤ) + 1) j v : ℝ) - (rowInd n i j v : ℝ)| = (tau n j v : ℝ) := by
+  have h := sum_abs_cr_sub_rowInd (n := n) j v
   exact_mod_cast h
 
-theorem prow_eq_sum_own (i : ZMod n) :
-    prow n L Q i = ∑ j, ∑ v, qs n L Q j v * (own n i j v : ℝ) := by
-  have hj : ∀ j : ZMod n, ∑ v, qs n L Q j v * (own n i j v : ℝ)
+theorem prow_eq_sum_rowInd (i : ZMod n) :
+    prow n L Q i = ∑ j, ∑ v, qs n L Q j v * (rowInd n i j v : ℝ) := by
+  have hj : ∀ j : ZMod n, ∑ v, qs n L Q j v * (rowInd n i j v : ℝ)
       = if j = i then prow n L Q j else 0 := by
     intro j
     by_cases hji : j = i
     · rw [ite_eq_left hji]
       unfold prow
       refine Finset.sum_congr rfl fun v _ => ?_
-      unfold own
+      unfold rowInd
       by_cases h1 : 1 ≤ arc n j v
       · rw [ite_eq_left (show j = i ∧ 1 ≤ arc n j v from ⟨hji, h1⟩), ite_eq_left h1,
           Int.cast_one, mul_one]
@@ -205,16 +205,16 @@ theorem prow_eq_sum_own (i : ZMod n) :
           Int.cast_zero, mul_zero]
     · rw [ite_eq_right hji]
       refine Finset.sum_eq_zero fun v _ => ?_
-      unfold own
+      unfold rowInd
       rw [ite_eq_right (fun hh : j = i ∧ 1 ≤ arc n j v => hji hh.1), Int.cast_zero, mul_zero]
   rw [Finset.sum_congr rfl fun j _ => hj j, Finset.sum_ite_eq', ite_eq_left (Finset.mem_univ _)]
 
 theorem sum_abs_phiS_sub_prow (hQ : Q ∈ doublyStochastic ℝ (ZMod n)) :
     ∑ i : ZMod n, |phiS n L Q ((i.val : ℤ) + 1) - prow n L Q i| ≤ ∑ i : ZMod n, trow n L Q i := by
   have hpt : ∀ i : ZMod n, |phiS n L Q ((i.val : ℤ) + 1) - prow n L Q i|
-      ≤ ∑ j, ∑ v, qs n L Q j v * |(cr n ((i.val : ℤ) + 1) j v : ℝ) - (own n i j v : ℝ)| := by
+      ≤ ∑ j, ∑ v, qs n L Q j v * |(cr n ((i.val : ℤ) + 1) j v : ℝ) - (rowInd n i j v : ℝ)| := by
     intro i
-    rw [prow_eq_sum_own i]
+    rw [prow_eq_sum_rowInd i]
     unfold phiS
     rw [← Finset.sum_sub_distrib]
     refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun j _ => ?_)
@@ -223,15 +223,15 @@ theorem sum_abs_phiS_sub_prow (hQ : Q ∈ doublyStochastic ℝ (ZMod n)) :
     exact le_of_eq (by rw [← mul_sub, abs_mul, abs_of_nonneg (qs_nonneg hQ j v)])
   calc ∑ i : ZMod n, |phiS n L Q ((i.val : ℤ) + 1) - prow n L Q i|
       ≤ ∑ i : ZMod n, ∑ j, ∑ v,
-          qs n L Q j v * |(cr n ((i.val : ℤ) + 1) j v : ℝ) - (own n i j v : ℝ)| :=
+          qs n L Q j v * |(cr n ((i.val : ℤ) + 1) j v : ℝ) - (rowInd n i j v : ℝ)| :=
         Finset.sum_le_sum fun i _ => hpt i
     _ = ∑ j, ∑ v, qs n L Q j v
-          * ∑ i : ZMod n, |(cr n ((i.val : ℤ) + 1) j v : ℝ) - (own n i j v : ℝ)| :=
+          * ∑ i : ZMod n, |(cr n ((i.val : ℤ) + 1) j v : ℝ) - (rowInd n i j v : ℝ)| :=
         sum_comm3_mul (qs n L Q)
-          fun i j v => |(cr n ((i.val : ℤ) + 1) j v : ℝ) - (own n i j v : ℝ)|
+          fun i j v => |(cr n ((i.val : ℤ) + 1) j v : ℝ) - (rowInd n i j v : ℝ)|
     _ = ∑ j, ∑ v, qs n L Q j v * (tau n j v : ℝ) :=
         Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun v _ => by
-          rw [sum_abs_cr_sub_own_real]
+          rw [sum_abs_cr_sub_rowInd_real]
     _ = ∑ i : ZMod n, trow n L Q i := rfl
 
 theorem sum_row_split (z2 w d t : ZMod n → ℝ) :

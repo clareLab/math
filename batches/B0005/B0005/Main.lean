@@ -9,9 +9,9 @@ namespace B0005
 open Statements
 open Finset
 
-theorem minimal_of {D : Finset (Finset Term)}
-    (clean : ∀ d ∈ D, ∀ t ∈ d, ∀ l ∈ t, opposite l ∉ t)
-    (h : MinimallyUnsatisfiable D) : Minimal (fun i : D => i.val) := by
+theorem Statements.MinimallyUnsatisfiable.minimal {D : Finset (Finset Term)}
+    (h : MinimallyUnsatisfiable D) (clean : ∀ d ∈ D, ∀ t ∈ d, ∀ l ∈ t, opposite l ∉ t) :
+    Minimal (fun i : D => i.val) := by
   refine ⟨fun i t ht => ⟨fun n => decide ((n, true) ∈ t), ?_⟩,
     fun ⟨a, good⟩ => h.1 ⟨a, fun d hd => good ⟨d, hd⟩⟩, fun i t ht l hl => ?_⟩
   · rintro ⟨n, (_ | _)⟩ lit
@@ -28,18 +28,18 @@ theorem minimal_of {D : Finset (Finset Term)}
   · exact di ▸ ⟨v, (mem_erase.mp old).2, yes⟩
   exact other ⟨d, hd⟩ (fun e => di (congrArg Subtype.val e))
 
-theorem varSet_explicit : ExplicitBound := by
-  intro r D hr width clean minimal
-  have bound := (minimal_of clean minimal).variable_bound hr (fun i => width i i.property)
+theorem card_varSet_le : ExplicitBound := by
+  intro r D hr width clean hD
+  have bound := (hD.minimal clean).card_vars_le hr (fun i => width i i.property)
   have eq : varSet D = vars (fun i : D => i.val) := by
     ext
     simp [varSet, vars]
   rw [eq, ← Fintype.card_coe D, Nat.mul_comm r (Fintype.card D - 1)]
   exact bound
 
-theorem varSet_bound : NordstromRazborov := by
-  intro r D hr width clean minimal
-  refine (varSet_explicit r D hr width clean minimal).trans ?_
+theorem card_varSet_le_pow : NordstromRazborov := by
+  intro r D hr width clean hD
+  refine (card_varSet_le r D hr width clean hD).trans ?_
   cases eq : D.card with
   | zero => simp
   | succ m =>

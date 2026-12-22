@@ -1,6 +1,6 @@
 module
 
-public import B0021.Lists.Pair
+public import B0021.Multisets.Pair
 public import B0021.Tensor.PowerForm
 public import B0021.Tensor.Flatten
 public import B0021.Bounds.Slice
@@ -18,20 +18,20 @@ private theorem triangle_zero_apply (n : ℕ) (e : Fin 6) :
     triangle n 0 e = if 3 ≤ e.val then n else 0 := by
   fin_cases e <;> rfl
 
-private theorem leafSum_zero (g : Graph) :
-    leafSum 0 g = degrees g 1 + degrees g 2 + degrees g 3 := by
-  simp [leafSum, Fin.sum_univ_four]
+private theorem degSumExcept_zero (g : Graph) :
+    degSumExcept 0 g = degrees g 1 + degrees g 2 + degrees g 3 := by
+  simp [degSumExcept, Fin.sum_univ_four]
 
-private theorem leafSum_one (g : Graph) :
-    leafSum 1 g = degrees g 0 + degrees g 2 + degrees g 3 := by
-  simp [leafSum, Fin.sum_univ_four]
+private theorem degSumExcept_one (g : Graph) :
+    degSumExcept 1 g = degrees g 0 + degrees g 2 + degrees g 3 := by
+  simp [degSumExcept, Fin.sum_univ_four]
 
 private theorem swap_symm_values :
     (Equiv.swap (0 : Fin 4) 1).symm 1 = 0 ∧ (Equiv.swap (0 : Fin 4) 1).symm 2 = 2 ∧
       (Equiv.swap (0 : Fin 4) 1).symm 3 = 3 := by
   decide
 
-private theorem budget_base {N s : ℕ} (hN : 0 < N) (hs : (N + 1) ^ 2 ≤ s) :
+private theorem one_lt_sq_and_cube_le {N s : ℕ} (hN : 0 < N) (hs : (N + 1) ^ 2 ≤ s) :
     1 < s ^ 2 ∧ N ^ 3 ≤ s ^ 2 := by
   have h₁ : 2 ^ 2 ≤ (N + 1) ^ 2 := Nat.pow_le_pow_left (by omega) 2
   have h₂ : N ^ 3 ≤ (N + 1) ^ 4 :=
@@ -50,25 +50,25 @@ private theorem restricts_block (K : Type*) [CommSemiring K] (s D h : ℕ) [NeZe
     (ρ : Equiv.Perm (Fin 4)) (q : Fin N → Graph) (k₀ : Fin N) :
     Restricts (castTensor K (powerForm s D h ρ q))
       (castTensor K (rowTensor s (powerLayout D ρ q fun _ : Fin h => k₀))) := by
-  rw [powerForm, castTensor_flagSum]
-  exact restricts_flagSum_block _ _
+  rw [powerForm, castTensor_directSum]
+  exact restricts_directSum_block _ _
 
 private theorem upper_rank (s D : ℕ) [NeZero s] {N n : ℕ} (hN : 0 < N)
     (hs : (N + 1) ^ 2 ≤ s) {p q : Fin N → Graph} (hp : ∀ k e, p k e ≤ D)
     (hq : ∀ k e, q k e ≤ D) (π : Equiv.Perm (Fin 4)) (i : Fin 4) (k₀ : Fin N)
     (hk : degrees (q k₀) (π.symm i) = 3 * n) (hb : ∀ k, degrees (p k) i ≤ 2 * n)
     {K : Type*} [Field K] (m h : ℕ)
-    (hr : Restricts (tensorPower (relabel 1 (castTensor K (listTensor s D p))) m)
-      (tensorPower (relabel π (castTensor K (listTensor s D q))) h)) :
+    (hr : Restricts (tensorPower (relabel 1 (castTensor K (graphFamilyTensor s D p))) m)
+      (tensorPower (relabel π (castTensor K (graphFamilyTensor s D q))) h)) :
     6 * n * h ≤ (4 * n + 2) * m := by
   have : Nonempty (Fin N) := ⟨⟨0, hN⟩⟩
-  obtain ⟨hQ, hr3⟩ := budget_base hN hs
+  obtain ⟨hQ, hr3⟩ := one_lt_sq_and_cube_le hN hs
   have h₁ := restricts_trans (restricts_of_powerForm K s D m 1 p)
     (restricts_trans hr (restricts_powerForm K s D h π q))
   have h₃ := rank_flatten_le_of_restricts (restricts_trans h₁ (restricts_block K s D h π q k₀)) i
-  rw [powerForm, castTensor_flagSum] at h₃
+  rw [powerForm, castTensor_directSum] at h₃
   have h₄ := le_rank_flatten_rowTensor (K := K) s (powerLayout D π q fun _ : Fin h => k₀) i
-  have h₅ := rank_flatten_flagSum_le
+  have h₅ := rank_flatten_directSum_le
     (fun f : Fin m → Fin N => castTensor K (rowTensor s (powerLayout D 1 p f))) i
   have hpos : 0 < s ^ 2 := pow_pos (Nat.pos_of_ne_zero (NeZero.ne s)) 2
   have h₆ : ∑ f : Fin m → Fin N,
@@ -88,7 +88,7 @@ private theorem upper_rank (s D : ℕ) [NeZero s] {N n : ℕ} (hN : 0 < N)
   rw [degree_powerLayout D π q hq] at h₄
   simp only [hk, sum_const, card_univ, Fintype.card_fin, smul_eq_mul] at h₄
   rw [mul_comm h (3 * n)] at h₄
-  exact rank_budget hQ hr3 (h₄.trans (h₃.trans (h₅.trans h₆)))
+  exact exponent_bound_of_rank hQ hr3 (h₄.trans (h₃.trans (h₅.trans h₆)))
 
 private theorem upper_slice (s D : ℕ) [NeZero s] {N n : ℕ} (hN : 0 < N)
     (hs : (N + 1) ^ 2 ≤ s) {p q : Fin N → Graph} (hp : ∀ k e, p k e ≤ D)
@@ -97,10 +97,10 @@ private theorem upper_slice (s D : ℕ) [NeZero s] {N n : ℕ} (hN : 0 < N)
     (hb : ∀ k, degrees (p k) (σ.symm 1) + degrees (p k) (σ.symm 2) +
       degrees (p k) (σ.symm 3) ≤ 4 * n + 1)
     {K : Type*} [Field K] (m h : ℕ)
-    (hr : Restricts (tensorPower (relabel σ (castTensor K (listTensor s D p))) m)
-      (tensorPower (relabel ρ (castTensor K (listTensor s D q))) h)) :
+    (hr : Restricts (tensorPower (relabel σ (castTensor K (graphFamilyTensor s D p))) m)
+      (tensorPower (relabel ρ (castTensor K (graphFamilyTensor s D q))) h)) :
     6 * n * h ≤ (4 * n + 2) * m := by
-  obtain ⟨hQ, hr3⟩ := budget_base hN hs
+  obtain ⟨hQ, hr3⟩ := one_lt_sq_and_cube_le hN hs
   have hT : ∀ e : Fin 6, #{r | powerLayout D ρ q (fun _ : Fin h => k₀) r = some e} =
       if 3 ≤ e.val then n * h else 0 := by
     intro e
@@ -138,15 +138,15 @@ private theorem upper_slice (s D : ℕ) [NeZero s] {N n : ℕ} (hN : 0 < N)
       _ = N ^ m * (s ^ 2) ^ ((4 * n + 1) * m / 3) := by
           rw [sum_const, card_univ, Fintype.card_fun, Fintype.card_fin, Fintype.card_fin,
             smul_eq_mul]
-  exact slice_budget hQ hr3 (h₂.trans h₄)
+  exact exponent_bound_of_slice hQ hr3 (h₂.trans h₄)
 
-theorem listTensor_upper (s D : ℕ) [NeZero s] {N n : ℕ} (hN : 0 < N) (hs : (N + 1) ^ 2 ≤ s)
+theorem graphFamilyTensor_upper (s D : ℕ) [NeZero s] {N n : ℕ} (hN : 0 < N) (hs : (N + 1) ^ 2 ≤ s)
     {p q : Fin N → Graph} (hp : ∀ k e, p k e ≤ D) (hq : ∀ k e, q k e ≤ D)
     (π : Equiv.Perm (Fin 4))
     (ht : ObstructionCase n (univ.val.map p) (univ.val.map q) π.symm)
     {K : Type*} [Field K] (m h : ℕ)
-    (hr : Restricts (tensorPower (castTensor K (listTensor s D p)) m)
-      (tensorPower (relabel π (castTensor K (listTensor s D q))) h)) :
+    (hr : Restricts (tensorPower (castTensor K (graphFamilyTensor s D p)) m)
+      (tensorPower (relabel π (castTensor K (graphFamilyTensor s D q))) h)) :
     6 * n * h ≤ (4 * n + 2) * m := by
   have hmem : ∀ {r : Fin N → Graph} (k : Fin N), r k ∈ univ.val.map r :=
     fun k => Multiset.mem_map_of_mem _ (mem_univ_val k)
@@ -156,7 +156,7 @@ theorem listTensor_upper (s D : ℕ) [NeZero s] {N n : ℕ} (hN : 0 < N) (hs : (
   · obtain ⟨k₀, -, hk⟩ := Multiset.mem_map.mp ht
     refine upper_slice s D hN hs hp hq 1 π k₀ hk (fun k => ?_) m h hr
     have hk' := hb _ (hmem k)
-    rw [leafSum_zero] at hk'
+    rw [degSumExcept_zero] at hk'
     exact hk'
   · obtain ⟨k₀, -, hk⟩ := Multiset.mem_map.mp ht
     have hr' := restricts_relabel (Equiv.swap 0 1) hr
@@ -168,7 +168,7 @@ theorem listTensor_upper (s D : ℕ) [NeZero s] {N n : ℕ} (hN : 0 < N) (hs : (
     · obtain ⟨h₁, h₂, h₃⟩ := swap_symm_values
       rw [h₁, h₂, h₃]
       have hk' := hb _ (hmem k)
-      rw [leafSum_one] at hk'
+      rw [degSumExcept_one] at hk'
       exact hk'
 
 end

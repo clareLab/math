@@ -7,31 +7,31 @@ public import B0027.Compose
 namespace B0027
 open Finset B0023 B0023.Statements B0027.Statements
 
-private def leader (s : Sample Bool Bool) : Bool :=
+private def pivot (s : Sample Bool Bool) : Bool :=
   if s false = ∅ then true else if s true = ∅ then false
   else decide (false ∈ s false ↔ false ∈ s true)
 
-private def small_keep (s : Sample Bool Bool) (i : Bool) :=
-  if i = leader s then s i else ∅
+private def keepBool (s : Sample Bool Bool) (i : Bool) :=
+  if i = pivot s then s i else ∅
 
-private def small_read (s : Sample Bool Bool) (i : Bool) : Bool :=
-  let a := decide (false ∈ s (leader s))
-  if leader s || !i then a else !a
+private def answerBool (s : Sample Bool Bool) (i : Bool) : Bool :=
+  let a := decide (false ∈ s (pivot s))
+  if pivot s || !i then a else !a
 
-private theorem two_by_two : Nonempty (StrongScheme Bool Bool 1) := by
+private theorem scheme_bool : Nonempty (StrongScheme Bool Bool 1) := by
   have check : ∀ s : Sample Bool Bool, Possible s →
-      (∀ i, small_keep s i ⊆ s i) ∧ (∀ i, small_read s i ∉ s i) ∧
-      (∀ t : Sample Bool Bool, (∀ i, small_keep s i ⊆ t i) → (∀ i, t i ⊆ s i) →
-        ∀ i, small_read s i = small_read t i) ∧
-      (small_keep s true).card + (small_keep s false).card ≤ 1 := by
+      (∀ i, keepBool s i ⊆ s i) ∧ (∀ i, answerBool s i ∉ s i) ∧
+      (∀ t : Sample Bool Bool, (∀ i, keepBool s i ⊆ t i) → (∀ i, t i ⊆ s i) →
+        ∀ i, answerBool s i = answerBool t i) ∧
+      (keepBool s true).card + (keepBool s false).card ≤ 1 := by
     unfold Possible
     decide +kernel
   have same : ∀ s : Sample Bool Bool, Possible s →
-      ∀ t : Sample Bool Bool, (∀ i, small_keep s i ⊆ t i) → (∀ i, t i ⊆ s i) →
-        ∀ i, small_keep t i ⊆ small_keep s i ∧ small_keep s i ⊆ small_keep t i := by
+      ∀ t : Sample Bool Bool, (∀ i, keepBool s i ⊆ t i) → (∀ i, t i ⊆ s i) →
+        ∀ i, keepBool t i ⊆ keepBool s i ∧ keepBool s i ⊆ keepBool t i := by
     unfold Possible
     decide +kernel
-  exact ⟨⟨⟨small_keep, small_read,
+  exact ⟨⟨⟨keepBool, answerBool,
     ⟨fun s h => (check s h).1, fun s h => (check s h).2.1,
      fun s t h l r => funext ((check s h).2.2.1 t l r)⟩,
     fun s h => by rw [Fintype.sum_bool]; exact (check s h).2.2.2⟩,
@@ -46,7 +46,7 @@ private theorem pair_upper (n : ℕ) (pos : 0 < n) :
     · have eq : Fintype.card Bool * (n/2) = n-1 := by rw [Fintype.card_bool]; omega
       rw [← eq]
       exact odd_strong _ odd
-    obtain ⟨outer⟩ := two_by_two
+    obtain ⟨outer⟩ := scheme_bool
     obtain ⟨inner⟩ := ih (n/2) (by omega) (by omega)
     obtain ⟨both⟩ := compose_strong outer inner
     let _ : NeZero n := ⟨pos.ne'⟩

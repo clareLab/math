@@ -14,40 +14,40 @@ def xorCNF (a b c : V) (r : Bool) : CNF V :=
 
 end Parity
 
-abbrev ParityRing (B : Type) : Type := List (Fin 3 → B) × Bool
+abbrev XorCycle (B : Type) : Type := List (Fin 3 → B) × Bool
 
-section Rings
+section Cycles
 
 variable {B : Type}
 
-def ParityRing.len (ρ : ParityRing B) : ℕ := 3 * ρ.1.length
+def XorCycle.len (ρ : XorCycle B) : ℕ := 3 * ρ.1.length
 
-def ParityRing.pos (ρ : ParityRing B) (j : Fin ρ.len) : B :=
+def XorCycle.pos (ρ : XorCycle B) (j : Fin ρ.len) : B :=
   have h : (j : ℕ) < 3 * ρ.1.length := j.isLt
   ρ.1.get ⟨j % ρ.1.length, Nat.mod_lt _ (by omega)⟩
     ⟨j / ρ.1.length, Nat.div_lt_of_lt_mul (by omega)⟩
 
-def ParityRing.next (ρ : ParityRing B) (j : Fin ρ.len) : Fin ρ.len :=
+def XorCycle.next (ρ : XorCycle B) (j : Fin ρ.len) : Fin ρ.len :=
   ⟨((j : ℕ) + 1) % ρ.len, Nat.mod_lt _ (by have := j.isLt; omega)⟩
 
-def ParityRing.rhsAt (ρ : ParityRing B) (j : Fin ρ.len) : Bool := ρ.2 && ((j : ℕ) + 1 == ρ.len)
+def XorCycle.rhsAt (ρ : XorCycle B) (j : Fin ρ.len) : Bool := ρ.2 && ((j : ℕ) + 1 == ρ.len)
 
-abbrev Phase (rs : List (ParityRing B)) : Type := Σ r : Fin rs.length, Fin (rs.get r).len
+abbrev CyclePos (rs : List (XorCycle B)) : Type := Σ r : Fin rs.length, Fin (rs.get r).len
 
-def ringCNF [DecidableEq B] (rs : List (ParityRing B)) : CNF (B ⊕ Phase rs) :=
-  univ.biUnion fun p : Phase rs =>
+def cycleCNF [DecidableEq B] (rs : List (XorCycle B)) : CNF (B ⊕ CyclePos rs) :=
+  univ.biUnion fun p : CyclePos rs =>
     xorCNF (Sum.inr p) (Sum.inl ((rs.get p.1).pos p.2)) (Sum.inr ⟨p.1, (rs.get p.1).next p.2⟩)
       ((rs.get p.1).rhsAt p.2)
 
-end Rings
+end Cycles
 
-structure Gate (S : Type) where
-  act : S
+structure CondXor (S : Type) where
+  cond : S
   rhs : List S
 
 structure System (S : Type) where
   eqs : List (List S × Bool)
-  gates : List (Gate S)
+  conds : List (CondXor S)
 
 abbrev Base (S : Type) (G : ℕ) : Type := (S × Fin 3) ⊕ (Fin G × Fin 9)
 
@@ -55,32 +55,32 @@ section Compile
 
 variable {S : Type} {G : ℕ}
 
-def master (s : S) : Fin 3 → Base S G := fun k => Sum.inl (s, k)
+def symBit (s : S) : Fin 3 → Base S G := fun k => Sum.inl (s, k)
 
-def gbit (g : Fin G) (j m : Fin 3) : Base S G :=
+def condBit (g : Fin G) (j m : Fin 3) : Base S G :=
   Sum.inr (g, ⟨3 * j + m, by have := j.isLt; have := m.isLt; omega⟩)
 
-def System.rings (sys : System S) : List (ParityRing (Base S sys.gates.length)) :=
-  sys.eqs.map (fun e => (e.1.map master, e.2)) ++
-    (List.finRange sys.gates.length).flatMap fun g =>
-      (List.finRange 3).map (fun j => ([gbit g j, master (sys.gates.get g).act], false)) ++
-        [((fun j => gbit g j 2) :: master (sys.gates.get g).act ::
-            (sys.gates.get g).rhs.map master, false)]
+def System.cycles (sys : System S) : List (XorCycle (Base S sys.conds.length)) :=
+  sys.eqs.map (fun e => (e.1.map symBit, e.2)) ++
+    (List.finRange sys.conds.length).flatMap fun g =>
+      (List.finRange 3).map (fun j => ([condBit g j, symBit (sys.conds.get g).cond], false)) ++
+        [((fun j => condBit g j 2) :: symBit (sys.conds.get g).cond ::
+            (sys.conds.get g).rhs.map symBit, false)]
 
-abbrev System.Var (sys : System S) : Type := Base S sys.gates.length ⊕ Phase sys.rings
+abbrev System.Var (sys : System S) : Type := Base S sys.conds.length ⊕ CyclePos sys.cycles
 
 instance System.decEqVar [DecidableEq S] (sys : System S) : DecidableEq sys.Var :=
-  inferInstanceAs (DecidableEq (Base S sys.gates.length ⊕ Phase sys.rings))
+  inferInstanceAs (DecidableEq (Base S sys.conds.length ⊕ CyclePos sys.cycles))
 
-def System.gateCNF [DecidableEq S] (sys : System S) : CNF sys.Var :=
-  univ.biUnion fun q : Fin sys.gates.length × Fin 3 =>
-    {{(Sum.inl (gbit q.1 q.2 0), true), (Sum.inl (gbit q.1 q.2 1), false),
-        (Sum.inl (gbit q.1 q.2 2), true)},
-      {(Sum.inl (gbit q.1 q.2 0), false), (Sum.inl (gbit q.1 q.2 1), true),
-        (Sum.inl (gbit q.1 q.2 2), true)}}
+def System.condCNF [DecidableEq S] (sys : System S) : CNF sys.Var :=
+  univ.biUnion fun q : Fin sys.conds.length × Fin 3 =>
+    {{(Sum.inl (condBit q.1 q.2 0), true), (Sum.inl (condBit q.1 q.2 1), false),
+        (Sum.inl (condBit q.1 q.2 2), true)},
+      {(Sum.inl (condBit q.1 q.2 0), false), (Sum.inl (condBit q.1 q.2 1), true),
+        (Sum.inl (condBit q.1 q.2 2), true)}}
 
 def System.compile [DecidableEq S] (sys : System S) : CNF sys.Var :=
-  ringCNF sys.rings ∪ sys.gateCNF
+  cycleCNF sys.cycles ∪ sys.condCNF
 
 end Compile
 
@@ -102,7 +102,7 @@ inductive Sym (n B Q L : ℕ) : Type
   | look : Fin B → Fin L → Sym n B Q L
   deriving DecidableEq, Fintype
 
-section DoubleAddress
+section Address
 
 variable {n B Q L : ℕ}
 
@@ -117,10 +117,10 @@ def lastPos (e : ℕ) : Fin (2 ^ e) := ⟨2 ^ e - 1, by have := Nat.two_pow_pos 
 def prefixEq (j : Fin B) (b : Bool) (p : Fin Q) : List (Sym n B Q L) :=
   if (p : ℕ) = 0 then [.pre j b p, .sel j b p] else [.pre j b p, .pre j b (predPos p), .sel j b p]
 
-def prefixGate (j : Fin B) (b : Bool) (p : Fin Q) : Gate (Sym n B Q L) :=
+def prefixCond (j : Fin B) (b : Bool) (p : Fin Q) : CondXor (Sym n B Q L) :=
   ⟨.sel j b p, if (p : ℕ) = 0 then [] else [.pre j b (predPos p)]⟩
 
-def daSystem (P : CSP) (e : ℕ) : System (Sym P.n P.cons.length (2 ^ e) (2 ^ P.w)) where
+def addrSystem (P : CSP) (e : ℕ) : System (Sym P.n P.cons.length (2 ^ e) (2 ^ P.w)) where
   eqs := ([.one], true) :: (List.finRange P.cons.length).flatMap fun j =>
     ([false, true].flatMap fun b =>
         (List.finRange (2 ^ e)).map (fun p => (prefixEq j b p, false)) ++
@@ -137,13 +137,13 @@ def daSystem (P : CSP) (e : ℕ) : System (Sym P.n P.cons.length (2 ^ e) (2 ^ P.
         (.look j u :: ((List.finRange (2 ^ P.w)).filter
           fun a : Fin (2 ^ P.w) => a.val ∈ (P.cons.get j).2).map
           (fun a : Fin (2 ^ P.w) => .bkt j true (bxor u a)), false)
-  gates := (List.finRange P.cons.length).flatMap fun j =>
-    ([false, true].flatMap fun b => (List.finRange (2 ^ e)).map (prefixGate j b)) ++
+  conds := (List.finRange P.cons.length).flatMap fun j =>
+    ([false, true].flatMap fun b => (List.finRange (2 ^ e)).map (prefixCond j b)) ++
       (List.finRange (2 ^ e)).map fun p => ⟨.sel j false p, [.look j (label P.w p), .one]⟩
 
-def reduceCSP (P : CSP) (e : ℕ) : CNF (daSystem P e).Var := (daSystem P e).compile
+def reduceCSP (P : CSP) (e : ℕ) : CNF (addrSystem P e).Var := (addrSystem P e).compile
 
-end DoubleAddress
+end Address
 
 def satCSP (H : SAT3) : CSP where
   n := H.n
@@ -153,7 +153,7 @@ def satCSP (H : SAT3) : CSP where
 
 def satLevel (a m : ℕ) : ℕ := 6 + a * (Nat.log 2 (1024 * (m + 1)) + 1)
 
-def reduceSAT (a : ℕ) (H : SAT3) : CNF (daSystem (satCSP H) (satLevel a H.clauses.length)).Var :=
+def reduceSAT (a : ℕ) (H : SAT3) : CNF (addrSystem (satCSP H) (satLevel a H.clauses.length)).Var :=
   reduceCSP (satCSP H) (satLevel a H.clauses.length)
 
 def bitsFor (N : ℕ) : ℕ := Nat.log 2 N + 1
@@ -178,14 +178,14 @@ def cliqueCSP {N : ℕ} (G : SimpleGraph (Fin N)) [DecidableRel G.Adj] (k : ℕ)
 def cliqueLevel (a N k : ℕ) : ℕ := 4 * bitsFor N + a * (k * k)
 
 def reduceClique (a : ℕ) {N : ℕ} (G : SimpleGraph (Fin N)) [DecidableRel G.Adj] (k : ℕ) :
-    CNF (daSystem (cliqueCSP G k) (cliqueLevel a N k)).Var :=
+    CNF (addrSystem (cliqueCSP G k) (cliqueLevel a N k)).Var :=
   reduceCSP (cliqueCSP G k) (cliqueLevel a N k)
 
 def slowLevel (f : ℕ → ℕ) (hf : ∀ c, ∃ M, c ≤ f M) (N k : ℕ) : ℕ :=
   4 * bitsFor N + (Nat.log 2 (Nat.find (hf (1024 * (k * k + 1)))) + 1)
 
 def reduceSlow (f : ℕ → ℕ) (hf : ∀ c, ∃ M, c ≤ f M) {N : ℕ} (G : SimpleGraph (Fin N))
-    [DecidableRel G.Adj] (k : ℕ) : CNF (daSystem (cliqueCSP G k) (slowLevel f hf N k)).Var :=
+    [DecidableRel G.Adj] (k : ℕ) : CNF (addrSystem (cliqueCSP G k) (slowLevel f hf N k)).Var :=
   reduceCSP (cliqueCSP G k) (slowLevel f hf N k)
 
 end B0004.Statements

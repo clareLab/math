@@ -97,7 +97,7 @@ theorem condEntropy_half_ge {w₁ w₂ : V × V → ℝ} (h1 : ∀ p, 0 ≤ w₁
     have := h2 p
     positivity
   rw [condEntropy_eq_rowG h1, condEntropy_eq_rowG h2, condEntropy_eq_rowG h3]
-  have hl := log_two_pos'
+  have hl := Real.log_pos one_lt_two
   have hrow : ∀ x, rowG (fun y => w₁ (x, y)) / log 2 / 2 + rowG (fun y => w₂ (x, y)) / log 2 / 2 ≤
       rowG (fun y => (w₁ (x, y) + w₂ (x, y)) / 2) / log 2 := by
     intro x
@@ -121,7 +121,7 @@ theorem condEntropy_half_le {w₁ w₂ : V × V → ℝ} (h1 : ∀ p, 0 ≤ w₁
     have := h2 p
     positivity
   rw [condEntropy_eq_rowG h1, condEntropy_eq_rowG h2, condEntropy_eq_rowG h3]
-  have hl := log_two_pos'
+  have hl := Real.log_pos one_lt_two
   have hrow : ∀ x, rowG (fun y => (w₁ (x, y) + w₂ (x, y)) / 2) / log 2 ≤
       rowG (fun y => w₁ (x, y)) / log 2 / 2 + rowG (fun y => w₂ (x, y)) / log 2 / 2 +
         ((∑ y, w₁ (x, y)) / 2 + (∑ y, w₂ (x, y)) / 2) / log 2 := by

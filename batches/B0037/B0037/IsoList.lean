@@ -43,27 +43,22 @@ section List
 
 variable [Finite K] [FiniteDimensional K R]
 
-def tagCode (L : ℕ) (X : FinMod.{u, v, w} K R) (hX : X.dim ≤ L) :
+def sizedStructConsts (L : ℕ) (X : FinMod.{u, v, w} K R) (hX : X.dim ≤ L) :
     Σ n : Fin (L + 1), (Fin (finrank K R) → Matrix (Fin n) (Fin n) K) :=
   ⟨⟨finrank K X.carrier, Nat.lt_succ_of_le hX⟩,
-    code (Module.finBasis K R) (Module.finBasisOfFinrankEq K X.carrier rfl)⟩
-
-omit [Finite K] in
-theorem iso_of_tagCode_eq {L : ℕ} (X Y : FinMod.{u, v, w} K R) (hX : X.dim ≤ L) (hY : Y.dim ≤ L)
-    (h : tagCode L X hX = tagCode L Y hY) : Nonempty (X.carrier ≃ₗ[R] Y.carrier) :=
-  iso_of_tagged_code_eq (Module.finBasis K R) _ _ _ _ h
+    structConsts (Module.finBasis K R) (Module.finBasisOfFinrankEq K X.carrier rfl)⟩
 
 theorem exists_iso_list (Ps : Set (FinMod.{u, v, w} K R)) (L : ℕ) (h : ∀ X ∈ Ps, X.dim ≤ L) :
     ∃ (t : ℕ) (A : Fin t → FinMod.{u, v, w} K R), (∀ c, (A c).dim ≤ L) ∧
       ∀ X ∈ Ps, ∃ c, Nonempty ((A c).carrier ≃ₗ[R] X.carrier) := by
   classical
-  let Code := Σ n : Fin (L + 1), (Fin (finrank K R) → Matrix (Fin n) (Fin n) K)
-  let _ : Fintype Code := Fintype.ofFinite _
-  let cls : Ps → Code := fun X => tagCode L X.1 (h X.1 X.2)
-  let rep : Code → FinMod.{u, v, w} K R := fun c =>
+  let Consts := Σ n : Fin (L + 1), (Fin (finrank K R) → Matrix (Fin n) (Fin n) K)
+  let _ : Fintype Consts := Fintype.ofFinite _
+  let cls : Ps → Consts := fun X => sizedStructConsts L X.1 (h X.1 X.2)
+  let rep : Consts → FinMod.{u, v, w} K R := fun c =>
     if hc : ∃ X : Ps, cls X = c then (hc.choose : FinMod.{u, v, w} K R) else FinMod.zero
-  let e := Fintype.equivFin Code
-  refine ⟨Fintype.card Code, fun i => rep (e.symm i), fun i => ?_, fun X hX => ?_⟩
+  let e := Fintype.equivFin Consts
+  refine ⟨Fintype.card Consts, fun i => rep (e.symm i), fun i => ?_, fun X hX => ?_⟩
   · dsimp only [rep]
     split_ifs with hc
     · exact h _ hc.choose.2
@@ -76,7 +71,7 @@ theorem exists_iso_list (Ps : Set (FinMod.{u, v, w} K R)) (L : ℕ) (h : ∀ X �
     obtain ⟨Y, hY, hrep⟩ := key (cls ⟨X, hX⟩) ⟨⟨X, hX⟩, rfl⟩
     show Nonempty ((rep (e.symm (e (cls ⟨X, hX⟩)))).carrier ≃ₗ[R] X.carrier)
     rw [Equiv.symm_apply_apply, hrep]
-    exact iso_of_tagCode_eq _ _ _ _ hY
+    exact iso_of_sigma_structConsts_eq (Module.finBasis K R) _ _ _ _ hY
 
 theorem Hyperfinite.exists_list {H : Set (FinMod.{u, v, w} K R)} (hH : Hyperfinite H) {η : ℝ}
     (hη : 0 < η) :

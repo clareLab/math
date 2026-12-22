@@ -16,14 +16,14 @@ def psum {n d : ℕ} (z : Fin n → Bits d) (x : Fin n → Bool) (k i : ℕ) : B
 
 def AccOk {n d : ℕ} (env : Node → Bool) (z : Fin n → Bits d) (x : Fin n → Bool) (k : ℕ) :
     Prop :=
-  env (Node.acc k 0) = (psum z x k 0 ^^ env Node.mask) ∧
+  env (Node.acc k 0) = (psum z x k 0 ^^ env Node.sign) ∧
     ∀ i < n - 1,
-      env (Node.lor k (i + 1)) = ((psum z x k i || ext x (i + 1)) ^^ env Node.mask) ∧
-        env (Node.land k (i + 1)) = ((psum z x k i && ext x (i + 1)) ^^ env Node.mask) ∧
-        env (Node.acc k (i + 1)) = (psum z x k (i + 1) ^^ env Node.mask)
+      env (Node.lor k (i + 1)) = ((psum z x k i || ext x (i + 1)) ^^ env Node.sign) ∧
+        env (Node.land k (i + 1)) = ((psum z x k i && ext x (i + 1)) ^^ env Node.sign) ∧
+        env (Node.acc k (i + 1)) = (psum z x k (i + 1) ^^ env Node.sign)
 
-def VarsMasked {n : ℕ} (env : Node → Bool) (x : Fin n → Bool) : Prop :=
-  ∀ i < n, env (Node.var i) = (ext x i ^^ env Node.mask)
+def VarsSigned {n : ℕ} (env : Node → Bool) (x : Fin n → Bool) : Prop :=
+  ∀ i < n, env (Node.var i) = (ext x i ^^ env Node.sign)
 
 def clauseLit (G : CNF) (c j : ℕ) : Lit := (clauseOf G c).getD j (0, true)
 
@@ -82,15 +82,15 @@ theorem accCells_all_iff {n d : ℕ} (env : Node → Bool) (z : Fin n → Bits d
     (P : Bits d → Bool) (k : ℕ) :
     (accCells n k).all (fun c => gholds env (evalGuard z π P) (cellBody c)) = true ↔
       env (Node.acc k 0) =
-          (if coefBit z 0 k = true then env (Node.var 0) else env Node.mask) ∧
+          (if coefBit z 0 k = true then env (Node.var 0) else env Node.sign) ∧
         ∀ i < n - 1,
           env (Node.lor k (i + 1)) =
-              maj3 (env (Node.acc k i)) (env (Node.var (i + 1))) (!env Node.mask) ∧
+              maj3 (env (Node.acc k i)) (env (Node.var (i + 1))) (!env Node.sign) ∧
             env (Node.land k (i + 1)) =
-              maj3 (env (Node.acc k i)) (env (Node.var (i + 1))) (env Node.mask) ∧
+              maj3 (env (Node.acc k i)) (env (Node.var (i + 1))) (env Node.sign) ∧
             env (Node.acc k (i + 1)) =
               (if coefBit z (i + 1) k = true then
-                maj3 (env (Node.lor k (i + 1))) (!env (Node.land k (i + 1))) (env Node.mask)
+                maj3 (env (Node.lor k (i + 1))) (!env (Node.land k (i + 1))) (env Node.sign)
               else env (Node.acc k i)) := by
   have hev := evalGuard_always z π P
   simp only [accCells, List.all_cons, List.all_flatMap, List.all_nil, Bool.and_true,
@@ -99,9 +99,9 @@ theorem accCells_all_iff {n d : ℕ} (env : Node → Bool) (z : Fin n → Bits d
     List.mem_range]
 
 theorem acc0_val {n d : ℕ} {env : Node → Bool} {z : Fin n → Bits d} {x : Fin n → Bool}
-    (henv : VarsMasked env x) (k : ℕ) :
-    (if coefBit z 0 k = true then env (Node.var 0) else env Node.mask) =
-      (psum z x k 0 ^^ env Node.mask) := by
+    (henv : VarsSigned env x) (k : ℕ) :
+    (if coefBit z 0 k = true then env (Node.var 0) else env Node.sign) =
+      (psum z x k 0 ^^ env Node.sign) := by
   rw [psum_zero]
   cases h : coefBit z 0 k
   · simp
@@ -114,13 +114,13 @@ theorem step_val (c A X μ : Bool) :
   cases c <;> cases A <;> cases X <;> cases μ <;> rfl
 
 theorem accCells_iff {n d : ℕ} {env : Node → Bool} {z : Fin n → Bits d} {x : Fin n → Bool}
-    (π : ℕ → Bool) (P : Bits d → Bool) (henv : VarsMasked env x) (k : ℕ) :
+    (π : ℕ → Bool) (P : Bits d → Bool) (henv : VarsSigned env x) (k : ℕ) :
     (accCells n k).all (fun c => gholds env (evalGuard z π P) (cellBody c)) = true ↔
       AccOk env z x k := by
   rw [accCells_all_iff, acc0_val henv]
   constructor
   · rintro ⟨h0, hs⟩
-    have hacc : ∀ i, i ≤ n - 1 → env (Node.acc k i) = (psum z x k i ^^ env Node.mask) := by
+    have hacc : ∀ i, i ≤ n - 1 → env (Node.acc k i) = (psum z x k i ^^ env Node.sign) := by
       intro i
       induction i with
       | zero => intro _; exact h0
@@ -138,7 +138,7 @@ theorem accCells_iff {n d : ℕ} {env : Node → Bool} {z : Fin n → Bits d} {x
   · rintro ⟨h0, hs⟩
     refine ⟨h0, fun i hi => ?_⟩
     obtain ⟨hl, ha, hc⟩ := hs i hi
-    have hprev : env (Node.acc k i) = (psum z x k i ^^ env Node.mask) := by
+    have hprev : env (Node.acc k i) = (psum z x k i ^^ env Node.sign) := by
       cases i with
       | zero => exact h0
       | succ i => exact (hs i (by omega)).2.2
@@ -149,7 +149,7 @@ theorem accCells_iff {n d : ℕ} {env : Node → Bool} {z : Fin n → Bits d} {x
     · rw [hc, hl, ha, hprev, step_val, psum_succ]
 
 theorem linear_spec {n : ℕ} (s : ℕ) {env : Node → Bool} {z : Fin n → Bits (deg s)}
-    {x : Fin n → Bool} (π : ℕ → Bool) (P : Bits (deg s) → Bool) (henv : VarsMasked env x) :
+    {x : Fin n → Bool} (π : ℕ → Bool) (P : Bits (deg s) → Bool) (henv : VarsSigned env x) :
     (chainBlock s n).all (fun c => gholds env (evalGuard z π P) (cellBody c)) = true ↔
       ∀ k < deg s, AccOk env z x k := by
   simp only [chainBlock, List.all_flatMap, List.all_eq_true, List.mem_range]
@@ -158,11 +158,11 @@ theorem linear_spec {n : ℕ} (s : ℕ) {env : Node → Bool} {z : Fin n → Bit
     exact accCells_iff π P henv k
 
 theorem linear_out {n : ℕ} (s : ℕ) {env : Node → Bool} {z : Fin n → Bits (deg s)}
-    {x : Fin n → Bool} (π : ℕ → Bool) (P : Bits (deg s) → Bool) (henv : VarsMasked env x)
+    {x : Fin n → Bool} (π : ℕ → Bool) (P : Bits (deg s) → Bool) (henv : VarsSigned env x)
     (hn : 0 < n)
     (h : (chainBlock s n).all (fun c => gholds env (evalGuard z π P) (cellBody c)) = true)
     {k : ℕ} (hk : k < deg s) :
-    env (Node.acc k (n - 1)) = (tag z x ⟨k, hk⟩ ^^ env Node.mask) := by
+    env (Node.acc k (n - 1)) = (tag z x ⟨k, hk⟩ ^^ env Node.sign) := by
   obtain ⟨h0, hs⟩ := (linear_spec s π P henv).1 h k hk
   rw [← psum_tag z x hn hk]
   rcases Nat.eq_zero_or_pos (n - 1) with h1 | h1
@@ -172,22 +172,22 @@ theorem linear_out {n : ℕ} (s : ℕ) {env : Node → Bool} {z : Fin n → Bits
     rw [hi]
     exact (hs i (by omega)).2.2
 
-theorem nval_var_masked {n : ℕ} {env : Node → Bool} {x : Fin n → Bool}
-    (henv : VarsMasked env x) {l : Lit} (hl : l.1 < n) :
-    nval env (Node.var l.1, l.2) = (litVal (ext x) l ^^ env Node.mask) :=
-  nval_mask env _ l.2 _ _ (henv l.1 hl)
+theorem nval_var_signed {n : ℕ} {env : Node → Bool} {x : Fin n → Bool}
+    (henv : VarsSigned env x) {l : Lit} (hl : l.1 < n) :
+    nval env (Node.var l.1, l.2) = (litVal (ext x) l ^^ env Node.sign) :=
+  nval_sign env _ l.2 _ _ (henv l.1 hl)
 
 theorem clauseCells_iff {n : ℕ} {env : Node → Bool} {x : Fin n → Bool} (ev : Guard → Bool)
-    (hev : ev always = true) (henv : VarsMasked env x) (G : CNF) (hG : Exact3 n G) :
+    (hev : ev always = true) (henv : VarsSigned env x) (G : CNF) (hG : Exact3 n G) :
     (clauseCells G.length (clauseOf G)).all (fun c => gholds env ev (cellBody c)) = true ↔
       ∀ c < G.length, env (Node.chk c) =
         ((litVal (ext x) (clauseLit G c 0) || litVal (ext x) (clauseLit G c 1)) ^^
-          env Node.mask) := by
+          env Node.sign) := by
   simp only [clauseCells, List.all_map, Function.comp_def, gholds_instr1 _ _ hev,
     List.all_eq_true, List.mem_range, beq_iff_eq, defVal_orD]
   refine forall₂_congr fun c hc => ?_
-  rw [nval_var_masked henv (clauseOf_var_lt hG hc (by omega : 0 < 3)),
-    nval_var_masked henv (clauseOf_var_lt hG hc (by omega : 1 < 3)), maj3_or]
+  rw [nval_var_signed henv (clauseOf_var_lt hG hc (by omega : 0 < 3)),
+    nval_var_signed henv (clauseOf_var_lt hG hc (by omega : 1 < 3)), maj3_or]
   rfl
 
 theorem check_val (C L μ : Bool) :
@@ -224,22 +224,22 @@ theorem solution_iff_lits {n : ℕ} {x : Fin n → Bool} {G : CNF} (hG : Exact3 
     exact this
 
 theorem checkBody_iff {n : ℕ} {env : Node → Bool} {x : Fin n → Bool} (ev : Guard → Bool)
-    (hev : ev always = true) (henv : VarsMasked env x) {G : CNF} (hG : Exact3 n G)
+    (hev : ev always = true) (henv : VarsSigned env x) {G : CNF} (hG : Exact3 n G)
     (hchk : ∀ c < G.length, env (Node.chk c) =
       ((litVal (ext x) (clauseLit G c 0) || litVal (ext x) (clauseLit G c 1)) ^^
-        env Node.mask)) :
+        env Node.sign)) :
     gholds env ev (checkBody G.length (clauseOf G)) = true ↔ Solution n G x := by
   rw [gholds_checkBody env ev hev, solution_iff_lits hG, List.all_eq_true]
   simp only [List.mem_range]
   refine forall₂_congr fun c hc => ?_
   have h2 : nval env (varL (clauseLit G c 2)) =
-      (litVal (ext x) (clauseLit G c 2) ^^ env Node.mask) :=
-    nval_var_masked henv (clauseOf_var_lt hG hc (by omega : 2 < 3))
+      (litVal (ext x) (clauseLit G c 2) ^^ env Node.sign) :=
+    nval_var_signed henv (clauseOf_var_lt hG hc (by omega : 2 < 3))
   rw [show (clauseOf G c).getD 2 (0, true) = clauseLit G c 2 from rfl, h2, hchk c hc,
     check_val]
 
 theorem pinBody_iff {n d : ℕ} {env : Node → Bool} {x : Fin n → Bool} (z : Fin n → Bits d)
-    (π : ℕ → Bool) (P : Bits d → Bool) (henv : VarsMasked env x) {pins : List ℕ}
+    (π : ℕ → Bool) (P : Bits d → Bool) (henv : VarsSigned env x) {pins : List ℕ}
     (hp : ∀ p ∈ pins, p < n) :
     gholds env (evalGuard z π P) (pinBody pins) = true ↔ Pinned n pins π x := by
   rw [gholds_pinBody, List.all_eq_true, Pinned]
@@ -251,7 +251,7 @@ theorem pinBody_iff {n d : ℕ} {env : Node → Bool} {x : Fin n → Bool} (z : 
   rw [henv _ hlt, pin_val, beq_iff_eq]
 
 theorem source_spec {n d : ℕ} {env : Node → Bool} {x : Fin n → Bool} (z : Fin n → Bits d)
-    (π : ℕ → Bool) (P : Bits d → Bool) (henv : VarsMasked env x) {G : CNF} (hG : Exact3 n G)
+    (π : ℕ → Bool) (P : Bits d → Bool) (henv : VarsSigned env x) {G : CNF} (hG : Exact3 n G)
     {pins : List ℕ} (hp : ∀ p ∈ pins, p < n) :
     ((clauseCells G.length (clauseOf G)).all
           (fun c => gholds env (evalGuard z π P) (cellBody c)) &&
@@ -260,7 +260,7 @@ theorem source_spec {n d : ℕ} {env : Node → Bool} {x : Fin n → Bool} (z : 
       (Solution n G x ∧ Pinned n pins π x) ∧
         ∀ c < G.length, env (Node.chk c) =
           ((litVal (ext x) (clauseLit G c 0) || litVal (ext x) (clauseLit G c 1)) ^^
-            env Node.mask) := by
+            env Node.sign) := by
   have hev := evalGuard_always z π P
   rw [Bool.and_eq_true, Bool.and_eq_true, clauseCells_iff _ hev henv G hG,
     pinBody_iff z π P henv hp]

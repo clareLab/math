@@ -51,11 +51,6 @@ def IsBase (X : Finset E) : Prop := R.Indep X ∧ R.r X = R.r univ
 
 def dist (X Y : Finset E) : ℤ := 2 * (R.r (X ∪ Y) : ℤ) - R.r X - R.r Y
 
-theorem r_empty : R.r ∅ = 0 := by
-  have h := R.r_le_card ∅
-  rw [card_empty] at h
-  omega
-
 theorem r_union_le (X Y : Finset E) : R.r (X ∪ Y) ≤ R.r X + R.r Y := by
   have h := R.r_submod X Y
   omega
@@ -176,16 +171,6 @@ theorem dist_comm (X Y : Finset E) : R.dist X Y = R.dist Y X := by
   unfold dist
   rw [union_comm]
   ring
-
-theorem abs_r_sub_le_dist (X Y : Finset E) : |(R.r X : ℤ) - R.r Y| ≤ R.dist X Y := by
-  unfold dist
-  have h1 : R.r X ≤ R.r (X ∪ Y) := R.r_mono subset_union_left
-  have h2 : R.r Y ≤ R.r (X ∪ Y) := R.r_mono subset_union_right
-  rw [abs_le]
-  constructor <;> omega
-
-theorem dist_nonneg (X Y : Finset E) : 0 ≤ R.dist X Y :=
-  (abs_nonneg _).trans (R.abs_r_sub_le_dist X Y)
 
 theorem dist_triangle (X Y Z : Finset E) : R.dist X Z ≤ R.dist X Y + R.dist Y Z := by
   unfold dist

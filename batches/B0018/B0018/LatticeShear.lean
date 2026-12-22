@@ -1,6 +1,6 @@
 module
 
-public import B0018.ChartBound
+public import B0018.ResidueInjectiveSieve
 public import Mathlib.Data.Int.GCD
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
@@ -16,7 +16,7 @@ def origin (a b : ℕ) (r t : ℤ) : ℤ × ℤ :=
   let v := a.gcdA b * t - r
   (r + v % b, a.gcdB b * t + a * (v / b))
 
-def shear (a b : ℕ) (r c : ℤ) : Chart := fun u =>
+def shear (a b : ℕ) (r c : ℤ) : LatticeMap := fun u =>
   let z := origin a b r (c+u.1)
   (z.1 + (b:ℤ)*u.2, z.2 - (a:ℤ)*u.2)
 
@@ -46,7 +46,7 @@ private theorem join_digits {i j m : ℕ} (same : i/m = j/m) (low : (i:ℤ) ≡ 
   have eq : i % m = j % m := Nat.modEq_iff_dvd.mpr (Int.modEq_iff_dvd.mp low)
   exact (Nat.mod_add_div i m).symm.trans (by rw [eq, same, Nat.mod_add_div])
 
-theorem shear_tiles (co : a.Coprime b) (r c : ℤ) : TilesResidues (shear a b r c) := by
+theorem shear_residueInjective (co : a.Coprime b) (r c : ℤ) : ResidueInjective (shear a b r c) := by
   intro m _ u v s t x y
   have eq := (x.mul_left (a:ℤ)).add (y.mul_left (b:ℤ))
   rw [read_line co, read_line co] at eq

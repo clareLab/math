@@ -19,21 +19,21 @@ def chain : Cmd R Q → List (Cmd R Q) → Cmd R Q
   | c, [] => c
   | c, d :: ds => .seq c (chain d ds)
 
-def Quiet : Cmd R Q → Prop
+def NoOutput : Cmd R Q → Prop
   | .emit _ => False
   | .put _ => False
   | .outL _ => False
-  | .seq c₁ c₂ => Quiet c₁ ∧ Quiet c₂
-  | .rep _ b => Quiet b
-  | .each _ _ b => Quiet b
-  | .ifZ _ c₁ c₂ => Quiet c₁ ∧ Quiet c₂
-  | .ifNil _ c₁ c₂ => Quiet c₁ ∧ Quiet c₂
-  | .eachBit c₀ c₁ => Quiet c₀ ∧ Quiet c₁
+  | .seq c₁ c₂ => NoOutput c₁ ∧ NoOutput c₂
+  | .rep _ b => NoOutput b
+  | .each _ _ b => NoOutput b
+  | .ifZ _ c₁ c₂ => NoOutput c₁ ∧ NoOutput c₂
+  | .ifNil _ c₁ c₂ => NoOutput c₁ ∧ NoOutput c₂
+  | .eachBit c₀ c₁ => NoOutput c₀ ∧ NoOutput c₁
   | _ => True
 
 variable [DecidableEq R] [DecidableEq Q]
 
-theorem eval_outr_quiet : ∀ (c : Cmd R Q), Quiet c → ∀ s, (eval c s).outr = s.outr
+theorem eval_outr_noOutput : ∀ (c : Cmd R Q), NoOutput c → ∀ s, (eval c s).outr = s.outr
   | .emit _, h, _ => h.elim
   | .put _, h, _ => h.elim
   | .outL _, h, _ => h.elim
@@ -48,41 +48,41 @@ theorem eval_outr_quiet : ∀ (c : Cmd R Q), Quiet c → ∀ s, (eval c s).outr 
   | .copy _ _, _, _ => rfl
   | .app _ _, _, _ => rfl
   | .seq c₁ c₂, h, s => by
-      simp only [Quiet] at h
+      simp only [NoOutput] at h
       simp only [eval]
-      rw [eval_outr_quiet c₂ h.2, eval_outr_quiet c₁ h.1]
+      rw [eval_outr_noOutput c₂ h.2, eval_outr_noOutput c₁ h.1]
   | .rep r b, h, s => by
-      simp only [Quiet] at h
+      simp only [NoOutput] at h
       simp only [eval]
       generalize s.regs r = n
       induction n generalizing s with
       | zero => rfl
       | succ n ih =>
           simp only [repSem]
-          rw [ih, eval_outr_quiet b h]
+          rw [ih, eval_outr_noOutput b h]
   | .each r q b, h, s => by
-      simp only [Quiet] at h
+      simp only [NoOutput] at h
       simp only [eval]
       generalize s.lists q = l
       induction l generalizing s with
       | nil => rfl
       | cons n ns ih =>
           simp only [eachSem]
-          rw [ih, eval_outr_quiet b h]
+          rw [ih, eval_outr_noOutput b h]
   | .ifZ _ c₁ c₂, h, s => by
-      simp only [Quiet] at h
+      simp only [NoOutput] at h
       simp only [eval]
       split_ifs
-      · exact eval_outr_quiet c₁ h.1 s
-      · exact eval_outr_quiet c₂ h.2 s
+      · exact eval_outr_noOutput c₁ h.1 s
+      · exact eval_outr_noOutput c₂ h.2 s
   | .ifNil _ c₁ c₂, h, s => by
-      simp only [Quiet] at h
+      simp only [NoOutput] at h
       simp only [eval]
       split_ifs
-      · exact eval_outr_quiet c₁ h.1 s
-      · exact eval_outr_quiet c₂ h.2 s
+      · exact eval_outr_noOutput c₁ h.1 s
+      · exact eval_outr_noOutput c₂ h.2 s
   | .eachBit c₀ c₁, h, s => by
-      simp only [Quiet] at h
+      simp only [NoOutput] at h
       simp only [eval]
       generalize s.inp = l
       induction l generalizing s with
@@ -92,9 +92,9 @@ theorem eval_outr_quiet : ∀ (c : Cmd R Q), Quiet c → ∀ s, (eval c s).outr 
           rw [ih]
           cases b
           · simp only [Bool.false_eq_true, ↓reduceIte]
-            rw [eval_outr_quiet c₀ h.1]
+            rw [eval_outr_noOutput c₀ h.1]
           · simp only [↓reduceIte]
-            rw [eval_outr_quiet c₁ h.2]
+            rw [eval_outr_noOutput c₁ h.2]
 
 theorem rep_iter (b : Cmd R Q) (r : R) (N : ℕ) (J : ℕ → St R Q → Prop)
     (hJ : ∀ i s k, J i s → J i { s with regs := Function.update s.regs r k })
@@ -163,7 +163,7 @@ theorem Cmd.load_lists_ne {q q' : Q} (h : q' ≠ q) (x : Word) :
 
 theorem PolyMap.of_pre {X Y : Type} {sx : X → List ℕ} {sy : Y → List ℕ} {f : X → Y}
     (pre : Cmd R Q) (hpre : Cmd.WF pre) {q o t : Q} (hqt : q ≠ t) (hot : o ≠ t) (a : R)
-    (ht : ¬ Cmd.touchesL t pre) (hq : Cmd.Quiet pre) (A k : ℕ)
+    (ht : ¬ Cmd.touchesL t pre) (hq : Cmd.NoOutput pre) (A k : ℕ)
     (hc : ∀ l, Cmd.cost pre (Cmd.load q (encNats l)) ≤ A * ((encNats l).length + 1) ^ k)
     (hf : ∀ x, (Cmd.eval pre (Cmd.load q (encNats (sx x)))).lists o = sy (f x)) :
     PolyMap sx sy f := by
@@ -187,7 +187,7 @@ theorem PolyMap.of_pre {X Y : Type} {sx : X → List ℕ} {sy : Y → List ℕ} 
     have h7 : A * (6 * Cmd.wt pre + 1) * P = A * P + 6 * (Cmd.wt pre * (A * P)) := by ring
     omega
   · have hout : (Cmd.eval pre (Cmd.load q (encNats (sx x)) : St R Q)).outr = [] := by
-      rw [Cmd.eval_outr_quiet pre hq]
+      rw [Cmd.eval_outr_noOutput pre hq]
       rfl
     rw [Cmd.eval_seq, Cmd.eval_emitL hot, hf x]
     simp [Cmd.out, hout]
@@ -1565,9 +1565,9 @@ theorem WF_trPre : WF trPre := by
   simp [trPre, trInit, outerB, roundB, trA, trB, trC, checkB, ckA, ckB, ckC, eqB, xorB, xorA,
     xorC, andB, pinB, pushCl, chain, plus, mov, setC, times, trFin, WF, touches]
 
-theorem Quiet_trPre : Quiet trPre := by
+theorem NoOutput_trPre : NoOutput trPre := by
   simp [trPre, trInit, outerB, roundB, trA, trB, trC, checkB, ckA, ckB, ckC, eqB, xorB, xorA,
-    xorC, andB, pinB, pushCl, chain, plus, mov, setC, times, trFin, Quiet]
+    xorC, andB, pinB, pushCl, chain, plus, mov, setC, times, trFin, NoOutput]
 
 theorem not_touchesL_trPre : ¬ touchesL 2 trPre := by
   simp [trPre, trInit, outerB, roundB, trA, trB, trC, checkB, ckA, ckB, ckC, eqB, xorB, xorA,
@@ -1578,7 +1578,7 @@ end Cmd
 theorem roundList_polyMap :
     PolyMap (fun p : ℕ × CNF => p.1 :: serCNF p.2) serRounds (fun p => roundList p.1 p.2) :=
   PolyMap.of_pre Cmd.trPre Cmd.WF_trPre (q := 0) (o := 1) (t := 2) (by decide) (by decide)
-    TR.a Cmd.not_touchesL_trPre Cmd.Quiet_trPre _ _ Cmd.trPre_cost
+    TR.a Cmd.not_touchesL_trPre Cmd.NoOutput_trPre _ _ Cmd.trPre_cost
     (fun p => roundList_spec p.1 p.2)
 
 section CleanMath
@@ -2356,9 +2356,9 @@ theorem WF_cPre : WF cPre := by
   simp [cPre, cPreA, clB, clT, litB, litA, litC, scanB, chain, cmpEq, cmpLe, minus, mov, setC,
     setL, revL, rev, WF, touches, touchesL]
 
-theorem Quiet_cPre : Quiet cPre := by
+theorem NoOutput_cPre : NoOutput cPre := by
   simp [cPre, cPreA, clB, clT, litB, litA, litC, scanB, chain, cmpEq, cmpLe, minus, mov, setC,
-    setL, revL, rev, Quiet]
+    setL, revL, rev, NoOutput]
 
 theorem not_touchesL_cPre : ¬ touchesL 6 cPre := by
   simp [cPre, cPreA, clB, clT, litB, litA, litC, scanB, chain, cmpEq, cmpLe, minus, mov, setC,
@@ -2459,7 +2459,7 @@ end Cmd
 theorem clean_polyMap :
     PolyMap serCNF (fun p : ℕ × CNF => p.1 :: serCNF p.2) (fun G => (varCount G, cleanG G)) :=
   PolyMap.of_pre Cmd.cPre Cmd.WF_cPre (q := 0) (o := 4) (t := 6) (by decide) (by decide) CR.t
-    Cmd.not_touchesL_cPre Cmd.Quiet_cPre _ _ Cmd.cPre_cost (fun G => Cmd.cPre_lists G)
+    Cmd.not_touchesL_cPre Cmd.NoOutput_cPre _ _ Cmd.cPre_cost (fun G => Cmd.cPre_lists G)
 
 theorem spares_one (l : Lit) : (spares [l]).getD 0 0 = (if l.1 = 0 then 1 else 0) ∧
     (spares [l]).getD 1 0 = (if l.1 ≤ 1 then 2 else 1) := by

@@ -65,7 +65,7 @@ theorem dg_codes {f : Word → Bool}
         (x.map bitCode) (q.eval x.length) [bitCode (f x)] := by
       rw [ofWord_toWord]
       exact (dg_halts_pad P _ _ _ _).2 (hP x)
-    exact (stackBridge _ _ _ _).2 h
+    exact (haltsWithin_iff _ _ _ _).2 h
 
 theorem dg_exists_le_two_pow (A K N : ℕ) : ∃ n : ℕ, N ≤ n ∧ A * (n + 1) ^ K ≤ 2 ^ n := by
   obtain ⟨t, ht⟩ : ∃ t, t = A + 2 * K + N := ⟨_, rfl⟩

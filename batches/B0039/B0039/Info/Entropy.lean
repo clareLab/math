@@ -13,8 +13,6 @@ noncomputable section
 
 def entropy {α : Type*} [Fintype α] (p : α → ℝ) : ℝ := ∑ a, negMulLog (p a) / log 2
 
-theorem log_two_pos' : 0 < log 2 := Real.log_pos one_lt_two
-
 theorem negMulLog_le_of_pos {p q : ℝ} (hp : 0 ≤ p) (hq : 0 < q) :
     negMulLog p ≤ p * -log q + (q - p) := by
   rcases hp.eq_or_lt with rfl | hp
@@ -28,15 +26,12 @@ theorem negMulLog_le_of_pos {p q : ℝ} (hp : 0 ≤ p) (hq : 0 < q) :
     rw [negMulLog]
     nlinarith
 
-theorem log_two_rpow_neg (ℓ : ℝ) : log ((2 : ℝ) ^ (-ℓ)) = -ℓ * log 2 :=
-  Real.log_rpow two_pos (-ℓ)
-
 theorem entropy_le_of_kraft {α : Type*} [Fintype α] {p : α → ℝ} (hp : IsLaw p) (ℓ : α → ℝ)
     (hK : ∑ a, (2 : ℝ) ^ (-ℓ a) ≤ 1) : entropy p ≤ ∑ a, p a * ℓ a := by
   have h1 : ∀ a, negMulLog (p a) ≤ p a * (ℓ a * log 2) + ((2 : ℝ) ^ (-ℓ a) - p a) := by
     intro a
     have h := negMulLog_le_of_pos (hp.1 a) (Real.rpow_pos_of_pos two_pos (-ℓ a))
-    rw [log_two_rpow_neg] at h
+    rw [Real.log_rpow two_pos] at h
     linarith
   have h2 : ∑ a, negMulLog (p a) ≤ log 2 * ∑ a, p a * ℓ a := by
     have h3 := Finset.sum_le_sum fun a (_ : a ∈ Finset.univ) => h1 a
@@ -45,7 +40,7 @@ theorem entropy_le_of_kraft {α : Type*} [Fintype α] {p : α → ℝ} (hp : IsL
       rw [Finset.mul_sum]
       exact Finset.sum_congr rfl fun a _ => by ring
     linarith
-  rw [entropy, ← Finset.sum_div, div_le_iff₀ log_two_pos']
+  rw [entropy, ← Finset.sum_div, div_le_iff₀ (Real.log_pos one_lt_two)]
   linarith
 
 theorem entropy_eq_of_gibbs {α : Type*} [Fintype α] (ℓ : α → ℝ) (Z : ℝ)
@@ -58,9 +53,9 @@ theorem entropy_eq_of_gibbs {α : Type*} [Fintype α] (ℓ : α → ℝ) (Z : �
       (2 : ℝ) ^ (-ℓ a) / Z * ℓ a + (2 : ℝ) ^ (-ℓ a) / Z * Real.logb 2 Z := by
     intro a
     have hq : 0 < (2 : ℝ) ^ (-ℓ a) := Real.rpow_pos_of_pos two_pos _
-    have hl := log_two_pos'.ne'
+    have hl := (Real.log_pos one_lt_two).ne'
     have hZ' := hZpos.ne'
-    rw [negMulLog, Real.log_div hq.ne' hZpos.ne', log_two_rpow_neg, Real.logb]
+    rw [negMulLog, Real.log_div hq.ne' hZpos.ne', Real.log_rpow two_pos, Real.logb]
     field_simp
     ring
   simp only [entropy]
@@ -113,7 +108,7 @@ theorem sum_marg {V W : Type*} [Fintype V] [Fintype W] (μ : V × W → ℝ) :
 
 theorem entropy_nonneg_of_law {α : Type*} [Fintype α] {p : α → ℝ} (hp : IsLaw p) :
     0 ≤ entropy p := by
-  have hl := log_two_pos'
+  have hl := Real.log_pos one_lt_two
   refine Finset.sum_nonneg fun z _ => div_nonneg (Real.negMulLog_nonneg (hp.1 z) ?_) hl.le
   have := Finset.single_le_sum (fun z' (_ : z' ∈ Finset.univ) => hp.1 z') (Finset.mem_univ z)
   rw [hp.2] at this

@@ -106,16 +106,16 @@ theorem instr1_inputs {P : Node → Prop} {o : Node} {df : Def} (h : ∀ v ∈ d
   exact h
 
 theorem andD_inputs {P : Node → Prop} {u v : NLit} (hu : P u.1) (hv : P v.1)
-    (hm : P Node.mask) : ∀ x ∈ defNodes (andD u v), P x := by
+    (hm : P Node.sign) : ∀ x ∈ defNodes (andD u v), P x := by
   intro x hx
   rcases defNodes_andD u v x hx with rfl | rfl | rfl <;> assumption
 
 theorem orD_inputs {P : Node → Prop} {u v : NLit} (hu : P u.1) (hv : P v.1)
-    (hm : P Node.mask) : ∀ x ∈ defNodes (orD u v), P x := by
+    (hm : P Node.sign) : ∀ x ∈ defNodes (orD u v), P x := by
   intro x hx
   rcases defNodes_orD u v x hx with rfl | rfl | rfl <;> assumption
 
-theorem getD_fst_of {D : Node → Prop} {l : List NLit} (hm : D Node.mask)
+theorem getD_fst_of {D : Node → Prop} {l : List NLit} (hm : D Node.sign)
     (hl : ∀ a ∈ l, D a.1) (i : ℕ) : D (l.getD i zeroL).1 := by
   by_cases h : i < l.length
   · rw [List.getD_eq_getElem _ _ h]
@@ -134,8 +134,8 @@ theorem chainOut_fst_of {D : Node → Prop} {name : ℕ → Node} {unit : NLit} 
     exact hn _ (by simp)
 
 theorem inputsOk_chain {D : Node → Prop} (name : ℕ → Node) (op : NLit → NLit → Def)
-    (l : List NLit) (hop : ∀ u v, ∀ x ∈ defNodes (op u v), x = u.1 ∨ x = v.1 ∨ x = Node.mask)
-    (hm : D Node.mask) (hl : ∀ a ∈ l, D a.1) : InputsOk D (chainCells name op l) := by
+    (l : List NLit) (hop : ∀ u v, ∀ x ∈ defNodes (op u v), x = u.1 ∨ x = v.1 ∨ x = Node.sign)
+    (hm : D Node.sign) (hl : ∀ a ∈ l, D a.1) : InputsOk D (chainCells name op l) := by
   unfold chainCells
   refine inputsOk_range_map _ _ _ fun r hr a ha x hx => ?_
   simp only [instr1, List.mem_singleton] at ha
@@ -257,7 +257,7 @@ theorem cell_holds {n d : ℕ} {z : Fin n → Bits d} {π : ℕ → Bool} {P : B
     rw [h, hv]
     exact beq_self_eq_true _
 
-theorem live_of {n d : ℕ} {z : Fin n → Bits d} {π : ℕ → Bool} {P : Bits d → Bool}
+theorem exists_guard_true_of {n d : ℕ} {z : Fin n → Bits d} {π : ℕ → Bool} {P : Bits d → Bool}
     {alts : List (Guard × Def)} (hA : AltsOk alts) : ∃ a ∈ alts, evalGuard z π P a.1 = true := by
   rcases hA with ⟨df, rfl⟩ | ⟨i, k, d₁, d₂, rfl⟩
   · exact ⟨_, List.mem_cons_self, evalGuard_always z π P⟩
@@ -335,9 +335,9 @@ theorem gholds_congr {E E' : Node → Bool} {ev : Guard → Bool} {body : List (
     simp only [gholds, List.all_cons] at hb ⊢
     rw [hb, he]
 
-def baseNode (n : ℕ) (v : Node) : Prop := v = Node.mask ∨ ∃ i < n, v = Node.var i
+def baseNode (n : ℕ) (v : Node) : Prop := v = Node.sign ∨ ∃ i < n, v = Node.var i
 
-def labelNode (s n : ℕ) (v : Node) : Prop := v = Node.mask ∨ ∃ k < deg s, v = Node.acc k (n - 1)
+def labelNode (s n : ℕ) (v : Node) : Prop := v = Node.sign ∨ ∃ k < deg s, v = Node.acc k (n - 1)
 
 theorem acc_mem_chainBlock {s n k i : ℕ} (hk : k < deg s) (hi : i < n) :
     Node.acc k i ∈ (chainBlock s n).map Prod.fst := by
@@ -401,7 +401,7 @@ theorem inputsOk_accCells {n : ℕ} (hn : 1 ≤ n) (k : ℕ) : InputsOk (baseNod
       rcases hv with rfl | rfl
     all_goals first | exact Or.inl rfl | exact Or.inr ⟨0, by omega, rfl⟩
   · have hvar : baseNode n (Node.var (r + 1)) := Or.inr ⟨r + 1, by omega, rfl⟩
-    have hm : baseNode n Node.mask := Or.inl rfl
+    have hm : baseNode n Node.sign := Or.inl rfl
     refine inputsOk_three (instr1_inputs (orD_inputs ?_ (Or.inl (Or.inl hvar))
       (Or.inl (Or.inl hm)))) (instr1_inputs (andD_inputs (Or.inl ?_) (Or.inl (Or.inl (Or.inl hvar)))
       (Or.inl (Or.inl (Or.inl hm))))) fun a ha v hv => ?_
@@ -493,14 +493,14 @@ theorem inputsOk_selBlock (s n : ℕ) : InputsOk (selNode s n) (selBlock s n) :=
   refine inputsOk_flatMap fun e he => inputsOk_flatMap fun G hG => inputsOk_flatMap fun l hl =>
     ?_
   rw [List.mem_range] at he hG hl
-  have hm : selNode s n Node.mask := Or.inl (Or.inl (Or.inl rfl))
+  have hm : selNode s n Node.sign := Or.inl (Or.inl (Or.inl rfl))
   exact inputsOk_three
     (instr1_inputs (andD_inputs (selNode_fstOut hG) (selNode_hotOut (by omega) hl) hm))
     (instr1_inputs (andD_inputs (Or.inl (selNode_sndOut hG)) (Or.inl (selNode_hotOut (by omega) hl))
       (Or.inl hm)))
     (instr1_inputs (orD_inputs (Or.inr (Or.inl rfl)) (Or.inr (Or.inr rfl)) (Or.inl hm)))
 
-def vtxNode (s n : ℕ) (v : Node) : Prop := v = Node.mask ∨ v ∈ (selBlock s n).map Prod.fst
+def vtxNode (s n : ℕ) (v : Node) : Prop := v = Node.sign ∨ v ∈ (selBlock s n).map Prod.fst
 
 theorem inputsOk_vtxBlock (s n : ℕ) : InputsOk (vtxNode s n) (vtxBlock s) := by
   refine inputsOk_indep fun c hc => ?_
@@ -628,8 +628,8 @@ theorem qfEnv_spec {s n : ℕ} {G : CNF} (hn : 1 ≤ n) (hG : Exact3 n G)
     (nodup_kind_allCells s n G.length (clauseOf G)).1 (fun _ hv => base_not_out hv)
   exact ⟨fun v hv => h.1 v hv, h.2⟩
 
-theorem qfEnv_mask {s n : ℕ} {G : CNF} (hn : 1 ≤ n) (hG : Exact3 n G)
-    (z : Fin n → Bits (deg s)) (x : Fin n → Bool) : qfEnv s n G z x Node.mask = false :=
+theorem qfEnv_sign {s n : ℕ} {G : CNF} (hn : 1 ≤ n) (hG : Exact3 n G)
+    (z : Fin n → Bits (deg s)) (x : Fin n → Bool) : qfEnv s n G z x Node.sign = false :=
   (qfEnv_spec hn hG z x).1 _ (base_not_out (Or.inl rfl))
 
 theorem qfEnv_var {s n : ℕ} {G : CNF} (hn : 1 ≤ n) (hG : Exact3 n G)
@@ -637,7 +637,7 @@ theorem qfEnv_var {s n : ℕ} {G : CNF} (hn : 1 ≤ n) (hG : Exact3 n G)
     qfEnv s n G z x (Node.var i) = ext x i :=
   (qfEnv_spec hn hG z x).1 _ (base_not_out (Or.inr ⟨i, hi, rfl⟩))
 
-theorem cellsHold_mask {s n : ℕ} {G : CNF} (hn : 1 ≤ n) (hG : Exact3 n G)
+theorem cellsHold_sign {s n : ℕ} {G : CNF} (hn : 1 ≤ n) (hG : Exact3 n G)
     (z : Fin n → Bits (deg s)) (x : Fin n → Bool) (π : ℕ → Bool) (P : Bits (deg s) → Bool)
     (μ : Bool) :
     CellsHold (fun v => qfEnv s n G z x v ^^ μ) (evalGuard z π P)
@@ -645,11 +645,11 @@ theorem cellsHold_mask {s n : ℕ} {G : CNF} (hn : 1 ≤ n) (hG : Exact3 n G)
   rw [gholds_xor]
   exact cell_holds (allAlts_allCells _ _ _ _ c hc) ((qfEnv_spec hn hG z x).2 c hc)
 
-theorem varsMasked_mask {s n : ℕ} {G : CNF} (hn : 1 ≤ n) (hG : Exact3 n G)
+theorem varsSigned_sign {s n : ℕ} {G : CNF} (hn : 1 ≤ n) (hG : Exact3 n G)
     (z : Fin n → Bits (deg s)) (x : Fin n → Bool) (μ : Bool) :
-    VarsMasked (fun v => qfEnv s n G z x v ^^ μ) x := by
+    VarsSigned (fun v => qfEnv s n G z x v ^^ μ) x := by
   intro i hi
-  simp only [qfEnv_var hn hG z x hi, qfEnv_mask hn hG z x, Bool.false_xor]
+  simp only [qfEnv_var hn hG z x hi, qfEnv_sign hn hG z x, Bool.false_xor]
 
 theorem clause_sub {s n m : ℕ} {cl : ℕ → Clause} :
     ∀ c ∈ clauseCells m cl, c ∈ allCells s n m cl := by
@@ -666,19 +666,19 @@ theorem holds_block {E : Node → Bool} {ev : Guard → Bool} {cs cs' : List Cel
     cs'.all (fun c => gholds E ev (cellBody c)) = true :=
   List.all_eq_true.2 fun c hc => h c (hsub c hc)
 
-theorem symBody_mask {s n : ℕ} {G : CNF} {pins : List ℕ} (hs : 1 ≤ s) (hn : 1 ≤ n)
+theorem symBody_sign {s n : ℕ} {G : CNF} {pins : List ℕ} (hs : 1 ≤ s) (hn : 1 ≤ n)
     (hG : Exact3 n G) (hp : ∀ p ∈ pins, p < n) (z : Fin n → Bits (deg s)) (π : ℕ → Bool)
     (P : Bits (deg s) → Bool) {x : Fin n → Bool} (hsol : Solution n G x)
     (hpin : Pinned n pins π x) :
     gholds (fun v => qfEnv s n G z x v ^^ P (tag z x)) (evalGuard z π P)
       (symBody s n G pins) = true := by
-  have hC := cellsHold_mask hn hG z x π P (P (tag z x))
-  have hV := varsMasked_mask hn hG z x (P (tag z x))
+  have hC := cellsHold_sign hn hG z x π P (P (tag z x))
+  have hV := varsSigned_sign hn hG z x (P (tag z x))
   have hchk := (clauseCells_iff _ (evalGuard_always z π P) hV G hG).1 (holds_block hC clause_sub)
   have hsrc := (source_spec z π P hV hG hp).2 ⟨⟨hsol, hpin⟩, hchk⟩
   have htab := tableBody_qf (t := tag z x) z π P hs hC
     (fun k => linear_out s π P hV (by omega) (holds_block hC chain_sub) k.isLt)
-  simp only [qfEnv_mask hn hG z x, Bool.false_xor, beq_self_eq_true] at htab
+  simp only [qfEnv_sign hn hG z x, Bool.false_xor, beq_self_eq_true] at htab
   simp only [Bool.and_eq_true] at hsrc
   rw [gholds_symBody]
   simp only [Bool.and_eq_true]
@@ -688,7 +688,7 @@ theorem cellsIn_allCells {s n : ℕ} {G : CNF} (hn : 1 ≤ n) (hG : Exact3 n G) 
     CellsIn (nodeList s n G) (allCells s n G.length (clauseOf G)) := by
   refine inputs_in (inputsOk_allCells hn hG) ?_ fun c hc => ?_
   · rintro v (rfl | ⟨i, hi, rfl⟩)
-    · exact mem_nodeList_mask
+    · exact mem_nodeList_sign
     · exact mem_nodeList_var hi
   · unfold nodeList
     exact List.mem_append_right _ (fst_mem_map hc)
@@ -723,37 +723,37 @@ theorem liftSpec {s n : ℕ} {G : CNF} {pins : List ℕ} (hs : 1 ≤ s) (hG : Ex
     have hCE : CellsHold (fun v => ext w (nodeIdx (nodeList s n G) v)) (evalGuard z π P)
         (allCells s n G.length (clauseOf G)) := fun c hc => List.all_eq_true.1 hcells c hc
     let x : Fin n → Bool := fun i =>
-      ext w (nodeIdx (nodeList s n G) (Node.var i)) ^^ ext w (nodeIdx (nodeList s n G) Node.mask)
-    have hVE : VarsMasked (fun v => ext w (nodeIdx (nodeList s n G) v)) x := by
+      ext w (nodeIdx (nodeList s n G) (Node.var i)) ^^ ext w (nodeIdx (nodeList s n G) Node.sign)
+    have hVE : VarsSigned (fun v => ext w (nodeIdx (nodeList s n G) v)) x := by
       intro i hi
       rw [(by simp [ext, hi] : ext x i = x ⟨i, hi⟩)]
       show ext w (nodeIdx (nodeList s n G) (Node.var i)) =
         ((ext w (nodeIdx (nodeList s n G) (Node.var i)) ^^
-          ext w (nodeIdx (nodeList s n G) Node.mask)) ^^ ext w (nodeIdx (nodeList s n G) Node.mask))
+          ext w (nodeIdx (nodeList s n G) Node.sign)) ^^ ext w (nodeIdx (nodeList s n G) Node.sign))
       cases ext w (nodeIdx (nodeList s n G) (Node.var i)) <;>
-        cases ext w (nodeIdx (nodeList s n G) Node.mask) <;> rfl
+        cases ext w (nodeIdx (nodeList s n G) Node.sign) <;> rfl
     have hsrc := (source_spec z π P hVE hG hp).1 (by
       rw [holds_block hCE clause_sub, hchk, hpin]
       rfl)
     have htab' := tableBody_qf (t := tag z x) z π P hs hCE
       (fun k => linear_out s π P hVE (by omega) (holds_block hCE chain_sub) k.isLt)
     rw [htab] at htab'
-    have hEμ : ext w (nodeIdx (nodeList s n G) Node.mask) = P (tag z x) :=
+    have hEμ : ext w (nodeIdx (nodeList s n G) Node.sign) = P (tag z x) :=
       beq_iff_eq.1 htab'.symm
     refine ⟨x, hsrc.1.1, hsrc.1.2, ?_⟩
-    have hM := cellsHold_mask hn1 hG z x π P (P (tag z x))
-    have hVM := varsMasked_mask hn1 hG z x (P (tag z x))
+    have hM := cellsHold_sign hn1 hG z x π P (P (tag z x))
+    have hVM := varsSigned_sign hn1 hG z x (P (tag z x))
     have hbase : ∀ v, baseNode n v → ext w (nodeIdx (nodeList s n G) v) =
         (qfEnv s n G z x v ^^ P (tag z x)) := by
       rintro v (rfl | ⟨i, hi, rfl⟩)
-      · rw [qfEnv_mask hn1 hG z x, Bool.false_xor]
+      · rw [qfEnv_sign hn1 hG z x, Bool.false_xor]
         exact hEμ
       · have h1 := hVE i hi
         have h2 := hVM i hi
         simp only at h1 h2
-        rw [h1, h2, hEμ, qfEnv_mask hn1 hG z x, Bool.false_xor]
+        rw [h1, h2, hEμ, qfEnv_sign hn1 hG z x, Bool.false_xor]
     have hagree := agree_outs (evalGuard z π P) _ _ _ _ (inputsOk_allCells hn1 hG) hbase
-      fun c hc => ⟨live_of (allAlts_allCells _ _ _ _ c hc), hCE c hc, hM c hc⟩
+      fun c hc => ⟨exists_guard_true_of (allAlts_allCells _ _ _ _ c hc), hCE c hc, hM c hc⟩
     have hall : ∀ v ∈ nodeList s n G, ext w (nodeIdx (nodeList s n G) v) =
         (qfEnv s n G z x v ^^ P (tag z x)) := by
       intro v hv
@@ -778,7 +778,7 @@ theorem liftSpec {s n : ℕ} {G : CNF} {pins : List ℕ} (hs : 1 ≤ s) (hG : Ex
     have hbody := bodyIn_symBody_of hs hn1 hG hp (pins := pins)
     rw [gholds_congr (E' := fun v => qfEnv s n G z x v ^^ P (tag z x))
       fun e he l hl => word_at pins z x _ (hbody e he l hl)]
-    exact symBody_mask hs hn1 hG hp z π P hsol hpin
+    exact symBody_sign hs hn1 hG hp z π P hsol hpin
 
 theorem qf_exact3 {s n : ℕ} {G : CNF} {pins : List ℕ} (hs : 2 ≤ s) (hG : Exact3 n G)
     (hn : 3 ≤ n) (hp : ∀ p ∈ pins, p < n) (z : Fin n → Bits (deg s)) (π : ℕ → Bool)

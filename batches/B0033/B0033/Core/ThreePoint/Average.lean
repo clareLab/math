@@ -1,6 +1,6 @@
 module
 
-public import B0033.Core.Balanced
+public import B0033.Core.ScaledMap
 public import B0033.Core.ThreePoint.Exact
 public import B0033.Core.ThreePoint.Lower
 public import B0033.Core.Words
@@ -30,13 +30,13 @@ theorem avg₂_mul (c : ℝ) (f : ZMod N → ZMod N → ℝ) :
   ring
 
 theorem avg₂_fst (φ : ZMod N → ℝ) : avg₂ (fun x _ => φ x) = avgR φ := by
-  have hN := natCast_pos' (N := N)
+  have hN := natCast_pos_real (N := N)
   simp only [avg₂, avgR, Finset.sum_const, card_zmod, nsmul_eq_mul]
   rw [← Finset.mul_sum]
   field_simp
 
 theorem avg₂_snd (φ : ZMod N → ℝ) : avg₂ (fun _ y => φ y) = avgR φ := by
-  have hN := natCast_pos' (N := N)
+  have hN := natCast_pos_real (N := N)
   simp only [avg₂, avgR, Finset.sum_const, card_zmod, nsmul_eq_mul]
   field_simp
 
@@ -70,7 +70,7 @@ theorem avg₂_shear (f : ZMod N → ZMod N → ℝ) : avg₂ (fun x y => f x (x
   congr 1
   exact Finset.sum_congr rfl fun x _ => sum_add_left x (f x)
 
-theorem avg₂_shear' (f : ZMod N → ZMod N → ℝ) : avg₂ (fun x y => f y (x + y)) = avg₂ f := by
+theorem avg₂_shear_swap (f : ZMod N → ZMod N → ℝ) : avg₂ (fun x y => f y (x + y)) = avg₂ f := by
   simp only [avg₂]
   congr 1
   rw [Finset.sum_comm]
@@ -187,7 +187,7 @@ theorem avg₂_pairP (p : ZMod N → Mat n) :
     rw [Complex.add_re, Complex.add_re, add_div, add_div]
   simp only [e]
   rw [avg₂_add, avg₂_add, avg₂_shear (fun x z => ntr (p x * p z)),
-    avg₂_shear' (fun y z => ntr (p y * p z)), ← ntr_avg_mul]
+    avg₂_shear_swap (fun y z => ntr (p y * p z)), ← ntr_avg_mul]
   ring
 
 theorem avg_upper (hn : 0 < n) (p : ZMod N → Mat n) (hp : ∀ x, IsStarProjection (p x)) :
@@ -219,11 +219,11 @@ theorem avg_upper (hn : 0 < n) (p : ZMod N → Mat n) (hp : ∀ x, IsStarProject
   unfold sig
   ring
 
-theorem triple_defect (B : Balanced n r N) (x y : ZMod N) :
+theorem triple_defect (B : ScaledMap n r N) (x y : ZMod N) :
     (triple B.F x y 0 + triple B.F x y 1 - triple B.F x y 2).rank ≤ 2 * r := by
   simp only [triple, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
     Matrix.head_cons, Matrix.tail_cons]
-  rw [show B.F x + B.F y - B.F (x + y) = -(B.F (x + y) - B.F x - B.F y) by abel, rank_neg']
+  rw [show B.F x + B.F y - B.F (x + y) = -(B.F (x + y) - B.F x - B.F y) by abel, rank_neg]
   exact B.defect x y
 
 theorem sum_triple {M : Type*} [AddCommMonoid M] {N' : ℕ} (F : ZMod N' → Mat n)
@@ -252,7 +252,7 @@ theorem trace_pv_triple (F : ZMod N → Mat n) (x y : ZMod N) :
     Complex.natCast_re]
   ring
 
-theorem Balanced.pointwise_lower (B : Balanced n r N) (x y : ZMod N) :
+theorem ScaledMap.pointwise_lower (B : ScaledMap n r N) (x y : ZMod N) :
     -1 - 2 * (r / n : ℝ) - 101 / 8 * (ntr (gK (B.F x)) + ntr (gK (B.F y)) +
         ntr (gK (B.F (x + y)))) + (ntr (pb B.F x) + ntr (pb B.F y) + ntr (pb B.F (x + y))) ≤
       ntr (g0 (triM (pa B.F) x y)) + ntr (g0 (triM (pb B.F) x y)) := by
@@ -280,7 +280,7 @@ theorem Balanced.pointwise_lower (B : Balanced n r N) (x y : ZMod N) :
   unfold ntr
   linarith
 
-theorem Balanced.avg_lower (B : Balanced n r N) (hN : Odd N) :
+theorem ScaledMap.avg_lower (B : ScaledMap n r N) (hN : Odd N) :
     1 / 2 - 204 * (r / n : ℝ) + 3 * ntr (dev (pb B.F)) ≤
       avg₂ (fun x y => ntr (g0 (triM (pa B.F) x y)) + ntr (g0 (triM (pb B.F) x y))) := by
   have hle := avg₂_le fun x y => B.pointwise_lower x y
@@ -299,7 +299,7 @@ omit [NeZero N] in
 theorem pb_isStarProjection (F : ZMod N → Mat n) (x : ZMod N) : IsStarProjection (pb F x) :=
   rnd_isStarProjection _
 
-theorem Balanced.slack (B : Balanced n r N) (hN : Odd N) :
+theorem ScaledMap.slack (B : ScaledMap n r N) (hN : Odd N) :
     sig (pa B.F) + sig (pb B.F) ≤ 204 * (r / n : ℝ) + 3 / 4 * ntr (dev (pa B.F)) -
       9 / 4 * ntr (dev (pb B.F)) + 3 / 2 * (hs (dev (pa B.F)) + hs (dev (pb B.F))) := by
   have h := B.avg_lower hN

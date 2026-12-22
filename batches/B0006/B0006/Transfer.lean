@@ -7,14 +7,14 @@ public import B0006.Resolve
 namespace B0006
 open Finset Statements
 
-def Origin (F Q : BlockCNF) (read : Readout) : Prop :=
-  ∀ U ∈ Q, ∃ A ∈ F, ∀ a, Hit read a A → Hit raw a U
+def Origin (F Q : BlockCNF) (read : BlockFunction) : Prop :=
+  ∀ U ∈ Q, ∃ A ∈ F, ∀ a, Hit read a A → Hit idFunction a U
 
 def supportBound (k r s : Nat) := (fanout r k)^(k-1) * s^k
 
-def perDownload (c b : Nat) := 1 + 3^b * c
+def downloadLength (c b : Nat) := 1 + 3^b * c
 
-variable {F Q G : BlockCNF} {k r s b c d l : Nat} {read : Readout} {B : Blocks}
+variable {F Q G : BlockCNF} {k r s b c d l : Nat} {read : BlockFunction} {B : Blocks}
     {D E : Family}
 
 theorem empty_projection (hk : 0 < k) (pos : 0 < r)
@@ -27,7 +27,7 @@ theorem empty_projection (hk : 0 < k) (pos : 0 < r)
   obtain ⟨a, no⟩ := (proper_iff_falsifiable hk pos disj size free names).mp clean
   exact no (precise.1 a (by simp [Models]) C (mem_singleton_self _))
 
-theorem final_projection (endproof : (∅ : Formula) ∈ D) (J : Finset Nat) (read : Readout) :
+theorem final_projection (endproof : (∅ : Formula) ∈ D) (J : Finset Nat) (read : BlockFunction) :
     ∅ ∈ projection D read J := by
   refine mem_projection.mpr ⟨by simp, by simp [ProperClause], ?_⟩
   exact precise_iff.mpr ⟨fun a ha => absurd (ha _ endproof) (by simp [Holds]), by simp⟩
@@ -37,15 +37,15 @@ theorem project_step
     (before : (blocks (projection D read (blocks F))).card ≤ b)
     (after : (blocks (projection E read (blocks F))).card ≤ b)
     (track : Tracks G (projection D read (blocks F)))
-    (step : Move (Q.image asDNF) Semantic D E d l) :
-    ∃ T u v, Derive F (2*b) G T u v ∧ u ≤ d ∧ v ≤ d * perDownload c b ∧
+    (step : Step (Q.image asDNF) Semantic D E d l) :
+    ∃ T u v, Derive F (2*b) G T u v ∧ u ≤ d ∧ v ≤ d * downloadLength c b ∧
       Tracks T (projection E read (blocks F)) := by
   have cap := (card_le_card track.2).trans before
   have relax (inc : ∀ a, Models D a → Models E a) :
       ∃ T, Derive F (2*b) G T 0 0 ∧ Tracks T (projection E read (blocks F)) :=
     trim (relax_projection track.1 inc) (by omega)
   cases step with
-  | @load U src =>
+  | @download U src =>
     obtain ⟨A, hA, rfl⟩ := mem_image.mp src
     obtain ⟨C, hC, ent⟩ := origin A hA
     have add (a : Assignment) (ha : Models D a) (yes : Hit read a C) :
@@ -57,10 +57,10 @@ theorem project_step
     have bound := (card_union_le (blocks G) (blocks (projection (insert (asDNF A) D)
       read (blocks F)))).trans (Nat.add_le_add cap after)
     rw [← Nat.two_mul] at bound
-    obtain ⟨T, u, v, path, downloads, cost, done⟩ :=
+    obtain ⟨T, u, v, path, downloads, hlen, done⟩ :=
       download track hC (fun _ hl => mem_blocks hC hl) add bound
-    refine ⟨T, u, v, path, downloads, cost.trans ?_, done⟩
-    rw [one_mul, perDownload]
+    refine ⟨T, u, v, path, downloads, hlen.trans ?_, done⟩
+    rw [one_mul, downloadLength]
     have count := clause_count (G := projection (insert (asDNF A) D) read (blocks F))
       (fun _ h => (mem_projection.mp h).2.1)
     exact Nat.add_le_add_left (Nat.mul_le_mul (count.trans (Nat.pow_le_pow_right (by decide) after))
@@ -69,21 +69,21 @@ theorem project_step
     obtain ⟨T, path, done⟩ := relax fun a ha X hx =>
       (mem_insert.mp hx).elim (fun e => e ▸ reason a ha) (ha X)
     exact ⟨T, 0, 0, path, le_rfl, Nat.zero_le _, done⟩
-  | drop _ =>
+  | forget _ =>
     obtain ⟨T, path, done⟩ := relax (fun a ha X hx => ha X (mem_erase.mp hx).2)
     exact ⟨T, 0, 0, path, le_rfl, Nat.zero_le _, done⟩
 
-theorem project_trace (width : ∀ A ∈ F, A.card ≤ c) (origin : Origin F Q read)
+theorem project_derivation (width : ∀ A ∈ F, A.card ≤ c) (origin : Origin F Q read)
     (start : projection ∅ read (blocks F) = ∅)
     (bound : ∀ D, Within k s D → (blocks (projection D read (blocks F))).card ≤ b)
-    (path : Source Q k s Semantic ∅ D d l) :
-    ∃ T u v, Derive F (2*b) ∅ T u v ∧ u ≤ d ∧ v ≤ d * perDownload c b ∧
+    (path : DNFDerivation Q k s Semantic ∅ D d l) :
+    ∃ T u v, Derive F (2*b) ∅ T u v ∧ u ≤ d ∧ v ≤ d * downloadLength c b ∧
       Tracks T (projection D read (blocks F)) := by
   induction path with
-  | idle =>
+  | refl =>
     rw [start]
-    exact ⟨∅, 0, 0, .idle (by simp [blocks]), le_rfl, Nat.zero_le _, by simp [Tracks, Covers]⟩
-  | next prev step valid ih =>
+    exact ⟨∅, 0, 0, .refl (by simp [blocks]), le_rfl, Nat.zero_le _, by simp [Tracks, Covers]⟩
+  | tail prev step valid ih =>
     obtain ⟨G, u, v, a, hu, hv, track⟩ := ih
     obtain ⟨T, i, j, t, hi, hj, done⟩ :=
       project_step width origin (bound _ prev.last) (bound _ valid) track step
@@ -98,7 +98,7 @@ theorem substitution_transfer (hk : 0 < k) (pos : 0 < r)
     (free : NonAuthoritarian k (blocks F) B read) (origin : Origin F Q read)
     (refute : Refutes Q k s Semantic d l) :
     let b := supportBound k r s
-    ∃ u v, Refutation F (2*b) u v ∧ u ≤ d ∧ v ≤ d * perDownload c b := by
+    ∃ u v, Refutation F (2*b) u v ∧ u ≤ d ∧ v ≤ d * downloadLength c b := by
   intro b
   have bound (X : Family) (good : Within k s X) :
       (blocks (projection X read (blocks F))).card ≤ b :=
@@ -106,7 +106,7 @@ theorem substitution_transfer (hk : 0 < k) (pos : 0 < r)
       (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left good.1 _))
   obtain ⟨D, path, done⟩ := refute
   obtain ⟨T, u, v, p, loads, length, track⟩ :=
-    project_trace width origin (empty_projection hk pos disj size free) bound path
+    project_derivation width origin (empty_projection hk pos disj size free) bound path
   obtain ⟨X, hx, sub⟩ := track.1 ∅ (final_projection done _ _)
   exact ⟨u, v, ⟨T, p, subset_empty.mp sub ▸ hx⟩, loads, length⟩
 

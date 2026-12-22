@@ -22,7 +22,7 @@ noncomputable def condEntropy {V : Type*} [Fintype V] (μ : V × V → ℝ) : �
   ∑ x, ∑ y, if (∑ y', μ (x, y')) = 0 then 0 else
     (∑ y', μ (x, y')) * Real.negMulLog (μ (x, y) / ∑ y', μ (x, y')) / Real.log 2
 
-def PairLawComparison (C : ℝ) : Prop :=
+def EntropyEnergyComparison (C : ℝ) : Prop :=
   ∀ (V : Type) [Fintype V] (μ α : V × V → ℝ) (β : ℝ), IsLaw μ → IsLaw α → 0 ≤ β →
     (∀ (X : HadamardSpace) (f : V → X), energy μ f ≤ β * energy α f) →
     condEntropy μ ≤ C * (1 + β) * (1 + condEntropy (fun p => (α p + α p.swap) / 2))

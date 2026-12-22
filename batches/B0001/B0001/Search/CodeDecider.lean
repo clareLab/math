@@ -16,11 +16,11 @@ theorem satNPHard_code (L : Lang) (hL : InNP L) :
     ∃ ψ : Word → CNF, PolyTimeFun (fun x => encCNF (ψ x)) ∧ ∀ x, L x ↔ Sat (ψ x) := by
   obtain ⟨V, p, ⟨M⟩, hLV⟩ := hL
   obtain ⟨P, hP⟩ := CL.genP_cost M p (CL.pb_initW M) (CL.pb_initR M) (CL.pb_initO M)
-    (CL.pb_deepP M) (CL.pb_transP M) (CL.pb_finalP M)
+    (CL.pb_boundaryP M) (CL.pb_transP M) (CL.pb_finalP M)
   exact ⟨fun x => CL.rename (CL.ν M.tm (CL.HH M p x)) (CL.theTab M p x),
-    ⟨FragLib.Cmd.progPoly (CL.genP M p) (CL.WF_genP M p) _
+    ⟨TM2Block.Cmd.progPoly (CL.genP M p) (CL.WF_genP M p) _
       (CL.genP_out M p (CL.out_initX M) (CL.out_initW M) (CL.out_initR M) (CL.out_initO M)
-        (CL.out_deepP M) (CL.out_transP M) (CL.out_finalP M)) P hP⟩,
+        (CL.out_boundaryP M) (CL.out_transP M) (CL.out_finalP M)) P hP⟩,
     fun x => (hLV x).trans ((CL.reduction_iff M p x).trans (CL.satLang_enc _))⟩
 
 def headProg : Bool → TM2.Stmt (fun _ : Unit => Bool) Bool (Option Bool × Option Bool)
@@ -79,7 +79,7 @@ def headPoly : TM2ComputableInPolyTime (encodingList Bool).encode encodingBoolBo
     · simp [encodingList]
       omega
 
-theorem codeDeciderBridge : CodeDecider → PEqNP := by
+theorem pEqNP_of_codeDecider : CodeDecider → PEqNP := by
   rintro ⟨A, ⟨MA⟩, hA⟩ L hL
   obtain ⟨ψ, ⟨Mg⟩, hψ⟩ := satNPHard_code L hL
   exact ⟨fun x => (A (encCNF (ψ x))).headD false,
@@ -101,6 +101,6 @@ theorem codeDecider_of_pEqNP (h : PEqNP) : CodeDecider := by
   exact ⟨fun x => [d x], ⟨wordOfBool Md⟩, fun φ => (hd (encCNF φ)).trans (CL.satLang_enc φ)⟩
 
 theorem codeDeciderIff : CodeDeciderIff :=
-  ⟨codeDeciderBridge, codeDecider_of_pEqNP⟩
+  ⟨pEqNP_of_codeDecider, codeDecider_of_pEqNP⟩
 
 end B0001.HeadBit

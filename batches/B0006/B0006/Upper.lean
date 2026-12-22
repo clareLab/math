@@ -1,79 +1,80 @@
 module
 
-public import B0006.Replay
-public import B0006.Chains
+public import B0006.PebbleDerivation
+public import B0006.PathGrid
 
 @[expose] public section
 
 namespace B0006
 open Finset Statements
 
-namespace Shape
+namespace PathGrid
 
-variable (p : Shape) {k s l i j : Nat} {U : Finset Nat}
+variable (p : PathGrid) {k s l i j : Nat} {U : Finset Nat}
 
-theorem leg {bound : Nat} (hk : 0 < k) (room : roomFor k (bound+1) ≤ s) (hi : i < p.r)
+theorem derive_path {bound : Nat} (hk : 0 < k) (hspace : spaceFor k (bound+1) ≤ s) (hi : i < p.r)
     (hj : j < p.b)
-    (cap : U.card ≤ bound) (keep : Stored p.graph k s U l) :
-    Stored p.graph k s (insert (low i j) U) (l + (j+1)*cost k) := by
+    (cap : U.card ≤ bound) (keep : PebblesDerived p.graph k s U l) :
+    PebblesDerived p.graph k s (insert (pathNode i j) U) (l + (j+1)*stepLength k) := by
   induction j with
   | zero =>
-    have step := place hk room keep (by omega) (p.mem_low hi hj)
-      (p.edges _ (p.mem_low hi hj)).1
-      (by change p.parents (low i 0) ⊆ U; simp [parents_low]) (Subset.refl _)
+    have step := derive_vertex hk hspace keep (by omega) (p.mem_pathNode hi hj)
+      (p.edges _ (p.mem_pathNode hi hj)).1
+      (by change p.parents (pathNode i 0) ⊆ U; simp [parents_pathNode]) (Subset.refl _)
     rwa [zero_add, one_mul]
   | succ j ih =>
     have old := ih (by omega)
-    have cap' := (card_insert_le (low i j) U).trans (show U.card + 1 ≤ bound+1 by omega)
-    have step := place hk room old cap' (p.mem_low hi hj) (p.edges _ (p.mem_low hi hj)).1
-      (by change p.parents (low i (j+1)) ⊆ _; simp [parents_low]) (subset_insert _ _)
+    have cap' := (card_insert_le (pathNode i j) U).trans (show U.card + 1 ≤ bound+1 by omega)
+    have step := derive_vertex hk hspace old cap' (p.mem_pathNode hi hj)
+      (p.edges _ (p.mem_pathNode hi hj)).1
+      (by change p.parents (pathNode i (j+1)) ⊆ _; simp [parents_pathNode]) (subset_insert _ _)
     rw [Nat.succ_mul (j+1), ← Nat.add_assoc]
     exact step
 
-def rowCost (p : Shape) (k : Nat) := p.r * ((p.b+1) * cost k)
+def crossLength (p : PathGrid) (k : Nat) := p.r * ((p.b+1) * stepLength k)
 
-theorem one_row (hk : 0 < k) (room : space k ≤ s) (hj : j < p.h)
-    (old : Stored p.graph k s (p.prior j 0) l) :
-    Stored p.graph k s {p.last j} (l + p.rowCost k) := by
+theorem derive_cross (hk : 0 < k) (hspace : space k ≤ s) (hj : j < p.h)
+    (old : PebblesDerived p.graph k s (p.crossPred j 0) l) :
+    PebblesDerived p.graph k s {p.crossSink j} (l + p.crossLength k) := by
   have upto (i : Nat) (hi : i ≤ p.r) :
-      Stored p.graph k s (p.prior j i) (l + i*((p.b+1)*cost k)) := by
+      PebblesDerived p.graph k s (p.crossPred j i) (l + i*((p.b+1)*stepLength k)) := by
     induction i with
     | zero => simpa
     | succ i ih =>
-      have cap : (p.prior j i).card ≤ 1 := by unfold prior; split_ifs <;> simp
-      have lowDone := p.leg (bound := 1) hk room (i := i) hi
-        (Nat.sub_lt p.depth (by decide : 0 < 1)) cap
+      have cap : (p.crossPred j i).card ≤ 1 := by unfold crossPred; split_ifs <;> simp
+      have pathDone := p.derive_path (bound := 1) hk hspace (i := i) hi
+        (Nat.sub_lt p.b_pos (by decide : 0 < 1)) cap
         (ih (by omega))
-      have sz : (insert (p.anchor i) (p.prior j i)).card ≤ 2 :=
+      have sz : (insert (p.pathSink i) (p.crossPred j i)).card ≤ 2 :=
         (card_insert_le ..).trans (by omega)
-      have top := place hk room lowDone sz (p.mem_high hj hi)
-        (p.edges _ (p.mem_high hj hi)).1 (by
-          change p.parents (high j i) ⊆ _
-          rw [parents_high]; exact Subset.refl _) (empty_subset _)
-      have e : p.prior j (i+1) = {high j i} := by simp [prior]
+      have top := derive_vertex hk hspace pathDone sz (p.mem_crossNode hj hi)
+        (p.edges _ (p.mem_crossNode hj hi)).1 (by
+          change p.parents (crossNode j i) ⊆ _
+          rw [parents_crossNode]; exact Subset.refl _) (empty_subset _)
+      have e : p.crossPred j (i+1) = {crossNode j i} := by simp [crossPred]
       rw [e, Nat.succ_mul i, Nat.succ_mul p.b, ← Nat.add_assoc, ← Nat.add_assoc]
-      rw [Nat.sub_add_cancel p.depth, Nat.succ_mul p.b] at top
+      rw [Nat.sub_add_cancel p.b_pos, Nat.succ_mul p.b] at top
       exact top
-  have e : p.prior j p.r = {p.last j} := by
-    simp [prior, show p.r ≠ 0 from Nat.ne_of_gt p.cols, last]
+  have e : p.crossPred j p.r = {p.crossSink j} := by
+    simp [crossPred, show p.r ≠ 0 from Nat.ne_of_gt p.r_pos, crossSink]
   rw [← e]
   exact upto p.r le_rfl
 
-theorem upper_clausal (hk : 0 < k) (room : space k ≤ s) :
+theorem upper_clausal (hk : 0 < k) (hspace : space k ≤ s) :
     ∃ d l, Refutes (problem p.graph k) k s (Clausal (lineWidth k)) d l ∧
-      l ≤ p.h * p.rowCost k + cost k := by
-  have rows (j : Nat) (hj : j ≤ p.h) :
-      Stored p.graph k s (p.prior j 0) (j * p.rowCost k) := by
+      l ≤ p.h * p.crossLength k + stepLength k := by
+  have crosses (j : Nat) (hj : j ≤ p.h) :
+      PebblesDerived p.graph k s (p.crossPred j 0) (j * p.crossLength k) := by
     induction j with
-    | zero => simpa [prior] using start p.graph k s
+    | zero => simpa [crossPred] using pebblesDerived_empty p.graph k s
     | succ j ih =>
-      have last := p.one_row hk room (j := j) hj (ih (by omega))
-      simpa [prior, Nat.succ_mul] using last
-  have done := rows p.h le_rfl
-  have e : p.prior p.h 0 = {p.graph.target} := by
-    simp [prior, show p.h ≠ 0 from Nat.ne_of_gt p.rows, graph]
+      have last := p.derive_cross hk hspace (j := j) hj (ih (by omega))
+      simpa [crossPred, Nat.succ_mul] using last
+  have done := crosses p.h le_rfl
+  have e : p.crossPred p.h 0 = {p.graph.target} := by
+    simp [crossPred, show p.h ≠ 0 from Nat.ne_of_gt p.h_pos, graph]
   rw [e] at done
-  exact finish_clausal hk room done
+  exact finish_clausal hk hspace done
 
 theorem parent_width (A : Clause) (h : A ∈ formula p.graph) : A.card ≤ 3 := by
   rcases mem_insert.mp h with rfl | old
@@ -82,7 +83,7 @@ theorem parent_width (A : Clause) (h : A ∈ formula p.graph) : A.card ≤ 3 := 
   exact (card_insert_le ..).trans (Nat.succ_le_succ (card_image_le.trans (p.edges v hv).1))
 
 theorem input_size (k : Nat) :
-    (problem p.graph k).card ≤ (p.vertices.card + 1)*axiomCost k ∧
+    (problem p.graph k).card ≤ (p.vertices.card + 1)*axiomSize k ∧
     ∀ A ∈ problem p.graph k, ProperClause A ∧ A.card ≤ 3*(k+1) := by
   have sizes (A : Clause) (ha : A ∈ formula p.graph) :=
     expansion_size (read := xorRead (bits k)) (B := bits k) (r := k+1)
@@ -90,12 +91,12 @@ theorem input_size (k : Nat) :
   constructor
   · have step : (formula p.graph).card ≤ p.vertices.card + 1 :=
       (card_insert_le ..).trans (Nat.succ_le_succ card_image_le)
-    exact (card_biUnion_le_card_mul (formula p.graph) _ (axiomCost k)
+    exact (card_biUnion_le_card_mul (formula p.graph) _ (axiomSize k)
       (fun A ha => (sizes A ha).1)).trans (Nat.mul_le_mul_right _ step)
   · intro U hu
     obtain ⟨A, ha, hU⟩ := mem_biUnion.mp hu
     exact (sizes A ha).2 U hU
 
-end Shape
+end PathGrid
 
 end B0006

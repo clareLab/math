@@ -5,28 +5,28 @@ noncomputable section
 
 namespace B0001.Oracle
 
-open Turing Computability B0001.FragLib
+open Turing Computability B0001.TM2Block
 
 theorem oiter_trans {α : Type*} (g : α → Option α) {a b c : α} {m n : ℕ}
     (h₁ : (flip bind g)^[m] (some a) = some b) (h₂ : (flip bind g)^[n] (some b) = some c) :
     (flip bind g)^[n + m] (some a) = some c := by
   rw [Function.iterate_add_apply, h₁, h₂]
 
-inductive OGlue
+inductive OMove
   | head
-  | xfer
+  | transfer
   | read
   deriving DecidableEq
 
-instance : Fintype OGlue :=
-  ⟨{.head, .xfer, .read}, fun g => by cases g <;> simp⟩
+instance : Fintype OMove :=
+  ⟨{.head, .transfer, .read}, fun g => by cases g <;> simp⟩
 
 abbrev OΓ (K : Type) (D : FinTM2) : K ⊕ D.K → Type
   | .inl _ => Bool
   | .inr k => D.Γ k
 
 abbrev OΛ {K : Type} (C : Ctrl K) (D : FinTM2) : Type :=
-  C.pre.L ⊕ C.ask.L ⊕ C.use.L ⊕ C.post.L ⊕ D.Λ ⊕ OGlue
+  C.pre.L ⊕ C.ask.L ⊕ C.use.L ⊕ C.post.L ⊕ D.Λ ⊕ OMove
 
 abbrev Oσ (D : FinTM2) : Type := Option Bool × D.σ
 
@@ -44,7 +44,7 @@ abbrev lA (l : C.ask.L) : OΛ C D := .inr (.inl l)
 abbrev lU (l : C.use.L) : OΛ C D := .inr (.inr (.inl l))
 abbrev lF (l : C.post.L) : OΛ C D := .inr (.inr (.inr (.inl l)))
 abbrev lD (l : D.Λ) : OΛ C D := .inr (.inr (.inr (.inr (.inl l))))
-abbrev lG (g : OGlue) : OΛ C D := .inr (.inr (.inr (.inr (.inr g))))
+abbrev lG (g : OMove) : OΛ C D := .inr (.inr (.inr (.inr (.inr g))))
 
 def trC {L : Type} (emb : L → OΛ C D) (ex : TM2.Stmt (OΓ K D) (OΛ C D) (Oσ D)) :
     TM2.Stmt (BΓ K) L (Option Bool) → TM2.Stmt (OΓ K D) (OΛ C D) (Oσ D)
@@ -70,11 +70,11 @@ def gHead : TM2.Stmt (OΓ K D) (OΛ C D) (Oσ D) :=
     (.branch (fun s => s.1.isSome) (.goto fun _ => lA C D C.ask.start)
       (.goto fun _ => lF C D C.post.start))
 
-def gXfer (dIn : Bool → D.Γ D.k₀) : TM2.Stmt (OΓ K D) (OΛ C D) (Oσ D) :=
+def gTransfer (dIn : Bool → D.Γ D.k₀) : TM2.Stmt (OΓ K D) (OΛ C D) (Oσ D) :=
   .pop (.inl C.qk) (fun s o => (o, s.2))
     (.branch (fun s => s.1.isSome)
       (.push (.inr D.k₀) (fun s => dIn (s.1.getD false))
-        (.load (fun s => (none, s.2)) (.goto fun _ => lG C D .xfer)))
+        (.load (fun s => (none, s.2)) (.goto fun _ => lG C D .transfer)))
       (.goto fun _ => lD C D D.main))
 
 def gRead (dOut : D.Γ D.k₁ → Bool) : TM2.Stmt (OΓ K D) (OΛ C D) (Oσ D) :=
@@ -83,12 +83,12 @@ def gRead (dOut : D.Γ D.k₁ → Bool) : TM2.Stmt (OΓ K D) (OΛ C D) (Oσ D) :
 def oprog (dIn : Bool → D.Γ D.k₀) (dOut : D.Γ D.k₁ → Bool) :
     OΛ C D → TM2.Stmt (OΓ K D) (OΛ C D) (Oσ D)
   | .inl l => trC C D (lP C D) (.goto fun _ => lG C D .head) (C.pre.code l)
-  | .inr (.inl l) => trC C D (lA C D) (.goto fun _ => lG C D .xfer) (C.ask.code l)
+  | .inr (.inl l) => trC C D (lA C D) (.goto fun _ => lG C D .transfer) (C.ask.code l)
   | .inr (.inr (.inl l)) => trC C D (lU C D) (.goto fun _ => lG C D .head) (C.use.code l)
   | .inr (.inr (.inr (.inl l))) => trC C D (lF C D) .halt (C.post.code l)
   | .inr (.inr (.inr (.inr (.inl l)))) => trD C D (D.m l)
   | .inr (.inr (.inr (.inr (.inr .head)))) => gHead C D
-  | .inr (.inr (.inr (.inr (.inr .xfer)))) => gXfer C D dIn
+  | .inr (.inr (.inr (.inr (.inr .transfer)))) => gTransfer C D dIn
   | .inr (.inr (.inr (.inr (.inr .read)))) => gRead C D dOut
 
 end Code
@@ -154,7 +154,7 @@ theorem stepAux_trC {L : Type} (emb : L → OΛ C D) (ex : TM2.Stmt (OΓ K D) (O
   | .goto f, v, S => rfl
   | .halt, v, S => rfl
 
-theorem step_liftC {F : Frag K (Option Bool)} (emb : F.L → OΛ C D)
+theorem step_liftC {F : Block K (Option Bool)} (emb : F.L → OΛ C D)
     (ex : TM2.Stmt (OΓ K D) (OΛ C D) (Oσ D))
     (hc : ∀ l, oprog C D dIn dOut (emb l) = trC C D emb ex (F.code l)) (w : D.σ)
     (Q : ∀ k, List (D.Γ k)) (c c' : TM2.Cfg (BΓ K) F.L (Option Bool))
@@ -169,7 +169,7 @@ theorem step_liftC {F : Frag K (Option Bool)} (emb : F.L → OΛ C D)
       show some (TM2.stepAux (oprog C D dIn dOut (emb l)) (v, w) (ostk D S Q)) = _
       rw [hc, stepAux_trC]
 
-theorem iter_liftC {F : Frag K (Option Bool)} (emb : F.L → OΛ C D)
+theorem iter_liftC {F : Block K (Option Bool)} (emb : F.L → OΛ C D)
     (ex : TM2.Stmt (OΓ K D) (OΛ C D) (Oσ D))
     (hc : ∀ l, oprog C D dIn dOut (emb l) = trC C D emb ex (F.code l)) (w : D.σ)
     (Q : ∀ k, List (D.Γ k)) : ∀ (t : ℕ) (c c' : TM2.Cfg (BΓ K) F.L (Option Bool)),
@@ -186,7 +186,7 @@ theorem iter_liftC {F : Frag K (Option Bool)} (emb : F.L → OΛ C D)
           rw [iter_liftC emb ex hc w Q t c c'' hr]
           exact step_liftC C D dIn dOut emb ex hc w Q c'' c' h
 
-theorem runs_liftC {F : Frag K (Option Bool)} (emb : F.L → OΛ C D)
+theorem runs_liftC {F : Block K (Option Bool)} (emb : F.L → OΛ C D)
     (ex : TM2.Stmt (OΓ K D) (OΛ C D) (Oσ D))
     (hc : ∀ l, oprog C D dIn dOut (emb l) = trC C D emb ex (F.code l)) (w : D.σ)
     (Q : ∀ k, List (D.Γ k)) {v v' : Option Bool} {S S' : ∀ k, List (BΓ K k)} {t : ℕ}
@@ -287,28 +287,28 @@ theorem head_none (S : ∀ k : K, List (BΓ K k)) (Q : ∀ k, List (D.Γ k)) (b�
   rw [show ostk D S Q (.inl C.ck) = S C.ck from rfl, hS]
   aesop
 
-theorem xfer_loop (w : D.σ) : ∀ (l : List Bool) (S : ∀ k : K, List (BΓ K k))
+theorem transfer_loop (w : D.σ) : ∀ (l : List Bool) (S : ∀ k : K, List (BΓ K k))
     (Q : ∀ k, List (D.Γ k)), S C.qk = l →
     (flip bind (TM2.step (oprog C D dIn dOut)))^[l.length + 1]
-        (some ⟨some (lG C D .xfer), (none, w), ostk D S Q⟩) =
+        (some ⟨some (lG C D .transfer), (none, w), ostk D S Q⟩) =
       some ⟨some (lD C D D.main), (none, w),
         ostk D (Function.update S C.qk []) (Function.update Q D.k₀ (l.reverse.map dIn ++ Q D.k₀))⟩
   | [], S, Q, hS => by
-      show some (TM2.stepAux (gXfer C D dIn) (none, w) (ostk D S Q)) = _
-      dsimp only [gXfer, TM2.stepAux]
+      show some (TM2.stepAux (gTransfer C D dIn) (none, w) (ostk D S Q)) = _
+      dsimp only [gTransfer, TM2.stepAux]
       rw [show ostk D S Q (.inl C.qk) = S C.qk from rfl, hS]
       aesop
   | x :: l, S, Q, hS => by
       rw [List.length_cons, Function.iterate_succ_apply]
       have h1 : flip bind (TM2.step (oprog C D dIn dOut))
-          (some ⟨some (lG C D .xfer), (none, w), ostk D S Q⟩) =
-          some ⟨some (lG C D .xfer), (none, w),
+          (some ⟨some (lG C D .transfer), (none, w), ostk D S Q⟩) =
+          some ⟨some (lG C D .transfer), (none, w),
             ostk D (Function.update S C.qk l) (Function.update Q D.k₀ (dIn x :: Q D.k₀))⟩ := by
-        show some (TM2.stepAux (gXfer C D dIn) (none, w) (ostk D S Q)) = _
-        dsimp only [gXfer, TM2.stepAux]
+        show some (TM2.stepAux (gTransfer C D dIn) (none, w) (ostk D S Q)) = _
+        dsimp only [gTransfer, TM2.stepAux]
         rw [show ostk D S Q (.inl C.qk) = S C.qk from rfl, hS]
         aesop
-      rw [h1, xfer_loop w l _ _ (by simp)]
+      rw [h1, transfer_loop w l _ _ (by simp)]
       simp [Function.update_idem]
 
 theorem read_step (S : ∀ k : K, List (BΓ K k)) (b : Option Bool) (y : D.Γ D.k₁) :
@@ -345,13 +345,13 @@ theorem round_reach {d : List Bool → Bool} {T : ℕ → ℕ} (hD : Decides D d
   have e2 : (flip bind (TM2.step (oprog C D dIn dOut)))^[t₁']
       (some ⟨some (lA C D C.ask.start), (some b, D.initialState),
         ostk D (Function.update S C.ck c) (fun _ => [])⟩) =
-      some ⟨some (lG C D .xfer), (none, D.initialState), ostk D S₁ (fun _ => [])⟩ :=
-    runs_liftC C D dIn dOut (lA C D) (.goto fun _ => lG C D .xfer) (fun _ => rfl)
+      some ⟨some (lG C D .transfer), (none, D.initialState), ostk D S₁ (fun _ => [])⟩ :=
+    runs_liftC C D dIn dOut (lA C D) (.goto fun _ => lG C D .transfer) (fun _ => rfl)
       D.initialState (fun _ => []) r₁
   have e3 : (flip bind (TM2.step (oprog C D dIn dOut)))^[q.length + 1]
-      (some ⟨some (lG C D .xfer), (none, D.initialState), ostk D S₁ (fun _ => [])⟩) =
+      (some ⟨some (lG C D .transfer), (none, D.initialState), ostk D S₁ (fun _ => [])⟩) =
       some (liftD C D none (Function.update S₁ C.qk []) (TMComp.initCfg D (q.map dIn))) := by
-    have h := xfer_loop C D dIn dOut D.initialState q.reverse S₁ (fun _ => []) hq
+    have h := transfer_loop C D dIn dOut D.initialState q.reverse S₁ (fun _ => []) hq
     simp only [List.length_reverse, List.reverse_reverse, List.append_nil] at h
     rw [initD_stk] at h
     exact h

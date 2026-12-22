@@ -10,7 +10,7 @@ open Statements Complex Matrix
 
 noncomputable section
 
-def cst : ℝ := Real.log 3 / 2
+def halfLogThree : ℝ := Real.log 3 / 2
 
 def avec (x : Word) : ℝ :=
   if x = (0, 0, 1, 1) ∨ x = (1, 1, 0, 0) then 1 / Real.sqrt 6
@@ -24,7 +24,7 @@ def bvec (x : Word) : ℝ :=
   else 0
 
 def dvec (z : ℂ) (x : Word) : ℂ :=
-  Complex.exp (-(cst * z)) * avec x + I * Complex.exp (cst * z) * bvec x
+  Complex.exp (-(halfLogThree * z)) * avec x + I * Complex.exp (halfLogThree * z) * bvec x
 
 def dvecPow (n : ℕ) (z : ℂ) (x : Fin n → Word) : ℂ := ∏ i, dvec z (x i)
 
@@ -42,13 +42,13 @@ def vvec (j : Fin 4) (p : Pair) : ℂ :=
   if j = 0 then uvec 0 p else if j = 1 then uvec 2 p else if j = 2 then uvec 1 p else -uvec 3 p
 
 def lam (j : Fin 4) (z : ℂ) : ℂ :=
-  if j = 0 then I * Complex.exp (cst * z) / Real.sqrt 2
-  else Complex.exp (-(cst * z)) / Real.sqrt 6
+  if j = 0 then I * Complex.exp (halfLogThree * z) / Real.sqrt 2
+  else Complex.exp (-(halfLogThree * z)) / Real.sqrt 6
 
 def kap (j : Fin 4) (t : ℝ) : ℂ :=
   ((if j = 0 then 3 / (2 * Real.sqrt 6) else -1 / (2 * Real.sqrt 6) : ℝ) : ℂ) *
-      Complex.exp (-(cst * (t * I))) +
-    I / (2 * Real.sqrt 2) * Complex.exp (cst * (t * I))
+      Complex.exp (-(halfLogThree * (t * I))) +
+    I / (2 * Real.sqrt 2) * Complex.exp (halfLogThree * (t * I))
 
 def pval (t : ℝ) : ℝ := 1 / 2 - Real.sqrt 3 / 4 * Real.sin (t * Real.log 3)
 
@@ -79,7 +79,7 @@ def cutEquiv (e : Pair × Pair ≃ Word) (n : ℕ) :
   (Equiv.arrowProdEquivProdArrow (Fin n) (fun _ => Pair) (fun _ => Pair)).symm.trans
     (Equiv.piCongrRight fun _ => e)
 
-def ovl (n : ℕ) (σ : Matrix (Fin n → Word) (Fin n → Word) ℂ) (z : ℂ) : ℂ :=
+def overlap (n : ℕ) (σ : Matrix (Fin n → Word) (Fin n → Word) ℂ) (z : ℂ) : ℂ :=
   star (statePow n) ⬝ᵥ (σ *ᵥ dvecPow n z)
 
 end

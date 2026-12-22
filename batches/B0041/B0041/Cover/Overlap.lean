@@ -10,14 +10,15 @@ open Finset
 
 variable {d : ℕ} {X : Type*} {s : Fin d → Equiv.Perm X}
 
-theorem exists_bad_of_not_clean {x : X} {l : ℕ} (h : ¬ Clean s x l) :
-    ∃ β, IsBad s β ∧ Near s x β l := by
-  unfold Clean at h
+theorem exists_defect_of_not_defectFree {x : X} {l : ℕ} (h : ¬ DefectFree s x l) :
+    ∃ β, IsDefect s β ∧ Reach s x β l := by
+  unfold DefectFree at h
   push Not at h
   obtain ⟨ℓ, hl, hb⟩ := h
   exact ⟨_, hb, ℓ, hl, rfl⟩
 
-theorem not_bad_of_near {y β : X} {l : ℕ} (hy : Clean s y l) (h : Near s y β l) : ¬ IsBad s β := by
+theorem not_isDefect_of_reach {y β : X} {l : ℕ} (hy : DefectFree s y l)
+    (h : Reach s y β l) : ¬ IsDefect s β := by
   obtain ⟨ℓ, hl, rfl⟩ := h
   exact hy ℓ hl
 
@@ -33,27 +34,27 @@ theorem one_le_c1B (d : ℕ) [NeZero d] : 1 ≤ c1B d := by
 
 variable [NeZero d]
 
-theorem near_of_overlap [DecidableEq X] {x y : X} {r r' : ℕ}
-    (hov : (region s y r' ∩ region s x r).Nonempty) : Near s x y (c1B d * r + c1B d * r') := by
+theorem reach_of_overlap [DecidableEq X] {x y : X} {r r' : ℕ}
+    (hov : (region s y r' ∩ region s x r).Nonempty) : Reach s x y (c1B d * r + c1B d * r') := by
   obtain ⟨p, hp⟩ := hov
   obtain ⟨hpy, hpx⟩ := mem_inter.1 hp
   have h1 := (mem_ball s).1 (region_subset_ball hpx)
   have h2 := (mem_ball s).1 (region_subset_ball hpy)
-  exact Near.trans s h1 (Near.symm s h2)
+  exact Reach.trans s h1 (Reach.symm s h2)
 
-theorem exists_c_of_overlap [DecidableEq X] {x y : X} {r r' : ℕ} (hx : Clean s x (aB d * r))
+theorem exists_c_of_overlap [DecidableEq X] {x y : X} {r r' : ℕ} (hx : DefectFree s x (aB d * r))
     (hr : 1 ≤ r) (hrr : r' ≤ 2 * r) (hov : (region s y r' ∩ region s x r).Nonempty) :
-    ∃ c, y = chart s x c ∧ l1 c ≤ 3 * c1B d * r := by
-  have hn := near_of_overlap hov
+    ∃ c, y = orbitMap s x c ∧ l1 c ≤ 3 * c1B d * r := by
+  have hn := reach_of_overlap hov
   have h3 : c1B d * r + c1B d * r' ≤ 3 * c1B d * r := by nlinarith
   have hpos : 1 ≤ 3 * c1B d * r := by
     have := one_le_c1B d
     nlinarith
-  have hcl : Clean s x (3 * c1B d * r - 1) := Clean.mono s hx (by
+  have hcl : DefectFree s x (3 * c1B d * r - 1) := DefectFree.mono s hx (by
     have := c1B_le_aB d
     have : 3 * c1B d * r ≤ aB d * r := Nat.mul_le_mul_right _ (by omega)
     omega)
-  obtain ⟨w, hw, he⟩ := exists_chart_of_near s hcl (by
+  obtain ⟨w, hw, he⟩ := exists_orbitMap_of_reach s hcl (by
     rw [Nat.sub_add_cancel hpos]
     exact hn.mono s h3)
   exact ⟨w, he, by omega⟩
@@ -73,16 +74,16 @@ theorem scale_of_overlap [DecidableEq X] [Fintype X] {K j j' : ℕ} (hjK : j ≤
     unfold scl
     calc 4 * 2 ^ (K - (i + 1)) = 2 ^ (K - (i + 1) + 2) := by rw [pow_add]; ring
       _ ≤ 2 ^ (K - j') := Nat.pow_le_pow_right (by norm_num) (by omega)
-  have hnc := cent_not_clean hjK hx
-  obtain ⟨β, hβ, hxβ⟩ := exists_bad_of_not_clean hnc
-  have hxy := near_of_overlap hov
-  have hyβ : Near s y β (c1B d * r + c1B d * r' + aB d * (2 * r)) :=
-    Near.trans s (Near.symm s hxy) hxβ
+  have hnc := cent_not_defectFree hjK hx
+  obtain ⟨β, hβ, hxβ⟩ := exists_defect_of_not_defectFree hnc
+  have hxy := reach_of_overlap hov
+  have hyβ : Reach s y β (c1B d * r + c1B d * r' + aB d * (2 * r)) :=
+    Reach.trans s (Reach.symm s hxy) hxβ
   have hyc := (cent_spec hy).1
   have hlt : aB d * r' < c1B d * r + c1B d * r' + aB d * (2 * r) := by
     by_contra hge
     push Not at hge
-    exact not_bad_of_near hyc (hyβ.mono s hge) hβ
+    exact not_isDefect_of_reach hyc (hyβ.mono s hge) hβ
   have hA := c1B_le_aB d
   have h5 : 4 * (aB d * r') < (5 * c1B d + 2 * aB d) * r' := by
     have a1 : 4 * (c1B d * r) ≤ c1B d * r' := by nlinarith
@@ -93,10 +94,10 @@ theorem scale_of_overlap [DecidableEq X] [Fintype X] {K j j' : ℕ} (hjK : j ≤
     exact Nat.lt_of_mul_lt_mul_right this
   omega
 
-theorem card_cubes_le {x : X} {r : ℕ} (hx : Clean s x (aB d * r)) (hr : 1 ≤ r) (Y : Finset X)
+theorem card_cubes_le {x : X} {r : ℕ} (hx : DefectFree s x (aB d * r)) (hr : 1 ≤ r) (Y : Finset X)
     (e : X → ℕ) (c : X → Fin d → ℤ) (he : ∀ y ∈ Y, e y < 2)
-    (hc : ∀ y ∈ Y, y = chart s x (c y) ∧ l1 (c y) ≤ 3 * c1B d * r)
-    (hsep : ∀ y ∈ Y, ∀ y' ∈ Y, y ≠ y' → e y = e y' → ¬ Near s y y' r) :
+    (hc : ∀ y ∈ Y, y = orbitMap s x (c y) ∧ l1 (c y) ≤ 3 * c1B d * r)
+    (hsep : ∀ y ∈ Y, ∀ y' ∈ Y, y ≠ y' → e y = e y' → ¬ Reach s y y' r) :
     Y.card ≤ nNb d := by
   classical
   have hd := NeZero.pos d
@@ -160,16 +161,16 @@ theorem card_cubes_le {x : X} {r : ℕ} (hx : Clean s x (aB d * r)) (hr : 1 ≤ 
         _ ≤ ∑ _t : Fin d, r / d := sum_le_sum fun t _ => hcl t
         _ = d * (r / d) := by rw [sum_const, card_univ, Fintype.card_fin, smul_eq_mul]
         _ ≤ r := Nat.mul_div_le r d
-    have hnear : Near s y y' r := by
+    have hdist : Reach s y y' r := by
       rw [(hc y (mem_coe.1 hy)).1, (hc y' (mem_coe.1 hy')).1]
-      refine (near_chart_chart s (Clean.mono s hx ?_)).mono s hl
+      refine (reach_orbitMap_orbitMap s (DefectFree.mono s hx ?_)).mono s hl
       have a2 := (hc y (mem_coe.1 hy)).2
       have := c1B_le_aB d
       have : 3 * c1B d * r + r ≤ aB d * r := by
         have := one_le_c1B d
         nlinarith
       omega
-    exact hsep y (mem_coe.1 hy) y' (mem_coe.1 hy') hne he1 hnear
+    exact hsep y (mem_coe.1 hy) y' (mem_coe.1 hy') hne he1 hdist
   calc Y.card ≤ (range 2 ×ˢ Fintype.piFinset fun _ : Fin d => range (6 * d * c1B d + 1)).card :=
         card_le_card_of_injOn _ hmaps hinj
     _ = nNb d := by

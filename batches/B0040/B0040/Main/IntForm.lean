@@ -1,7 +1,7 @@
 module
 
 public import B0040.Main.LinM
-public import B0040.Gadget.Filtration
+public import B0040.CubeSystem.Filtration
 
 @[expose] public section
 

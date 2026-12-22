@@ -34,7 +34,7 @@ def evalGuard {n d : ℕ} (z : Fin n → Bits d) (π : ℕ → Bool) (P : Bits d
 
 inductive Node : Type where
   | var (i : ℕ) : Node
-  | mask : Node
+  | sign : Node
   | chk (c : ℕ) : Node
   | acc (k i : ℕ) : Node
   | lor (k i : ℕ) : Node
@@ -52,9 +52,9 @@ abbrev NLit : Type := Node × Bool
 
 def nneg (l : NLit) : NLit := (l.1, !l.2)
 
-def zeroL : NLit := (Node.mask, true)
+def zeroL : NLit := (Node.sign, true)
 
-def oneL : NLit := (Node.mask, false)
+def oneL : NLit := (Node.sign, false)
 
 inductive Def : Type where
   | maj (u v w : NLit) : Def
@@ -130,7 +130,7 @@ def clauseCells (m : ℕ) (cl : ℕ → Clause) : List Cell :=
 
 def accCells (n k : ℕ) : List Cell :=
   (Node.acc k 0,
-    [((Src.coef 0 k, true), Def.copy (Node.var 0, true) Node.mask),
+    [((Src.coef 0 k, true), Def.copy (Node.var 0, true) Node.sign),
       ((Src.coef 0 k, false), Def.copy zeroL (Node.var 0))]) ::
   (List.range (n - 1)).flatMap fun i' =>
     [instr1 (Node.lor k (i' + 1)) (orD (Node.acc k i', true) (Node.var (i' + 1), true)),
@@ -138,7 +138,7 @@ def accCells (n k : ℕ) : List Cell :=
       (Node.acc k (i' + 1),
         [((Src.coef (i' + 1) k, true),
             Def.maj (Node.lor k (i' + 1), true) (Node.land k (i' + 1), false) zeroL),
-          ((Src.coef (i' + 1) k, false), Def.copy (Node.acc k i', true) Node.mask)])]
+          ((Src.coef (i' + 1) k, false), Def.copy (Node.acc k i', true) Node.sign)])]
 
 def chainBlock (s n : ℕ) : List Cell := (List.range (deg s)).flatMap (accCells n)
 
@@ -184,7 +184,7 @@ def qfVars (s n m : ℕ) : ℕ :=
 def clauseOf (G : CNF) (c : ℕ) : Clause := G.getD c []
 
 def nodeList (s n : ℕ) (G : CNF) : List Node :=
-  (List.range n).map Node.var ++ [Node.mask] ++ (allCells s n G.length (clauseOf G)).map Prod.fst
+  (List.range n).map Node.var ++ [Node.sign] ++ (allCells s n G.length (clauseOf G)).map Prod.fst
 
 def nodeIdx (L : List Node) (v : Node) : ℕ := L.idxOf v
 
@@ -204,10 +204,10 @@ def cellBody (c : Cell) : List (List NLit × Guard) :=
 def checkBody (m : ℕ) (cl : ℕ → Clause) : List (List NLit × Guard) :=
   (List.range m).flatMap fun c =>
     [([(Node.chk c, true), (Node.var ((cl c).getD 2 (0, true)).1, ((cl c).getD 2 (0, true)).2),
-        (Node.mask, true)], always),
+        (Node.sign, true)], always),
       ([(Node.chk c, false),
         (Node.var ((cl c).getD 2 (0, true)).1, !((cl c).getD 2 (0, true)).2),
-        (Node.mask, false)], always)]
+        (Node.sign, false)], always)]
 
 def pinBody (pins : List ℕ) : List (List NLit × Guard) :=
   (List.range pins.length).flatMap fun k =>
@@ -218,8 +218,8 @@ def pinBody (pins : List ℕ) : List (List NLit × Guard) :=
 
 def tableBody (s : ℕ) : List (List NLit × Guard) :=
   (List.range (2 ^ deg s)).flatMap fun j =>
-    [([(Node.mask, true), (endA s j, false), (endB s j, false)], (Src.tab j, true)),
-      ([(Node.mask, false), (endA s j, true), (endB s j, true)], (Src.tab j, false))]
+    [([(Node.sign, true), (endA s j, false), (endB s j, false)], (Src.tab j, true)),
+      ([(Node.sign, false), (endA s j, true), (endB s j, true)], (Src.tab j, false))]
 
 def symBody (s n : ℕ) (G : CNF) (pins : List ℕ) : List (List NLit × Guard) :=
   (allCells s n G.length (clauseOf G)).flatMap cellBody ++ checkBody G.length (clauseOf G) ++
@@ -261,7 +261,7 @@ def qfEnv (s n : ℕ) (G : CNF) (z : Fin n → Bits (deg s)) (x : Fin n → Bool
 
 def qfWord (s n : ℕ) (G : CNF) (_pins : List ℕ) (z : Fin n → Bits (deg s))
     (x : Fin n → Bool) : Fin (qfVars s n G.length) → Bool :=
-  fun k => qfEnv s n G z x ((nodeList s n G).getD k.val Node.mask)
+  fun k => qfEnv s n G z x ((nodeList s n G).getD k.val Node.sign)
 
 def Pinned (n : ℕ) (pins : List ℕ) (π : ℕ → Bool) (x : Fin n → Bool) : Prop :=
   ∀ k < pins.length, ext x (pins.getD k 0) = π k
@@ -277,7 +277,7 @@ def LiftSpec (s n : ℕ) (G : CNF) (pins : List ℕ) : Prop :=
       ∃ x : Fin n → Bool, Solution n G x ∧ Pinned n pins π x ∧
         w = fun k => qfWord s n G pins z x k ^^ P (tag z x)
 
-noncomputable def replyJoint (A : Approximator) (s n : ℕ) (G : CNF) (pins : List ℕ)
+noncomputable def answerJoint (A : Approximator) (s n : ℕ) (G : CNF) (pins : List ℕ)
     (z : Fin n → Bits (deg s)) (π : ℕ → Bool) (j : Bits (deg s)) :
     Bool × (Fin (qfVars s n G.length) → Bool) → ℝ :=
   fun p => (∑ P : Bits (deg s) → Bool,
@@ -286,6 +286,6 @@ noncomputable def replyJoint (A : Approximator) (s n : ℕ) (G : CNF) (pins : Li
 
 noncomputable def info (A : Approximator) (s n : ℕ) (G : CNF) (pins : List ℕ)
     (z : Fin n → Bits (deg s)) (π : ℕ → Bool) (j : Bits (deg s)) : ℝ :=
-  mi (replyJoint A s n G pins z π j)
+  mi (answerJoint A s n G pins z π j)
 
 end B0016

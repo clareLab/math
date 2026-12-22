@@ -9,18 +9,18 @@ open Statements Finset
 
 open Numbered
 
-theorem ceiling (d k : Nat) (wide : 3 ≤ d) :
-    Budget d k (coefficient d * (k+1)^exponent d) := by
+theorem certificate_upper (d k : Nat) (wide : 3 ≤ d) :
+    CertificateBound d k (coefficient d * (k+1)^exponent d) := by
   intro f Y X q a w _ scope cap bad
-  obtain ⟨I, inside, away, sz, keep⟩ := outer_pins w ((card_union_le _ _).trans cap) bad
+  obtain ⟨I, inside, away, sz, keep⟩ := fails_on_subcube w ((card_union_le _ _).trans cap) bad
   have b : q.2.card ≤ k := (Nat.le_add_left _ _).trans cap
   exact ⟨I, fun i hi => (mem_union.mp (scope (inside hi))).resolve_right
     (disjoint_left.mp away hi), sz.trans (outer_exponent (by omega) b), keep⟩
 
-def addr (h m : Nat) : Key h m ≃ Fin (m^degree h) :=
+def addr (h m : Nat) : TermIndex h m ≃ Fin (m^degree h) :=
   key.trans (finCongr (keys h m))
 
-def disjunction (h m : Nat) : Payload h m (m^degree h) :=
+def disjunction (h m : Nat) : ThreeDNF h m (m^degree h) :=
   fun z _ => (addr h m z, true)
 
 theorem disjunction_spec (h m : Nat) (a : Assignment) :
@@ -37,14 +37,15 @@ theorem disjunction_spec (h m : Nat) (a : Assignment) :
     ⟨addr h m z, listed _, rfl⟩))
   exact Bool.false_ne_true (off.symm.trans (yes 0))
 
-theorem floor {h m k s : Nat} (wide : 0 < h) (pos : 0 < m)
-    (room : factor h * m ≤ k) (suff : Budget (h+2) k s) : m^degree h ≤ s := by
+theorem certificate_lower {h m k s : Nat} (wide : 0 < h) (pos : 0 < m)
+    (hk : factor h * m ≤ k) (suff : CertificateBound (h+2) k s) : m^degree h ≤ s := by
   let n := m^degree h
   let F := disjunction h m
-  have w := (within (emit_cost wide F)).1
+  have w := (within (emit_size wide F)).1
   have cap : (X h m n).card + (later h m n).2.card ≤ k := by
-    rw [← card_union_of_disjoint ((ordered h m n).2.1.mono_right subset_union_right), charged]
-    exact (linear h m pos).trans room
+    rw [← card_union_of_disjoint ((ordered h m n).2.1.mono_right subset_union_right),
+      card_existVars]
+    exact (linear h m pos).trans hk
   have no := (disjunction_spec h m (fun _ => false)).mpr (by simp)
   have inside : vars (matrix F).toFinset ⊆ Y h m n ∪ remaining (X h m n) (later h m n) :=
     closed wide F
@@ -61,15 +62,15 @@ theorem floor {h m k s : Nat} (wide : 0 < h) (pos : 0 < m)
   exact count.symm.trans_le ((card_le_card sub).trans sz)
 
 theorem sharp (d k : Nat) (wide : 3 ≤ d) (large : factor (d-2) ≤ k) :
-    Budget d k (coefficient d * (k+1)^exponent d) ∧
-      ∀ s, Budget d k s → k^exponent d ≤ (2 * factor (d-2))^exponent d * s := by
-  refine ⟨ceiling d k wide, fun s suff => ?_⟩
+    CertificateBound d k (coefficient d * (k+1)^exponent d) ∧
+      ∀ s, CertificateBound d k s → k^exponent d ≤ (2 * factor (d-2))^exponent d * s := by
+  refine ⟨certificate_upper d k wide, fun s suff => ?_⟩
   let h := d-2
   have he : h+2 = d := by unfold h; omega
   let m := k / factor h
   have pos : 0 < factor h := by unfold factor; omega
   have pm : 0 < m := Nat.div_pos large pos
-  have lower := floor (h := h) (by omega) pm (Nat.mul_div_le k (factor h)) (by rwa [he])
+  have lower := certificate_lower (h := h) (by omega) pm (Nat.mul_div_le k (factor h)) (by rwa [he])
     (s := s)
   have le : k ≤ 2 * factor h * m := by
     have div : k < (m+1)*factor h := (Nat.div_lt_iff_lt_mul pos).mp (Nat.lt_succ_self m)

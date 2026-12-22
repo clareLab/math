@@ -12,69 +12,14 @@ def CellsHold (env : Node → Bool) (ev : Guard → Bool) (cs : List Cell) : Pro
   ∀ c ∈ cs, gholds env ev (cellBody c) = true
 
 def Labels (s n : ℕ) (env : Node → Bool) (J : ℕ) : Prop :=
-  ∀ k < deg s, env (Node.acc k (n - 1)) = (J.testBit k ^^ env Node.mask)
+  ∀ k < deg s, env (Node.acc k (n - 1)) = (J.testBit k ^^ env Node.sign)
 
 def off (s e J : ℕ) : ℕ := J / 2 ^ (2 * s - 1 + e * s) % side s
 
 def onEdge (s J : ℕ) (v : Node) : Bool := v == endA s J || v == endB s J
 
-theorem bitsNat_succ {d : ℕ} (a : Bits (d + 1)) :
-    bitsNat a = (if a 0 then 1 else 0) + 2 * bitsNat (fun k : Fin d => a k.succ) := by
-  have gen : ∀ l : List (Fin d),
-      l.foldr (fun (k : Fin d) acc => (if a k.succ then 2 ^ k.succ.val else 0) + acc) 0 =
-        2 * l.foldr (fun (k : Fin d) acc => (if a k.succ then 2 ^ k.val else 0) + acc) 0 := by
-    intro l
-    induction l with
-    | nil => rfl
-    | cons k l ih =>
-      rw [List.foldr_cons, List.foldr_cons, ih]
-      simp only [Fin.val_succ, pow_succ]
-      cases a k.succ
-      · simp only [Bool.false_eq_true, ↓reduceIte]
-        ring
-      · simp only [↓reduceIte]
-        ring
-  unfold bitsNat
-  simp only [List.finRange_succ, List.foldr_cons, List.foldr_map]
-  rw [gen]
-  simp
-
-theorem testBit_bitsNat : ∀ {d : ℕ} (a : Bits d) (k : ℕ), (bitsNat a).testBit k = ext a k
-  | 0, a, k => by simp [bitsNat, ext]
-  | d + 1, a, k => by
-    rw [bitsNat_succ]
-    have hm : ∀ m : ℕ, ((if a 0 then 1 else 0) + 2 * m) / 2 = m := by
-      intro m
-      cases a 0 <;> simp
-      omega
-    cases k with
-    | zero =>
-      have e0 : ext a 0 = a 0 := by simp [ext]
-      rw [Nat.testBit_zero, e0]
-      cases a 0 <;> simp
-    | succ k =>
-      rw [Nat.testBit_add_one, hm, testBit_bitsNat]
-      unfold ext
-      by_cases hk : k < d
-      · rw [dite_eq_left hk, dite_eq_left (by omega)]
-        rfl
-      · rw [dite_eq_right hk, dite_eq_right (by omega)]
-
-theorem bitsNat_lt {d : ℕ} (a : Bits d) : bitsNat a < 2 ^ d :=
-  Nat.lt_pow_two_of_testBit _ fun i hi => by
-    rw [testBit_bitsNat]
-    unfold ext
-    rw [dite_eq_right (by omega)]
-
-theorem natBits_bitsNat {d : ℕ} (a : Bits d) : natBits d (bitsNat a) = a := by
-  funext k
-  show (bitsNat a).testBit k.val = a k
-  rw [testBit_bitsNat]
-  unfold ext
-  rw [dite_eq_left k.isLt]
-
 theorem labels_bitsNat {s n : ℕ} {env : Node → Bool} {t : Bits (deg s)}
-    (h : ∀ k : Fin (deg s), env (Node.acc k.val (n - 1)) = (t k ^^ env Node.mask)) :
+    (h : ∀ k : Fin (deg s), env (Node.acc k.val (n - 1)) = (t k ^^ env Node.sign)) :
     Labels s n env (bitsNat t) := by
   intro k hk
   rw [testBit_bitsNat]
@@ -94,13 +39,13 @@ theorem foldl_or (l : List Bool) (b : Bool) : l.foldl (· || ·) b = (b || l.any
 
 theorem chain_node {env : Node → Bool} {ev : Guard → Bool} (hev : ev always = true)
     (name : ℕ → Node) (op : NLit → NLit → Def) (f : Bool → Bool → Bool) (b : Bool)
-    (hop : ∀ (x y : NLit) (A B : Bool), nval env x = (A ^^ env Node.mask) →
-      nval env y = (B ^^ env Node.mask) → defVal env (op x y) = (f A B ^^ env Node.mask))
+    (hop : ∀ (x y : NLit) (A B : Bool), nval env x = (A ^^ env Node.sign) →
+      nval env y = (B ^^ env Node.sign) → defVal env (op x y) = (f A B ^^ env Node.sign))
     (hf : ∀ A, f b A = A) (L : List NLit) (vals : List Bool) (hlen : vals.length = L.length)
-    (hL : ∀ i < L.length, nval env (L.getD i zeroL) = (vals.getD i false ^^ env Node.mask))
+    (hL : ∀ i < L.length, nval env (L.getD i zeroL) = (vals.getD i false ^^ env Node.sign))
     (hc : CellsHold env ev (chainCells name op L)) :
     ∀ r, r + 1 < L.length →
-      env (name r) = ((vals.take (r + 2)).foldl f b ^^ env Node.mask) := by
+      env (name r) = ((vals.take (r + 2)).foldl f b ^^ env Node.sign) := by
   have cell : ∀ r, r + 1 < L.length → env (name r) =
       defVal env (op (if r = 0 then L.getD 0 zeroL else (name (r - 1), true))
         (L.getD (r + 1) zeroL)) := by
@@ -136,13 +81,13 @@ theorem chain_node {env : Node → Bool} {ev : Guard → Bool} (hev : ev always 
 
 theorem chain_fold {env : Node → Bool} {ev : Guard → Bool} (hev : ev always = true)
     (name : ℕ → Node) (op : NLit → NLit → Def) (f : Bool → Bool → Bool) (u : NLit) (b : Bool)
-    (hop : ∀ (x y : NLit) (A B : Bool), nval env x = (A ^^ env Node.mask) →
-      nval env y = (B ^^ env Node.mask) → defVal env (op x y) = (f A B ^^ env Node.mask))
-    (hf : ∀ A, f b A = A) (hu : nval env u = (b ^^ env Node.mask)) (L : List NLit)
+    (hop : ∀ (x y : NLit) (A B : Bool), nval env x = (A ^^ env Node.sign) →
+      nval env y = (B ^^ env Node.sign) → defVal env (op x y) = (f A B ^^ env Node.sign))
+    (hf : ∀ A, f b A = A) (hu : nval env u = (b ^^ env Node.sign)) (L : List NLit)
     (vals : List Bool) (hlen : vals.length = L.length)
-    (hL : ∀ i < L.length, nval env (L.getD i zeroL) = (vals.getD i false ^^ env Node.mask))
+    (hL : ∀ i < L.length, nval env (L.getD i zeroL) = (vals.getD i false ^^ env Node.sign))
     (hc : CellsHold env ev (chainCells name op L)) :
-    nval env (chainOut name u L) = (vals.foldl f b ^^ env Node.mask) := by
+    nval env (chainOut name u L) = (vals.foldl f b ^^ env Node.sign) := by
   have step := chain_node hev name op f b hop hf L vals hlen hL hc
   rcases L with _ | ⟨a, _ | ⟨a', t⟩⟩
   · simp only [List.length_nil] at hlen
@@ -153,7 +98,7 @@ theorem chain_fold {env : Node → Bool} {ev : Guard → Bool} (hev : ev always 
       omega
     · have h0 := hL 0 (by simp)
       simp only [List.getD_cons_zero] at h0
-      show nval env a = (f b v ^^ env Node.mask)
+      show nval env a = (f b v ^^ env Node.sign)
       rw [hf]
       exact h0
     · simp only [List.length_cons, List.length_nil] at hlen
@@ -165,21 +110,21 @@ theorem chain_fold {env : Node → Bool} {ev : Guard → Bool} (hev : ev always 
 
 theorem chain_and {env : Node → Bool} {ev : Guard → Bool} (hev : ev always = true)
     (name : ℕ → Node) (L : List NLit) (vals : List Bool) (hlen : vals.length = L.length)
-    (hL : ∀ i < L.length, nval env (L.getD i zeroL) = (vals.getD i false ^^ env Node.mask))
+    (hL : ∀ i < L.length, nval env (L.getD i zeroL) = (vals.getD i false ^^ env Node.sign))
     (hc : CellsHold env ev (chainCells name andD L)) :
-    nval env (chainOut name oneL L) = (vals.all id ^^ env Node.mask) := by
+    nval env (chainOut name oneL L) = (vals.all id ^^ env Node.sign) := by
   rw [chain_fold hev name andD (· && ·) oneL true
-    (fun _ _ _ _ hx hy => defVal_andD_mask hx hy) (fun A => Bool.true_and A)
-    (nval_oneL_mask env) L vals hlen hL hc, foldl_and, Bool.true_and]
+    (fun _ _ _ _ hx hy => defVal_andD_sign hx hy) (fun A => Bool.true_and A)
+    (nval_oneL_sign env) L vals hlen hL hc, foldl_and, Bool.true_and]
 
 theorem chain_or {env : Node → Bool} {ev : Guard → Bool} (hev : ev always = true)
     (name : ℕ → Node) (L : List NLit) (vals : List Bool) (hlen : vals.length = L.length)
-    (hL : ∀ i < L.length, nval env (L.getD i zeroL) = (vals.getD i false ^^ env Node.mask))
+    (hL : ∀ i < L.length, nval env (L.getD i zeroL) = (vals.getD i false ^^ env Node.sign))
     (hc : CellsHold env ev (chainCells name orD L)) :
-    nval env (chainOut name zeroL L) = (vals.any id ^^ env Node.mask) := by
+    nval env (chainOut name zeroL L) = (vals.any id ^^ env Node.sign) := by
   rw [chain_fold hev name orD (· || ·) zeroL false
-    (fun _ _ _ _ hx hy => defVal_orD_mask hx hy) (fun A => Bool.false_or A)
-    (nval_zeroL_mask env) L vals hlen hL hc, foldl_or, Bool.false_or]
+    (fun _ _ _ _ hx hy => defVal_orD_sign hx hy) (fun A => Bool.false_or A)
+    (nval_zeroL_sign env) L vals hlen hL hc, foldl_or, Bool.false_or]
 
 theorem getD_map_of_lt {α β : Type} (l : List α) (F : α → β) (d : β) {i : ℕ}
     (hi : i < l.length) : (l.map F).getD i d = F l[i] := by
@@ -209,8 +154,8 @@ theorem testBit_off (s e J r : ℕ) :
 
 theorem nval_labelL {s n : ℕ} {env : Node → Bool} {J : ℕ} (hL : Labels s n env J) {k : ℕ}
     (hk : k < deg s) (b : Bool) :
-    nval env (labelL n k b) = ((J.testBit k == b) ^^ env Node.mask) :=
-  nval_mask env _ b _ _ (hL k hk)
+    nval env (labelL n k b) = ((J.testBit k == b) ^^ env Node.sign) :=
+  nval_sign env _ b _ _ (hL k hk)
 
 theorem mem_allCells {s n m : ℕ} {cl : ℕ → Clause} {c : Cell}
     (h : c ∈ indBlock s n ∨ c ∈ groupBlock s n ∨ c ∈ hotBlock s n ∨ c ∈ selBlock s n ∨
@@ -221,7 +166,7 @@ theorem mem_allCells {s n m : ℕ} {cl : ℕ → Clause} {c : Cell}
 theorem ind_val {s n m : ℕ} {cl : ℕ → Clause} {env : Node → Bool} {ev : Guard → Bool}
     {J : ℕ} (hev : ev always = true) (hc : CellsHold env ev (allCells s n m cl))
     (hL : Labels s n env J) {g : ℕ} (hg : g < 2 ^ (2 * s - 1)) :
-    nval env (indOut s n g) = ((J % 2 ^ (2 * s - 1) == g) ^^ env Node.mask) := by
+    nval env (indOut s n g) = ((J % 2 ^ (2 * s - 1) == g) ^^ env Node.sign) := by
   rw [indOut, chain_and hev (Node.ind g) (indLits s n g)
     ((List.range (2 * s - 1)).map fun k => J.testBit k == g.testBit k)
     (by simp [length_indLits]) ?_ ?_, List.all_map, Function.id_comp, all_testBit J g _ hg]
@@ -237,7 +182,7 @@ theorem fst_val {s n m : ℕ} {cl : ℕ → Clause} {env : Node → Bool} {ev : 
     {J : ℕ} (hev : ev always = true) (hc : CellsHold env ev (allCells s n m cl))
     (hL : Labels s n env J) {G : ℕ} (hG : G < side s + 1) :
     nval env (fstOut s n G) =
-      ((pairA (side s) (J % 2 ^ (2 * s - 1)) == G) ^^ env Node.mask) := by
+      ((pairA (side s) (J % 2 ^ (2 * s - 1)) == G) ^^ env Node.sign) := by
   have hgs : ∀ g ∈ (List.range (2 ^ (2 * s - 1))).filter (fun g => pairA (side s) g = G),
       g < 2 ^ (2 * s - 1) := fun g hg => List.mem_range.1 (List.mem_filter.1 hg).1
   rw [fstOut, chain_or hev (Node.fst G) (fstLits s n G)
@@ -268,7 +213,7 @@ theorem snd_val {s n m : ℕ} {cl : ℕ → Clause} {env : Node → Bool} {ev : 
     {J : ℕ} (hev : ev always = true) (hc : CellsHold env ev (allCells s n m cl))
     (hL : Labels s n env J) {G : ℕ} (hG : G < side s + 1) :
     nval env (sndOut s n G) =
-      ((pairB (side s) (J % 2 ^ (2 * s - 1)) == G) ^^ env Node.mask) := by
+      ((pairB (side s) (J % 2 ^ (2 * s - 1)) == G) ^^ env Node.sign) := by
   have hgs : ∀ g ∈ (List.range (2 ^ (2 * s - 1))).filter (fun g => pairB (side s) g = G),
       g < 2 ^ (2 * s - 1) := fun g hg => List.mem_range.1 (List.mem_filter.1 hg).1
   rw [sndOut, chain_or hev (Node.snd G) (sndLits s n G)
@@ -298,7 +243,7 @@ theorem snd_val {s n m : ℕ} {cl : ℕ → Clause} {env : Node → Bool} {ev : 
 theorem hot_val {s n m : ℕ} {cl : ℕ → Clause} {env : Node → Bool} {ev : Guard → Bool}
     {J : ℕ} (hev : ev always = true) (hc : CellsHold env ev (allCells s n m cl))
     (hL : Labels s n env J) {e l : ℕ} (he : e < 4) (hl : l < side s) :
-    nval env (hotOut s n e l) = ((off s e J == l) ^^ env Node.mask) := by
+    nval env (hotOut s n e l) = ((off s e J == l) ^^ env Node.sign) := by
   rw [hotOut, chain_and hev (Node.hot e l) (hotLits s n e l)
     ((List.range s).map fun r => J.testBit (2 * s - 1 + e * s + r) == l.testBit r)
     (by simp [hotLits]) ?_ ?_]
@@ -324,7 +269,7 @@ theorem sel_val {s n m : ℕ} {cl : ℕ → Clause} {env : Node → Bool} {ev : 
     env (Node.sel e G l 2) =
       ((((pairA (side s) (J % 2 ^ (2 * s - 1)) == G) && (off s e J == l)) ||
         ((pairB (side s) (J % 2 ^ (2 * s - 1)) == G) && (off s (e + 2) J == l))) ^^
-          env Node.mask) := by
+          env Node.sign) := by
   have cell : ∀ c ∈ [instr1 (Node.sel e G l 0) (andD (fstOut s n G) (hotOut s n e l)),
       instr1 (Node.sel e G l 1) (andD (sndOut s n G) (hotOut s n (e + 2) l)),
       instr1 (Node.sel e G l 2) (orD (Node.sel e G l 0, true) (Node.sel e G l 1, true))],
@@ -338,9 +283,9 @@ theorem sel_val {s n m : ℕ} {cl : ℕ → Clause} {env : Node → Bool} {ev : 
   have h2 := cell (instr1 (Node.sel e G l 2)
     (orD (Node.sel e G l 0, true) (Node.sel e G l 1, true))) (by simp)
   rw [gholds_instr1 env ev hev, beq_iff_eq] at h0 h1 h2
-  rw [defVal_andD_mask (fst_val hev hc hL hG) (hot_val hev hc hL (by omega) hl)] at h0
-  rw [defVal_andD_mask (snd_val hev hc hL hG) (hot_val hev hc hL (by omega) hl)] at h1
-  rw [h2, defVal_orD_mask ((nval_true env _).trans h0) ((nval_true env _).trans h1)]
+  rw [defVal_andD_sign (fst_val hev hc hL hG) (hot_val hev hc hL (by omega) hl)] at h0
+  rw [defVal_andD_sign (snd_val hev hc hL hG) (hot_val hev hc hL (by omega) hl)] at h1
+  rw [h2, defVal_orD_sign ((nval_true env _).trans h0) ((nval_true env _).trans h1)]
 
 theorem low_lt (s J : ℕ) : J % 2 ^ (2 * s - 1) < side s * (side s + 1) := by
   have h1 : J % 2 ^ (2 * s - 1) < 2 ^ (2 * s - 1) := Nat.mod_lt _ (Nat.two_pow_pos _)
@@ -377,7 +322,7 @@ theorem vtx_val {s n m : ℕ} {cl : ℕ → Clause} {env : Node → Bool} {ev : 
     {J : ℕ} (hs : 1 ≤ s) (hev : ev always = true) (hc : CellsHold env ev (allCells s n m cl))
     (hL : Labels s n env J) {G a b : ℕ} (hG : G < side s + 1) (ha : a < side s)
     (hb : b < side s) :
-    env (Node.vtx G a b) = (onEdge s J (Node.vtx G a b) ^^ env Node.mask) := by
+    env (Node.vtx G a b) = (onEdge s J (Node.vtx G a b) ^^ env Node.sign) := by
   have h := hc (instr1 (Node.vtx G a b) (andD (Node.sel 0 G a 2, true) (Node.sel 1 G b 2, true)))
     (mem_allCells (Or.inr (Or.inr (Or.inr (Or.inr (List.mem_flatMap.2 ⟨G,
       List.mem_range.2 hG, List.mem_flatMap.2 ⟨a, List.mem_range.2 ha,
@@ -385,13 +330,13 @@ theorem vtx_val {s n m : ℕ} {cl : ℕ → Clause} {env : Node → Bool} {ev : 
   rw [gholds_instr1 env ev hev, beq_iff_eq] at h
   have s0 := sel_val hev hc hL (e := 0) (by norm_num) hG ha
   have s1 := sel_val hev hc hL (e := 1) (by norm_num) hG hb
-  rw [h, defVal_andD_mask ((nval_true env _).trans s0) ((nval_true env _).trans s1),
+  rw [h, defVal_andD_sign ((nval_true env _).trans s0) ((nval_true env _).trans s1),
     onEdge_vtx hs]
 
 theorem endA_val {s n m : ℕ} {cl : ℕ → Clause} {env : Node → Bool} {ev : Guard → Bool}
     {J : ℕ} (hs : 1 ≤ s) (hev : ev always = true) (hc : CellsHold env ev (allCells s n m cl))
     (hL : Labels s n env J) (j : ℕ) :
-    env (endA s j) = (onEdge s J (endA s j) ^^ env Node.mask) := by
+    env (endA s j) = (onEdge s J (endA s j) ^^ env Node.sign) := by
   unfold endA
   exact vtx_val hs hev hc hL (Nat.mod_lt _ (Nat.succ_pos _)) (Nat.mod_lt _ (side_pos s))
     (Nat.mod_lt _ (side_pos s))
@@ -399,7 +344,7 @@ theorem endA_val {s n m : ℕ} {cl : ℕ → Clause} {env : Node → Bool} {ev :
 theorem endB_val {s n m : ℕ} {cl : ℕ → Clause} {env : Node → Bool} {ev : Guard → Bool}
     {J : ℕ} (hs : 1 ≤ s) (hev : ev always = true) (hc : CellsHold env ev (allCells s n m cl))
     (hL : Labels s n env J) (j : ℕ) :
-    env (endB s j) = (onEdge s J (endB s j) ^^ env Node.mask) := by
+    env (endB s j) = (onEdge s J (endB s j) ^^ env Node.sign) := by
   unfold endB
   exact vtx_val hs hev hc hL (Nat.mod_lt _ (Nat.succ_pos _)) (Nat.mod_lt _ (side_pos s))
     (Nat.mod_lt _ (side_pos s))
@@ -518,14 +463,14 @@ theorem tableBody_iff {s n m : ℕ} {cl : ℕ → Clause} {env : Node → Bool} 
     {J : ℕ} (hs : 1 ≤ s) (hev : ev always = true) (hc : CellsHold env ev (allCells s n m cl))
     (hL : Labels s n env J) (hJ : J < 2 ^ deg s) (Q : ℕ → Bool)
     (hQ : ∀ j b, ev (Src.tab j, b) = (Q j == b)) :
-    gholds env ev (tableBody s) = (env Node.mask == Q J) := by
+    gholds env ev (tableBody s) = (env Node.sign == Q J) := by
   have key : ∀ j < 2 ^ deg s,
-      ((!ev (Src.tab j, true) || (env Node.mask || !env (endA s j) || !env (endB s j))) &&
-        (!ev (Src.tab j, false) || (!env Node.mask || env (endA s j) || env (endB s j)))) =
-      (!(j == J) || (env Node.mask == Q j)) := by
+      ((!ev (Src.tab j, true) || (env Node.sign || !env (endA s j) || !env (endB s j))) &&
+        (!ev (Src.tab j, false) || (!env Node.sign || env (endA s j) || env (endB s j)))) =
+      (!(j == J) || (env Node.sign == Q j)) := by
     intro j hj
     rw [hQ, hQ, endA_val hs hev hc hL j, endB_val hs hev hc hL j, ← active_iff hs hj hJ]
-    cases onEdge s J (endA s j) <;> cases onEdge s J (endB s j) <;> cases env Node.mask <;>
+    cases onEdge s J (endA s j) <;> cases onEdge s J (endB s j) <;> cases env Node.sign <;>
       cases Q j <;> rfl
   rw [gholds_tableBody]
   apply Bool.eq_iff_iff.2
@@ -547,8 +492,8 @@ theorem tableBody_iff {s n m : ℕ} {cl : ℕ → Clause} {env : Node → Bool} 
 theorem tableBody_qf {s n m : ℕ} {cl : ℕ → Clause} {env : Node → Bool} {t : Bits (deg s)}
     (z : Fin n → Bits (deg s)) (π : ℕ → Bool) (P : Bits (deg s) → Bool) (hs : 1 ≤ s)
     (hc : CellsHold env (evalGuard z π P) (allCells s n m cl))
-    (hL : ∀ k : Fin (deg s), env (Node.acc k.val (n - 1)) = (t k ^^ env Node.mask)) :
-    gholds env (evalGuard z π P) (tableBody s) = (env Node.mask == P t) := by
+    (hL : ∀ k : Fin (deg s), env (Node.acc k.val (n - 1)) = (t k ^^ env Node.sign)) :
+    gholds env (evalGuard z π P) (tableBody s) = (env Node.sign == P t) := by
   rw [tableBody_iff hs (evalGuard_always z π P) hc (labels_bitsNat hL) (bitsNat_lt t)
     (fun j => P (natBits (deg s) j)) (fun j b => rfl), natBits_bitsNat]
 

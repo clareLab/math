@@ -14,7 +14,7 @@ theorem ediv_emod_of {m : ℤ} (hm : 0 < m) {z q r : ℤ} (h : r + m * q = z) (h
     (h1 : r < m) : z / m = q ∧ z % m = r :=
   (Int.ediv_emod_unique hm).2 ⟨h, h0, h1⟩
 
-theorem decomp {m : ℤ} (hm : 0 < m) (z : ℤ) :
+theorem exists_ediv_emod {m : ℤ} (hm : 0 < m) (z : ℤ) :
     ∃ q r : ℤ, z = m * q + r ∧ 0 ≤ r ∧ r < m ∧ z / m = q ∧ z % m = r :=
   ⟨z / m, z % m, (Int.mul_ediv_add_emod z m).symm, Int.emod_nonneg z hm.ne',
     Int.emod_lt_of_pos z hm, rfl, rfl⟩

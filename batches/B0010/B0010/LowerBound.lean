@@ -1,7 +1,7 @@
 module
 
-public import B0010.Survival
-public import B0010.Atlas
+public import B0010.SectionFamily
+public import B0010.FlowSections
 public import B0010.Lift
 
 @[expose] public section
@@ -12,11 +12,11 @@ open B0010.Statements B0010.Flows B0010.Encoding
 
 variable {t N : ℕ}
 
-theorem robust_of_le {G : TwoCycle N} {R R' : ℕ} (hG : Robust G R) (h : R' ≤ R) :
+theorem robust_of_le {G : CycleUnion N} {R R' : ℕ} (hG : Robust G R) (h : R' ≤ R) :
     Robust G R' :=
   fun D hD => hG D (hD.trans h)
 
-theorem not_mem_giantAfter_of_incident {G : TwoCycle N} {E : Finset (Fin (2 * N))} {h : Fin N}
+theorem not_mem_giantAfter_of_incident {G : CycleUnion N} {E : Finset (Fin (2 * N))} {h : Fin N}
     (hE : incident G h ⊆ E) (hN : 2 ≤ N) : h ∉ giantAfter G E := by
   have hj : ∀ v, Joined G E h v → v = h := by
     intro v hv
@@ -40,25 +40,26 @@ theorem not_mem_giantAfter_of_incident {G : TwoCycle N} {E : Finset (Fin (2 * N)
 
 section Lift
 
-variable (G : TwoCycle N) {m : ℕ}
+variable (G : CycleUnion N) {m : ℕ}
 
 noncomputable def extDep (B : Fin m → Finset (Fin (numVars t G)))
-    (y : Fin (numVars t G + m)) : Finset (NativeVar t N) :=
-  Fin.addCases (motive := fun _ => Finset (NativeVar t N)) (dep G)
+    (y : Fin (numVars t G + m)) : Finset (FlowVar t N) :=
+  Fin.addCases (motive := fun _ => Finset (FlowVar t N)) (dep G)
     (fun j => (B j).biUnion (dep G)) y
 
 noncomputable def extLift (f : Fin m → (Fin (numVars t G) → Bool) → Bool)
-    (a : NativeAssignment t N) : Fin (numVars t G + m) → Bool :=
+    (a : FlowAssignment t N) : Fin (numVars t G + m) → Bool :=
   Fin.append (lift G a) fun j => f j (lift G a)
 
 noncomputable def scopeDep (B : Fin m → Finset (Fin (numVars t G)))
-    (U : Finset (Fin (numVars t G + m))) : Finset (NativeVar t N) :=
+    (U : Finset (Fin (numVars t G + m))) : Finset (FlowVar t N) :=
   U.biUnion (extDep G B)
 
 noncomputable def layerFamily (B : Fin m → Finset (Fin (numVars t G)))
     (f : Fin m → (Fin (numVars t G) → Bool) → Bool) (k : ℕ) (i : Fin t) :
     Family (numVars t G + m) :=
-  fun U s => U.card ≤ k ∧ ∃ a, Visible G i (scopeDep G B U) a ∧ s = fun x => extLift G f a x.1
+  fun U s => U.card ≤ k ∧
+    ∃ a, LocallyAdmissible G i (scopeDep G B U) a ∧ s = fun x => extLift G f a x.1
 
 variable {G} {B : Fin m → Finset (Fin (numVars t G))}
   {f : Fin m → (Fin (numVars t G) → Bool) → Bool}
@@ -70,17 +71,17 @@ theorem extDep_natAdd (j : Fin m) :
     extDep G B (Fin.natAdd (numVars t G) j) = (B j).biUnion (dep G) := by
   simp [extDep]
 
-theorem extLift_castAdd (a : NativeAssignment t N) (x : Fin (numVars t G)) :
+theorem extLift_castAdd (a : FlowAssignment t N) (x : Fin (numVars t G)) :
     extLift G f a (Fin.castAdd m x) = lift G a x := by
   simp [extLift]
 
-theorem extLift_natAdd (a : NativeAssignment t N) (j : Fin m) :
+theorem extLift_natAdd (a : FlowAssignment t N) (j : Fin m) :
     extLift G f a (Fin.natAdd (numVars t G) j) = f j (lift G a) := by
   simp [extLift]
 
 theorem extLift_congr
     (hf : ∀ j (x x' : Fin (numVars t G) → Bool), (∀ i ∈ B j, x i = x' i) → f j x = f j x')
-    {a b : NativeAssignment t N} (y : Fin (numVars t G + m))
+    {a b : FlowAssignment t N} (y : Fin (numVars t G + m))
     (h : ∀ v ∈ extDep G B y, a v = b v) : extLift G f a y = extLift G f b y := by
   revert h
   induction y using Fin.addCases with
@@ -129,14 +130,14 @@ theorem card_scopeDep_le {b k H : ℕ} (hB : ∀ j, (B j).card ≤ b) (hb : 1 �
 
 theorem extLift_eq_on
     (hf : ∀ j (x x' : Fin (numVars t G) → Bool), (∀ i ∈ B j, x i = x' i) → f j x = f j x')
-    {a b : NativeAssignment t N} {U : Finset (Fin (numVars t G + m))}
+    {a b : FlowAssignment t N} {U : Finset (Fin (numVars t G + m))}
     (h : ∀ v ∈ scopeDep G B U, a v = b v) :
     (fun x : {x // x ∈ U} => extLift G f a x.1) = fun x => extLift G f b x.1 :=
   funext fun x => extLift_congr hf x.1 fun v hv => h v (extDep_subset x.2 hv)
 
 theorem layerFamily_downward (k : ℕ) (i : Fin t) : DownwardClosed (layerFamily G B f k i) := by
   rintro U W h s ⟨hW, a, ha, rfl⟩
-  exact ⟨(Finset.card_le_card h).trans hW, a, visible_mono (scopeDep_mono h) ha, rfl⟩
+  exact ⟨(Finset.card_le_card h).trans hW, a, locallyAdmissible_mono (scopeDep_mono h) ha, rfl⟩
 
 theorem layerFamily_forth
     (hf : ∀ j (x x' : Fin (numVars t G) → Bool), (∀ i ∈ B j, x i = x' i) → f j x = f j x')
@@ -148,7 +149,7 @@ theorem layerFamily_forth
   have hD : (scopeDep G B (insert x U)).card ≤ 2 * H := by
     have := card_scopeDep_le hB hb hH hW
     omega
-  obtain ⟨c, hc, hca⟩ := visible_extend hG (scopeDep_mono hsub) hD ha
+  obtain ⟨c, hc, hca⟩ := locallyAdmissible_extend hG (scopeDep_mono hsub) hD ha
   refine ⟨fun y => extLift G f c y.1, ⟨hW, c, hc, rfl⟩, ?_⟩
   funext y
   exact extLift_congr hf y.1 fun v hv => hca v (extDep_subset y.2 hv)
@@ -164,11 +165,11 @@ theorem layerFamily_nest {b k H : ℕ} (hB : ∀ j, (B j).card ≤ b) (hb : 1 �
     (hi : i'.val = i.val + 1) : Subfamily (layerFamily G B f k i') (layerFamily G B f k i) := by
   rintro U s ⟨hU, a, ha, rfl⟩
   have hD := card_scopeDep_le hB hb hH hU
-  exact ⟨hU, a, visible_nested hG (by omega) (by omega) hi ha, rfl⟩
+  exact ⟨hU, a, locallyAdmissible_nested hG (by omega) (by omega) hi ha, rfl⟩
 
 theorem layerFamily_nonempty (k : ℕ) {i : Fin t} (hi : i.val + 1 = t) :
     ∃ U s, layerFamily G B f k i U s := by
-  obtain ⟨a, ha⟩ := visible_top G hi
+  obtain ⟨a, ha⟩ := locallyAdmissible_top G hi
   refine ⟨∅, fun x => extLift G f a x.1, by simp, a, ?_, rfl⟩
   rw [scopeDep_empty]
   exact ha
@@ -181,15 +182,15 @@ theorem card_union_scopeDep_le {b k H : ℕ} (hB : ∀ j, (B j).card ≤ b) (hb 
   have h3 := Finset.card_union_le (scopeDep G B C) (scopeDep G B U)
   omega
 
-noncomputable def liftAtlas
+noncomputable def liftFlowSections
     (hf : ∀ j (x x' : Fin (numVars t G) → Bool), (∀ i ∈ B j, x i = x' i) → f j x = f j x')
     {b k H : ℕ} (hB : ∀ j, (B j).card ≤ b) (hb : 1 ≤ b) (hH : k * (6 * b) ≤ H) {i : Fin t}
-    {C : Finset (Fin (numVars t G + m))} (hC : C.card ≤ k) {a : NativeAssignment t N} {q : ℕ}
-    (A : NativeAtlas (Visible G i) (2 * H) (scopeDep G B C) a q) :
-    Atlas (layerFamily G B f k i) k C (fun x => extLift G f a x.1) q where
+    {C : Finset (Fin (numVars t G + m))} (hC : C.card ≤ k) {a : FlowAssignment t N} {q : ℕ}
+    (A : FlowSections (LocallyAdmissible G i) (2 * H) (scopeDep G B C) a q) :
+    SectionFamily (layerFamily G B f k i) k C (fun x => extLift G f a x.1) q where
   view U r := fun x => extLift G f (A.view (scopeDep G B U) r) x.1
   supported U hU r :=
-    ⟨hU, _, visible_mono Finset.subset_union_right
+    ⟨hU, _, locallyAdmissible_mono Finset.subset_union_right
       (A.supported _ (card_union_scopeDep_le hB hb hH hC hU) r), rfl⟩
   pinned r := extLift_eq_on hf fun v hv => A.pinned _ r v hv
   transport U W h hW := by
@@ -204,9 +205,9 @@ theorem layerFamily_ext
     IntegerExtendable k (layerFamily G B f k i) C s := by
   obtain ⟨hC, a, ha, rfl⟩ := hs
   have hP := card_scopeDep_le hB hb hH hC
-  obtain ⟨m₁, m₂, ⟨A₁⟩, ⟨A₂⟩⟩ := two_atlases hG (by omega) hi (by omega) ha
-  exact integerExtendable_of_atlases hC (liftAtlas hf hB hb hH hC A₁)
-    (liftAtlas hf hB hb hH hC A₂) (modulus_coprime hi m₁ m₂)
+  obtain ⟨m₁, m₂, ⟨A₁⟩, ⟨A₂⟩⟩ := two_flowSections hG (by omega) hi (by omega) ha
+  exact integerExtendable_of_sectionFamilies hC (liftFlowSections hf hB hb hH hC A₁)
+    (liftFlowSections hf hB hb hH hC A₂) (modulus_coprime hi m₁ m₂)
 
 theorem layerFamily_start {G' : CNF (numVars t G + m)}
     (hsat : ∀ x : Fin (numVars t G) → Bool, Satisfies (Fin.append x fun j => f j x) G')
@@ -244,13 +245,13 @@ theorem layerFamily_start {G' : CNF (numVars t G + m)}
       intro e he
       simp only [readEdges, Finset.mem_filter, Finset.mem_univ, true_and]
       exact hsc (Finset.mem_insert_of_mem
-        (Finset.mem_union_left _ (Finset.mem_image_of_mem (NativeVar.edge i j) he)))
+        (Finset.mem_union_left _ (Finset.mem_image_of_mem (FlowVar.edge i j) he)))
   · obtain ⟨l, hl, hv⟩ := hsat (lift G a) c hc
     exact ⟨l, hl, hv⟩
 
 end Lift
 
-theorem not_rejectsWithin_extend (G : TwoCycle N) {k b H m : ℕ} (hb : 1 ≤ b)
+theorem not_rejectsWithin_extend (G : CycleUnion N) {k b H m : ℕ} (hb : 1 ≤ b)
     (hH : k * (6 * b) ≤ H) (hG : Robust G (2 * H)) (hN : 4 * H ≤ N) (hN2 : 2 ≤ N)
     (ht : 1 ≤ t) (G' : CNF (numVars t G + m))
     (hdef : BoundedDefinitions (numVars t G) m b G') :
@@ -262,7 +263,7 @@ theorem not_rejectsWithin_extend (G : TwoCycle N) {k b H m : ℕ} (hb : 1 ≤ b)
     intro r h
     funext U s
     exact propext ⟨fun ⟨_, hs⟩ => hs, fun hs => ⟨h, hs⟩⟩
-  refine not_rejectsWithin_of_survives A ?_ ?_ ?_ ?_ ?_
+  refine not_rejectsWithin_of_chain A ?_ ?_ ?_ ?_ ?_
   · rw [hA 0 (by omega)]
     exact layerFamily_start hsat hf hN2 k _
   · intro r hr
@@ -278,7 +279,7 @@ theorem not_rejectsWithin_extend (G : TwoCycle N) {k b H m : ℕ} (hb : 1 ≤ b)
   · rw [hA (t - 1) (by omega)]
     exact layerFamily_nonempty k (i := ⟨t - 1, _⟩) (show t - 1 + 1 = t by omega)
 
-theorem lowerBound (G : TwoCycle N) {k m : ℕ} (hk : 1 ≤ k) (hN : 1200 * k ≤ N)
+theorem lowerBound (G : CycleUnion N) {k m : ℕ} (hk : 1 ≤ k) (hN : 1200 * k ≤ N)
     (hG : Robust G (N / 100)) (ht : 1 ≤ t) (G' : CNF (numVars t G + m))
     (hdef : BoundedDefinitions (numVars t G) m (N / (1200 * k)) G') :
     ¬ RejectsWithin (extend (formula t G) G') k (t - 1) := by

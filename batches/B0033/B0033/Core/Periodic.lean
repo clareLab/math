@@ -12,22 +12,23 @@ noncomputable section
 
 variable {n r N : ℕ}
 
-def per (N : ℕ) (f : ℕ → Mat n) (x : ZMod N) : Mat n :=
+def periodize (N : ℕ) (f : ℕ → Mat n) (x : ZMod N) : Mat n :=
   f x.val - ((x.val : ℂ) / N) • f N
 
-theorem rank_sub_le' (A B : Mat n) : (A - B).rank ≤ A.rank + B.rank := by
+theorem rank_sub_le (A B : Mat n) : (A - B).rank ≤ A.rank + B.rank := by
   rw [sub_eq_add_neg]
-  exact (rank_add_le' A (-B)).trans (by rw [rank_neg'])
+  exact (rank_add_le A (-B)).trans (by rw [rank_neg])
 
-theorem per_defect [NeZero N] (f : ℕ → Mat n)
+theorem periodize_defect [NeZero N] (f : ℕ → Mat n)
     (hdef : ∀ a b, a ≤ N → b ≤ N → (f (a + b) - f a - f b).rank ≤ r) (x y : ZMod N) :
-    (per N f (x + y) - per N f x - per N f y).rank ≤ 2 * r := by
+    (periodize N f (x + y) - periodize N f x - periodize N f y).rank ≤ 2 * r := by
   have hx := ZMod.val_lt x
   have hy := ZMod.val_lt y
   have hN : (N : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne N)
   rcases lt_or_ge (x.val + y.val) N with h | h
-  · have e : per N f (x + y) - per N f x - per N f y = f (x.val + y.val) - f x.val - f y.val := by
-      unfold per
+  · have e : periodize N f (x + y) - periodize N f x - periodize N f y =
+        f (x.val + y.val) - f x.val - f y.val := by
+      unfold periodize
       rw [ZMod.val_add_of_lt h]
       push_cast
       rw [add_div, add_smul]
@@ -39,10 +40,10 @@ theorem per_defect [NeZero N] (f : ℕ → Mat n)
       rw [Nat.cast_sub h]
       push_cast
       field_simp
-    have e : per N f (x + y) - per N f x - per N f y =
+    have e : periodize N f (x + y) - periodize N f x - periodize N f y =
         -(f (x.val + y.val) - f (x.val + y.val - N) - f N) +
           (f (x.val + y.val) - f x.val - f y.val) := by
-      unfold per
+      unfold periodize
       rw [ZMod.val_add_of_le h, hc]
       module
     rw [e]
@@ -50,30 +51,31 @@ theorem per_defect [NeZero N] (f : ℕ → Mat n)
     rw [hs] at h1
     have h2 := hdef _ _ hx.le hy.le
     calc _ ≤ (-(f (x.val + y.val) - f (x.val + y.val - N) - f N)).rank +
-          (f (x.val + y.val) - f x.val - f y.val).rank := rank_add_le' _ _
-      _ ≤ 2 * r := by rw [rank_neg']; omega
+          (f (x.val + y.val) - f x.val - f y.val).rank := rank_add_le _ _
+      _ ≤ 2 * r := by rw [rank_neg]; omega
 
-theorem per_one (hN : 2 ≤ N) (f : ℕ → Mat n) (h1 : f 1 = 0) :
-    per N f 1 = -((N : ℂ)⁻¹ • f N) := by
+theorem periodize_one (hN : 2 ≤ N) (f : ℕ → Mat n) (h1 : f 1 = 0) :
+    periodize N f 1 = -((N : ℂ)⁻¹ • f N) := by
   have hv : (1 : ZMod N).val = 1 := ZMod.val_one'' (by omega)
-  unfold per
+  unfold periodize
   rw [hv, h1]
   simp
 
-theorem rank_per_one (hN : 2 ≤ N) (f : ℕ → Mat n) (h1 : f 1 = 0) (hfN : IsUnit (f N)) :
-    (per N f 1).rank = n := by
+theorem rank_periodize_one (hN : 2 ≤ N) (f : ℕ → Mat n) (h1 : f 1 = 0) (hfN : IsUnit (f N)) :
+    (periodize N f 1).rank = n := by
   have hc : (N : ℂ)⁻¹ ≠ 0 := inv_ne_zero (Nat.cast_ne_zero.mpr (by omega))
-  rw [per_one hN f h1, rank_neg', rank_smul_of_mem_nonZeroDivisors _
+  rw [periodize_one hN f h1, rank_neg, rank_smul_of_mem_nonZeroDivisors _
     (mem_nonZeroDivisors_of_ne_zero hc), rank_of_isUnit _ hfN, Fintype.card_fin]
 
-theorem rank_per_succ [NeZero N] (hN : 2 ≤ N) (f : ℕ → Mat n) (h1 : f 1 = 0)
+theorem rank_periodize_succ [NeZero N] (hN : 2 ≤ N) (f : ℕ → Mat n) (h1 : f 1 = 0)
     (hfN : IsUnit (f N)) (hdef : ∀ a b, a ≤ N → b ≤ N → (f (a + b) - f a - f b).rank ≤ r)
-    (x : ZMod N) : n ≤ (per N f (x + 1) - per N f x).rank + 2 * r := by
-  have e : per N f 1 = (per N f (x + 1) - per N f x) -
-      (per N f (x + 1) - per N f x - per N f 1) := by abel
-  have h := rank_sub_le' (per N f (x + 1) - per N f x) (per N f (x + 1) - per N f x - per N f 1)
-  rw [← e, rank_per_one hN f h1 hfN] at h
-  have h2 := per_defect f hdef x 1
+    (x : ZMod N) : n ≤ (periodize N f (x + 1) - periodize N f x).rank + 2 * r := by
+  have e : periodize N f 1 = (periodize N f (x + 1) - periodize N f x) -
+      (periodize N f (x + 1) - periodize N f x - periodize N f 1) := by abel
+  have h := rank_sub_le (periodize N f (x + 1) - periodize N f x)
+    (periodize N f (x + 1) - periodize N f x - periodize N f 1)
+  rw [← e, rank_periodize_one hN f h1 hfN] at h
+  have h2 := periodize_defect f hdef x 1
   omega
 
 theorem exists_unit_perturb (D : Mat n) : ∃ Γ : Mat n, Γ.rank + D.rank ≤ n ∧ IsUnit (D + Γ) := by

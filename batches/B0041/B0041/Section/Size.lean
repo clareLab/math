@@ -42,13 +42,13 @@ theorem pp_eq_self {i : ℕ} {z : Fin d → ℤ} (hz : ∀ t ∉ pivots Λ i, z 
 
 section Sec
 
-variable {Λ} {i : ℕ} (h : SecOK Λ i)
+variable {Λ} {i : ℕ} (h : IsSection Λ i)
 include h
 
-theorem SecOK.mem_iff_pp {z : Fin d → ℤ} : z ∈ canS Λ i ↔ pp Λ i z ∈ canS Λ i := by
+theorem IsSection.mem_iff_pp {z : Fin d → ℤ} : z ∈ canS Λ i ↔ pp Λ i z ∈ canS Λ i := by
   rw [← h.shift_iff (z := pp Λ i z) (free_sub_pp Λ i z), pp_add_sub]
 
-theorem SecOK.red_pp (z : Fin d → ℤ) :
+theorem IsSection.red_pp (z : Fin d → ℤ) :
     redS Λ i z = redS Λ i (pp Λ i z) + (z - pp Λ i z) := by
   rw [← h.red_shift (free_sub_pp Λ i z), pp_add_sub]
 
@@ -63,7 +63,7 @@ noncomputable def cell (i : ℕ) : Finset (Fin d → ℤ) :=
 
 noncomputable def ms (i : ℕ) : ℕ := (cell Λ i).card
 
-theorem mem_cell {i : ℕ} (h : SecOK Λ i) {u : Fin d → ℤ} :
+theorem mem_cell {i : ℕ} (h : IsSection Λ i) {u : Fin d → ℤ} :
     u ∈ cell Λ i ↔ u ∈ canS Λ i ∧ ∀ t ∉ pivots Λ i, u t = 0 := by
   classical
   simp only [cell, mem_filter, Fintype.mem_piFinset]
@@ -89,7 +89,7 @@ theorem mem_cell {i : ℕ} (h : SecOK Λ i) {u : Fin d → ℤ} :
     · rw [ite_eq_right ht, mem_singleton]
       exact hz t ht
 
-theorem ms_le {i : ℕ} (h : SecOK Λ i) : ms Λ i ≤ ∏ j ∈ range i, (tau j * cl Λ j + 1) := by
+theorem ms_le {i : ℕ} (h : IsSection Λ i) : ms Λ i ≤ ∏ j ∈ range i, (tau j * cl Λ j + 1) := by
   classical
   have hmap : ∀ u ∈ cell Λ i, (fun j : Fin i => (u (pv (cv Λ) j)).toNat) ∈
       Fintype.piFinset fun j : Fin i => range (tau j * cl Λ j + 1) := by
@@ -127,7 +127,7 @@ theorem ms_le {i : ℕ} (h : SecOK Λ i) : ms Λ i ≤ ∏ j ∈ range i, (tau j
 noncomputable def emb (i : ℕ) (y : Fin i → ℕ) : Fin d → ℤ :=
   ∑ j : Fin i, (y j : ℤ) • (Pi.single (pv (cv Λ) j) 1 : Fin d → ℤ)
 
-theorem emb_piv {i : ℕ} (hg : Good (cv Λ) i) (y : Fin i → ℕ) (j : Fin i) :
+theorem emb_piv {i : ℕ} (hg : HasPivots (cv Λ) i) (y : Fin i → ℕ) (j : Fin i) :
     emb Λ i y (pv (cv Λ) j) = y j := by
   unfold emb
   rw [Finset.sum_apply, Finset.sum_eq_single j]
@@ -147,7 +147,7 @@ theorem eq_zero_of_small {i : ℕ} (hout : ∀ m < i, Out Λ (chainSpan Λ m)) {
     (hsmall : ∀ j < i, |(δ (pv (cv Λ) j) : ℚ)| ≤ N j - 1) (hNpos : ∀ j < i, 1 ≤ N j) :
     δ = 0 := by
   classical
-  have hg : Good (cv Λ) i := good_cv Λ hout
+  have hg : HasPivots (cv Λ) i := hasPivots_cv Λ hout
   have hW : toQ δ ∈ spanBelow (cv Λ) i := by
     rw [spanBelow_cv]
     exact hδ.2
@@ -220,8 +220,8 @@ theorem eq_zero_of_small {i : ℕ} (hout : ∀ m < i, Out Λ (chainSpan Λ m)) {
 theorem prod_le_ms {i : ℕ} (hout : ∀ m < i, Out Λ (chainSpan Λ m)) :
     ∏ j ∈ range i, (1 + (cl Λ j - 1) / 2 ^ d) ≤ ms Λ i := by
   classical
-  have h := secOK Λ i hout
-  have hg : Good (cv Λ) i := good_cv Λ hout
+  have h := isSection Λ i hout
+  have hg : HasPivots (cv Λ) i := hasPivots_cv Λ hout
   set N : ℕ → ℕ := fun j => 1 + (cl Λ j - 1) / 2 ^ d with hNdef
   have hcl1 : ∀ j < i, 1 ≤ cl Λ j := fun j hj => one_le_cl Λ (hout j hj)
   have hN : ∀ j < i, 2 ^ d * (N j - 1) < cl Λ j := by

@@ -22,25 +22,25 @@ theorem wide_or : WideOr := by
     rw [Wide.degree]
     ring
   refine ⟨Wide.matrix (Wide.disjunction h m), Wide.Y h m _, Wide.X h m _, Wide.later h m _,
-    (Wide.within (Wide.emit_cost pos _)).1, Wide.ordered h m _, Wide.closed pos _, ?_, ?_,
+    (Wide.within (Wide.emit_size pos _)).1, Wide.ordered h m _, Wide.closed pos _, ?_, ?_,
     fun a => ?_⟩
   · rw [deg]
     exact Wide.region_card (fun _ _ e => Sum.inl.inj (Sum.inl.inj e))
   · rw [← card_union_of_disjoint ((Wide.ordered h m _).2.1.mono_right subset_union_right),
-      Wide.charged, Wide.costs]
+      Wide.card_existVars, Wide.existCount_eq]
     ring
   rw [Wide.disjunction_spec]
   simp
 
-theorem count_eq (w : Word) : decodedCount w = Raw.budget (Register.load w).2 := by
+theorem count_eq (w : Word) : decodedCount w = Raw.existCount (Register.load w).2 := by
   unfold decodedCount
-  rcases h : (Bits.decode w : Option Raw.Packet) with _ | p
+  rcases h : (Bits.decode w : Option Instance) with _ | p
   · have no : ¬ ∃ p, instanceWord p = w := by
       rintro ⟨p, rfl⟩
       rw [← Raw.encode_eq, Bits.decode_encode] at h
       cases h
     rw [dite_eq_right no]
-    simp [Register.load, Bits.unpack, h, Raw.budget, Raw.headPair, Raw.tailPair, Raw.mark,
+    simp [Register.load, Bits.unpack, h, Raw.existCount, Raw.headPair, Raw.tailPair, Raw.mark,
       tagged]
   have e : instanceWord p = w := by
     rw [← Raw.encode_eq]
@@ -72,14 +72,14 @@ theorem tape_reduction : TapeReduction := by
   refine ⟨m, P, Polynomial.C 3 * B + 1 + (1 + B * (Polynomial.C 2 +
     Polynomial.C (h + 2) * (Polynomial.C 2 * B + Polynomial.C 3))), fun n M f hM => ?_⟩
   have : NeZero M := ⟨hM.ne'⟩
-  refine ⟨Wide.packet (Wide.negate h f), ?_, Raw.legal_iff.mp (Wide.valid pos _), ?_, ?_, ?_⟩
+  refine ⟨Wide.toInstance (Wide.negate h f), ?_, Raw.legal_iff.mp (Wide.valid pos _), ?_, ?_, ?_⟩
   · obtain ⟨k, le, c, path, stop, tape, _⟩ := run (sourceWord f)
     rw [eq n M f, Raw.encode_eq] at tape
     exact ⟨k, le, c, path, stop, tape⟩
   · change Four (Wide.matrix (Wide.negate h f)) (Raw.headPair (Wide.labels h _ n))
       (Raw.tailPair (Wide.labels h _ n)) (fun _ => false) ↔ _
     rw [Wide.heads, Wide.tails, Wide.four, Wide.negation]
-  · have key := Wide.exponent_cost h f
+  · have key := Wide.existCount_pow_le h f
     rw [Wide.degree_eq] at key
     have e : 1 + (h + 2 - 1) * (h + 2 - 2) = Wide.degree h := by
       rw [show h + 2 - 1 = h + 1 by omega, show h + 2 - 2 = h by omega, Wide.degree]
@@ -87,7 +87,7 @@ theorem tape_reduction : TapeReduction := by
     rw [e, show h + 2 - 2 = h by omega]
     exact key
   rw [← Raw.encode_eq]
-  refine (Wide.packet_bits pos f).trans (le_of_eq ?_)
-  simp [B, Wide.charge]
+  refine (Wide.width_toInstance_le pos f).trans (le_of_eq ?_)
+  simp [B, Wide.bitBound]
 
 end B0013

@@ -17,7 +17,7 @@ variable {p : ℕ} {K F I J m n : Type*}
 
 theorem rank_map [Field K] [Field F] [Fintype m] [Fintype n] (f : K →+* F) (A : Matrix m n K) :
     (A.map f).rank = A.rank := by
-  obtain ⟨P, U, V, h₁, h₂⟩ := B0028.support A
+  obtain ⟨P, U, V, h₁, h₂⟩ := B0028.exists_rank_factorization A
   have a : P.map f * (U.map f * A.map f) = A.map f := by
     rw [← Matrix.map_mul, ← Matrix.map_mul, h₁]
   have b : U.map f * A.map f * V.map f = 1 := by
@@ -81,7 +81,7 @@ theorem le_rank_of_minor [Field F] [Fintype m] [Fintype n] (A : Matrix m n F) {r
 theorem exists_mul_mul_eq_one {Λ : Type*} [Field K] [Fintype m] [Fintype n] [Fintype Λ]
     [DecidableEq Λ] (C : Matrix m n K) (h : Fintype.card Λ ≤ C.rank) :
     ∃ (X : Matrix Λ m K) (Y : Matrix n Λ K), X * C * Y = 1 := by
-  obtain ⟨_, U, V, _, one⟩ := B0028.support C
+  obtain ⟨_, U, V, _, one⟩ := B0028.exists_rank_factorization C
   obtain ⟨e⟩ := Function.Embedding.nonempty_of_card_le (h.trans_eq (Fintype.card_fin C.rank).symm)
   refine ⟨U.submatrix e id, V.submatrix id e, ?_⟩
   ext a b
@@ -101,28 +101,28 @@ theorem single_one_eq_prod [CommSemiring K] [DecidableEq I] {M : ℕ} (A y : Fin
 theorem sliceMatrix_tensorPower [Field K] [Fintype I] [DecidableEq I] (X : Tensor p I K)
     (i j : Fin p) (u : Fin p → I → K) (M : ℕ) :
     sliceMatrix (tensorPower X M) i j (fun k y => ∏ t, u k (y t)) =
-      B0028.parallel (sliceMatrix X i j u) M := by
+      B0028.kroneckerPow (sliceMatrix X i j u) M := by
   ext A B
   have hv : update (update (fun k y => ∏ t, u k (y t)) i (Pi.single A 1)) j (Pi.single B 1) =
       fun k y => ∏ t, update (update u i (Pi.single (A t) 1)) j (Pi.single (B t) 1) k (y t) := by
     funext k y
     simp only [update_apply]
     split_ifs <;> first | exact single_one_eq_prod _ _ | rfl
-  simp only [sliceMatrix, B0028.parallel, of_apply]
+  simp only [sliceMatrix, B0028.kroneckerPow, of_apply]
   rw [hv, contract_tensorPower]
 
 theorem rank_flattening_tensorPower [Field K] [Fintype I] (X : Tensor p I K) (k : Fin p)
     (n : ℕ) : (flattening (tensorPower X n) k).rank = (flattening X k).rank ^ n := by
-  have h : flattening (tensorPower X n) k = (B0028.parallel (flattening X k) n).submatrix
+  have h : flattening (tensorPower X n) k = (B0028.kroneckerPow (flattening X k) n).submatrix
       (Equiv.refl _) (Equiv.piComm fun _ _ => I) := by
     ext a r
-    simp only [flattening, tensorPower, B0028.parallel, submatrix_apply, of_apply,
+    simp only [flattening, tensorPower, B0028.kroneckerPow, submatrix_apply, of_apply,
       Equiv.refl_apply]
     refine prod_congr rfl fun t _ => congrArg X (funext fun l => ?_)
     rcases eq_or_ne l k with rfl | hl
     · simp [Equiv.funSplitAt_symm_apply]
     · simp [Equiv.funSplitAt_symm_apply, hl]
-  rw [h, rank_submatrix, B0028.parallel_rank]
+  rw [h, rank_submatrix, B0028.rank_kroneckerPow]
 
 private theorem funSplitAt_symm_congr {β : Type*} {i l : Fin p} (h : l ≠ i) (a a' : β)
     (r : {l // l ≠ i} → β) :

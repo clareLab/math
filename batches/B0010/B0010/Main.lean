@@ -19,7 +19,7 @@ theorem extend_nil {n : ℕ} (F : CNF n) : extend F ([] : CNF (n + 0)) = F := by
   rw [List.append_nil]
   exact (List.map_congr_left (g := id) fun c _ => e c).trans (List.map_id F)
 
-theorem not_rejectsWithin_formula {t N : ℕ} (G : TwoCycle N) {k : ℕ} (hk : 1 ≤ k)
+theorem not_rejectsWithin_formula {t N : ℕ} (G : CycleUnion N) {k : ℕ} (hk : 1 ≤ k)
     (hN : 1200 * k ≤ N) (hG : Robust G (N / 100)) (ht : 1 ≤ t) :
     ¬ RejectsWithin (formula t G) k (t - 1) := by
   have h := lowerBound G hk hN hG ht ([] : CNF (numVars t G + 0))

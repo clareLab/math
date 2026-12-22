@@ -10,19 +10,19 @@ def Prog.bind {α β : Type} : Prog α → (α → Prog β) → Prog β
   | .ret a, f => f a
   | .ask N G k, f => .ask N G (fun y => (k y).bind f)
 
-abbrev Exchange : Type := (N : ℕ) × CNF × (Fin N → Bool)
+abbrev QueryAnswer : Type := (N : ℕ) × CNF × (Fin N → Bool)
 
-abbrev Oracle : Type := List Exchange → (N : ℕ) → CNF → Fin N → Bool
+abbrev Oracle : Type := List QueryAnswer → (N : ℕ) → CNF → Fin N → Bool
 
-def Prog.run {α : Type} : Prog α → Oracle → List Exchange → α × List Exchange
+def Prog.run {α : Type} : Prog α → Oracle → List QueryAnswer → α × List QueryAnswer
   | .ret a, _, log => (a, log)
   | .ask N G k, O, log => (k (O log N G)).run O (log ++ [⟨N, G, O log N G⟩])
 
-def Legal (e : Exchange) : Prop :=
+def HalfRadiusAnswer (e : QueryAnswer) : Prop :=
   ∀ z : Fin e.1 → Bool, Exact3 e.1 e.2.1 → e.1 % 2 = 1 → UniqueSolution e.1 e.2.1 z →
     hammingDist e.2.2 z ≤ e.1 / 2
 
-def Admissible (O : Oracle) : Prop := ∀ log N G, Legal ⟨N, G, O log N G⟩
+def Admissible (O : Oracle) : Prop := ∀ log N G, HalfRadiusAnswer ⟨N, G, O log N G⟩
 
 def sgn (b : Bool) : ℤ := if b then -1 else 1
 
@@ -41,17 +41,17 @@ def greedyUpTo {n : ℕ} (D : List (Fin n → Bool)) : ℕ → Fin n → Bool
   | 0 => fun _ => false
   | i + 1 => if h : i < n then greedyStep D (greedyUpTo D i) ⟨i, h⟩ else greedyUpTo D i
 
-def greedyMask {n : ℕ} (D : List (Fin n → Bool)) : Fin n → Bool := greedyUpTo D n
+def greedyCheck {n : ℕ} (D : List (Fin n → Bool)) : Fin n → Bool := greedyUpTo D n
 
 def colliding {n : ℕ} (basis cands : List (Fin n → Bool)) : List (Fin n → Bool) :=
   (pairDiffs cands).filter (fun d => basis.all (fun b => !dot b d))
 
-def chooseMasks {n : ℕ} (cands : List (Fin n → Bool)) (cap : ℕ) :
+def chooseChecks {n : ℕ} (cands : List (Fin n → Bool)) (m : ℕ) :
     ℕ → List (Fin n → Bool) → List (Fin n → Bool)
   | 0, basis => basis
-  | budget + 1, basis =>
-    if cap < (colliding basis cands).length then
-      chooseMasks cands cap budget (basis ++ [greedyMask (colliding basis cands)])
+  | t + 1, basis =>
+    if m < (colliding basis cands).length then
+      chooseChecks cands m t (basis ++ [greedyCheck (colliding basis cands)])
     else basis
 
 def comb {n : ℕ} (basis : List (Fin n → Bool)) (c : Fin basis.length → Bool) : Fin n → Bool :=
@@ -74,7 +74,7 @@ def round (n M D L : ℕ) (query : (Fin n → Bool) → (Fin n → Bool) → CNF
     (compress : (Fin M → Bool) → Fin D → Bool) (k : Fin n) (keep : List (Fin n → Bool)) :
     Prog (List (Fin n → Bool)) :=
   let cands := keep.flatMap (fun v => [v, Function.update v k true])
-  let basis := chooseMasks cands (D ^ 2) (pairDiffs cands).length []
+  let basis := chooseChecks cands (D ^ 2) (pairDiffs cands).length []
   let grid := (allVecs basis.length).flatMap
     (fun c => (allVecs basis.length).map (fun c' => (c, c')))
   (askAll M (fun cc => query (comb basis cc.1) (comb basis cc.2)) grid).bind (fun y =>
@@ -118,7 +118,7 @@ def HalfRadiusDecoder : Prop :=
       e.1 = gadgetSize n F.length ∧ ∃ p q : Fin n → Bool, e.2.1 = gadget n F p q) ∧
     (∀ (O : Oracle) (y : Fin n → Bool), ((decoder n F).run O []).1 = some y → Solution n F y) ∧
     (∀ (O : Oracle) (x : Fin n → Bool), UniqueSolution n F x →
-      (∀ e ∈ ((decoder n F).run O []).2, Legal e) → ((decoder n F).run O []).1 = some x)
+      (∀ e ∈ ((decoder n F).run O []).2, HalfRadiusAnswer e) → ((decoder n F).run O []).1 = some x)
 
 def HalfRadiusAdmissible : Prop :=
   ∀ (n : ℕ) (F : CNF) (O : Oracle) (x : Fin n → Bool), Exact3 n F → UniqueSolution n F x →

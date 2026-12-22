@@ -14,7 +14,7 @@ abbrev Term := Finset Literal
 abbrev Clause := Finset Literal
 abbrev Family := Finset (Finset Term)
 abbrev BlockCNF := Finset Clause
-abbrev Readout := Nat → Assignment → Bool
+abbrev BlockFunction := Nat → Assignment → Bool
 abbrev Blocks := Nat → Finset Nat
 
 def Fits (a : Assignment) (t : Term) : Prop := ∀ l ∈ t, a l.1 = l.2
@@ -23,13 +23,13 @@ def Holds (a : Assignment) (D : Finset Term) : Prop := ∃ t ∈ D, Fits a t
 
 def Models (D : Family) (a : Assignment) : Prop := ∀ d ∈ D, Holds a d
 
-def Hit (read : Readout) (a : Assignment) (C : Clause) : Prop :=
+def Hit (read : BlockFunction) (a : Assignment) (C : Clause) : Prop :=
   ∃ l ∈ C, read l.1 a = l.2
 
-def Implies (D : Family) (read : Readout) (G : BlockCNF) : Prop :=
+def Implies (D : Family) (read : BlockFunction) (G : BlockCNF) : Prop :=
   ∀ a, Models D a → ∀ C ∈ G, Hit read a C
 
-def Precise (D : Family) (read : Readout) (G : BlockCNF) : Prop :=
+def Precise (D : Family) (read : BlockFunction) (G : BlockCNF) : Prop :=
   Implies D read G ∧ ∀ C ∈ G, ∀ l ∈ C,
     ¬ Implies D read (insert (C.erase l) (G.erase C))
 
@@ -42,7 +42,7 @@ def blocks (G : BlockCNF) : Finset Nat := G.biUnion fun C => C.image Prod.fst
 def parity (S : Finset Nat) (a : Assignment) : Bool :=
   decide ((S.filter fun i => a i).card % 2 = 1)
 
-def xorRead (B : Blocks) : Readout := fun i => parity (B i)
+def xorRead (B : Blocks) : BlockFunction := fun i => parity (B i)
 
 def xorVars (B : Blocks) (G : BlockCNF) : Finset Nat := (blocks G).biUnion B
 

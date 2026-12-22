@@ -42,12 +42,12 @@ theorem rank0_regular (x : S0 K) : ∃ y : S0 K, x * y * x = x :=
 
 instance countable_S0 : Countable (S0 K) := (rinf_isRankFn K).quo_countable
 
-def rho0 : Kr K →ₐ[K] S0 K := (mk0 K).comp (phi0 K)
+def rho0 : Kr K →ₐ[K] S0 K := (mk0 K).comp (kronRegHom K)
 
 theorem rank0_rho0 (A : Mat (Kr K)) :
-    rank0 K (Mat.map (rho0 K) A) = rinf K (Mat.map (phi0 K) A) := by
+    rank0 K (Mat.map (rho0 K) A) = rinf K (Mat.map (kronRegHom K) A) := by
   obtain ⟨a, b, A⟩ := A
-  exact (rinf_isRankFn K).rankQ_mk (Mat.map (phi0 K) ⟨a, b, A⟩)
+  exact (rinf_isRankFn K).rankQ_mk (Mat.map (kronRegHom K) ⟨a, b, A⟩)
 
 end
 

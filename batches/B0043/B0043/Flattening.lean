@@ -134,7 +134,7 @@ theorem rank_partialFlattening_le [Field F] [Infinite F] [Fintype I] [DecidableE
     have hik : i ≠ k := fun h => hA (mem_insert.mpr (Or.inl h))
     have hiA : i ∉ A := fun h => hA (mem_insert_of_mem h)
     let P (b : I) := span F (Set.range (partialFlattening X i A (update w k (Pi.single b 1))).col)
-    obtain ⟨s, hs, hess⟩ := exists_minimal_cover P
+    obtain ⟨s, hs, hmin⟩ := exists_minimal_cover P
     have key (b : I) (c : Fin p → I) (v : Fin p → I → F) (h1 : ∀ l ∉ A, v l = w l)
         (h2 : ∀ l ∈ A, v l = Pi.single (c l) 1) :
         (sliceMatrix X i k v).col b =
@@ -160,9 +160,9 @@ theorem rank_partialFlattening_le [Field F] [Infinite F] [Fintype I] [DecidableE
     have hz (b) (hb : b ∈ s) : ∃ z, (partialFlattening X i A (update w k (Pi.single b 1))).col z ∉
         ⨆ c ∈ s.erase b, P c := by
       by_contra! h
-      exact hess b hb (span_le.2 (by rintro _ ⟨z, rfl⟩; exact h z))
+      exact hmin b hb (span_le.2 (by rintro _ ⟨z, rfl⟩; exact h z))
     choose z hz using hz
-    obtain ⟨w', hw', hout⟩ := exists_forall_notMem s (fun b v => (sliceMatrix X i k v).col b)
+    obtain ⟨w', hw', hnotMem⟩ := exists_forall_notMem s (fun b v => (sliceMatrix X i k v).col b)
       (fun b => ⨆ c ∈ s.erase b, P c) A (fun b _ => hlin b) w fun b hb =>
         have hv := key b (z b hb) (fun l => if l ∈ A then Pi.single (z b hb l) 1 else w l)
           (fun l hl => ite_eq_right hl) fun l hl => ite_eq_left hl
@@ -192,7 +192,7 @@ theorem rank_partialFlattening_le [Field F] [Infinite F] [Fintype I] [DecidableE
       _ ≤ m * m ^ A.card := by
           refine Nat.mul_le_mul_right _ ?_
           calc s.card ≤ finrank F (span F (Set.range (sliceMatrix X i k w').col)) :=
-                card_le_finrank_span s P _ hmem hout
+                card_le_finrank_span s P _ hmem hnotMem
             _ = (sliceMatrix X i k w').rank := (rank_eq_finrank_span_cols _).symm
             _ ≤ m := hX i k hik w'
 
@@ -223,11 +223,11 @@ theorem exists_spanningRows_of_field [Field F] [Infinite F] [Fintype I] [Decidab
   classical
   let f (a b : I) : (Fin p → I) → F := fun z => X (update (update z i a) j b)
   let P (a : I) := span F (Set.range (f a))
-  obtain ⟨s, hs, hess⟩ := exists_minimal_cover P
+  obtain ⟨s, hs, hmin⟩ := exists_minimal_cover P
   refine ⟨s, ?_, ?_⟩
   · have hz (a) (ha : a ∈ s) : ∃ b, f a b ∉ ⨆ c ∈ s.erase a, P c := by
       by_contra! h
-      exact hess a ha (span_le.2 (by rintro _ ⟨b, rfl⟩; exact h b))
+      exact hmin a ha (span_le.2 (by rintro _ ⟨b, rfl⟩; exact h b))
     choose b hb using hz
     have key (a c : I) (v : Fin p → I → F) (hv : v j = Pi.single c 1) :
         (partialFlattening X i {i, j}ᶜ v).row a = f a c := by
@@ -254,7 +254,7 @@ theorem exists_spanningRows_of_field [Field F] [Infinite F] [Fintype I] [Decidab
       rcases eq_or_ne l j with rfl | hl
       · simp [hij.symm]
       · simp [hl]
-    obtain ⟨u, -, hout⟩ := exists_forall_notMem s
+    obtain ⟨u, -, hnotMem⟩ := exists_forall_notMem s
       (fun a v => (partialFlattening X i {i, j}ᶜ v).row a)
       (fun a => ⨆ c ∈ s.erase a, P c) {j} (fun a _ => hlin a) 0 fun a ha =>
         ⟨update 0 j (Pi.single (b a ha) 1), fun k hk => update_of_ne (by simpa using hk) _ _,
@@ -268,7 +268,7 @@ theorem exists_spanningRows_of_field [Field F] [Infinite F] [Fintype I] [Decidab
       rw [key a c v hc]
       exact subset_span ⟨c, rfl⟩
     calc s.card ≤ finrank F (span F (Set.range (partialFlattening X i {i, j}ᶜ u).row)) :=
-          card_le_finrank_span s P _ hmem hout
+          card_le_finrank_span s P _ hmem hnotMem
       _ = (partialFlattening X i {i, j}ᶜ u).rank := (rank_eq_finrank_span_row _).symm
       _ ≤ m ^ ({i, j}ᶜ : Finset (Fin p)).card := rank_partialFlattening_le hX i _ (by simp) u
       _ = m ^ (p - 2) := by rw [card_compl, card_pair hij, Fintype.card_fin]

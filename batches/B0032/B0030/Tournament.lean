@@ -27,7 +27,7 @@ theorem one_side_of_not_covers {s : Cells I} {j : I} (h : ¬ Covers s j) :
   cases a <;> cases b <;> first | rfl | contradiction
 
 theorem tournament_bound [Fintype I] [Nonempty I] (t : I → Cells I) (k : ℕ)
-    (room : ∀ i, (t i).card ≤ k) (own : ∀ i, ∃ b, (i, b) ∈ t i)
+    (hcard : ∀ i, (t i).card ≤ k) (own : ∀ i, ∃ b, (i, b) ∈ t i)
     (edges : ∀ i j, i ≠ j → Covers (t i) j ∨ Covers (t j) i) :
     2 * (Fintype.card I / 2) + 1 ≤ k := by
   classical
@@ -40,7 +40,7 @@ theorem tournament_bound [Fintype I] [Nonempty I] (t : I → Cells I) (k : ℕ)
       exact mem_erase.mpr ⟨fun eq => (mem_erase.mp hj).1 (congrArg Prod.fst eq), both a⟩
     have size := card_le_card sub
     rw [card_product, card_univ, Fintype.card_bool, card_erase_of_mem hb] at size
-    have := room i
+    have := hcard i
     have := card_pos.mpr (show (t i).Nonempty from ⟨_, hb⟩)
     omega
   let edge := fun i j => if j ∈ row i then (1 : ℕ) else 0

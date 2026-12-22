@@ -17,7 +17,7 @@ theorem sixtyfour_mul_le_two_pow (m : ℕ) (hm : 32 ≤ m) : 64 * m ≤ 2 ^ m :=
   | base => norm_num
   | succ m hm ih => rw [pow_succ]; omega
 
-theorem error_numeric (x N L W n : ℝ) (hx : 128 ≤ x) (hN : x - 3 ≤ 4 * N) (hN0 : 0 < N)
+theorem error_term_le (x N L W n : ℝ) (hx : 128 ≤ x) (hN : x - 3 ≤ 4 * N) (hN0 : 0 < N)
     (hL : 1 ≤ L) (hW : 0 ≤ W) (hn : 0 < n) (hNLW : N * L * W < 4 * n) (hLsq : n < L ^ 2)
     (h8 : 8 * x * L ≤ n) (h28 : 28 * x ≤ N * L) :
     (x + 1) * (W * (12 * L + 19 + 3 * W) + 24 * L + 8) ≤ 256 * n := by
@@ -65,36 +65,37 @@ variable {n a : ℕ} [NeZero n] {Q : Matrix (ZMod n) (ZMod n) ℝ}
 
 theorem dyadic_sum (hQ : Q ∈ doublyStochastic ℝ (ZMod n)) (A : ℤ) (k1 k2 : ℕ)
     (h2392 : 2392 ≤ (2 : ℤ) ^ k1) (hA : (2 : ℤ) ^ (k2 + 1) ≤ A)
-    (hR : ∀ i w, 2 * ((min (dd n w i) A : ℤ) : ℝ) ≤ eloc n a Q i w + 2392) :
+    (hR : ∀ i w, 2 * ((min (circDist n w i) A : ℤ) : ℝ) ≤ localCost n a Q i w + 2392) :
     ∑ k ∈ Icc k1 k2, (2 : ℝ) ^ k * wl n (2 ^ k) Q ≤ 2 * cost n a Q := by
   have hpt : ∀ (k : ℕ) (i w : ZMod n), (2 : ℝ) ^ k * ql n (2 ^ k) Q i w
-      = Q i w * (((if dd n w i ≤ (2 : ℤ) ^ k then 0 else (2 : ℤ) ^ k : ℤ)) : ℝ) := by
+      = Q i w * (((if circDist n w i ≤ (2 : ℤ) ^ k then 0 else (2 : ℤ) ^ k : ℤ)) : ℝ) := by
     intro k i w
-    have hc : |arc n i w| ≤ ((2 ^ k : ℕ) : ℤ) ↔ dd n w i ≤ (2 : ℤ) ^ k := by
-      rw [dd_eq_abs_arc]; norm_cast
+    have hc : |arc n i w| ≤ ((2 ^ k : ℕ) : ℤ) ↔ circDist n w i ≤ (2 : ℤ) ^ k := by
+      rw [circDist_eq_abs_arc]; norm_cast
     unfold ql
-    by_cases h : dd n w i ≤ (2 : ℤ) ^ k
+    by_cases h : circDist n w i ≤ (2 : ℤ) ^ k
     · rw [ite_eq_left (hc.mpr h), ite_eq_left h]; simp
     · rw [ite_eq_right (fun h' => h (hc.mp h')), ite_eq_right h]; push_cast; ring
   have hinner : ∀ i w : ZMod n, ∑ k ∈ Icc k1 k2,
-      (((if dd n w i ≤ (2 : ℤ) ^ k then 0 else (2 : ℤ) ^ k : ℤ)) : ℝ) ≤ 2 * eloc n a Q i w := by
+      (((if circDist n w i ≤ (2 : ℤ) ^ k then 0 else (2 : ℤ) ^ k : ℤ)) : ℝ)
+        ≤ 2 * localCost n a Q i w := by
     intro i w
-    have he0 : 0 ≤ ⌊eloc n a Q i w⌋ := Int.floor_nonneg.mpr (eloc_nonneg hQ i w)
-    have hRi : 2 * min (dd n w i) A ≤ ⌊eloc n a Q i w⌋ + 2392 := by
+    have he0 : 0 ≤ ⌊localCost n a Q i w⌋ := Int.floor_nonneg.mpr (localCost_nonneg hQ i w)
+    have hRi : 2 * min (circDist n w i) A ≤ ⌊localCost n a Q i w⌋ + 2392 := by
       have h := hR i w
-      have : 2 * min (dd n w i) A - 2392 ≤ ⌊eloc n a Q i w⌋ := by
+      have : 2 * min (circDist n w i) A - 2392 ≤ ⌊localCost n a Q i w⌋ := by
         rw [Int.le_floor]; push_cast at h ⊢; linarith
       linarith
-    have h := inner_le (dd n w i) ⌊eloc n a Q i w⌋ A k1 k2 h2392 hA hRi he0
-    have hf := Int.floor_le (eloc n a Q i w)
+    have h := inner_le (circDist n w i) ⌊localCost n a Q i w⌋ A k1 k2 h2392 hA hRi he0
+    have hf := Int.floor_le (localCost n a Q i w)
     rw [← Int.cast_sum]
-    calc (((∑ k ∈ Icc k1 k2, (if dd n w i ≤ (2 : ℤ) ^ k then 0 else (2 : ℤ) ^ k)) : ℤ) : ℝ)
-        ≤ ((2 * ⌊eloc n a Q i w⌋ : ℤ) : ℝ) := Int.cast_le.mpr h
-      _ = 2 * (⌊eloc n a Q i w⌋ : ℝ) := by rw [Int.cast_mul, Int.cast_ofNat]
-      _ ≤ 2 * eloc n a Q i w := by linarith
+    calc (((∑ k ∈ Icc k1 k2, (if circDist n w i ≤ (2 : ℤ) ^ k then 0 else (2 : ℤ) ^ k)) : ℤ) : ℝ)
+        ≤ ((2 * ⌊localCost n a Q i w⌋ : ℤ) : ℝ) := Int.cast_le.mpr h
+      _ = 2 * (⌊localCost n a Q i w⌋ : ℝ) := by rw [Int.cast_mul, Int.cast_ofNat]
+      _ ≤ 2 * localCost n a Q i w := by linarith
   calc ∑ k ∈ Icc k1 k2, (2 : ℝ) ^ k * wl n (2 ^ k) Q
       = ∑ k ∈ Icc k1 k2, ∑ i, ∑ w,
-          Q i w * (((if dd n w i ≤ (2 : ℤ) ^ k then 0 else (2 : ℤ) ^ k : ℤ)) : ℝ) := by
+          Q i w * (((if circDist n w i ≤ (2 : ℤ) ^ k then 0 else (2 : ℤ) ^ k : ℤ)) : ℝ) := by
         refine Finset.sum_congr rfl fun k _ => ?_
         unfold wl
         rw [Finset.mul_sum]
@@ -102,17 +103,17 @@ theorem dyadic_sum (hQ : Q ∈ doublyStochastic ℝ (ZMod n)) (A : ℤ) (k1 k2 :
         rw [Finset.mul_sum]
         exact Finset.sum_congr rfl fun w _ => hpt k i w
     _ = ∑ i, ∑ w, Q i w * ∑ k ∈ Icc k1 k2,
-          (((if dd n w i ≤ (2 : ℤ) ^ k then 0 else (2 : ℤ) ^ k : ℤ)) : ℝ) := by
+          (((if circDist n w i ≤ (2 : ℤ) ^ k then 0 else (2 : ℤ) ^ k : ℤ)) : ℝ) := by
         rw [Finset.sum_comm]
         refine Finset.sum_congr rfl fun i _ => ?_
         rw [Finset.sum_comm]
         refine Finset.sum_congr rfl fun w _ => ?_
         rw [Finset.mul_sum]
-    _ ≤ ∑ i, ∑ w, Q i w * (2 * eloc n a Q i w) :=
+    _ ≤ ∑ i, ∑ w, Q i w * (2 * localCost n a Q i w) :=
         Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun w _ =>
           mul_le_mul_of_nonneg_left (hinner i w) (nonneg_of_mem_doublyStochastic hQ)
     _ = 2 * cost n a Q := by
-        rw [cost_eq_sum_eloc, Finset.mul_sum]
+        rw [cost_eq_sum_localCost, Finset.mul_sum]
         refine Finset.sum_congr rfl fun i _ => ?_
         rw [Finset.mul_sum]
         exact Finset.sum_congr rfl fun w _ => by ring
@@ -123,7 +124,7 @@ theorem cost_nonneg (hQ : Q ∈ doublyStochastic ℝ (ZMod n)) : 0 ≤ cost n a 
     Finset.sum_nonneg fun v _ => mul_nonneg (mul_nonneg (nonneg_of_mem_doublyStochastic hQ)
       (nonneg_of_mem_doublyStochastic hQ)) (abs_nonneg _)
 
-theorem lower_bound (P : Params n a) (hQ : Q ∈ doublyStochastic ℝ (ZMod n)) (M : ℝ)
+theorem cost_ge_of_reidx_bound (P : Params n a) (hQ : Q ∈ doublyStochastic ℝ (ZMod n)) (M : ℝ)
     (hM : M ≤ 2 * n)
     (hmain : ∀ δ : ZMod n, 2 * δ = 0 → ∀ (r : Bool) (L : ℕ), 1 ≤ L → 2 * L + 1 ≤ a →
       M - wl n L (reidx n a Q δ r) * (12 * L + 19 + 3 * wl n L (reidx n a Q δ r)) - 24 * L - 8
@@ -233,7 +234,7 @@ theorem lower_bound (P : Params n a) (hQ : Q ∈ doublyStochastic ℝ (ZMod n)) 
     have h' : (lam : ℝ) ≤ 4 * N + 3 := by exact_mod_cast this
     linarith
   have hL1R : (1 : ℝ) ≤ (2 : ℝ) ^ k := one_le_pow₀ (by norm_num)
-  have hfin := error_numeric (lam : ℝ) N ((2 : ℝ) ^ k) W n (by exact_mod_cast hlam128)
+  have hfin := error_term_le (lam : ℝ) N ((2 : ℝ) ^ k) W n (by exact_mod_cast hlam128)
     hNlam hNR hL1R hW0 (by positivity) hNLW hLsq h8R h28R
   have hE : W * (12 * (2 : ℝ) ^ k + 19 + 3 * W) + 24 * (2 : ℝ) ^ k + 8
       ≤ 256 * n / Real.logb 2 n := by
@@ -261,12 +262,12 @@ theorem main_le_two_n (P : Params n a) (b : ℕ) (hb : 1 ≤ b) :
 theorem cost_lower (P : Params n a) (b : ℕ) (hb : 1 ≤ b) (hQ : Q ∈ doublyStochastic ℝ (ZMod n))
     (hI : IsBInt n b Q) :
     (n : ℝ) + a + (n - a) * eta b ^ 2 - 256 * n / Real.logb 2 n ≤ cost n a Q :=
-  lower_bound P hQ _ (main_le_two_n P b hb) fun δ hδ r _ hL1 hL =>
+  cost_ge_of_reidx_bound P hQ _ (main_le_two_n P b hb) fun δ hδ r _ hL1 hL =>
     main_inequality P (reidx_mem hQ hδ r) b hb (isBInt_reidx hI δ r) hL1 hL
 
 theorem cost_lower_infty (P : Params n a) (hQ : Q ∈ doublyStochastic ℝ (ZMod n)) :
     (n : ℝ) + a - 256 * n / Real.logb 2 n ≤ cost n a Q :=
-  lower_bound P hQ _ (by have : (a : ℝ) ≤ n := (by exact_mod_cast P.a_le); linarith)
+  cost_ge_of_reidx_bound P hQ _ (by have : (a : ℝ) ≤ n := (by exact_mod_cast P.a_le); linarith)
     fun δ hδ r _ hL1 hL => main_inequality_infty P (reidx_mem hQ hδ r) hL1 hL
 
 end B0035

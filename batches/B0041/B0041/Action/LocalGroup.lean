@@ -1,6 +1,6 @@
 module
 
-public import B0041.Action.SyncPath
+public import B0041.Action.LatticePath
 public import Mathlib.LinearAlgebra.Basis.VectorSpace
 public import Mathlib.LinearAlgebra.Dimension.Constructions
 public import Mathlib.LinearAlgebra.Dimension.Finite
@@ -125,7 +125,7 @@ theorem exists_frame (T : Set (Fin d → ℤ)) (hT : T.Finite) :
   · have := hli.fintype_card_le_finrank
     rwa [Module.finrank_fin_fun] at this
 
-theorem local_group (ρ : ℕ) (S : Set (Fin d → ℤ)) (h0 : (0 : Fin d → ℤ) ∈ S)
+theorem mem_of_mem_closure_inter_ball (ρ : ℕ) (S : Set (Fin d → ℤ)) (h0 : (0 : Fin d → ℤ) ∈ S)
     (hS : ∀ a ∈ S, ∀ b ∈ S, nrm (a - b) ≤ (2 * d + 1) * ρ → a - b ∈ S) (w : Fin d → ℤ)
     (hw : w ∈ AddSubgroup.closure (S ∩ {v | nrm v ≤ ρ})) (hn : nrm w ≤ (d + 1) * ρ) : w ∈ S := by
   classical
@@ -191,7 +191,7 @@ theorem local_group (ρ : ℕ) (S : Set (Fin d → ℤ)) (h0 : (0 : Fin d → �
       rw [sub_eq_add_neg, ← Finset.sum_neg_distrib]
       simp only [neg_smul]
     rw [hra]
-    apply sync_reach (· ∈ S) a v (fun j => -⌊c (toQ a) j⌋) hvn _ haS (hstep _)
+    apply mem_of_steps (· ∈ S) a v (fun j => -⌊c (toQ a) j⌋) hvn _ haS (hstep _)
     rw [← hra]
     have hran := nrm_red_le v c hvn a (hsum _ haV)
     calc max (nrm a) (nrm (red v c a)) + Fintype.card ι * ρ
@@ -215,7 +215,7 @@ theorem local_group (ρ : ℕ) (S : Set (Fin d → ℤ)) (h0 : (0 : Fin d → �
   obtain ⟨hwV, hwS⟩ := hclos w hw
   have hwred := nrm_red_le v c hvn w (hsum _ hwV)
   rw [eq_red_add v c w]
-  apply sync_reach (· ∈ S) (red v c w) v (fun j => ⌊c (toQ w) j⌋) hvn _ hwS (hstep _)
+  apply mem_of_steps (· ∈ S) (red v c w) v (fun j => ⌊c (toQ w) j⌋) hvn _ hwS (hstep _)
   rw [← eq_red_add v c w]
   calc max (nrm (red v c w)) (nrm w) + Fintype.card ι * ρ
       ≤ (d + 1) * ρ + d * ρ := by

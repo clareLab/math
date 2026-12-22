@@ -66,24 +66,6 @@ theorem rank_le_rows [Fintype m] [DecidableEq m] (A : Matrix m l K) (s : Finset 
   rw [Matrix.rank_transpose, e, e] at h
   exact h
 
-theorem rank_le_block [Fintype m] [DecidableEq m] [DecidableEq l] (A : Matrix m l K)
-    (R : Finset m) (S : Finset l) (h : ∀ i j, A i j ≠ 0 → i ∈ R ∧ j ∈ S) :
-    A.rank ≤ (A.submatrix ((↑) : R → m) ((↑) : S → l)).rank := by
-  have h1 : (A.submatrix ((↑) : ↥Rᶜ → m) id).rank ≤ 0 := by
-    refine (rank_le_of_zero_rows _ ∅ fun i _ j => ?_).trans_eq Finset.card_empty
-    by_contra hne
-    exact Finset.mem_compl.mp i.2 (h _ _ hne).1
-  have h2 : ((A.submatrix ((↑) : R → m) id).submatrix id ((↑) : ↥Sᶜ → l)).rank ≤ 0 := by
-    refine (rank_le_of_zero_rows _ ∅ fun i _ j => ?_).trans_eq Finset.card_empty
-    by_contra hne
-    exact Finset.mem_compl.mp j.2 (h _ _ hne).2
-  have h3 := rank_le_cols (A.submatrix ((↑) : R → m) id) S
-  have h4 := rank_le_rows A R
-  have h5 : (A.submatrix ((↑) : R → m) id).submatrix id ((↑) : S → l) =
-      A.submatrix ((↑) : R → m) ((↑) : S → l) := rfl
-  rw [h5] at h3
-  omega
-
 end General
 
 variable {n : ℕ}
@@ -145,12 +127,6 @@ theorem exists_minor_ne_zero (A : Matrix (Fin n) (Fin n) K) (X Y : Finset (Fin n
   refine ⟨R, S, hRX, hSY, h1, hSR, ?_⟩
   rw [minor_ne_zero_iff]
   exact ⟨hSR.symm, h4.trans hSR⟩
-
-theorem card_le_rank_of_minor_ne_zero (A : Matrix (Fin n) (Fin n) K) {R S : Finset (Fin n)}
-    (h : minor A R S ≠ 0) : R.card ≤ A.rank := by
-  obtain ⟨-, h2⟩ := (minor_ne_zero_iff A R S).mp h
-  rw [← h2]
-  exact Matrix.rank_submatrix_le _ _ _
 
 theorem rank_rows_of_isUnit (A : Matrix (Fin n) (Fin n) K) (hA : IsUnit A) (Z : Finset (Fin n)) :
     (A.submatrix ((↑) : Z → Fin n) id).rank = Z.card := by

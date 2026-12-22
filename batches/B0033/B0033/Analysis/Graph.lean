@@ -26,14 +26,14 @@ def gK (X : Mat n) : Mat n := gA X - gA X * gA X
 def graphProj (X : Mat n) : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℂ :=
   fromBlocks (gA X) (gA X * Xᴴ) (X * gA X) (gC X)
 
-theorem rank_add_le' {m l : Type*} [Fintype m] [Fintype l] (A B : Matrix m l ℂ) :
+theorem rank_add_le {m l : Type*} [Fintype m] [Fintype l] (A B : Matrix m l ℂ) :
     (A + B).rank ≤ A.rank + B.rank := by
   unfold Matrix.rank
   rw [Matrix.mulVecLin_add]
   exact (Submodule.finrank_mono (LinearMap.range_add_le _ _)).trans
     (Submodule.finrank_add_le_finrank_add_finrank _ _)
 
-theorem rank_neg' {m l : Type*} [Fintype l] (A : Matrix m l ℂ) : (-A).rank = A.rank := by
+theorem rank_neg {m l : Type*} [Fintype l] (A : Matrix m l ℂ) : (-A).rank = A.rank := by
   have e : -A = (-1 : ℂ) • A := by simp
   rw [e, rank_smul_of_mem_nonZeroDivisors A (mem_nonZeroDivisors_of_ne_zero (by norm_num))]
 
@@ -63,12 +63,12 @@ theorem inv_one_add_eq_cfc {T : Mat n} (hT : 0 ≤ T) {c : ℝ} (hc : 0 ≤ c) :
     ext i j
     simp [Complex.real_smul]
   have e1 : (1 : Mat n) + (c : ℂ) • T = cfc (fun t : ℝ => 1 + c * t) T := by
-    rw [cfc_const_add (1 : ℝ) (fun t => c * t) T (spec_cont _ _), cfc_const_mul_id c T, map_one,
-      hsm]
+    rw [cfc_const_add (1 : ℝ) (fun t => c * t) T (continuousOn_spectrum _ _),
+      cfc_const_mul_id c T, map_one, hsm]
   rw [e1]
   apply Matrix.inv_eq_left_inv
-  rw [← cfc_mul (fun t : ℝ => (1 + c * t)⁻¹) (fun t : ℝ => 1 + c * t) T (spec_cont _ _)
-    (spec_cont _ _), ← cfc_const_one ℝ T]
+  rw [← cfc_mul (fun t : ℝ => (1 + c * t)⁻¹) (fun t : ℝ => 1 + c * t) T (continuousOn_spectrum _ _)
+    (continuousOn_spectrum _ _), ← cfc_const_one ℝ T]
   apply cfc_congr
   intro t ht
   have h0 := hnn t ht
@@ -143,7 +143,7 @@ theorem gC_le_one (X : Mat n) : gC X ≤ 1 := by
   exact sub_le_self _ (gA_pos _)
 
 theorem gC_nonneg (X : Mat n) : 0 ≤ gC X := by
-  have h := conj_nonneg' (gA_pos X) Xᴴ
+  have h := conjTranspose_conj_nonneg (gA_pos X) Xᴴ
   rwa [conjTranspose_conjTranspose] at h
 
 theorem graphProj_isStarProjection (X : Mat n) : IsStarProjection (graphProj X) := by
@@ -213,8 +213,8 @@ theorem rank_gA_sub_le (X Y : Mat n) : (gA Y - gA X).rank ≤ 2 * (Y - X).rank :
   calc (gA Y * -((Y - X)ᴴ * X + Yᴴ * (Y - X)) * gA X).rank
       ≤ (-((Y - X)ᴴ * X + Yᴴ * (Y - X))).rank :=
         (rank_mul_le_left _ _).trans (rank_mul_le_right _ _)
-    _ = ((Y - X)ᴴ * X + Yᴴ * (Y - X)).rank := rank_neg' _
-    _ ≤ ((Y - X)ᴴ * X).rank + (Yᴴ * (Y - X)).rank := rank_add_le' _ _
+    _ = ((Y - X)ᴴ * X + Yᴴ * (Y - X)).rank := rank_neg _
+    _ ≤ ((Y - X)ᴴ * X).rank + (Yᴴ * (Y - X)).rank := rank_add_le _ _
     _ ≤ (Y - X).rank + (Y - X).rank :=
         add_le_add ((rank_mul_le_left _ _).trans (rank_conjTranspose _).le)
           (rank_mul_le_right _ _)
@@ -244,14 +244,14 @@ theorem trace_sq_gA_sub_le (X Y : Mat n) :
         trace_sq_le_rank ((gA_isHermitian Y).sub (gA_isHermitian X)) h1 h2
     _ ≤ 2 * (Y - X).rank := by exact_mod_cast rank_gA_sub_le X Y
 
-theorem doubling (X : Mat n) :
+theorem trace_gK_le_sub_two_smul (X : Mat n) :
     3 / 4 * (trace (gK X)).re ≤ (trace (gA X)).re - (trace (gA ((2 : ℂ) • X))).re := by
   have hT : 0 ≤ Xᴴ * X := conjTranspose_mul_self_nonneg X
   have hH := isHermitian_of_nonneg hT
   have hev : ∀ i, 0 ≤ hH.eigenvalues i :=
     fun i => spectrum_nonneg hT _ (hH.eigenvalues_mem_spectrum_real i)
   have hAA : gA X * gA X = cfc (fun t : ℝ => (1 + t)⁻¹ * (1 + t)⁻¹) (Xᴴ * X) := by
-    rw [gA_eq_cfc, ← cfc_mul _ _ _ (spec_cont _ _) (spec_cont _ _)]
+    rw [gA_eq_cfc, ← cfc_mul _ _ _ (continuousOn_spectrum _ _) (continuousOn_spectrum _ _)]
   unfold gK
   rw [trace_sub, Complex.sub_re, hAA, gA_two, gA_eq_cfc, re_trace_cfc hH, re_trace_cfc hH,
     re_trace_cfc hH, ← Finset.sum_sub_distrib, ← Finset.sum_sub_distrib, Finset.mul_sum]

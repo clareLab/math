@@ -27,10 +27,10 @@ theorem inputs (m : ℕ) : (outerBits m).card = m^3 := by
   rw [outerBits, card_image_of_injective _ inj, card_univ]
   simp [Addr, pow_succ, mul_assoc]
 
-theorem cost (m : ℕ) : (selectors m).card + (query m).2.card ≤ 11*m+7 := by
+theorem existCount_le (m : ℕ) : (selectors m).card + (query m).2.card ≤ 11*m+7 := by
   unfold selectors query
   refine (Nat.add_le_add card_image_le card_image_le).trans ?_
-  simp only [card_univ, Early, Track, Late, Fintype.card_prod, Fintype.card_sum,
+  simp only [card_univ, XVar, SelectorVar, VVar, Fintype.card_prod, Fintype.card_sum,
     Fintype.card_fin, Fintype.card_bool]
   omega
 

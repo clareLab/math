@@ -83,8 +83,8 @@ theorem interpolate {ι : Type*} {v : ι → F} (ind : LinearIndependent (ZMod 2
 
 end Binary
 
-def row (φ : F → ZMod 2) (seed : F × F) (i : ℕ) : ZMod 2 :=
-  φ (seed.2 * seed.1 ^ i)
+def testValue (φ : F → ZMod 2) (params : F × F) (i : ℕ) : ZMod 2 :=
+  φ (params.2 * params.1 ^ i)
 
 section Scaled
 
@@ -114,13 +114,14 @@ end Scaled
 
 variable [Fintype F]
 
-def rows (φ : F → ZMod 2) (N : ℕ) : Finset (Fin N → ZMod 2) :=
-  Finset.univ.image fun seed : F × F => fun i : Fin N => row φ seed i
+def testVectors (φ : F → ZMod 2) (N : ℕ) : Finset (Fin N → ZMod 2) :=
+  Finset.univ.image fun params : F × F => fun i : Fin N => testValue φ params i
 
-theorem exists_family [CharP F 2] (large : 2 ^ R * N < Fintype.card F) :
-    ∃ φ : F → ZMod 2, (rows φ N).card ≤ Fintype.card F ^ 2 ∧
+theorem exists_universal_vectors [CharP F 2] (large : 2 ^ R * N < Fintype.card F) :
+    ∃ φ : F → ZMod 2, (testVectors φ N).card ≤ Fintype.card F ^ 2 ∧
       ∀ (I : Finset ℕ) (bound : ∀ i ∈ I, i < N), I.card ≤ R →
-        ∀ bits : I → ZMod 2, ∃ w ∈ rows φ N, ∀ i : I, w ⟨i, bound i i.property⟩ = bits i := by
+        ∀ bits : I → ZMod 2, ∃ w ∈ testVectors φ N,
+          ∀ i : I, w ⟨i, bound i i.property⟩ = bits i := by
   let := ZMod.algebra F 2
   obtain ⟨φ, test, _⟩ := Submodule.exists_le_ker_of_notMem
     (show (1 : F) ∉ (⊥ : Submodule (ZMod 2) F) by simp)

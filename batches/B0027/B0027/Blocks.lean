@@ -85,16 +85,16 @@ private theorem star_le {k : ℕ} {S : Fin k → (Σ i, Fin (size i)) × Bool}
     (hS : IsHollowStar (tupleEval size) S) : k ≤ 2 ∨ ∃ i, k ≤ size i := by
   let flip (j : Fin k) := Function.update S j ((S j).1, !(S j).2)
   have off {j l : Fin k} (ne : l ≠ j) : flip j l = S l := Function.update_of_ne ne _ _
-  have re (j : Fin k) : Realisable (tupleEval size) (flip j) := by
+  have re (j : Fin k) : Realizable (tupleEval size) (flip j) := by
     refine hS.2 _ ⟨fun l => ?_, j, by simp [flip], fun l hl => by rw [off hl]⟩
     by_cases e : l = j
     · subst e
       simp [flip]
     · rw [off e]
-  by_cases bad : ∃ j₁ j₂, j₁ ≠ j₂ ∧
+  by_cases hdisj : ∃ j₁ j₂, j₁ ≠ j₂ ∧
       ∀ h, ¬ (fitsOf (tupleEval size) (S j₁) h ∧ fitsOf (tupleEval size) (S j₂) h)
   · left
-    obtain ⟨j₁, j₂, ne, no⟩ := bad
+    obtain ⟨j₁, j₂, ne, no⟩ := hdisj
     by_contra big
     obtain ⟨j, -, hj⟩ := exists_mem_notMem_of_card_lt_card (s := {j₁, j₂})
       (t := univ) ((card_le_two).trans_lt (by simp; omega))
@@ -106,7 +106,7 @@ private theorem star_le {k : ℕ} {S : Fin k → (Σ i, Fin (size i)) × Bool}
     rw [off (Ne.symm hj.2)] at b
     exact no h ⟨a, b⟩
   right
-  push Not at bad
+  push Not at hdisj
   have block (i : ι) : (∀ x : Fin (size i), ∃ j, S j = (⟨i, x⟩, false)) ∨
       ∃ x : Fin (size i), ∀ j (x' : Fin (size i)) y, S j = (⟨i, x'⟩, y) → decide (x' = x) = y := by
     by_cases pos : ∃ j x, S j = (⟨i, x⟩, true)
@@ -118,7 +118,7 @@ private theorem star_le {k : ℕ} {S : Fin k → (Σ i, Fin (size i)) × Bool}
         simp only [Prod.mk.injEq, Sigma.mk.injEq, heq_eq_eq, true_and] at e
         obtain ⟨rfl, rfl⟩ := e
         simp
-      · obtain ⟨h, f₁, f₂⟩ := bad j j₀ hj
+      · obtain ⟨h, f₁, f₂⟩ := hdisj j j₀ hj
         rw [e] at f₁
         rw [e₀] at f₂
         simp only [fitsOf, tupleEval, decide_eq_true_eq] at f₁ f₂

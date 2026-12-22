@@ -11,7 +11,7 @@ open Finset
 
 variable {ι β : Type} [Fintype ι] [DecidableEq β]
 
-theorem protect_buckets (U : ι → Finset β) (P₀ : Finset β) :
+theorem exists_separating_set (U : ι → Finset β) (P₀ : Finset β) :
     ∃ (P : Finset β) (R : ι → Finset β), P₀ ⊆ P ∧ P.card ≤ P₀.card + Fintype.card ι ∧
       (∀ i, U i ⊆ P ∨ ∃ b ∈ U i, b ∈ R i ∧ b ∉ P) ∧
       ∀ i j, i ≠ j → Disjoint (R i) (R j) := by
@@ -75,7 +75,7 @@ theorem protect_buckets (U : ι → Finset β) (P₀ : Finset β) :
     have hne : f ⟨i, hi⟩ ≠ f ⟨j, hj⟩ := fun e => ne (congrArg Subtype.val (inj e))
     simp [R, hi, hj, hne]
 
-theorem allocate (k : Nat) (base : ι → Finset β) (size : ∀ i, (base i).card ≤ k)
+theorem exists_disjoint_choice (k : Nat) (base : ι → Finset β) (size : ∀ i, (base i).card ≤ k)
     (good : ι → Finset β → Prop)
     (pick : ∀ i (used : Finset β), used.card ≤ Fintype.card ι * k →
       ∃ s, good i s ∧ s.card ≤ k ∧ ∀ b ∈ s, b ∈ used → b ∈ base i) :

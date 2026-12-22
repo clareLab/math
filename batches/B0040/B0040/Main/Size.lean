@@ -45,8 +45,6 @@ theorem two_pow_ge {p : ℕ} (h3 : 3 ≤ p) : 8 ≤ 2 ^ p :=
   calc 8 = 2 ^ 3 := by norm_num
     _ ≤ 2 ^ p := Nat.pow_le_pow_right (by norm_num) h3
 
-theorem le_two_pow (p : ℕ) : p ≤ 2 ^ p := Nat.lt_two_pow_self.le
-
 theorem two_pow_four (p : ℕ) : 2 ^ (4 * p + 6) = 64 * (2 ^ p * 2 ^ p * (2 ^ p * 2 ^ p)) := by
   rw [pow_add, mul_comm 4 p, pow_mul]
   ring
@@ -76,11 +74,11 @@ theorem card_side : Fintype.card Side = 2 := rfl
 theorem card_co : Fintype.card (Co p) = 2 ^ p := by
   simp [Co, Fintype.card_finset]
 
-theorem card_lamp : Fintype.card (Lamp P w) ≤ 2 * (2 * Fintype.card (P.Pref w)) := by
+theorem card_prefVar : Fintype.card (PrefVar P w) ≤ 2 * (2 * Fintype.card (P.Pref w)) := by
   have e : Fintype.card (Fin 2 × Fin 2 × P.Pref w) = 2 * (2 * Fintype.card (P.Pref w)) := by
     rw [Fintype.card_prod, Fintype.card_prod, Fintype.card_fin]
   rw [← e]
-  refine Fintype.card_le_of_injective (fun x : Lamp P w => (x.i, x.j, x.b)) ?_
+  refine Fintype.card_le_of_injective (fun x : PrefVar P w => (x.i, x.j, x.b)) ?_
   intro a b h
   cases a
   cases b
@@ -88,16 +86,16 @@ theorem card_lamp : Fintype.card (Lamp P w) ≤ 2 * (2 * Fintype.card (P.Pref w)
   obtain ⟨rfl, rfl, rfl⟩ := h
   rfl
 
-theorem card_lampPair :
-    Fintype.card (LampPair P w) ≤ Fintype.card (Lamp P w) * Fintype.card (Lamp P w) := by
-  have h := Fintype.card_subtype_le (fun xx : Lamp P w × Lamp P w => xx.1 ≠ xx.2)
+theorem card_prefVarPair :
+    Fintype.card (PrefVarPair P w) ≤ Fintype.card (PrefVar P w) * Fintype.card (PrefVar P w) := by
+  have h := Fintype.card_subtype_le (fun xx : PrefVar P w × PrefVar P w => xx.1 ≠ xx.2)
   rwa [Fintype.card_prod] at h
 
-theorem card_ctlIdx : Fintype.card (CtlIdx P p) ≤ P.n * 2 * (4 * (p - 1)) := by
+theorem card_chainIdx : Fintype.card (ChainIdx P p) ≤ P.n * 2 * (4 * (p - 1)) := by
   have e : Fintype.card (P.Letter × Fin 4 × Fin (p - 1)) = P.n * 2 * (4 * (p - 1)) := by
     simp only [Fintype.card_prod, Fintype.card_fin, Fintype.card_bool]
   rw [← e]
-  refine Fintype.card_le_of_injective (fun x : CtlIdx P p => (x.l, x.k, x.i)) ?_
+  refine Fintype.card_le_of_injective (fun x : ChainIdx P p => (x.l, x.k, x.i)) ?_
   intro a b h
   cases a
   cases b
@@ -118,8 +116,8 @@ theorem card_cinst : Fintype.card (CInst P w) ≤ 8 * P.n + 4 * Fintype.card (P.
   omega
 
 def instSum : Inst P w → CInst P w ⊕ Bool
-  | .ctl c => .inl c
-  | .out β => .inr β
+  | .chain c => .inl c
+  | .endpt β => .inr β
 
 theorem card_inst : Fintype.card (Inst P w) ≤ Fintype.card (CInst P w) + 2 := by
   have h := Fintype.card_le_of_injective (instSum (P := P) (w := w)) (by
@@ -133,7 +131,7 @@ theorem card_arr : Fintype.card (Arr p) ≤ 2 ^ p * 2 ^ p := by
 
 theorem card_cmIdx : Fintype.card (CmIdx p) ≤ 2 ^ p * 2 ^ p * (2 ^ p * 2 ^ p) := by
   have h := Fintype.card_subtype_le
-    (fun ee : Arr p × Arr p => ee.1 ≠ ee.2 ∧ ¬ Touch ee.1.1 ee.2.1)
+    (fun ee : Arr p × Arr p => ee.1 ≠ ee.2 ∧ ¬ Adjacent ee.1.1 ee.2.1)
   rw [Fintype.card_prod] at h
   exact h.trans (Nat.mul_le_mul card_arr card_arr)
 
@@ -142,7 +140,7 @@ theorem card_tri : Fintype.card (Tri p) ≤ 2 ^ p * (2 ^ p * 2 ^ p) := by
     t.2.1.card = t.1.card + 1 ∧ t.2.2.card = t.2.1.card + 1 ∧ t.2.1 ≠ o p (t.1.card + 1))
   rwa [Fintype.card_prod, Fintype.card_prod, card_co] at h
 
-def tvSum : TV p → Arr p ⊕ CmIdx p ⊕ Tri p ⊕ Tri p ⊕ Tri p ⊕ (Bool × Fin p × Fin p) ⊕
+def cubeVarSum : CubeVar p → Arr p ⊕ CmIdx p ⊕ Tri p ⊕ Tri p ⊕ Tri p ⊕ (Bool × Fin p × Fin p) ⊕
     (Bool × Fin p) ⊕ Bool ⊕ Fin 1
   | .arr e => .inl e
   | .cm e => .inr (.inl e)
@@ -154,18 +152,18 @@ def tvSum : TV p → Arr p ⊕ CmIdx p ⊕ Tri p ⊕ Tri p ⊕ Tri p ⊕ (Bool �
   | .fm f => .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inl f)))))))
   | .z => .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr 0)))))))
 
-theorem card_tv : Fintype.card (TV p) ≤ 2 ^ p * 2 ^ p + 2 ^ p * 2 ^ p * (2 ^ p * 2 ^ p) +
+theorem card_cubeVar : Fintype.card (CubeVar p) ≤ 2 ^ p * 2 ^ p + 2 ^ p * 2 ^ p * (2 ^ p * 2 ^ p) +
     3 * (2 ^ p * (2 ^ p * 2 ^ p)) + 2 * (p * p) + 2 * p + 3 := by
-  have h := Fintype.card_le_of_injective (tvSum (p := p)) (by
+  have h := Fintype.card_le_of_injective (cubeVarSum (p := p)) (by
     intro a b h
-    cases a <;> cases b <;> simp_all [tvSum])
+    cases a <;> cases b <;> simp_all [cubeVarSum])
   simp only [Fintype.card_sum, Fintype.card_prod, Fintype.card_bool, Fintype.card_fin] at h
   have h1 := card_arr (p := p)
   have h2 := card_cmIdx (p := p)
   have h3 := card_tri (p := p)
   linarith
 
-def trSum : TR p → CmIdx p ⊕ Tri p ⊕ Tri p ⊕ Tri p ⊕ (Bool × Fin p × Fin p) ⊕
+def cubeRowSum : CubeRow p → CmIdx p ⊕ Tri p ⊕ Tri p ⊕ Tri p ⊕ (Bool × Fin p × Fin p) ⊕
     (Bool × Fin p) ⊕ Bool ⊕ Fin 1
   | .cm e => .inl e
   | .rr t => .inr (.inl t)
@@ -176,41 +174,42 @@ def trSum : TR p → CmIdx p ⊕ Tri p ⊕ Tri p ⊕ Tri p ⊕ (Bool × Fin p ×
   | .fm f => .inr (.inr (.inr (.inr (.inr (.inr (.inl f))))))
   | .z => .inr (.inr (.inr (.inr (.inr (.inr (.inr 0))))))
 
-theorem card_tr : Fintype.card (TR p) ≤ 2 ^ p * 2 ^ p + 2 ^ p * 2 ^ p * (2 ^ p * 2 ^ p) +
+theorem card_cubeRow : Fintype.card (CubeRow p) ≤ 2 ^ p * 2 ^ p + 2 ^ p * 2 ^ p * (2 ^ p * 2 ^ p) +
     3 * (2 ^ p * (2 ^ p * 2 ^ p)) + 2 * (p * p) + 2 * p + 3 := by
-  have h := Fintype.card_le_of_injective (trSum (p := p)) (by
+  have h := Fintype.card_le_of_injective (cubeRowSum (p := p)) (by
     intro a b h
-    cases a <;> cases b <;> simp_all [trSum])
+    cases a <;> cases b <;> simp_all [cubeRowSum])
   simp only [Fintype.card_sum, Fintype.card_prod, Fintype.card_bool, Fintype.card_fin] at h
   have h2 := card_cmIdx (p := p)
   have h3 := card_tri (p := p)
   have h4 : 0 ≤ 2 ^ p * 2 ^ p := Nat.zero_le _
   linarith
 
-def gvarSum : GVar p P w → Lamp P w ⊕ LampPair P w ⊕ (Side × CtlIdx P p) ⊕
-    (CInst P w × Fin (p - 1)) ⊕ (CtlIdx P p × CtlIdx P p) ⊕ Fin p ⊕ Bool ⊕ (Inst P w × TV p)
-  | .lamp x => .inl x
+def gvarSum : GVar p P w → PrefVar P w ⊕ PrefVarPair P w ⊕ (Side × ChainIdx P p) ⊕
+    (CInst P w × Fin (p - 1)) ⊕ (ChainIdx P p × ChainIdx P p) ⊕ Fin p ⊕ Bool ⊕
+      (Inst P w × CubeVar p)
+  | .pref x => .inl x
   | .lc xx => .inr (.inl xx)
-  | .ctl σ c => .inr (.inr (.inl (σ, c)))
+  | .chain σ c => .inr (.inr (.inl (σ, c)))
   | .fx ι i => .inr (.inr (.inr (.inl (ι, i))))
   | .lr c c' => .inr (.inr (.inr (.inr (.inl (c, c')))))
   | .endv i => .inr (.inr (.inr (.inr (.inr (.inl i)))))
-  | .out β => .inr (.inr (.inr (.inr (.inr (.inr (.inl β))))))
-  | .priv ι v => .inr (.inr (.inr (.inr (.inr (.inr (.inr (ι, v)))))))
+  | .endpt β => .inr (.inr (.inr (.inr (.inr (.inr (.inl β))))))
+  | .copy ι v => .inr (.inr (.inr (.inr (.inr (.inr (.inr (ι, v)))))))
 
 theorem gvarSum_injective : Function.Injective (gvarSum (p := p) (P := P) (w := w)) := by
   intro a b h
   cases a <;> cases b <;> simp_all [gvarSum]
 
-def growSum : GRow p P w → LampPair P w ⊕ P.RelIdx w ⊕ (CInst P w × Fin (p - 1)) ⊕
-    (CtlIdx P p × CtlIdx P p) ⊕ (Inst P w × TR p) ⊕ Inst P w ⊕ Fin 1
+def growSum : GRow p P w → PrefVarPair P w ⊕ P.RelIdx w ⊕ (CInst P w × Fin (p - 1)) ⊕
+    (ChainIdx P p × ChainIdx P p) ⊕ (Inst P w × CubeRow p) ⊕ Inst P w ⊕ Fin 1
   | .lc xx => .inl xx
   | .rel r => .inr (.inl r)
   | .fx ι i => .inr (.inr (.inl (ι, i)))
   | .lr c c' => .inr (.inr (.inr (.inl (c, c'))))
-  | .template ι t => .inr (.inr (.inr (.inr (.inl (ι, t)))))
-  | .output ι => .inr (.inr (.inr (.inr (.inr (.inl ι)))))
-  | .readout => .inr (.inr (.inr (.inr (.inr (.inr 0)))))
+  | .cube ι t => .inr (.inr (.inr (.inr (.inl (ι, t)))))
+  | .link ι => .inr (.inr (.inr (.inr (.inr (.inl ι)))))
+  | .final => .inr (.inr (.inr (.inr (.inr (.inr 0)))))
 
 theorem growSum_injective : Function.Injective (growSum (p := p) (P := P) (w := w)) := by
   intro a b h
@@ -227,19 +226,19 @@ theorem reduce_card_V {p : ℕ} (h3 : 3 ≤ p) (P : FinPres) (w : Word P.n) :
   have hN : 1 ≤ P.size w := by unfold FinPres.size; omega
   have hn : P.n ≤ P.size w := by unfold FinPres.size; omega
   have hPr := card_pref_le P w
-  have hL := card_lamp (P := P) (w := w)
-  have hLP := card_lampPair (P := P) (w := w)
-  have hC := card_ctlIdx (p := p) (P := P)
+  have hL := card_prefVar (P := P) (w := w)
+  have hLP := card_prefVarPair (P := P) (w := w)
+  have hC := card_chainIdx (p := p) (P := P)
   have hCI := card_cinst (P := P) (w := w)
   have hI := card_inst (P := P) (w := w)
-  have hTV := card_tv (p := p)
+  have hCV := card_cubeVar (p := p)
   have hx := two_pow_ge h3
-  have hpx := le_two_pow p
+  have hpx : p ≤ 2 ^ p := Nat.lt_two_pow_self.le
   rw [two_pow_four p]
   set N := P.size w
   set x := 2 ^ p
-  have hL' : Fintype.card (Lamp P w) ≤ 24 * N := by omega
-  have hC' : Fintype.card (CtlIdx P p) ≤ 8 * (N * p) :=
+  have hL' : Fintype.card (PrefVar P w) ≤ 24 * N := by omega
+  have hC' : Fintype.card (ChainIdx P p) ≤ 8 * (N * p) :=
     hC.trans (by
       calc P.n * 2 * (4 * (p - 1)) = 8 * (P.n * (p - 1)) := by ring
         _ ≤ 8 * (N * p) := Nat.mul_le_mul_left 8 (Nat.mul_le_mul hn (Nat.sub_le p 1)))
@@ -248,13 +247,13 @@ theorem reduce_card_V {p : ℕ} (h3 : 3 ≤ p) (P : FinPres) (w : Word P.n) :
   have p1 := Nat.mul_le_mul hL' hL'
   have p2 := Nat.mul_le_mul hCI' (Nat.sub_le p 1)
   have p3 := Nat.mul_le_mul hC' hC'
-  have p4 := Nat.mul_le_mul_right (Fintype.card (TV p)) hI'
+  have p4 := Nat.mul_le_mul_right (Fintype.card (CubeVar p)) hI'
   have hK := reduce_size_arith hx hpx
   have hNN : N ≤ N ^ 2 := Nat.le_self_pow (by norm_num) N
-  have e1 : N * (24 + 48 * p + 34 * Fintype.card (TV p)) ≤
-      N ^ 2 * (24 + 48 * p + 34 * Fintype.card (TV p)) := Nat.mul_le_mul_right _ hNN
+  have e1 : N * (24 + 48 * p + 34 * Fintype.card (CubeVar p)) ≤
+      N ^ 2 * (24 + 48 * p + 34 * Fintype.card (CubeVar p)) := Nat.mul_le_mul_right _ hNN
   have e2 : p + 2 ≤ N ^ 2 * (p + 2) := Nat.le_mul_of_pos_left _ (pow_pos (by omega) 2)
-  have e3 : N ^ 2 * (602 + 49 * p + 64 * (p * p) + 34 * Fintype.card (TV p)) ≤
+  have e3 : N ^ 2 * (602 + 49 * p + 64 * (p * p) + 34 * Fintype.card (CubeVar p)) ≤
       N ^ 2 * (64 * (x * x * (x * x))) := Nat.mul_le_mul_left _ (by linarith)
   linarith
 
@@ -267,19 +266,19 @@ theorem reduce_card_R {p : ℕ} (h3 : 3 ≤ p) (P : FinPres) (w : Word P.n) :
   have hn : P.n ≤ P.size w := by unfold FinPres.size; omega
   have hPr := card_pref_le P w
   have hRel : Fintype.card (P.RelIdx w) ≤ Fintype.card (P.Pref w) := Fintype.card_subtype_le _
-  have hL := card_lamp (P := P) (w := w)
-  have hLP := card_lampPair (P := P) (w := w)
-  have hC := card_ctlIdx (p := p) (P := P)
+  have hL := card_prefVar (P := P) (w := w)
+  have hLP := card_prefVarPair (P := P) (w := w)
+  have hC := card_chainIdx (p := p) (P := P)
   have hCI := card_cinst (P := P) (w := w)
   have hI := card_inst (P := P) (w := w)
-  have hTR := card_tr (p := p)
+  have hCR := card_cubeRow (p := p)
   have hx := two_pow_ge h3
-  have hpx := le_two_pow p
+  have hpx : p ≤ 2 ^ p := Nat.lt_two_pow_self.le
   rw [two_pow_four p]
   set N := P.size w
   set x := 2 ^ p
-  have hL' : Fintype.card (Lamp P w) ≤ 24 * N := by omega
-  have hC' : Fintype.card (CtlIdx P p) ≤ 8 * (N * p) :=
+  have hL' : Fintype.card (PrefVar P w) ≤ 24 * N := by omega
+  have hC' : Fintype.card (ChainIdx P p) ≤ 8 * (N * p) :=
     hC.trans (by
       calc P.n * 2 * (4 * (p - 1)) = 8 * (P.n * (p - 1)) := by ring
         _ ≤ 8 * (N * p) := Nat.mul_le_mul_left 8 (Nat.mul_le_mul hn (Nat.sub_le p 1)))
@@ -288,13 +287,13 @@ theorem reduce_card_R {p : ℕ} (h3 : 3 ≤ p) (P : FinPres) (w : Word P.n) :
   have p1 := Nat.mul_le_mul hL' hL'
   have p2 := Nat.mul_le_mul hCI' (Nat.sub_le p 1)
   have p3 := Nat.mul_le_mul hC' hC'
-  have p4 := Nat.mul_le_mul_right (Fintype.card (TR p)) hI'
+  have p4 := Nat.mul_le_mul_right (Fintype.card (CubeRow p)) hI'
   have hK := reduce_size_arith hx hpx
   have hNN : N ≤ N ^ 2 := Nat.le_self_pow (by norm_num) N
-  have e1 : N * (40 + 32 * p + 34 * Fintype.card (TR p)) ≤
-      N ^ 2 * (40 + 32 * p + 34 * Fintype.card (TR p)) := Nat.mul_le_mul_right _ hNN
+  have e1 : N * (40 + 32 * p + 34 * Fintype.card (CubeRow p)) ≤
+      N ^ 2 * (40 + 32 * p + 34 * Fintype.card (CubeRow p)) := Nat.mul_le_mul_right _ hNN
   have e2 : 0 < N ^ 2 := pow_pos (by omega) 2
-  have e3 : N ^ 2 * (617 + 32 * p + 64 * (p * p) + 34 * Fintype.card (TR p)) ≤
+  have e3 : N ^ 2 * (617 + 32 * p + 64 * (p * p) + 34 * Fintype.card (CubeRow p)) ≤
       N ^ 2 * (64 * (x * x * (x * x))) := Nat.mul_le_mul_left _ (by linarith)
   linarith
 
@@ -410,29 +409,31 @@ theorem lin_size_arith {V R q x B : ℕ} (hx : 8 ≤ x) (hqx : q ≤ x) (hV : V 
       B * (2 * (x * x * (x * x))) := Nat.mul_le_mul_left _ hk
   linarith
 
-theorem tr_row_length {p : ℕ} (h3 : 3 ≤ p) (t : TR p) : t.row.length ≤ 2 ^ p * 2 ^ p + 1 := by
+theorem cubeRow_row_length {p : ℕ} (h3 : 3 ≤ p) (t : CubeRow p) :
+    t.row.length ≤ 2 ^ p * 2 ^ p + 1 := by
   have hx := two_pow_ge h3
   have h64 : 64 ≤ 2 ^ p * 2 ^ p := Nat.mul_le_mul hx hx
-  have hpx : p ≤ 2 ^ p * 2 ^ p := (le_two_pow p).trans (Nat.le_mul_of_pos_left _ (by omega))
+  have hpx : p ≤ 2 ^ p * 2 ^ p :=
+    (Nat.lt_two_pow_self.le : p ≤ 2 ^ p).trans (Nat.le_mul_of_pos_left _ (by omega))
   have harr : (arrList p).length ≤ 2 ^ p * 2 ^ p :=
     (List.Nodup.length_le_card (List.nodup_dedup _)).trans card_arr
   cases t with
-  | cm e => simp only [TR.row, List.length_cons, List.length_nil]; omega
-  | rr t => simp only [TR.row, List.length_cons, List.length_nil]; omega
-  | ss t => simp only [TR.row, List.length_cons, List.length_nil]; omega
-  | tt t => simp only [TR.row, List.length_cons, List.length_nil]; omega
+  | cm e => simp only [CubeRow.row, List.length_cons, List.length_nil]; omega
+  | rr t => simp only [CubeRow.row, List.length_cons, List.length_nil]; omega
+  | ss t => simp only [CubeRow.row, List.length_cons, List.length_nil]; omega
+  | tt t => simp only [CubeRow.row, List.length_cons, List.length_nil]; omega
   | bk f i k =>
-    simp only [TR.row, List.length_append, List.length_map, List.length_singleton]
+    simp only [CubeRow.row, List.length_append, List.length_map, List.length_singleton]
     exact Nat.add_le_add_right ((List.length_filter_le _ _).trans harr) 1
   | cb f i =>
-    simp only [TR.row, List.length_append, List.length_map, List.length_finRange,
+    simp only [CubeRow.row, List.length_append, List.length_map, List.length_finRange,
       List.length_singleton]
     omega
   | fm f =>
-    simp only [TR.row, List.length_append, List.length_map, List.length_finRange,
+    simp only [CubeRow.row, List.length_append, List.length_map, List.length_finRange,
       List.length_singleton]
     omega
-  | z => simp only [TR.row, List.length_cons, List.length_nil]; omega
+  | z => simp only [CubeRow.row, List.length_cons, List.length_nil]; omega
 
 theorem grow_row_length {p : ℕ} {P : FinPres} {w : Word P.n} (h3 : 3 ≤ p) (r : GRow p P w) :
     r.row.length ≤ 2 ^ p * 2 ^ p + 1 := by
@@ -443,11 +444,11 @@ theorem grow_row_length {p : ℕ} {P : FinPres} {w : Word P.n} (h3 : 3 ≤ p) (r
   | rel r => simp only [GRow.row, List.length_cons, List.length_nil]; omega
   | fx ι i => simp only [GRow.row, List.length_cons, List.length_nil]; omega
   | lr c c' => simp only [GRow.row, List.length_cons, List.length_nil]; omega
-  | template ι t =>
+  | cube ι t =>
     simp only [GRow.row, List.length_map]
-    exact tr_row_length h3 t
-  | output ι => cases ι <;> simp only [GRow.row, List.length_cons, List.length_nil] <;> omega
-  | readout => simp only [GRow.row, List.length_cons, List.length_nil]; omega
+    exact cubeRow_row_length h3 t
+  | link ι => cases ι <;> simp only [GRow.row, List.length_cons, List.length_nil] <;> omega
+  | final => simp only [GRow.row, List.length_cons, List.length_nil]; omega
 
 theorem lin_bound {m : ℕ} (hm : Odd m) (h3 : 3 ≤ m) (P : FinPres) (w : Word P.n) {T : ℕ}
     (hT : T ≤ Fintype.card (reduce (Nat.minFac m) P w).V * (2 * Nat.minFac m + 1) + 1 +
@@ -460,7 +461,7 @@ theorem lin_bound {m : ℕ} (hm : Odd m) (h3 : 3 ≤ m) (P : FinPres) (w : Word 
   have hV := reduce_card_V hq3 P w
   have hR := reduce_card_R hq3 P w
   have hx := two_pow_ge hq3
-  have hqx := le_two_pow (Nat.minFac m)
+  have hqx : Nat.minFac m ≤ 2 ^ Nat.minFac m := Nat.lt_two_pow_self.le
   have key := lin_size_arith hx hqx hV hR
   rw [two_pow_four] at key
   have hN : 1 ≤ P.size w := by unfold FinPres.size; omega

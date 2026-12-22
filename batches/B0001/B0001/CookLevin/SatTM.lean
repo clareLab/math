@@ -51,7 +51,7 @@ instance : Fintype SL :=
 
 abbrev Sσ : Type := Option (Bool ⊕ Bool) × Bool × Bool × Bool × Bool
 
-def payload : Option (Bool ⊕ Bool) → Bool
+def symBit : Option (Bool ⊕ Bool) → Bool
   | some (.inl b) => b
   | some (.inr b) => b
   | none => false
@@ -63,13 +63,13 @@ def isL : Option (Bool ⊕ Bool) → Bool
 def tickS (next : SL) : TM2.Stmt SΓ SL Sσ :=
   .pop .w (fun s o => (o.map Sum.inl, s.2))
     (.branch (fun s => s.1.isSome)
-      (.push .wa (fun s => payload s.1)
+      (.push .wa (fun s => symBit s.1)
         (.load (fun s => (none, false, s.2.2.1, false, false)) (.goto fun _ => next)))
       (.load (fun s => (none, false, s.2.2.1, false, false)) (.goto fun _ => next)))
 
 def litS : TM2.Stmt SΓ SL Sσ :=
   .peek .w (fun s o => (o.map Sum.inl, s.2))
-    (.load (fun s => (none, false, s.2.2.1 || (payload s.1 == s.2.1), false, false))
+    (.load (fun s => (none, false, s.2.2.1 || (symBit s.1 == s.2.1), false, false))
       (.goto fun _ => .rest))
 
 def rejS : TM2.Stmt SΓ SL Sσ :=
@@ -79,45 +79,45 @@ def satProg : SL → TM2.Stmt SΓ SL Sσ
   | .splitX => .pop .inp (fun s o => (o, s.2))
       (.branch (fun s => s.1.isSome)
         (.branch (fun s => isL s.1)
-          (.push .xr (fun s => payload s.1) (.goto fun _ => .splitX))
-          (.push .wr (fun s => payload s.1) (.goto fun _ => .splitW)))
+          (.push .xr (fun s => symBit s.1) (.goto fun _ => .splitX))
+          (.push .wr (fun s => symBit s.1) (.goto fun _ => .splitW)))
         (.goto fun _ => .revX))
   | .splitW => .pop .inp (fun s o => (o, s.2))
       (.branch (fun s => s.1.isSome)
-        (.push .wr (fun s => payload s.1) (.goto fun _ => .splitW))
+        (.push .wr (fun s => symBit s.1) (.goto fun _ => .splitW))
         (.goto fun _ => .revX))
   | .revX => .pop .xr (fun s o => (o.map Sum.inl, s.2))
       (.branch (fun s => s.1.isSome)
-        (.push .x (fun s => payload s.1) (.goto fun _ => .revX))
+        (.push .x (fun s => symBit s.1) (.goto fun _ => .revX))
         (.goto fun _ => .revW))
   | .revW => .pop .wr (fun s o => (o.map Sum.inl, s.2))
       (.branch (fun s => s.1.isSome)
-        (.push .w (fun s => payload s.1) (.goto fun _ => .revW))
+        (.push .w (fun s => symBit s.1) (.goto fun _ => .revW))
         (.load (fun _ => (none, false, false, true, false)) (.goto fun _ => .p0)))
   | .p0 => .pop .x (fun s o => (o.map Sum.inl, s.2))
       (.branch (fun s => s.1.isSome)
-        (.load (fun s => (none, payload s.1, s.2.2)) (.goto fun _ => .p0b))
+        (.load (fun s => (none, symBit s.1, s.2.2)) (.goto fun _ => .p0b))
         (.load (fun s => (none, false, false, false, s.2.2.2.1)) (.goto fun _ => .clX)))
   | .p0b => .pop .x (fun s o => (o.map Sum.inl, s.2))
       (.branch (fun s => s.1.isSome)
-        (.branch (fun s => s.2.1 && payload s.1) (tickS .p1)
-          (.branch (fun s => s.2.1 != payload s.1) litS
+        (.branch (fun s => s.2.1 && symBit s.1) (tickS .p1)
+          (.branch (fun s => s.2.1 != symBit s.1) litS
             (.branch (fun s => s.2.2.1)
               (.load (fun _ => (none, false, false, true, false)) (.goto fun _ => .p0))
               rejS)))
         rejS)
   | .p1 => .pop .x (fun s o => (o.map Sum.inl, s.2))
       (.branch (fun s => s.1.isSome)
-        (.load (fun s => (none, payload s.1, s.2.2)) (.goto fun _ => .p1b))
+        (.load (fun s => (none, symBit s.1, s.2.2)) (.goto fun _ => .p1b))
         rejS)
   | .p1b => .pop .x (fun s o => (o.map Sum.inl, s.2))
       (.branch (fun s => s.1.isSome)
-        (.branch (fun s => s.2.1 && payload s.1) (tickS .p1)
-          (.branch (fun s => s.2.1 != payload s.1) litS rejS))
+        (.branch (fun s => s.2.1 && symBit s.1) (tickS .p1)
+          (.branch (fun s => s.2.1 != symBit s.1) litS rejS))
         rejS)
   | .rest => .pop .wa (fun s o => (o.map Sum.inl, s.2))
       (.branch (fun s => s.1.isSome)
-        (.push .w (fun s => payload s.1) (.load (fun s => (none, s.2)) (.goto fun _ => .rest)))
+        (.push .w (fun s => symBit s.1) (.load (fun s => (none, s.2)) (.goto fun _ => .rest)))
         (.goto fun _ => .p0))
   | .clX => .pop .x (fun s o => (o.map Sum.inl, s.2))
       (.branch (fun s => s.1.isSome) (.goto fun _ => .clX) (.goto fun _ => .clW))
@@ -297,22 +297,22 @@ theorem p1b_tick_nil :
 
 theorem p0b_pos :
     stp (C .p0b (none, true, cs, atB, res) [] [] (false :: r) [] W A []) =
-      C .rest (none, false, cs || (payload (W.head?.map Sum.inl) == true), false, false)
+      C .rest (none, false, cs || (symBit (W.head?.map Sum.inl) == true), false, false)
         [] [] r [] W A [] := by stepc
 
 theorem p0b_neg :
     stp (C .p0b (none, false, cs, atB, res) [] [] (true :: r) [] W A []) =
-      C .rest (none, false, cs || (payload (W.head?.map Sum.inl) == false), false, false)
+      C .rest (none, false, cs || (symBit (W.head?.map Sum.inl) == false), false, false)
         [] [] r [] W A [] := by stepc
 
 theorem p1b_pos :
     stp (C .p1b (none, true, cs, atB, res) [] [] (false :: r) [] W A []) =
-      C .rest (none, false, cs || (payload (W.head?.map Sum.inl) == true), false, false)
+      C .rest (none, false, cs || (symBit (W.head?.map Sum.inl) == true), false, false)
         [] [] r [] W A [] := by stepc
 
 theorem p1b_neg :
     stp (C .p1b (none, false, cs, atB, res) [] [] (true :: r) [] W A []) =
-      C .rest (none, false, cs || (payload (W.head?.map Sum.inl) == false), false, false)
+      C .rest (none, false, cs || (symBit (W.head?.map Sum.inl) == false), false, false)
         [] [] r [] W A [] := by stepc
 
 theorem p0b_end :
@@ -333,12 +333,12 @@ def pcfg (w r : List Bool) (inT : Bool) (v : ℕ) (cs atB : Bool) : Option (TM2.
   C (cond inT .p1 .p0) (none, false, cs, atB, false) [] [] r []
     (w.drop (min v w.length)) (w.take (min v w.length)).reverse []
 
-theorem payload_map (o : Option Bool) : payload (o.map Sum.inl) = o.getD false := by
+theorem symBit_map (o : Option Bool) : symBit (o.map Sum.inl) = o.getD false := by
   cases o <;> rfl
 
-theorem payload_head (w : List Bool) (v : ℕ) :
-    payload ((w.drop (min v w.length)).head?.map Sum.inl) = asg w v := by
-  rw [payload_map, List.head?_drop, asg, List.getD_eq_getElem?_getD]
+theorem symBit_head (w : List Bool) (v : ℕ) :
+    symBit ((w.drop (min v w.length)).head?.map Sum.inl) = asg w v := by
+  rw [symBit_map, List.head?_drop, asg, List.getD_eq_getElem?_getD]
   grind
 
 theorem drop_tick_cons {w : List Bool} {v : ℕ} {e : Bool} {W : List Bool}
@@ -436,9 +436,9 @@ theorem parse_run (w : List Bool) : ∀ (n : ℕ) (r : List Bool), r.length ≤ 
                     (w.drop (min v w.length)) (w.take (min v w.length)).reverse [] := by
                 cases inT
                 · rw [show stp (pcfg w (false :: true :: r') false v cs atB) = _ from p0_some,
-                    p0b_neg, payload_head, beq_false]
+                    p0b_neg, symBit_head, beq_false]
                 · rw [show stp (pcfg w (false :: true :: r') true v cs atB) = _ from p1_some,
-                    p1b_neg, payload_head, beq_false]
+                    p1b_neg, symBit_head, beq_false]
               rw [h1, rest_loop, restore]
               have e : C .p0 (none, false, cs || !asg w v, false, false) [] [] r' [] w [] [] =
                   pcfg w r' false 0 (cs || !asg w v) false := by rfl
@@ -455,9 +455,9 @@ theorem parse_run (w : List Bool) : ∀ (n : ℕ) (r : List Bool), r.length ≤ 
                     (w.drop (min v w.length)) (w.take (min v w.length)).reverse [] := by
                 cases inT
                 · rw [show stp (pcfg w (true :: false :: r') false v cs atB) = _ from p0_some,
-                    p0b_pos, payload_head, beq_true]
+                    p0b_pos, symBit_head, beq_true]
                 · rw [show stp (pcfg w (true :: false :: r') true v cs atB) = _ from p1_some,
-                    p1b_pos, payload_head, beq_true]
+                    p1b_pos, symBit_head, beq_true]
               rw [h1, rest_loop, restore]
               have e : C .p0 (none, false, cs || asg w v, false, false) [] [] r' [] w [] [] =
                   pcfg w r' false 0 (cs || asg w v) false := by rfl

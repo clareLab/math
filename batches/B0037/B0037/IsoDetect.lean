@@ -14,7 +14,7 @@ universe u v w
 
 variable {K : Type u} {R : Type v} [Field K] [Ring R] [Algebra K R]
 
-section Code
+section Consts
 
 variable {ιR : Type*} (bR : Basis ιR K R)
 variable {ιA : Type*} [Fintype ιA] [DecidableEq ιA]
@@ -36,30 +36,31 @@ theorem map_smul_of_basis (g : X →ₗ[K] X') (e : Basis ιA K X)
   exact LinearMap.congr_fun this r
 
 omit [DecidableEq ιA] in
-theorem iso_of_code_eq (e : Basis ιA K X) (e' : Basis ιA K X') (h : code bR e = code bR e') :
+theorem iso_of_structConsts_eq (e : Basis ιA K X) (e' : Basis ιA K X')
+    (h : structConsts bR e = structConsts bR e') :
     Nonempty (X ≃ₗ[R] X') := by
   let θ : X ≃ₗ[K] X' := e.equiv e' (Equiv.refl ιA)
   have hθ : ∀ s k, θ (bR s • e k) = bR s • θ (e k) := by
     intro s k
-    have h1 : bR s • e k = ∑ l, code bR e s k l • e l := (e.sum_repr _).symm
-    have h2 : bR s • e' k = ∑ l, code bR e' s k l • e' l := (e'.sum_repr _).symm
+    have h1 : bR s • e k = ∑ l, structConsts bR e s k l • e l := (e.sum_repr _).symm
+    have h2 : bR s • e' k = ∑ l, structConsts bR e' s k l • e' l := (e'.sum_repr _).symm
     have h3 : θ (e k) = e' k := by simp [θ]
     rw [h3, h1, h2, h, map_sum]
     simp [θ]
   exact ⟨{ θ with map_smul' := map_smul_of_basis bR (θ : X →ₗ[K] X') e hθ }⟩
 
-theorem iso_of_tagged_code_eq {L d d' : ℕ} (hd : d < L + 1) (hd' : d' < L + 1)
+theorem iso_of_sigma_structConsts_eq {L d d' : ℕ} (hd : d < L + 1) (hd' : d' < L + 1)
     (e : Basis (Fin d) K X) (e' : Basis (Fin d') K X')
-    (h : (⟨⟨d, hd⟩, code bR e⟩ : Σ n : Fin (L + 1), ιR → Matrix (Fin n) (Fin n) K) =
-      ⟨⟨d', hd'⟩, code bR e'⟩) :
+    (h : (⟨⟨d, hd⟩, structConsts bR e⟩ : Σ n : Fin (L + 1), ιR → Matrix (Fin n) (Fin n) K) =
+      ⟨⟨d', hd'⟩, structConsts bR e'⟩) :
     Nonempty (X ≃ₗ[R] X') := by
   rw [Sigma.mk.inj_iff] at h
   obtain ⟨h1, h2⟩ := h
   have hdd : d = d' := congrArg Fin.val h1
   subst hdd
-  exact iso_of_code_eq bR e e' (eq_of_heq h2)
+  exact iso_of_structConsts_eq bR e e' (eq_of_heq h2)
 
-end Code
+end Consts
 
 section Iso
 

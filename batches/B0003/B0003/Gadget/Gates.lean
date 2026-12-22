@@ -16,7 +16,7 @@ theorem litVal_true (a : ℕ → Bool) (z : ℕ) : litVal a (z, true) = a z := b
 
 theorem litVal_false (a : ℕ → Bool) (z : ℕ) : litVal a (z, false) = !a z := by simp [litVal]
 
-theorem litVal_mask (a : ℕ → Bool) (v : ℕ) (b X μ : Bool) (h : a v = (X ^^ μ)) :
+theorem litVal_xor (a : ℕ → Bool) (v : ℕ) (b X μ : Bool) (h : a v = (X ^^ μ)) :
     litVal a (v, b) = ((X == b) ^^ μ) := by
   simp only [litVal, h]; cases X <;> cases b <;> cases μ <;> rfl
 

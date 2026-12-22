@@ -40,7 +40,7 @@ abbrev Subsets := Finset (Fin 8)
 
 abbrev SetFunction := Subsets → ℝ
 
-def score {L : Type*} [SemilatticeSup L] {R : Type*} [AddCommGroup R]
+def ineqT {L : Type*} [SemilatticeSup L] {R : Type*} [AddCommGroup R]
     (h : L → R) (a b c d e f g x : L) : R :=
   let m := fun u v => h (u ⊔ v) - h v
   let i := fun u v => h u + h v - h (u ⊔ v)
@@ -55,8 +55,8 @@ def score {L : Type*} [SemilatticeSup L] {R : Type*} [AddCommGroup R]
     m g (d ⊔ c) + m g (e ⊔ b) + m g (f ⊔ a) +
     i x a + i g c + i b v + m b (g ⊔ v))
 
-def setScore {R : Type*} [AddCommGroup R] (r : Subsets → R) : R :=
-  score r {0} {1} {2} {3} {4} {5} {6} {7}
+def setIneqT {R : Type*} [AddCommGroup R] (r : Subsets → R) : R :=
+  ineqT r {0} {1} {2} {3} {4} {5} {6} {7}
 
 def closedCone (P : SetFunction → Prop) : Set SetFunction :=
   closure {r | ∃ n : ℕ, ∃ a : Fin n → ℝ, ∃ h : Fin n → SetFunction,
@@ -83,35 +83,36 @@ def witnessEntropy (s : Subsets) : ℝ :=
 
 def atom (i : Fin 8) : SetFunction := fun s => if i ∈ s then 1 else 0
 
-def balancedScore (g : SetFunction) : ℝ :=
-  setScore g - ∑ i, setScore (atom i) * (g univ - g (univ.erase i))
+def balancedIneqT (g : SetFunction) : ℝ :=
+  setIneqT g - ∑ i, setIneqT (atom i) * (g univ - g (univ.erase i))
 
 def shiftedCone : Set SetFunction :=
   closure {v | ∃ (h : SetFunction) (d : Fin 8 → ℝ),
     h ∈ closedCone IsRankFunction ∧ v = h - ∑ i, d i • atom i}
 
-def profile {I G : Type} [AddCommGroup G] (p : ℕ) (H : I → AddSubgroup G) (s : Finset I) : ℝ :=
+def logIndex {I G : Type} [AddCommGroup G] (p : ℕ) (H : I → AddSubgroup G) (s : Finset I) : ℝ :=
   (Real.log (Nat.card G) - Real.log (Nat.card ↥(s.inf H))) / Real.log p
 
-def IsFiniteFieldProfile (r : SetFunction) : Prop :=
+def IsFqCharacterizable (r : SetFunction) : Prop :=
   ∃ (K V : Type) (_ : Field K) (_ : Finite K) (_ : AddCommGroup V)
     (_ : Module K V) (_ : FiniteDimensional K V) (_ : Finite V)
-    (W : Fin 8 → Submodule K V), r = profile 2 fun i => (W i).toAddSubgroup
+    (W : Fin 8 → Submodule K V), r = logIndex 2 fun i => (W i).toAddSubgroup
 
-def IsAbelianProfile (r : SetFunction) : Prop :=
+def IsAbelianCharacterizable (r : SetFunction) : Prop :=
   ∃ (G : Type) (_ : AddCommGroup G) (_ : Finite G) (H : Fin 8 → AddSubgroup G),
-    r = profile 2 H
+    r = logIndex 2 H
 
-def IsProfile {I : Type} (p : ℕ) (h : Finset I → ℝ) : Prop :=
+def IsRepresentable {I : Type} (p : ℕ) (h : Finset I → ℝ) : Prop :=
   ∃ (M : Type) (_ : AddCommGroup M) (_ : Finite M) (_ : Module (ZMod p) M)
-    (U : I → Submodule (ZMod p) M), h = profile p fun i => (U i).toAddSubgroup
+    (U : I → Submodule (ZMod p) M), h = logIndex p fun i => (U i).toAddSubgroup
 
-def IsMixedProfile {I : Type} (h : Finset I → ℝ) : Prop :=
-  IsProfile 2 h ∨ ∃ f g, IsProfile 2 f ∧ (IsProfile 2 g ∨ IsProfile 7 g) ∧ h = f + g
+def IsMixedRepresentable {I : Type} (h : Finset I → ℝ) : Prop :=
+  IsRepresentable 2 h ∨
+    ∃ f g, IsRepresentable 2 f ∧ (IsRepresentable 2 g ∨ IsRepresentable 7 g) ∧ h = f + g
 
 abbrev Bits3 := Fin 2 × Fin 2 × Fin 2
 
-def BinaryRecoding {I E : Type} [AddCommGroup E] (H : I → AddSubgroup (Cube × E)) : Prop :=
+def GF2Linearizable {I E : Type} [AddCommGroup E] (H : I → AddSubgroup (Cube × E)) : Prop :=
   ∃ (_ : Module (ZMod 2) ((Bits3 × Bits3) × E)) (f : Cube × E ≃ (Bits3 × Bits3) × E)
     (U : I → Submodule (ZMod 2) ((Bits3 × Bits3) × E)), ∀ i x, f x ∈ U i ↔ x ∈ H i
 
@@ -120,7 +121,7 @@ def kernelPart {I G : Type} [AddCommGroup G] (bit : G →+ Fin 2) (H : I → Add
   (H i).comap bit.ker.subtype
 
 open scoped Classical in
-def oddCharge {I G : Type} [AddCommGroup G] (bit : G →+ Fin 2) (H : I → AddSubgroup G)
+def kernelIndicator {I G : Type} [AddCommGroup G] (bit : G →+ Fin 2) (H : I → AddSubgroup G)
     (s : Finset I) : ℝ :=
   if ∃ x ∈ s.inf H, bit x = 1 then 0 else 1
 

@@ -1,12 +1,12 @@
 import B0001.Machine.Spec
-import B0001.TM2.RegDSL
+import B0001.TM2.RegisterProg
 import B0001.Search.Ctl
 
 noncomputable section
 
 namespace B0001.Univ
 
-open Turing B0001.FragLib
+open Turing B0001.TM2Block
 
 def ls_np {K Λ σ : Type} : TM2.Stmt (BΓ K) Λ σ → ℕ
   | .push _ _ q => ls_np q + 1
@@ -17,7 +17,7 @@ def ls_np {K Λ σ : Type} : TM2.Stmt (BΓ K) Λ σ → ℕ
   | .goto _ => 0
   | .halt => 0
 
-def ls_mp {K σ : Type} (F : Frag K σ) : ℕ := Finset.univ.sup fun l => ls_np (F.code l)
+def ls_mp {K σ : Type} (F : Block K σ) : ℕ := Finset.univ.sup fun l => ls_np (F.code l)
 
 theorem ls_np_stepAux {K Λ σ : Type} [DecidableEq K] :
     ∀ (q : TM2.Stmt (BΓ K) Λ σ) (v : σ) (S : ∀ k, List (BΓ K k)) (j : K),
@@ -46,7 +46,7 @@ theorem ls_np_stepAux {K Λ σ : Type} [DecidableEq K] :
   | .goto f, v, S, j => by simp [TM2.stepAux, ls_np]
   | .halt, v, S, j => by simp [TM2.stepAux, ls_np]
 
-theorem ls_iter_len {K σ : Type} [DecidableEq K] (F : Frag K σ) :
+theorem ls_iter_len {K σ : Type} [DecidableEq K] (F : Block K σ) :
     ∀ (t : ℕ) (c c' : TM2.Cfg (BΓ K) F.L σ),
       (flip bind (TM2.step F.code))^[t] (some c) = some c' →
         ∀ j, (c'.stk j).length ≤ (c.stk j).length + t * ls_mp F
@@ -69,7 +69,7 @@ theorem ls_iter_len {K σ : Type} [DecidableEq K] (F : Frag K σ) :
                 Finset.le_sup (f := fun l => ls_np (F.code l)) (Finset.mem_univ l)
               grind
 
-theorem ls_runs_len {K σ : Type} [DecidableEq K] {F : Frag K σ} {v v' : σ}
+theorem ls_runs_len {K σ : Type} [DecidableEq K] {F : Block K σ} {v v' : σ}
     {S S' : ∀ k, List (BΓ K k)} {t : ℕ} (h : Runs F v S v' S' t) (j : K) :
     (S' j).length ≤ (S j).length + t * ls_mp F :=
   ls_iter_len F t _ _ h j
@@ -93,7 +93,7 @@ theorem ls_iter_le {K σ L : Type} [DecidableEq K] {M : L → TM2.Stmt (BΓ K) L
   rw [Function.iterate_add_apply, h₁, ls_iter_halt] at h₂
   exact absurd h₂ (by simp)
 
-theorem ls_brN {K : Type} [DecidableEq K] {F₀ F₁ : Frag K (Option Bool)}
+theorem ls_brN {K : Type} [DecidableEq K] {F₀ F₁ : Block K (Option Bool)}
     {S S' : ∀ k, List (BΓ K k)} {v' : Option Bool} {B : ℕ}
     (h : RunsLe F₀ none S v' S' B) : RunsLe (br F₀ F₁) none S v' S' (B + 1) := by
   obtain ⟨t, ht, hr⟩ := h
@@ -108,7 +108,7 @@ theorem ls_brN {K : Type} [DecidableEq K] {F₀ F₁ : Frag K (Option Bool)}
   rfl
 
 theorem ls_loop_step {K σ : Type} [DecidableEq K] {test : TM2.Stmt (BΓ K) Unit σ}
-    {body : Frag K σ} {v w v₁ : σ} {S U S₁ : ∀ k, List (BΓ K k)} {t : ℕ}
+    {body : Block K σ} {v w v₁ : σ} {S U S₁ : ∀ k, List (BΓ K k)} {t : ℕ}
     (h : TM2.stepAux test v S = ⟨some (), w, U⟩) (hb : Runs body w U v₁ S₁ t) :
     (flip bind (TM2.step (loop test body).code))^[t + 1]
         (some ⟨some (loop test body).start, v, S⟩) =
@@ -161,14 +161,14 @@ theorem ls_ulist_out_len (y : List Bool) :
       rw [List.map_cons, ls_ulist_cons, List.length_append, List.length_cons]
       omega
 
-section Frags
+section Blocks
 
 variable {K : Type} [DecidableEq K]
 
 abbrev ls_codeB (o k : K) (g : Bool → ℕ) (b : Bool) : TM2.Stmt (BΓ K) Unit (Option Bool) :=
   .push k (fun _ => b) (pushBits o (false :: u (g b)))
 
-abbrev ls_encK (a o k : K) (g : Bool → ℕ) : Frag K (Option Bool) :=
+abbrev ls_encK (a o k : K) (g : Bool → ℕ) : Block K (Option Bool) :=
   loop (popTest a) (br (blk (ls_codeB o k g false)) (blk (ls_codeB o k g true)))
 
 theorem ls_stepAux_codeB {o k : K} (hok : o ≠ k) (g : Bool → ℕ) (b : Bool) (v : Option Bool)
@@ -210,7 +210,7 @@ theorem ls_runs_encK {a o k : K} (hao : a ≠ o) (hak : a ≠ k) (hok : o ≠ k)
       split_ifs <;> subst_vars <;>
         simp_all [List.reverse_cons, List.map_append, ulist]
 
-abbrev ls_skipN (a : K) : Frag K (Option Bool) :=
+abbrev ls_skipN (a : K) : Block K (Option Bool) :=
   loop (Search.SC.onesTest a) (blk (.load (fun _ => none) .halt))
 
 theorem ls_runs_skipN (a : K) : ∀ (m : ℕ) (r : List Bool) (v : Option Bool)
@@ -230,7 +230,7 @@ theorem ls_runs_skipN (a : K) : ∀ (m : ℕ) (r : List Bool) (v : Option Bool)
       refine ((RunsLe.iter e (RunsLe.blk hb) ih).stk ?_).mono (by omega)
       rw [Function.update_idem]
 
-abbrev ls_dec (a y : K) : Frag K (Option Bool) :=
+abbrev ls_dec (a y : K) : Block K (Option Bool) :=
   loop (popTest a) (br (blk (.push y (fun _ => false) (.load (fun _ => none) .halt)))
     (seq (ls_skipN a) (blk (.push y (fun _ => true) (.load (fun _ => none) .halt)))))
 
@@ -267,7 +267,7 @@ theorem ls_runs_dec {a y : K} (hay : a ≠ y) : ∀ (o : List ℕ) (v : Option B
         (Function.update S a (u m ++ false :: ulist o)) (by simp)
       rw [Function.update_idem] at hs
       have hp : RunsLe (blk (.push y (fun _ => true) (.load (fun _ => none) .halt)) :
-          Frag K (Option Bool)) none (Function.update S a (ulist o)) none
+          Block K (Option Bool)) none (Function.update S a (ulist o)) none
           (Function.update (Function.update S a (ulist o)) y (true :: S y)) 1 := by
         refine RunsLe.blk ?_
         simp [TM2.stepAux, Function.update_of_ne (Ne.symm hay)]
@@ -289,7 +289,7 @@ theorem ls_runs_dec {a y : K} (hay : a ≠ y) : ∀ (o : List ℕ) (v : Option B
 abbrev ls_carryT (w : K) : TM2.Stmt (BΓ K) Unit (Option Bool) :=
   .pop w (fun _ o => o) (.branch (fun s => s.getD false) (.goto fun _ => ()) .halt)
 
-abbrev ls_succW (w t : K) : Frag K (Option Bool) :=
+abbrev ls_succW (w t : K) : Block K (Option Bool) :=
   seq (loop (ls_carryT w) (blk (.push t (fun _ => false) (.load (fun _ => none) .halt))))
     (seq (blk (.push w (fun s => s.isSome) (.load (fun _ => none) .halt))) (mvBits t w))
 
@@ -364,7 +364,7 @@ theorem ls_runs_succW {w t : K} (hwt : w ≠ t) (W : List Bool) (v : Option Bool
   rw [hW, ls_succ_split m rest hr]
   grind
 
-end Frags
+end Blocks
 
 def ls_wd (n : ℕ) : List Bool := ls_succ^[n] []
 
@@ -505,9 +505,6 @@ theorem ls_fold_some (V : List Bool × List Bool → Bool) (x : List Bool) :
 
 def ls_PB (g : ℕ → ℕ) : Prop := ∃ c D : ℕ, ∀ n, g n ≤ c * (n + 1) ^ D
 
-theorem ls_pow_mono (n : ℕ) {D D' : ℕ} (h : D ≤ D') : (n + 1) ^ D ≤ (n + 1) ^ D' :=
-  Nat.pow_le_pow_right (Nat.succ_pos n) h
-
 theorem ls_PB_const (k : ℕ) : ls_PB fun _ => k := ⟨k, 0, fun n => by simp⟩
 
 theorem ls_PB_id : ls_PB fun n => n := ⟨1, 1, fun n => by simp⟩
@@ -517,8 +514,8 @@ theorem ls_PB_add {f g h : ℕ → ℕ} (hf : ls_PB f) (hg : ls_PB g) (hh : ∀ 
   obtain ⟨c₁, D₁, h₁⟩ := hf
   obtain ⟨c₂, D₂, h₂⟩ := hg
   refine ⟨c₁ + c₂, D₁ + D₂, fun n => ?_⟩
-  have e1 := Nat.mul_le_mul_left c₁ (ls_pow_mono n (Nat.le_add_right D₁ D₂))
-  have e2 := Nat.mul_le_mul_left c₂ (ls_pow_mono n (Nat.le_add_left D₂ D₁))
+  have e1 := Nat.mul_le_mul_left c₁ (Nat.pow_le_pow_right n.succ_pos (Nat.le_add_right D₁ D₂))
+  have e2 := Nat.mul_le_mul_left c₂ (Nat.pow_le_pow_right n.succ_pos (Nat.le_add_left D₂ D₁))
   grind
 
 theorem ls_PB_mul {f g h : ℕ → ℕ} (hf : ls_PB f) (hg : ls_PB g) (hh : ∀ n, h n ≤ f n * g n) :

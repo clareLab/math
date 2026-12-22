@@ -16,7 +16,7 @@ def Four (f : CNF) (p q : Block) (a : Assignment) :=
 theorem four_semantics (f : CNF) (p q : Block) (a : Assignment) :
     Lose f.toFinset [p, q] a ↔ ¬ Four f p q a := by
   classical
-  simp only [Lose, miss_iff, Four]
+  simp only [Lose, falsified_iff, Four]
   push Not
   rfl
 
@@ -41,7 +41,7 @@ theorem outer_rows {N : ℕ} {f : CNF} {rows : Finset Assignment}
     Lose f.toFinset [p, q] a ↔ ∃ z ∈ rows, Fails p.2 q f.toFinset (put a p.1 z) := by
   constructor
   · rintro ⟨y, bad⟩
-    obtain ⟨I, sub, _, small, keep⟩ := outer_pins (a := put a p.1 y) width cap bad
+    obtain ⟨I, sub, _, small, keep⟩ := fails_on_subcube (a := put a p.1 y) width cap bad
     obtain ⟨z, mem, same⟩ := cover I (fun i h => indices idx i (sub h)) small y
     refine ⟨z, mem, keep _ (fun i hi => ?_)⟩
     simp [put, same i hi]
@@ -61,8 +61,8 @@ theorem inner_rows {N : ℕ} {f : CNF} {rows : Finset Assignment}
         by_cases hit : i ∈ q.2
         · simp [step, put, hit]
         simpa [step, put, hit] using ag i hit
-      exact (miss_iff f _).mp (bad v) (by rwa [eq])
-    obtain ⟨I, small, _, occurs, freeze⟩ := failed_cylinder width stuck
+      exact (falsified_iff f _).mp (bad v) (by rwa [eq])
+    obtain ⟨I, small, _, occurs, freeze⟩ := failed_subcube width stuck
     have low (i) (hi : i ∈ I) : i < N := by
       obtain ⟨c, hc, l, hl, rfl⟩ := occurs i hi
       exact idx c hc l hl
@@ -72,7 +72,7 @@ theorem inner_rows {N : ℕ} {f : CNF} {rows : Finset Assignment}
     intro i hi
     simp [put, same i hi]
   rintro ⟨u, _, no⟩
-  refine ⟨u, fun v => (miss_iff f _).mpr ?_⟩
+  refine ⟨u, fun v => (falsified_iff f _).mpr ?_⟩
   have eq : fill (put a q.1 u) q.2 (fun i => v i.val) = step a q u v := by
     funext i
     by_cases hit : i ∈ q.2 <;> simp [step, put, fill, hit]

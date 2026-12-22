@@ -9,10 +9,10 @@ open B0009.Statements
 namespace B0009.Resolution
 open Finset
 
-def raw : Readout := fun i a => a i
+def idSubst : SubstFn := fun i a => a i
 
-theorem clause_iff (C : Clause) (a : Assignment) : Holds a (asDNF C) ↔ Hit raw a C := by
-  simp only [Holds, asDNF, exists_mem_image, Fits, mem_singleton, forall_eq, Hit, raw]
+theorem clause_iff (C : Clause) (a : Assignment) : Holds a (asDNF C) ↔ Sat idSubst a C := by
+  simp only [Holds, asDNF, exists_mem_image, Fits, mem_singleton, forall_eq, Sat, idSubst]
 
 variable {α : Type} [DecidableEq α]
 

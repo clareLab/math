@@ -9,15 +9,16 @@ import Mathlib.FieldTheory.Finite.GaloisField
 namespace B0007
 open Statements
 
-def UniversalOn (rows : Finset Assignment) (N R : ℕ) : Prop :=
+def UniversalOn (tests : Finset Assignment) (N R : ℕ) : Prop :=
   ∀ I : Finset ℕ, (∀ i ∈ I, i < N) → I.card ≤ R →
-    ∀ a : Assignment, ∃ b ∈ rows, ∀ i ∈ I, b i = a i
+    ∀ a : Assignment, ∃ b ∈ tests, ∀ i ∈ I, b i = a i
 
 private def asAssignment {N : ℕ} (w : Fin N → ZMod 2) : Assignment :=
   fun i => if h : i < N then decide (w ⟨i, h⟩ = 1) else false
 
-theorem test_family (N R : ℕ) :
-    ∃ rows : Finset Assignment, rows.card ≤ (2 * (2 ^ R * N + 1)) ^ 2 ∧ UniversalOn rows N R := by
+theorem exists_universal_set (N R : ℕ) :
+    ∃ tests : Finset Assignment,
+      tests.card ≤ (2 * (2 ^ R * N + 1)) ^ 2 ∧ UniversalOn tests N R := by
   classical
   let q := 2 ^ R * N + 1
   let s := q.log2 + 1
@@ -31,9 +32,9 @@ theorem test_family (N R : ℕ) :
   have small : Fintype.card F ≤ 2 * q := by
     rw [card, Nat.pow_succ, Nat.mul_comm]
     exact Nat.mul_le_mul_left 2 (Nat.log2_self_le (Nat.succ_ne_zero _))
-  obtain ⟨φ, size, cover⟩ := Universal.exists_family large
-  let words := Universal.rows φ N
-  refine ⟨words.image asAssignment,
+  obtain ⟨φ, size, cover⟩ := Universal.exists_universal_vectors large
+  let vecs := Universal.testVectors φ N
+  refine ⟨vecs.image asAssignment,
     Finset.card_image_le.trans (size.trans (Nat.pow_le_pow_left small 2)), ?_⟩
   intro I bound count a
   obtain ⟨w, hw, ok⟩ := cover I bound count (fun i => if a i then 1 else 0)

@@ -22,7 +22,7 @@ noncomputable section
 
 def shiftedExp (η : ℝ) (z : ℂ) : ℂ := B0031.zq z + (η : ℂ) * I
 
-def mobius (s₁ s₂ η : ℝ) (z : ℂ) : ℂ := (shiftedExp η z - s₂) / (shiftedExp η z - s₁)
+def moebius (s₁ s₂ η : ℝ) (z : ℂ) : ℂ := (shiftedExp η z - s₂) / (shiftedExp η z - s₁)
 
 theorem re_shiftedExp (η : ℝ) (z : ℂ) : (shiftedExp η z).re = (B0031.zq z).re := by
   simp only [shiftedExp, Complex.add_re, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
@@ -49,19 +49,19 @@ theorem im_shiftedExp_ge (η : ℝ) (z : ℂ) (h₀ : 0 ≤ z.re) (h₁ : z.re �
 theorem shiftedExp_differentiable (η : ℝ) : Differentiable ℂ (shiftedExp η) :=
   show Differentiable ℂ fun z : ℂ => Complex.exp (4 * Real.pi * I * z) + (η : ℂ) * I by fun_prop
 
-theorem mobius_differentiableAt (s₁ s₂ η : ℝ) {z : ℂ} (hz : 0 < (shiftedExp η z).im) :
-    DifferentiableAt ℂ (mobius s₁ s₂ η) z := by
+theorem moebius_differentiableAt (s₁ s₂ η : ℝ) {z : ℂ} (hz : 0 < (shiftedExp η z).im) :
+    DifferentiableAt ℂ (moebius s₁ s₂ η) z := by
   have hw := shiftedExp_differentiable η z
   exact (hw.sub_const (s₂ : ℂ)).fun_div (hw.sub_const (s₁ : ℂ)) (B0031.sub_real_ne_zero s₁ hz)
 
-theorem moebius_poles {A₀ ω : ℝ} (hA₀ : 0 < A₀) (hω : 1 < ω) :
+theorem pow_bounds_of_one_lt {A₀ ω : ℝ} (hA₀ : 0 < A₀) (hω : 1 < ω) :
     1 < ω ^ 2 ∧ ω < ω ^ 3 ∧ A₀ * ω < A₀ * ω ^ 3 := by
   have h2 : 1 < ω ^ 2 := by nlinarith
   have h3 : ω < ω ^ 3 := by nlinarith [mul_lt_mul_of_pos_left h2 (by linarith : (0 : ℝ) < ω)]
   exact ⟨h2, h3, mul_lt_mul_of_pos_left h3 hA₀⟩
 
-theorem arg_mobius_right {A₀ ω θ₀ : ℝ} (hA₀ : 0 < A₀) (hω : 1 < ω) (hθ₀ : 0 < θ₀) (y : ℝ) :
-    arg (mobius (A₀ * ω) (A₀ * ω ^ 3) (θ₀ * A₀ * (ω - 1)) (1 / 4 + y * I)) ≤ θ₀ := by
+theorem arg_moebius_right {A₀ ω θ₀ : ℝ} (hA₀ : 0 < A₀) (hω : 1 < ω) (hθ₀ : 0 < θ₀) (y : ℝ) :
+    arg (moebius (A₀ * ω) (A₀ * ω ^ 3) (θ₀ * A₀ * (ω - 1)) (1 / 4 + y * I)) ≤ θ₀ := by
   have ha0 : 0 < Real.exp (-4 * Real.pi * y) := Real.exp_pos _
   have hω0 : 0 < ω := by linarith
   have hω1 : 0 < ω - 1 := by linarith
@@ -72,7 +72,7 @@ theorem arg_mobius_right {A₀ ω θ₀ : ℝ} (hA₀ : 0 < A₀) (hω : 1 < ω)
     rw [re_shiftedExp, hz, Complex.neg_re, Complex.ofReal_re]
   have him : (shiftedExp (θ₀ * A₀ * (ω - 1)) (1 / 4 + y * I)).im = θ₀ * A₀ * (ω - 1) := by
     rw [im_shiftedExp, hz, Complex.neg_im, Complex.ofReal_im, neg_zero, zero_add]
-  obtain ⟨hω2, hω3', hs⟩ := moebius_poles hA₀ hω
+  obtain ⟨hω2, hω3', hs⟩ := pow_bounds_of_one_lt hA₀ hω
   have hY : A₀ ^ 2 * ω ^ 4 ≤ (-Real.exp (-4 * Real.pi * y) - A₀ * ω) *
       (-Real.exp (-4 * Real.pi * y) - A₀ * ω ^ 3) + (θ₀ * A₀ * (ω - 1)) ^ 2 := by
     have h1 : 0 ≤ Real.exp (-4 * Real.pi * y) * (A₀ * ω + A₀ * ω ^ 3) := by positivity
@@ -100,12 +100,12 @@ theorem arg_mobius_right {A₀ ω θ₀ : ℝ} (hA₀ : 0 < A₀) (hω : 1 < ω)
           (-Real.exp (-4 * Real.pi * y) - A₀ * ω ^ 3) + (θ₀ * A₀ * (ω - 1)) ^ 2) :=
         mul_le_mul_of_nonneg_left hY hθ₀.le
 
-theorem arg_mobius_left_out {A₀ ω θ₀ : ℝ} (hA₀ : 0 < A₀) (hω : 1 < ω) (hθ₀ : 0 < θ₀) (t : ℝ)
+theorem arg_moebius_left_out {A₀ ω θ₀ : ℝ} (hA₀ : 0 < A₀) (hω : 1 < ω) (hθ₀ : 0 < θ₀) (t : ℝ)
     (ht : Real.exp (-4 * Real.pi * t) ≤ A₀ ∨ A₀ * ω ^ 4 ≤ Real.exp (-4 * Real.pi * t)) :
-    arg (mobius (A₀ * ω) (A₀ * ω ^ 3) (θ₀ * A₀ * (ω - 1)) (t * I)) ≤ θ₀ := by
+    arg (moebius (A₀ * ω) (A₀ * ω ^ 3) (θ₀ * A₀ * (ω - 1)) (t * I)) ≤ θ₀ := by
   have hω0 : 0 < ω := by linarith
   have hω1 : 0 < ω - 1 := by linarith
-  obtain ⟨hω2, hω3', hs⟩ := moebius_poles hA₀ hω
+  obtain ⟨hω2, hω3', hs⟩ := pow_bounds_of_one_lt hA₀ hω
   have hω3 : 1 < ω ^ 3 := by linarith
   have hω31 : 0 < ω ^ 3 - 1 := by linarith
   have hη : 0 < θ₀ * A₀ * (ω - 1) := mul_pos (mul_pos hθ₀ hA₀) hω1
@@ -363,11 +363,11 @@ theorem disc_bound (n : ℕ) {d₀ C r ε : ℝ} (hr : 0 < r) (hC : 0 ≤ C) (hC
   congr 1
   linear_combination (-(n : ℝ) * r / 4) * ha₂r
 
-theorem arg_mobius_circle {r τ A₀ ω θ₀ : ℝ} (hτ : 0 < τ) (hτ₁ : τ ≤ 1 / (4 * Real.pi))
+theorem arg_moebius_circle {r τ A₀ ω θ₀ : ℝ} (hτ : 0 < τ) (hτ₁ : τ ≤ 1 / (4 * Real.pi))
     (hω : ω = Real.exp (2 * Real.pi * τ)) (hr : 0 < r) (hr₁ : r ≤ τ / 16) (hA₀ : 1 ≤ A₀)
     (hθ₀ : 0 < θ₀) (hθ₁ : θ₀ ≤ 1 / 4) (z : ℂ) (hz : ‖z‖ = r) (hx : 0 ≤ z.re) :
     8 * Real.pi / 9 * z.re * ((ω ^ 2 - 1) / (A₀ * ω ^ 3)) ≤
-      arg (mobius (A₀ * ω) (A₀ * ω ^ 3) (θ₀ * A₀ * (ω - 1)) z) := by
+      arg (moebius (A₀ * ω) (A₀ * ω ^ 3) (θ₀ * A₀ * (ω - 1)) z) := by
   have hpi := Real.pi_pos
   have hre := Complex.abs_re_le_norm z
   have him := Complex.abs_im_le_norm z
@@ -390,7 +390,7 @@ theorem arg_mobius_circle {r τ A₀ ω θ₀ : ℝ} (hτ : 0 < τ) (hτ₁ : τ
   have hη : 0 < θ₀ * A₀ * (ω - 1) := mul_pos (mul_pos hθ₀ hA₀pos) (by linarith)
   have hAω : ω ≤ A₀ * ω := by nlinarith [mul_nonneg (sub_nonneg.2 hA₀) hωpos.le]
   have hs1 : 1 ≤ A₀ * ω := by linarith
-  obtain ⟨hω2, hω3', hs⟩ := moebius_poles hA₀pos hω0
+  obtain ⟨hω2, hω3', hs⟩ := pow_bounds_of_one_lt hA₀pos hω0
   have hs12 := hs.le
   have hexp : 1 - 4 * Real.pi * r ≤ Real.exp (-4 * Real.pi * z.im) := by
     have h := Real.add_one_le_exp (-4 * Real.pi * z.im)
@@ -563,20 +563,20 @@ private theorem phragmen_lindelof_bound_of_neg (n : ℕ) (K g δ t₀ τ r γ : 
     push_cast
     ring
   have hη : 0 < θ₀ * A₀ * (ω - 1) := mul_pos (mul_pos hθpos hA₀pos) (by linarith)
-  obtain ⟨hω2, hω3', hs⟩ := moebius_poles hA₀pos hω0
+  obtain ⟨hω2, hω3', hs⟩ := pow_bounds_of_one_lt hA₀pos hω0
   have hQd : ∀ z : ℂ, 0 ≤ z.re → z.re ≤ 1 / 4 → DifferentiableAt ℂ
-      (fun w => Complex.log (mobius (A₀ * ω) (A₀ * ω ^ 3) (θ₀ * A₀ * (ω - 1)) w)) z := by
+      (fun w => Complex.log (moebius (A₀ * ω) (A₀ * ω ^ 3) (θ₀ * A₀ * (ω - 1)) w)) z := by
     intro z h₀ h₁
     have hz : 0 < (shiftedExp (θ₀ * A₀ * (ω - 1)) z).im :=
       lt_of_lt_of_le hη (im_shiftedExp_ge _ z h₀ h₁)
-    have hslit : mobius (A₀ * ω) (A₀ * ω ^ 3) (θ₀ * A₀ * (ω - 1)) z ∈ Complex.slitPlane :=
+    have hslit : moebius (A₀ * ω) (A₀ * ω ^ 3) (θ₀ * A₀ * (ω - 1)) z ∈ Complex.slitPlane :=
       Complex.mem_slitPlane_iff.2 (Or.inr (B0031.im_moebius_pos hz hs).ne')
-    exact (mobius_differentiableAt _ _ _ hz).clog hslit
+    exact (moebius_differentiableAt _ _ _ hz).clog hslit
   have hleft : ∀ t : ℝ, ¬ |t - t₀| ≤ τ →
-      arg (mobius (A₀ * ω) (A₀ * ω ^ 3) (θ₀ * A₀ * (ω - 1)) (t * I)) ≤ θ₀ := by
+      arg (moebius (A₀ * ω) (A₀ * ω ^ 3) (θ₀ * A₀ * (ω - 1)) (t * I)) ≤ θ₀ := by
     intro t ht
     rw [not_le] at ht
-    apply arg_mobius_left_out hA₀pos hω0 hθpos t
+    apply arg_moebius_left_out hA₀pos hω0 hθpos t
     rcases lt_abs.mp ht with h | h
     · left
       rw [hA₀]
@@ -587,10 +587,10 @@ private theorem phragmen_lindelof_bound_of_neg (n : ℕ) (K g δ t₀ τ r γ : 
       refine Real.exp_le_exp.2 ?_
       linarith [mul_lt_mul_of_pos_left h hpi]
   have hstrip : ∀ z : ℂ, 0 ≤ z.re → z.re ≤ 1 / 4 → ‖f z‖ ≤ Real.exp (n * (δ * z.re -
-      g / Real.pi * arg (mobius (A₀ * ω) (A₀ * ω ^ 3) (θ₀ * A₀ * (ω - 1)) z) +
+      g / Real.pi * arg (moebius (A₀ * ω) (A₀ * ω ^ 3) (θ₀ * A₀ * (ω - 1)) z) +
       g * θ₀ / Real.pi)) :=
     fun z h₀ h₁ => strip_bound n hK.le hg.le hδ₀ hθpos.le _ hQd (fun t => |t - t₀| ≤ τ)
-      (arg_mobius_right hA₀pos hω0 hθpos) hleft f hf hlin hright hint z h₀ h₁
+      (arg_moebius_right hA₀pos hω0 hθpos) hleft f hf hlin hright hint z h₀ h₁
   have h2 : 2 * Real.pi * τ * E ≤ (ω ^ 2 - 1) / (A₀ * ω ^ 3) := by
     have e : 2 * Real.pi * τ * E * (A₀ * ω ^ 3) = 2 * Real.pi * τ * ω := by
       calc 2 * Real.pi * τ * E * (A₀ * ω ^ 3) = 2 * Real.pi * τ * (E * (A₀ * ω ^ 3)) := by ring
@@ -598,9 +598,9 @@ private theorem phragmen_lindelof_bound_of_neg (n : ℕ) (K g δ t₀ τ r γ : 
     rw [le_div_iff₀ (by positivity), e]
     nlinarith [mul_nonneg hωpos.le (by linarith : (0 : ℝ) ≤ ω - 1 - 2 * Real.pi * τ)]
   have hcirc : ∀ z : ℂ, ‖z‖ = r → 0 ≤ z.re →
-      γ * z.re ≤ g / Real.pi * arg (mobius (A₀ * ω) (A₀ * ω ^ 3) (θ₀ * A₀ * (ω - 1)) z) := by
+      γ * z.re ≤ g / Real.pi * arg (moebius (A₀ * ω) (A₀ * ω ^ 3) (θ₀ * A₀ * (ω - 1)) z) := by
     intro z hz hx
-    have h1 := arg_mobius_circle hτ hτ₂ hω hr hr₁ hA₀1 hθpos hθ14 z hz hx
+    have h1 := arg_moebius_circle hτ hτ₂ hω hr hr₁ hA₀1 hθpos hθ14 z hz hx
     set Qv := (ω ^ 2 - 1) / (A₀ * ω ^ 3)
     have hτE : 0 ≤ τ * E := by positivity
     have h4 : 5 * τ * E ≤ 8 / 9 * Qv := by

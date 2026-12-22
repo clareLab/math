@@ -43,7 +43,7 @@ theorem castTensor_relabel (L : Type*) [CommSemiring L] (π : Equiv.Perm (Fin 4)
 variable [Fintype ι] [Fintype κ] [Fintype μ]
 
 omit [Fintype κ] in
-private theorem restricts_of_comp (S : Tensor ι K) {T : Tensor κ K} (f : Fin 4 → κ → ι)
+theorem restricts_of_comp (S : Tensor ι K) {T : Tensor κ K} (f : Fin 4 → κ → ι)
     (hT : ∀ y, T y = S fun i => f i (y i)) : Restricts S T := by
   classical
   refine ⟨fun i y x => if x = f i y then 1 else 0, fun y => ?_⟩

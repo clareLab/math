@@ -315,18 +315,18 @@ theorem eval_decodeFml_of_not_sat (G : CNF) (n q T : ℕ) (v : ℕ → Bool) (hc
   obtain ⟨τ, -, u, -, w, -, hs⟩ := (eval_decodeFml G n q T v hG' hc hq hT).1 h
   exact hG ⟨_, hs⟩
 
-def Plan.leafOf (p : Plan) (q : Polynomial ℕ) (idx : ℕ) : Sampler × Sampler :=
+def Params.leafOf (p : Params) (q : Polynomial ℕ) (idx : ℕ) : Sampler × Sampler :=
   p.edLeaf q (idx / p.n₀ / 2 ^ deg p.s / 2 ^ deg p.s) (idx % p.n₀)
     (idx / p.n₀ / 2 ^ deg p.s % 2 ^ deg p.s) (idx / p.n₀ % 2 ^ deg p.s)
 
-theorem Plan.edPair_eq (p : Plan) (q : Polynomial ℕ) (idx : ℕ) :
+theorem Params.edPair_eq (p : Params) (q : Polynomial ℕ) (idx : ℕ) :
     p.edPair q idx = entShiftS p.len p.jw p.R (p.leafOf q idx).1 (p.leafOf q idx).2 := rfl
 
-theorem Plan.jw_lt (p : Plan) : ∀ i ∈ p.jw, i < p.len := by
+theorem Params.jw_lt (p : Params) : ∀ i ∈ p.jw, i < p.len := by
   intro i hi
   obtain ⟨a, ha, rfl⟩ := List.mem_map.1 hi
   have := List.mem_range.1 ha
-  unfold Plan.len
+  unfold Params.len
   omega
 
 theorem readBits_lt (w : Word) (is : List ℕ) : readBits w is < 2 ^ is.length := by
@@ -336,48 +336,48 @@ theorem readBits_lt (w : Word) (is : List ℕ) : readBits w is < 2 ^ is.length :
     simp only [readBits, List.length_cons, Nat.pow_succ]
     cases bitAt w i <;> simp <;> omega
 
-theorem planOf_R (s₀ N₀ : ℕ) (G : CNF) : (planOf s₀ N₀ G).R = 2 ^ (planOf s₀ N₀ G).jb := by
-  simp only [planOf]
+theorem paramsOf_R (s₀ N₀ : ℕ) (G : CNF) : (paramsOf s₀ N₀ G).R = 2 ^ (paramsOf s₀ N₀ G).jb := by
+  simp only [paramsOf]
   rw [Nat.log_pow (by norm_num)]
 
 theorem readBits_jw_lt (s₀ N₀ : ℕ) (G : CNF) (σ : Word) :
-    readBits σ (planOf s₀ N₀ G).jw < (planOf s₀ N₀ G).R := by
-  have h := readBits_lt σ (planOf s₀ N₀ G).jw
-  rw [planOf_R]
-  simpa [Plan.jw] using h
+    readBits σ (paramsOf s₀ N₀ G).jw < (paramsOf s₀ N₀ G).R := by
+  have h := readBits_lt σ (paramsOf s₀ N₀ G).jw
+  rw [paramsOf_R]
+  simpa [Params.jw] using h
 
 theorem gapS_edPair (A : Approximator) (q : Polynomial ℕ) (s₀ N₀ : ℕ) (G : CNF) (idx : ℕ) (σ : Word)
-    (hσ : σ.length = (planOf s₀ N₀ G).len)
-    (h : LeafReg (planOf s₀ N₀ G).len ((planOf s₀ N₀ G).leafOf q idx)) :
-    gapS A σ ((planOf s₀ N₀ G).edPair q idx) =
-      4 * (planOf s₀ N₀ G).R * gapS A σ ((planOf s₀ N₀ G).leafOf q idx) -
-        4 * readBits σ (planOf s₀ N₀ G).jw := by
-  rw [Plan.edPair_eq]
-  exact sEnt_fixS_entShiftS_of_lt A _ _ _ _ _ σ hσ h.1 h.2.1 h.2.2.1 h.2.2.2 (Plan.jw_lt _)
+    (hσ : σ.length = (paramsOf s₀ N₀ G).len)
+    (h : LeafReg (paramsOf s₀ N₀ G).len ((paramsOf s₀ N₀ G).leafOf q idx)) :
+    gapS A σ ((paramsOf s₀ N₀ G).edPair q idx) =
+      4 * (paramsOf s₀ N₀ G).R * gapS A σ ((paramsOf s₀ N₀ G).leafOf q idx) -
+        4 * readBits σ (paramsOf s₀ N₀ G).jw := by
+  rw [Params.edPair_eq]
+  exact sEnt_fixS_entShiftS_of_lt A _ _ _ _ _ σ hσ h.1 h.2.1 h.2.2.1 h.2.2.2 (Params.jw_lt _)
     (readBits_jw_lt s₀ N₀ G σ)
 
 theorem one_le_abs_gapS_edPair (A : Approximator) (q : Polynomial ℕ) (s₀ N₀ : ℕ) (G : CNF)
     (idx : ℕ) (σ : Word)
-    (hσ : σ.length = (planOf s₀ N₀ G).len)
-    (h : LeafReg (planOf s₀ N₀ G).len ((planOf s₀ N₀ G).leafOf q idx))
-    (hng : ¬ |4 * ((planOf s₀ N₀ G).R : ℝ) * gapS A σ ((planOf s₀ N₀ G).leafOf q idx) -
-      4 * (readBits σ (planOf s₀ N₀ G).jw : ℝ)| ≤ 1) :
-    1 ≤ |gapS A σ ((planOf s₀ N₀ G).edPair q idx)| := by
+    (hσ : σ.length = (paramsOf s₀ N₀ G).len)
+    (h : LeafReg (paramsOf s₀ N₀ G).len ((paramsOf s₀ N₀ G).leafOf q idx))
+    (hng : ¬ |4 * ((paramsOf s₀ N₀ G).R : ℝ) * gapS A σ ((paramsOf s₀ N₀ G).leafOf q idx) -
+      4 * (readBits σ (paramsOf s₀ N₀ G).jw : ℝ)| ≤ 1) :
+    1 ≤ |gapS A σ ((paramsOf s₀ N₀ G).edPair q idx)| := by
   rw [gapS_edPair A q s₀ N₀ G idx σ hσ h]
   exact (not_le.1 hng).le
 
 def fmlOf (s₀ N₀ : ℕ) (G : CNF) : Fml :=
-  decodeFml G (planOf s₀ N₀ G).n₀ (2 ^ deg (planOf s₀ N₀ G).s) (planOf s₀ N₀ G).rounds
+  decodeFml G (paramsOf s₀ N₀ G).n₀ (2 ^ deg (paramsOf s₀ N₀ G).s) (paramsOf s₀ N₀ G).rounds
 
 def coreOf (q : Polynomial ℕ) (s₀ N₀ : ℕ) (G : CNF) : Sampler × Sampler :=
-  (fmlOf s₀ N₀ G).sd (planOf s₀ N₀ G).len
-    (toSD (planOf s₀ N₀ G).len (fmlOf s₀ N₀ G).leaves.length) ((planOf s₀ N₀ G).edPair q)
+  (fmlOf s₀ N₀ G).sd (paramsOf s₀ N₀ G).len
+    (toSD (paramsOf s₀ N₀ G).len (fmlOf s₀ N₀ G).leaves.length) ((paramsOf s₀ N₀ G).edPair q)
 
 theorem red_eq (q : Polynomial ℕ) (s₀ N₀ L₀ : ℕ) (G : CNF)
     (h : ¬ ((encCNF G).length < L₀ ∨ G = [] ∨ [] ∈ G)) :
     red q s₀ N₀ L₀ G =
-      (closeS (planOf s₀ N₀ G).len (coreOf q s₀ N₀ G).1,
-        closeS (planOf s₀ N₀ G).len (coreOf q s₀ N₀ G).2) := by
+      (closeS (paramsOf s₀ N₀ G).len (coreOf q s₀ N₀ G).1,
+        closeS (paramsOf s₀ N₀ G).len (coreOf q s₀ N₀ G).2) := by
   rw [red]
   split
   · contradiction
@@ -386,59 +386,59 @@ theorem red_eq (q : Polynomial ℕ) (s₀ N₀ L₀ : ℕ) (G : CNF)
 theorem tv_red (A : Approximator) (q : Polynomial ℕ) (s₀ N₀ L₀ : ℕ) (G : CNF)
     (h : ¬ ((encCNF G).length < L₀ ∨ G = [] ∨ [] ∈ G)) :
     tv A (red q s₀ N₀ L₀ G).1 (red q s₀ N₀ L₀ G).2 =
-      (∑ σ : Fin (planOf s₀ N₀ G).len → Bool, tvS A (List.ofFn σ) (coreOf q s₀ N₀ G)) /
-        2 ^ (planOf s₀ N₀ G).len := by
+      (∑ σ : Fin (paramsOf s₀ N₀ G).len → Bool, tvS A (List.ofFn σ) (coreOf q s₀ N₀ G)) /
+        2 ^ (paramsOf s₀ N₀ G).len := by
   rw [red_eq q s₀ N₀ L₀ G h]
   exact tv_closeS A _ _ _
 
-theorem rounds_pos (s₀ N₀ : ℕ) (G : CNF) : 0 < (planOf s₀ N₀ G).rounds := by
-  simp only [planOf, roundCount]
+theorem rounds_pos (s₀ N₀ : ℕ) (G : CNF) : 0 < (paramsOf s₀ N₀ G).rounds := by
+  simp only [paramsOf, roundCount]
   omega
 
 theorem tvS_coreOf (A : Approximator) (q : Polynomial ℕ) (s₀ N₀ : ℕ) (G : CNF) (σ : Word)
-    (hσ : σ.length = (planOf s₀ N₀ G).len)
+    (hσ : σ.length = (paramsOf s₀ N₀ G).len)
     (hreg : ∀ i ∈ (fmlOf s₀ N₀ G).leaves,
-      LeafReg (planOf s₀ N₀ G).len ((planOf s₀ N₀ G).leafOf q i))
+      LeafReg (paramsOf s₀ N₀ G).len ((paramsOf s₀ N₀ G).leafOf q i))
     (hed : ∀ i ∈ (fmlOf s₀ N₀ G).leaves,
-      EdSound A (planOf s₀ N₀ G).len σ ((planOf s₀ N₀ G).edPair q i) ∧
-        EdSound A (planOf s₀ N₀ G).len σ (swapS ((planOf s₀ N₀ G).edPair q i)))
-    (hprom : ∀ i ∈ (fmlOf s₀ N₀ G).leaves, 1 ≤ |gapS A σ ((planOf s₀ N₀ G).edPair q i)|) :
-    ((fmlOf s₀ N₀ G).eval (valS A σ ((planOf s₀ N₀ G).edPair q)) = true →
+      EdSound A (paramsOf s₀ N₀ G).len σ ((paramsOf s₀ N₀ G).edPair q i) ∧
+        EdSound A (paramsOf s₀ N₀ G).len σ (swapS ((paramsOf s₀ N₀ G).edPair q i)))
+    (hprom : ∀ i ∈ (fmlOf s₀ N₀ G).leaves, 1 ≤ |gapS A σ ((paramsOf s₀ N₀ G).edPair q i)|) :
+    ((fmlOf s₀ N₀ G).eval (valS A σ ((paramsOf s₀ N₀ G).edPair q)) = true →
         399 / 400 ≤ tvS A σ (coreOf q s₀ N₀ G)) ∧
-      ((fmlOf s₀ N₀ G).eval (valS A σ ((planOf s₀ N₀ G).edPair q)) = false →
+      ((fmlOf s₀ N₀ G).eval (valS A σ ((paramsOf s₀ N₀ G).edPair q)) = false →
         tvS A σ (coreOf q s₀ N₀ G) ≤ 1 / 400) :=
   fml_value A _ σ hσ _ _
-    (fun i hi => by rw [Plan.edPair_eq]; exact leafReg_entShiftS _ _ (hreg i hi)) hed hprom
+    (fun i hi => by rw [Params.edPair_eq]; exact leafReg_entShiftS _ _ (hreg i hi)) hed hprom
 
 theorem tvS_coreOf_sat (A : Approximator) (q : Polynomial ℕ) (s₀ N₀ : ℕ) (G : CNF) (σ : Word)
-    (hσ : σ.length = (planOf s₀ N₀ G).len) (hG : G ≠ []) (hc : [] ∉ G)
+    (hσ : σ.length = (paramsOf s₀ N₀ G).len) (hG : G ≠ []) (hc : [] ∉ G)
     (hreg : ∀ i ∈ (fmlOf s₀ N₀ G).leaves,
-      LeafReg (planOf s₀ N₀ G).len ((planOf s₀ N₀ G).leafOf q i))
+      LeafReg (paramsOf s₀ N₀ G).len ((paramsOf s₀ N₀ G).leafOf q i))
     (hed : ∀ i ∈ (fmlOf s₀ N₀ G).leaves,
-      EdSound A (planOf s₀ N₀ G).len σ ((planOf s₀ N₀ G).edPair q i) ∧
-        EdSound A (planOf s₀ N₀ G).len σ (swapS ((planOf s₀ N₀ G).edPair q i)))
-    (hprom : ∀ i ∈ (fmlOf s₀ N₀ G).leaves, 1 ≤ |gapS A σ ((planOf s₀ N₀ G).edPair q i)|)
-    (hgood : ∃ τ < (planOf s₀ N₀ G).rounds, ∃ u < 2 ^ deg (planOf s₀ N₀ G).s,
-      ∃ w < 2 ^ deg (planOf s₀ N₀ G).s,
-        holds (fun i => valS A σ ((planOf s₀ N₀ G).edPair q)
-          (leafIdx (planOf s₀ N₀ G).n₀ (2 ^ deg (planOf s₀ N₀ G).s) τ u w i)) G = true) :
+      EdSound A (paramsOf s₀ N₀ G).len σ ((paramsOf s₀ N₀ G).edPair q i) ∧
+        EdSound A (paramsOf s₀ N₀ G).len σ (swapS ((paramsOf s₀ N₀ G).edPair q i)))
+    (hprom : ∀ i ∈ (fmlOf s₀ N₀ G).leaves, 1 ≤ |gapS A σ ((paramsOf s₀ N₀ G).edPair q i)|)
+    (hgood : ∃ τ < (paramsOf s₀ N₀ G).rounds, ∃ u < 2 ^ deg (paramsOf s₀ N₀ G).s,
+      ∃ w < 2 ^ deg (paramsOf s₀ N₀ G).s,
+        holds (fun i => valS A σ ((paramsOf s₀ N₀ G).edPair q)
+          (leafIdx (paramsOf s₀ N₀ G).n₀ (2 ^ deg (paramsOf s₀ N₀ G).s) τ u w i)) G = true) :
     99 / 100 ≤ tvS A σ (coreOf q s₀ N₀ G) := by
-  have he := (eval_decodeFml G _ _ _ (valS A σ ((planOf s₀ N₀ G).edPair q)) hG hc
+  have he := (eval_decodeFml G _ _ _ (valS A σ ((paramsOf s₀ N₀ G).edPair q)) hG hc
     (by positivity) (rounds_pos s₀ N₀ G)).2 hgood
   have := (tvS_coreOf A q s₀ N₀ G σ hσ hreg hed hprom).1 he
   linarith
 
 theorem tvS_coreOf_unsat (A : Approximator) (q : Polynomial ℕ) (s₀ N₀ : ℕ) (G : CNF) (σ : Word)
-    (hσ : σ.length = (planOf s₀ N₀ G).len) (hc : [] ∉ G) (hG : ¬ Sat G)
+    (hσ : σ.length = (paramsOf s₀ N₀ G).len) (hc : [] ∉ G) (hG : ¬ Sat G)
     (hreg : ∀ i ∈ (fmlOf s₀ N₀ G).leaves,
-      LeafReg (planOf s₀ N₀ G).len ((planOf s₀ N₀ G).leafOf q i))
+      LeafReg (paramsOf s₀ N₀ G).len ((paramsOf s₀ N₀ G).leafOf q i))
     (hed : ∀ i ∈ (fmlOf s₀ N₀ G).leaves,
-      EdSound A (planOf s₀ N₀ G).len σ ((planOf s₀ N₀ G).edPair q i) ∧
-        EdSound A (planOf s₀ N₀ G).len σ (swapS ((planOf s₀ N₀ G).edPair q i)))
-    (hprom : ∀ i ∈ (fmlOf s₀ N₀ G).leaves, 1 ≤ |gapS A σ ((planOf s₀ N₀ G).edPair q i)|) :
+      EdSound A (paramsOf s₀ N₀ G).len σ ((paramsOf s₀ N₀ G).edPair q i) ∧
+        EdSound A (paramsOf s₀ N₀ G).len σ (swapS ((paramsOf s₀ N₀ G).edPair q i)))
+    (hprom : ∀ i ∈ (fmlOf s₀ N₀ G).leaves, 1 ≤ |gapS A σ ((paramsOf s₀ N₀ G).edPair q i)|) :
     tvS A σ (coreOf q s₀ N₀ G) ≤ 1 / 100 := by
-  have he := eval_decodeFml_of_not_sat G (planOf s₀ N₀ G).n₀ (2 ^ deg (planOf s₀ N₀ G).s)
-    (planOf s₀ N₀ G).rounds (valS A σ ((planOf s₀ N₀ G).edPair q)) hc (by positivity)
+  have he := eval_decodeFml_of_not_sat G (paramsOf s₀ N₀ G).n₀ (2 ^ deg (paramsOf s₀ N₀ G).s)
+    (paramsOf s₀ N₀ G).rounds (valS A σ ((paramsOf s₀ N₀ G).edPair q)) hc (by positivity)
     (rounds_pos s₀ N₀ G) hG
   have := (tvS_coreOf A q s₀ N₀ G σ hσ hreg hed hprom).2 he
   linarith

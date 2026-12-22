@@ -1,7 +1,7 @@
 module
 
-public import B0018.WeightMass
-public import B0018.TileDiscrepancy
+public import B0018.HarmonicSums
+public import B0018.Discrepancy
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Algebra.Order.Field.Basic
 import Mathlib.Tactic.Linarith
@@ -12,17 +12,19 @@ import Mathlib.Tactic.Ring
 
 namespace B0018
 open Finset Nat
-variable {D W H : ℕ} {f : Chart}
+variable {D W H : ℕ} {f : LatticeMap}
 
 def sieveSum (D : ℕ) (x : ℤ) := ∑ d ∈ Icc 1 D, if (d:ℤ) ∣ x then coef D d else 0
 
 def RoughPair (D : ℕ) (z : Pair) := D < z.1.minFac ∧ D < z.2.minFac
 
-def pairWeight (D : ℕ) (f : Chart) (p : Pair) := sieveSum D (f p).1 ^ 2 * sieveSum D (f p).2 ^ 2
+def pairWeight (D : ℕ) (f : LatticeMap) (p : Pair) :=
+  sieveSum D (f p).1 ^ 2 * sieveSum D (f p).2 ^ 2
 
-def weightedCount (D : ℕ) (f : Chart) (W H : ℕ) := ∑ p ∈ box W H, pairWeight D f p
+def weightedCount (D : ℕ) (f : LatticeMap) (W H : ℕ) := ∑ p ∈ box W H, pairWeight D f p
 
-theorem sieveSum_of_rough {n : ℕ} (pos : 1 ≤ D) (large : D < n.minFac) : sieveSum D n = mass D := by
+theorem sieveSum_of_rough {n : ℕ} (pos : 1 ≤ D) (large : D < n.minFac) :
+    sieveSum D n = squarefreeHarmonic D := by
   rw [sieveSum, sum_eq_single_of_mem 1 (mem_Icc.mpr ⟨le_rfl, pos⟩)]
   · simp [coef_one]
   intro d hd ne
@@ -30,9 +32,9 @@ theorem sieveSum_of_rough {n : ℕ} (pos : 1 ≤ D) (large : D < n.minFac) : sie
   exact ite_eq_right fun dv => large.not_ge
     ((minFac_le_of_dvd (by omega : 2 ≤ d) (Int.natCast_dvd_natCast.mp dv)).trans hi)
 
-theorem card_mul_mass_le (pos : 1 ≤ D) {S : Finset Pair} (live : ∀ z ∈ S, RoughPair D z)
+theorem card_mul_squarefreeHarmonic_le (pos : 1 ≤ D) {S : Finset Pair} (hS : ∀ z ∈ S, RoughPair D z)
     (cover : ∀ z ∈ S, ∃ p ∈ box W H, f p = ((z.1:ℤ), (z.2:ℤ))) :
-    S.card * mass D ^ 4 ≤ weightedCount D f W H := by
+    S.card * squarefreeHarmonic D ^ 4 ≤ weightedCount D f W H := by
   choose! g inside eq using cover
   have inj : Set.InjOn g ↑S := by
     intro x hx y hy same
@@ -42,7 +44,7 @@ theorem card_mul_mass_le (pos : 1 ≤ D) {S : Finset Pair} (live : ∀ z ∈ S, 
   refine sum_le_sum_of_injOn g inj (image_subset_iff.mpr inside) ?_
     (fun p _ _ => by unfold pairWeight; positivity)
   intro z hz
-  obtain ⟨a, b⟩ := live z hz
+  obtain ⟨a, b⟩ := hS z hz
   simp only [pairWeight, eq z hz, sieveSum_of_rough pos a, sieveSum_of_rough pos b]
   exact le_of_eq (by ring)
 
@@ -56,7 +58,7 @@ private theorem square (D : ℕ) (x : ℤ) :
   simp only [period, value, Int.natCast_dvd, Nat.lcm_dvd_iff]
   by_cases a : d ∣ x.natAbs <;> by_cases b : e ∣ x.natAbs <;> simp [a, b]
 
-theorem expansion (D : ℕ) (f : Chart) (W H : ℕ) :
+theorem expansion (D : ℕ) (f : LatticeMap) (W H : ℕ) :
     weightedCount D f W H = ∑ u ∈ rows D, ∑ v ∈ rows D,
       value D u * value D v * (divisibleCount f (period u) (period v) W H : ℚ) := by
   simp only [weightedCount, pairWeight, square, sum_mul_sum]
@@ -84,7 +86,7 @@ private theorem main_term (D W H : ℕ) :
   intro v _
   ring
 
-theorem weightedCount_le (tile : TilesResidues f) (D W H : ℕ) :
+theorem weightedCount_le (hf : ResidueInjective f) (D W H : ℕ) :
     weightedCount D f W H ≤ (W:ℚ)*H * mean D ^ 2 +
       ((W:ℚ)+H+(D:ℚ)^4) * (D:ℚ)^8 := by
   let R := (W:ℚ)+H+(D:ℚ)^4
@@ -104,7 +106,7 @@ theorem weightedCount_le (tile : TilesResidues f) (D W H : ℕ) :
   let gap := (divisibleCount f (period u) (period v) W H : ℚ) -
     (W:ℚ)*H / ((period u:ℚ)*period v)
   have bound : |gap| ≤ R := by
-    apply (discrepancy tile a c W H).trans
+    apply (discrepancy hf a c W H).trans
     unfold R
     apply add_le_add_right
     have h : period u * period v ≤ D^4 := (Nat.mul_le_mul b d).trans_eq (by ring)

@@ -131,8 +131,8 @@ theorem three_point_lower (T : Fin 3 → Mat n) (hT : (T 0 + T 1 - T 2).rank ≤
     rw [hO, qm, fromBlocks_mul_fromRows, Matrix.zero_mul, Matrix.zero_mul, add_zero, zero_add]
     congr 1
     · rw [hU, ← Matrix.mul_assoc, qh_mul_wOf_one]
-    · have h0 : (wm' n)ᴴ * (blockDiagonal T * (wOf n (fun _ => 1) * K)) = 0 := by
-        rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, wm'_conj_one, ← hD, Matrix.smul_mul, hDK,
+    · have h0 : (wmv n)ᴴ * (blockDiagonal T * (wOf n (fun _ => 1) * K)) = 0 := by
+        rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, wmv_conj_one, ← hD, Matrix.smul_mul, hDK,
           smul_zero]
       rw [qv, Matrix.sub_mul, Matrix.one_mul, hU, Matrix.mul_assoc, h0, Matrix.mul_zero,
         sub_zero]

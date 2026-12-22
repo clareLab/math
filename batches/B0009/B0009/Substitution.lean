@@ -9,10 +9,10 @@ open B0009.Statements
 namespace B0009.Resolution
 open Finset
 
-def Substitution (F : BlockCNF) (read : Readout) (expand : Clause → BlockCNF) : Prop :=
-  ∀ C ∈ F, ∀ a, Hit read a C ↔ ∀ U ∈ expand C, Hit raw a U
+def Substitution (F : BlockCNF) (read : SubstFn) (expand : Clause → BlockCNF) : Prop :=
+  ∀ C ∈ F, ∀ a, Sat read a C ↔ ∀ U ∈ expand C, Sat idSubst a U
 
-variable {F : BlockCNF} {read : Readout} {expand : Clause → BlockCNF}
+variable {F : BlockCNF} {read : SubstFn} {expand : Clause → BlockCNF}
     {B : Blocks} {A : Clause} {k r c l : Nat}
 
 theorem Substitution.origin (h : Substitution F read expand) :
@@ -28,12 +28,12 @@ def pattern (T : Finset Nat) : Assignment := fun i => decide (i ∈ T)
 def exclude (V T : Finset Nat) : Clause := V.image fun i => (i, !pattern T i)
 
 open scoped Classical in
-noncomputable def expansion (B : Blocks) (read : Readout) (A : Clause) : BlockCNF :=
+noncomputable def expansion (B : Blocks) (read : SubstFn) (A : Clause) : BlockCNF :=
   let V := bitSet B A
-  (V.powerset.filter fun T => ¬ Hit read (pattern T) A).image (exclude V)
+  (V.powerset.filter fun T => ¬ Sat read (pattern T) A).image (exclude V)
 
 theorem exclude_iff (V T : Finset Nat) (a : Assignment) :
-    ¬ Hit raw a (exclude V T) ↔ ∀ i ∈ V, a i = pattern T i := by
+    ¬ Sat idSubst a (exclude V T) ↔ ∀ i ∈ V, a i = pattern T i := by
   constructor
   · intro no i hi
     by_contra ne
@@ -50,7 +50,7 @@ theorem expansion_spec (free : NonAuthoritarian k (blocks F) B read) :
   intro A ha a
   let V := bitSet B A
   have preserve (x y : Assignment) (eq : ∀ i ∈ V, x i = y i) :
-      Hit read x A → Hit read y A := by
+      Sat read x A → Sat read y A := by
     rintro ⟨l, hl, on⟩
     have same := free.locality _ (mem_blocks ha hl) x y
       (fun i hi => eq i (mem_biUnion.mpr ⟨l, hl, hi⟩))
@@ -64,7 +64,7 @@ theorem expansion_spec (free : NonAuthoritarian k (blocks F) B read) :
     let T := V.filter (fun i => a i)
     have eq (i : Nat) (hi : i ∈ V) : a i = pattern T i := by simp [pattern, T, hi]
     by_contra fail
-    have bad : ¬ Hit read (pattern T) A :=
+    have bad : ¬ Sat read (pattern T) A :=
       fun hit => fail (preserve _ _ (fun i hi => (eq i hi).symm) hit)
     have mem : exclude V T ∈ expansion B read A :=
       mem_image_of_mem _ (mem_filter.mpr ⟨mem_powerset.mpr (filter_subset _ _), bad⟩)
@@ -88,6 +88,6 @@ theorem expansion_size (width : A.card ≤ c) (size : ∀ l ∈ A, (B l.1).card 
     simp
 
 noncomputable def xorSubstitute (F : BlockCNF) (B : Blocks) :=
-  F.biUnion (expansion B (xorRead B))
+  F.biUnion (expansion B (xorSubst B))
 
 end B0009.Resolution

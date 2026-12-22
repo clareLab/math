@@ -54,71 +54,75 @@ theorem defect_range_pow_self [FiniteDimensional k V] (P : Module.End k V) (j : 
   rw [e, rk_zero] at h
   omega
 
-def fitV (P : Module.End k V) (j : ℕ) : Submodule k V :=
+def fittingCompl (P : Module.End k V) (j : ℕ) : Submodule k V :=
   (Submodule.exists_isCompl (LinearMap.ker (P ^ j) ⊓ LinearMap.range (P ^ j))).choose ⊓
     LinearMap.range (P ^ j)
 
-theorem fitV_le (P : Module.End k V) (j : ℕ) : fitV P j ≤ LinearMap.range (P ^ j) :=
+theorem fittingCompl_le (P : Module.End k V) (j : ℕ) : fittingCompl P j ≤ LinearMap.range (P ^ j) :=
   inf_le_right
 
-theorem fitV_inf (P : Module.End k V) (j : ℕ) :
-    fitV P j ⊓ (LinearMap.ker (P ^ j) ⊓ LinearMap.range (P ^ j)) = ⊥ := by
+theorem fittingCompl_inf (P : Module.End k V) (j : ℕ) :
+    fittingCompl P j ⊓ (LinearMap.ker (P ^ j) ⊓ LinearMap.range (P ^ j)) = ⊥ := by
   have hW :=
     (Submodule.exists_isCompl (LinearMap.ker (P ^ j) ⊓ LinearMap.range (P ^ j))).choose_spec
   refine eq_bot_iff.2 ?_
-  calc fitV P j ⊓ (LinearMap.ker (P ^ j) ⊓ LinearMap.range (P ^ j)) ≤
+  calc fittingCompl P j ⊓ (LinearMap.ker (P ^ j) ⊓ LinearMap.range (P ^ j)) ≤
         (Submodule.exists_isCompl (LinearMap.ker (P ^ j) ⊓ LinearMap.range (P ^ j))).choose ⊓
           (LinearMap.ker (P ^ j) ⊓ LinearMap.range (P ^ j)) := inf_le_inf_right _ inf_le_left
     _ = ⊥ := by rw [inf_comm]; exact hW.inf_eq_bot
 
-theorem fitV_sup_eq (P : Module.End k V) (j : ℕ) :
-    fitV P j ⊔ (LinearMap.ker (P ^ j) ⊓ LinearMap.range (P ^ j)) = LinearMap.range (P ^ j) := by
+theorem fittingCompl_sup_eq (P : Module.End k V) (j : ℕ) :
+    fittingCompl P j ⊔ (LinearMap.ker (P ^ j) ⊓ LinearMap.range (P ^ j)) =
+      LinearMap.range (P ^ j) := by
   have hW :=
     (Submodule.exists_isCompl (LinearMap.ker (P ^ j) ⊓ LinearMap.range (P ^ j))).choose_spec
   rw [sup_comm]
-  unfold fitV
+  unfold fittingCompl
   rw [← sup_inf_assoc_of_le _ inf_le_right, hW.sup_eq_top, top_inf_eq]
 
-theorem fitV_sup (P : Module.End k V) (j : ℕ) :
-    LinearMap.range (P ^ j) ≤ fitV P j ⊔ (LinearMap.ker (P ^ j) ⊓ LinearMap.range (P ^ j)) :=
-  (fitV_sup_eq P j).ge
+theorem fittingCompl_sup (P : Module.End k V) (j : ℕ) :
+    LinearMap.range (P ^ j) ≤
+      fittingCompl P j ⊔ (LinearMap.ker (P ^ j) ⊓ LinearMap.range (P ^ j)) :=
+  (fittingCompl_sup_eq P j).ge
 
-theorem disjoint_ker_fitV [FiniteDimensional k V] (P : Module.End k V) {J j : ℕ} (hJ : J ≤ j) :
-    Disjoint (LinearMap.ker (P ^ J)) (fitV P j) := by
+theorem disjoint_ker_fittingCompl [FiniteDimensional k V] (P : Module.End k V) {J j : ℕ}
+    (hJ : J ≤ j) :
+    Disjoint (LinearMap.ker (P ^ J)) (fittingCompl P j) := by
   rw [disjoint_iff]
   refine eq_bot_iff.2 ?_
-  calc LinearMap.ker (P ^ J) ⊓ fitV P j ≤
-        fitV P j ⊓ (LinearMap.ker (P ^ j) ⊓ LinearMap.range (P ^ j)) :=
+  calc LinearMap.ker (P ^ J) ⊓ fittingCompl P j ≤
+        fittingCompl P j ⊓ (LinearMap.ker (P ^ j) ⊓ LinearMap.range (P ^ j)) :=
         le_inf inf_le_right
-          (le_inf (inf_le_left.trans (ker_pow_mono P hJ)) (inf_le_right.trans (fitV_le P j)))
-    _ = ⊥ := fitV_inf P j
+          (le_inf (inf_le_left.trans (ker_pow_mono P hJ))
+            (inf_le_right.trans (fittingCompl_le P j)))
+    _ = ⊥ := fittingCompl_inf P j
 
-theorem finrank_fitV [FiniteDimensional k V] (P : Module.End k V) (j : ℕ) :
-    finrank k (fitV P j) + finrank k ↥(LinearMap.ker (P ^ j) ⊓ LinearMap.range (P ^ j)) =
+theorem finrank_fittingCompl [FiniteDimensional k V] (P : Module.End k V) (j : ℕ) :
+    finrank k (fittingCompl P j) + finrank k ↥(LinearMap.ker (P ^ j) ⊓ LinearMap.range (P ^ j)) =
       rk (P ^ j) := by
-  have h := Submodule.finrank_sup_add_finrank_inf_eq (fitV P j)
+  have h := Submodule.finrank_sup_add_finrank_inf_eq (fittingCompl P j)
     (LinearMap.ker (P ^ j) ⊓ LinearMap.range (P ^ j))
-  rw [fitV_inf, finrank_bot, add_zero, fitV_sup_eq] at h
+  rw [fittingCompl_inf, finrank_bot, add_zero, fittingCompl_sup_eq] at h
   unfold rk
   omega
 
-theorem finrank_eq_fitV [FiniteDimensional k V] (P : Module.End k V) (j : ℕ) :
-    finrank k V = finrank k (fitV P j) +
+theorem finrank_eq_fittingCompl [FiniteDimensional k V] (P : Module.End k V) (j : ℕ) :
+    finrank k V = finrank k (fittingCompl P j) +
       finrank k ↥(LinearMap.ker (P ^ j) ⊓ LinearMap.range (P ^ j)) +
       finrank k (LinearMap.ker (P ^ j)) := by
-  have h1 := finrank_fitV P j
+  have h1 := finrank_fittingCompl P j
   have h2 := rk_add_finrank_ker (P ^ j)
   omega
 
-theorem defect_fitV_le [FiniteDimensional k V] (F P : Module.End k V) (j : ℕ) :
-    defect F (fitV P j) ≤ j * rk (comm P F) +
+theorem defect_fittingCompl_le [FiniteDimensional k V] (F P : Module.End k V) (j : ℕ) :
+    defect F (fittingCompl P j) ≤ j * rk (comm P F) +
       finrank k ↥(LinearMap.ker (P ^ j) ⊓ LinearMap.range (P ^ j)) :=
-  (defect_le_of_le_sup F (fitV_le P j) (fitV_sup P j)).trans
+  (defect_le_of_le_sup F (fittingCompl_le P j) (fittingCompl_sup P j)).trans
     (Nat.add_le_add_right ((defect_range_le F (P ^ j)).trans (rk_comm_pow_left_le P F j)) _)
 
-theorem defect_fitV_self_le [FiniteDimensional k V] (P : Module.End k V) (j : ℕ) :
-    defect P (fitV P j) ≤ finrank k ↥(LinearMap.ker (P ^ j) ⊓ LinearMap.range (P ^ j)) := by
-  have := defect_le_of_le_sup P (fitV_le P j) (fitV_sup P j)
+theorem defect_fittingCompl_self_le [FiniteDimensional k V] (P : Module.End k V) (j : ℕ) :
+    defect P (fittingCompl P j) ≤ finrank k ↥(LinearMap.ker (P ^ j) ⊓ LinearMap.range (P ^ j)) := by
+  have := defect_le_of_le_sup P (fittingCompl_le P j) (fittingCompl_sup P j)
   rw [defect_range_pow_self, zero_add] at this
   exact this
 
@@ -128,10 +132,11 @@ namespace System
 
 variable {σ : Setting.{u}} (S : System σ)
 
-def powLen (P : ∀ i, Module.End (σ.k i) (S.X i)) (J : ℕ) : ℝ :=
+def kerPowDensity (P : ∀ i, Module.End (σ.k i) (S.X i)) (J : ℕ) : ℝ :=
   limUnder (σ.ω : Filter ℕ) fun i => (finrank (σ.k i) (LinearMap.ker (P i ^ J)) : ℝ) / σ.n i
 
-theorem powLen_mono (P : ∀ i, Module.End (σ.k i) (S.X i)) : Monotone (S.powLen P) := by
+theorem kerPowDensity_mono (P : ∀ i, Module.End (σ.k i) (S.X i)) :
+    Monotone (S.kerPowDensity P) := by
   intro J J' h
   refine Setting.limUnder_ratio_le (x := fun i => finrank (σ.k i) (LinearMap.ker (P i ^ J)))
     (y := fun i => finrank (σ.k i) (LinearMap.ker (P i ^ J'))) (fun i => S.finrank_le_n i _)
@@ -141,7 +146,8 @@ theorem powLen_mono (P : ∀ i, Module.End (σ.k i) (S.X i)) : Monotone (S.powLe
   rw [add_zero]
   exact_mod_cast Submodule.finrank_mono (ker_pow_mono (P i) h)
 
-theorem powLen_le_one (P : ∀ i, Module.End (σ.k i) (S.X i)) (J : ℕ) : S.powLen P J ≤ 1 :=
+theorem kerPowDensity_le_one (P : ∀ i, Module.End (σ.k i) (S.X i)) (J : ℕ) :
+    S.kerPowDensity P J ≤ 1 :=
   (Setting.limUnder_ratio_mem_Icc (x := fun i => finrank (σ.k i) (LinearMap.ker (P i ^ J)))
     fun i => S.finrank_le_n i _).2
 
@@ -156,25 +162,25 @@ theorem fitting_split (P : ∀ i, Module.End (σ.k i) (S.X i))
             (θ J + ε) * σ.n i := by
   have hxn : ∀ J i, finrank (σ.k i) (LinearMap.ker (P i ^ J)) ≤ σ.n i :=
     fun J i => S.finrank_le_n i _
-  have hbdd : BddAbove (Set.range (S.powLen P)) :=
-    ⟨1, by rintro _ ⟨J, rfl⟩; exact S.powLen_le_one P J⟩
-  have hlim : Tendsto (S.powLen P) atTop (nhds (⨆ J, S.powLen P J)) :=
-    tendsto_atTop_ciSup (S.powLen_mono P) hbdd
-  have hle : ∀ J, S.powLen P J ≤ ⨆ J, S.powLen P J := fun J => le_ciSup hbdd J
-  obtain ⟨κs, hκs⟩ : ∃ κs, (⨆ J, S.powLen P J) = κs := ⟨_, rfl⟩
+  have hbdd : BddAbove (Set.range (S.kerPowDensity P)) :=
+    ⟨1, by rintro _ ⟨J, rfl⟩; exact S.kerPowDensity_le_one P J⟩
+  have hlim : Tendsto (S.kerPowDensity P) atTop (nhds (⨆ J, S.kerPowDensity P J)) :=
+    tendsto_atTop_ciSup (S.kerPowDensity_mono P) hbdd
+  have hle : ∀ J, S.kerPowDensity P J ≤ ⨆ J, S.kerPowDensity P J := fun J => le_ciSup hbdd J
+  obtain ⟨κs, hκs⟩ : ∃ κs, (⨆ J, S.kerPowDensity P J) = κs := ⟨_, rfl⟩
   rw [hκs] at hlim hle
   have hδ : ∀ m : ℕ, 0 < 1 / ((m : ℝ) + 1) := fun m => by positivity
   have hδmono : ∀ {M m : ℕ}, M ≤ m → 1 / ((m : ℝ) + 1) ≤ 1 / ((M : ℝ) + 1) := by
     intro M m h
     have : (M : ℝ) ≤ m := by exact_mod_cast h
     exact one_div_le_one_div_of_le (by positivity) (by linarith)
-  have hJ : ∀ m : ℕ, ∃ J, m + 1 ≤ J ∧ κs - 1 / ((m : ℝ) + 1) < S.powLen P J := by
+  have hJ : ∀ m : ℕ, ∃ J, m + 1 ≤ J ∧ κs - 1 / ((m : ℝ) + 1) < S.kerPowDensity P J := by
     intro m
     have : κs - 1 / ((m : ℝ) + 1) < κs := by linarith [hδ m]
     rw [← hκs] at this
     obtain ⟨J, hJ⟩ := exists_lt_of_lt_ciSup this
     rw [hκs] at hJ
-    exact ⟨max J (m + 1), le_max_right _ _, hJ.trans_le (S.powLen_mono P (le_max_left _ _))⟩
+    exact ⟨max J (m + 1), le_max_right _ _, hJ.trans_le (S.kerPowDensity_mono P (le_max_left _ _))⟩
   choose Jm hJm1 hJm2 using hJ
   have hSm : ∀ m, {i | (finrank (σ.k i) (LinearMap.ker (P i ^ (2 * Jm m))) : ℝ) ≤
       (κs + 1 / ((m : ℝ) + 1)) * σ.n i ∧
@@ -184,7 +190,8 @@ theorem fitting_split (P : ∀ i, Module.End (σ.k i) (S.X i))
     intro m
     have h1 := Setting.eventually_lt_of_limUnder_ratio_lt
       (x := fun i => finrank (σ.k i) (LinearMap.ker (P i ^ (2 * Jm m)))) (hxn _)
-      (show S.powLen P (2 * Jm m) < κs + 1 / ((m : ℝ) + 1) by linarith [hle (2 * Jm m), hδ m])
+      (show S.kerPowDensity P (2 * Jm m) < κs + 1 / ((m : ℝ) + 1) by
+        linarith [hle (2 * Jm m), hδ m])
     have h2 := Setting.eventually_gt_of_lt_limUnder_ratio
       (x := fun i => finrank (σ.k i) (LinearMap.ker (P i ^ Jm m))) (hxn _) (hJm2 m)
     have h3 := (hP.const_mul (Jm m : ℝ) (Nat.cast_nonneg _)) (1 / ((m : ℝ) + 1)) (hδ m)
@@ -215,23 +222,23 @@ theorem fitting_split (P : ∀ i, Module.End (σ.k i) (S.X i))
     · linarith
     · linarith
     · linarith
-  refine ⟨fun i => fitV (P i) (Jm (mf i)), ?_, ?_, ?_⟩
+  refine ⟨fun i => fittingCompl (P i) (Jm (mf i)), ?_, ?_, ?_⟩
   · intro ε hε
     obtain ⟨M, hM⟩ := exists_nat_one_div_lt (show 0 < ε / 8 by positivity)
     filter_upwards [key M] with i hi
     obtain ⟨-, hKI, -, hc⟩ := hi
-    have dA := defect_fitV_le (S.A i) (P i) (Jm (mf i))
-    have dB := defect_fitV_le (S.B i) (P i) (Jm (mf i))
-    have dP := defect_fitV_self_le (P i) (Jm (mf i))
-    have dA' : (defect (S.A i) (fitV (P i) (Jm (mf i))) : ℝ) ≤
+    have dA := defect_fittingCompl_le (S.A i) (P i) (Jm (mf i))
+    have dB := defect_fittingCompl_le (S.B i) (P i) (Jm (mf i))
+    have dP := defect_fittingCompl_self_le (P i) (Jm (mf i))
+    have dA' : (defect (S.A i) (fittingCompl (P i) (Jm (mf i))) : ℝ) ≤
         (Jm (mf i) : ℝ) * rk (comm (P i) (S.A i)) +
         finrank (σ.k i) ↥(LinearMap.ker (P i ^ Jm (mf i)) ⊓ LinearMap.range (P i ^ Jm (mf i))) := by
       exact_mod_cast dA
-    have dB' : (defect (S.B i) (fitV (P i) (Jm (mf i))) : ℝ) ≤
+    have dB' : (defect (S.B i) (fittingCompl (P i) (Jm (mf i))) : ℝ) ≤
         (Jm (mf i) : ℝ) * rk (comm (P i) (S.B i)) +
         finrank (σ.k i) ↥(LinearMap.ker (P i ^ Jm (mf i)) ⊓ LinearMap.range (P i ^ Jm (mf i))) := by
       exact_mod_cast dB
-    have dP' : (defect (P i) (fitV (P i) (Jm (mf i))) : ℝ) ≤
+    have dP' : (defect (P i) (fittingCompl (P i) (Jm (mf i))) : ℝ) ≤
         finrank (σ.k i) ↥(LinearMap.ker (P i ^ Jm (mf i)) ⊓ LinearMap.range (P i ^ Jm (mf i))) := by
       exact_mod_cast dP
     have hn : (0 : ℝ) ≤ σ.n i := Nat.cast_nonneg _
@@ -240,26 +247,26 @@ theorem fitting_split (P : ∀ i, Module.End (σ.k i) (S.X i))
     linarith
   · intro J hJ
     filter_upwards [key J] with i hi
-    exact disjoint_ker_fitV (P i) (by have := hi.1; omega)
-  · refine ⟨fun J => κs - S.powLen P J, ?_, ?_⟩
+    exact disjoint_ker_fittingCompl (P i) (by have := hi.1; omega)
+  · refine ⟨fun J => κs - S.kerPowDensity P J, ?_, ?_⟩
     · have := (tendsto_const_nhds : Tendsto (fun _ : ℕ => κs) atTop (nhds κs)).sub hlim
       rwa [sub_self] at this
     · intro J _ ε hε
       obtain ⟨M, hM⟩ := exists_nat_one_div_lt (show 0 < ε / 6 by positivity)
       have hlow := Setting.eventually_gt_of_lt_limUnder_ratio
         (x := fun i => finrank (σ.k i) (LinearMap.ker (P i ^ J))) (hxn J)
-        (show S.powLen P J - ε / 2 < S.powLen P J by linarith)
+        (show S.kerPowDensity P J - ε / 2 < S.kerPowDensity P J by linarith)
       filter_upwards [key M, hlow] with i hi hl
       obtain ⟨-, hKI, hK, -⟩ := hi
-      have e := finrank_eq_fitV (P i) (Jm (mf i))
-      have e' : (finrank (σ.k i) (S.X i) : ℝ) = finrank (σ.k i) (fitV (P i) (Jm (mf i))) +
+      have e := finrank_eq_fittingCompl (P i) (Jm (mf i))
+      have e' : (finrank (σ.k i) (S.X i) : ℝ) = finrank (σ.k i) (fittingCompl (P i) (Jm (mf i))) +
           finrank (σ.k i) ↥(LinearMap.ker (P i ^ Jm (mf i)) ⊓
             LinearMap.range (P i ^ Jm (mf i))) +
           finrank (σ.k i) (LinearMap.ker (P i ^ Jm (mf i))) := by exact_mod_cast e
       have hn : (0 : ℝ) ≤ σ.n i := Nat.cast_nonneg _
       have hMn := mul_le_mul_of_nonneg_right hM.le hn
-      show (finrank (σ.k i) (S.X i) : ℝ) ≤ finrank (σ.k i) (fitV (P i) (Jm (mf i))) +
-          finrank (σ.k i) (LinearMap.ker (P i ^ J)) + (κs - S.powLen P J + ε) * σ.n i
+      show (finrank (σ.k i) (S.X i) : ℝ) ≤ finrank (σ.k i) (fittingCompl (P i) (Jm (mf i))) +
+          finrank (σ.k i) (LinearMap.ker (P i ^ J)) + (κs - S.kerPowDensity P J + ε) * σ.n i
       linarith
 
 theorem fitting_decomp (P : ∀ i, Module.End (σ.k i) (S.X i))

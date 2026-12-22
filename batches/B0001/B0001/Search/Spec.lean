@@ -4,7 +4,7 @@ noncomputable section
 
 namespace B0001.Search
 
-open Turing Computability B0001.Statements.PNP B0001.Statements.Logic B0001.CL B0001.FragLib.Cmd
+open Turing Computability B0001.Statements.PNP B0001.Statements.Logic B0001.CL B0001.TM2Block.Cmd
 
 def unitCode (v : ℕ) (b : Bool) : List Bool := clauseBits [(v, b)]
 

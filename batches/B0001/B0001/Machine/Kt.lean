@@ -9,7 +9,7 @@ noncomputable section
 
 namespace B0001.Univ
 
-open Turing B0001.FragLib
+open Turing B0001.TM2Block
 
 def ProgComplete (U : B0001.Statements.Levin.BinTM) : Prop :=
   ∃ c d : ℕ, ∀ (p x : List Bool) (f : ℕ) (o : List ℕ),
@@ -70,7 +70,7 @@ theorem uz_poly_le_two_pow (A K n : ℕ) :
         Nat.mul_le_mul h1 h2
     _ = 2 ^ ((A + K) * (Nat.log 2 n + 1)) := by rw [← pow_add, add_mul]
 
-theorem uz_budget_le (q : Polynomial ℕ) (cF n : ℕ) :
+theorem uz_clock_le (q : Polynomial ℕ) (cF n : ℕ) :
     cF * (q.eval n + n + 1) ≤
       2 ^ ((cF * (q.eval 1 + 1) + (q.natDegree + 1)) * (Nat.log 2 n + 1)) :=
   (ud_time_bound q cF n).trans (uz_poly_le_two_pow _ _ n)
@@ -123,7 +123,7 @@ theorem uz_logKt_of_eq
       (2 ^ ((cF * (MF.time.eval 1 + 1) + (MF.time.natDegree + 1)) * (Nat.log 2 x.length + 1)))
       ((F x).map bitCode) := by
     rw [ofWord_toWord]
-    exact h1.mono (uz_budget_le MF.time cF x.length)
+    exact h1.mono (uz_clock_le MF.time cF x.length)
   exact (hB _ _ _ _).2 h3
 
 theorem compressionIff_of

@@ -73,42 +73,42 @@ section Pairs
 
 variable {w e : ℕ} (hwe : w ≤ e) (W : ℕ → Prop) [DecidablePred W]
 
-def PrW (w e : ℕ) (W : ℕ → Prop) [DecidablePred W] : Finset (Fin (2 ^ e) × Fin (2 ^ e)) :=
+def wordPairs (w e : ℕ) (W : ℕ → Prop) [DecidablePred W] : Finset (Fin (2 ^ e) × Fin (2 ^ e)) :=
   univ.filter fun pq => W (word w pq)
 
 lemma word_eq (p q : Fin (2 ^ e)) : word w (p, q) = (bxor (label w p) (label w q)).val := rfl
 
 include hwe in
-lemma card_PrW_fst (p0 : Fin (2 ^ e)) :
-    ((PrW w e W).filter fun pq => pq.1 = p0).card =
+lemma card_wordPairs_fst (p0 : Fin (2 ^ e)) :
+    ((wordPairs w e W).filter fun pq => pq.1 = p0).card =
       2 ^ (e - w) * (univ.filter fun v : Fin (2 ^ w) => W v.val).card := by
   rw [← card_xor_pred (label w p0) (fun v : Fin (2 ^ w) => W v.val)]
   rw [← card_label_pred hwe (fun v => W (bxor (label w p0) v).val)]
   apply card_nbij' (fun pq => pq.2) (fun q => (p0, q))
   · intro pq hpq
-    simp only [PrW, mem_coe, mem_filter, mem_univ, true_and] at hpq ⊢
+    simp only [wordPairs, mem_coe, mem_filter, mem_univ, true_and] at hpq ⊢
     rw [← hpq.2]
     exact hpq.1
   · intro q hq
-    simp only [PrW, mem_coe, mem_filter, mem_univ, true_and] at hq ⊢
+    simp only [wordPairs, mem_coe, mem_filter, mem_univ, true_and] at hq ⊢
     exact ⟨hq, trivial⟩
   · intro pq hpq
-    simp only [PrW, mem_coe, mem_filter, mem_univ, true_and] at hpq
+    simp only [wordPairs, mem_coe, mem_filter, mem_univ, true_and] at hpq
     rw [← hpq.2]
   · intro q _
     rfl
 
-lemma card_PrW_snd (p0 : Fin (2 ^ e)) :
-    ((PrW w e W).filter fun pq => pq.2 = p0).card =
-      ((PrW w e W).filter fun pq => pq.1 = p0).card := by
+lemma card_wordPairs_snd (p0 : Fin (2 ^ e)) :
+    ((wordPairs w e W).filter fun pq => pq.2 = p0).card =
+      ((wordPairs w e W).filter fun pq => pq.1 = p0).card := by
   apply card_nbij' (fun pq => (pq.2, pq.1)) (fun pq => (pq.2, pq.1))
   · intro pq hpq
-    simp only [PrW, mem_coe, mem_filter, mem_univ, true_and] at hpq ⊢
+    simp only [wordPairs, mem_coe, mem_filter, mem_univ, true_and] at hpq ⊢
     refine ⟨?_, hpq.2⟩
     rw [word_eq, bxor_comm, ← word_eq]
     exact hpq.1
   · intro pq hpq
-    simp only [PrW, mem_coe, mem_filter, mem_univ, true_and] at hpq ⊢
+    simp only [wordPairs, mem_coe, mem_filter, mem_univ, true_and] at hpq ⊢
     refine ⟨?_, hpq.2⟩
     rw [word_eq, bxor_comm, ← word_eq]
     exact hpq.1
@@ -116,10 +116,10 @@ lemma card_PrW_snd (p0 : Fin (2 ^ e)) :
   · intro pq _; rfl
 
 include hwe in
-lemma card_PrW (p0 : Fin (2 ^ e)) :
-    (PrW w e W).card = 2 ^ e * ((PrW w e W).filter fun pq => pq.1 = p0).card := by
+lemma card_wordPairs (p0 : Fin (2 ^ e)) :
+    (wordPairs w e W).card = 2 ^ e * ((wordPairs w e W).filter fun pq => pq.1 = p0).card := by
   rw [card_eq_sum_card_fiberwise (f := Prod.fst) (t := univ)]
-  · simp only [card_PrW_fst hwe W]
+  · simp only [card_wordPairs_fst hwe W]
     rw [sum_const, card_univ, Fintype.card_fin, smul_eq_mul]
   · intro pq _
     exact mem_coe.2 (mem_univ _)
@@ -130,14 +130,15 @@ section Valid
 
 variable (P : CSP) (e : ℕ)
 
-def Pr (x : Fin P.n → Bool) (j : Fin P.cons.length) : Finset (Fin (2 ^ e) × Fin (2 ^ e)) :=
-  PrW P.w e (fun u => u ∈ (P.cons.get j).2 ∧ ∀ t : Fin P.w, u.testBit t = x ((P.cons.get j).1 t))
+def validPairs (x : Fin P.n → Bool) (j : Fin P.cons.length) : Finset (Fin (2 ^ e) × Fin (2 ^ e)) :=
+  wordPairs P.w e fun u =>
+    u ∈ (P.cons.get j).2 ∧ ∀ t : Fin P.w, u.testBit t = x ((P.cons.get j).1 t)
 
 lemma valid_iff (x : Fin P.n → Bool) (a : Fin P.cons.length → Fin (2 ^ e) × Fin (2 ^ e)) :
-    Valid P e x a ↔ a ∈ Fintype.piFinset (Pr P e x) := by
-  simp [Valid, Pr, PrW, Fintype.mem_piFinset]
+    Valid P e x a ↔ a ∈ Fintype.piFinset (validPairs P e x) := by
+  simp [Valid, validPairs, wordPairs, Fintype.mem_piFinset]
 
-def VSet : Finset ((Fin P.n → Bool) × (Fin P.cons.length → Fin (2 ^ e) × Fin (2 ^ e))) :=
+def validSet : Finset ((Fin P.n → Bool) × (Fin P.cons.length → Fin (2 ^ e) × Fin (2 ^ e))) :=
   univ.filter fun xa => Valid P e xa.1 xa.2
 
 lemma card_filter_prod {α β : Type} [Fintype α] [Fintype β] (R : α × β → Prop) [DecidablePred R] :
@@ -165,15 +166,16 @@ lemma card_piFinset_split {ι : Type} [Fintype ι] [DecidableEq ι] {κ : Type} 
   rw [h]
   ring
 
-theorem card_VSet_filter (hwe : P.w ≤ e) (j0 : Fin P.cons.length) (b : Bool) (p0 : Fin (2 ^ e)) :
-    2 ^ e * ((VSet P e).filter fun xa => addr xa.2 j0 b = p0).card = (VSet P e).card := by
-  rw [VSet, filter_filter, card_filter_prod, card_filter_prod, mul_sum]
+theorem card_validSet_filter (hwe : P.w ≤ e) (j0 : Fin P.cons.length) (b : Bool)
+    (p0 : Fin (2 ^ e)) :
+    2 ^ e * ((validSet P e).filter fun xa => addr xa.2 j0 b = p0).card = (validSet P e).card := by
+  rw [validSet, filter_filter, card_filter_prod, card_filter_prod, mul_sum]
   apply sum_congr rfl
   intro x _
   have hset : (univ.filter fun a : Fin P.cons.length → Fin (2 ^ e) × Fin (2 ^ e) =>
       Valid P e (x, a).1 (x, a).2 ∧ addr (x, a).2 j0 b = p0) =
-      Fintype.piFinset (Function.update (Pr P e x) j0
-        ((Pr P e x j0).filter fun pq => addr (fun _ => pq) j0 b = p0)) := by
+      Fintype.piFinset (Function.update (validPairs P e x) j0
+        ((validPairs P e x j0).filter fun pq => addr (fun _ => pq) j0 b = p0)) := by
     ext a
     simp only [mem_filter, mem_univ, true_and, valid_iff, Fintype.mem_piFinset]
     constructor
@@ -198,36 +200,36 @@ theorem card_VSet_filter (hwe : P.w ≤ e) (j0 : Fin P.cons.length) (b : Bool) (
         rw [Function.update_self, mem_filter] at this
         cases b <;> exact this.2
   have hset2 : (univ.filter fun a : Fin P.cons.length → Fin (2 ^ e) × Fin (2 ^ e) =>
-      Valid P e (x, a).1 (x, a).2) = Fintype.piFinset (Pr P e x) := by
+      Valid P e (x, a).1 (x, a).2) = Fintype.piFinset (validPairs P e x) := by
     ext a
     simp only [mem_filter, mem_univ, true_and, valid_iff]
   rw [hset, hset2]
-  have hk : (Pr P e x j0).card = 2 ^ e *
-      ((Pr P e x j0).filter fun pq => addr (fun _ => pq) j0 b = p0).card := by
+  have hk : (validPairs P e x j0).card = 2 ^ e *
+      ((validPairs P e x j0).filter fun pq => addr (fun _ => pq) j0 b = p0).card := by
     cases b
-    · exact card_PrW hwe _ p0
-    · show (PrW P.w e _).card = 2 ^ e * ((PrW P.w e _).filter fun pq => pq.2 = p0).card
-      rw [card_PrW_snd]
-      exact card_PrW hwe _ p0
-  have := card_piFinset_split (Pr P e x) j0
-    ((Pr P e x j0).filter fun pq => addr (fun _ => pq) j0 b = p0)
+    · exact card_wordPairs hwe _ p0
+    · show (wordPairs P.w e _).card = 2 ^ e * ((wordPairs P.w e _).filter fun pq => pq.2 = p0).card
+      rw [card_wordPairs_snd]
+      exact card_wordPairs hwe _ p0
+  have := card_piFinset_split (validPairs P e x) j0
+    ((validPairs P e x j0).filter fun pq => addr (fun _ => pq) j0 b = p0)
   rw [hk] at this
-  have hpos : 0 < ((Pr P e x j0).filter fun pq => addr (fun _ => pq) j0 b = p0).card ∨
-      ((Pr P e x j0).filter fun pq => addr (fun _ => pq) j0 b = p0).card = 0 := by omega
+  have hpos : 0 < ((validPairs P e x j0).filter fun pq => addr (fun _ => pq) j0 b = p0).card ∨
+      ((validPairs P e x j0).filter fun pq => addr (fun _ => pq) j0 b = p0).card = 0 := by omega
   rcases hpos with hpos | hzero
-  · have h2 : (Fintype.piFinset (Function.update (Pr P e x) j0
-        ((Pr P e x j0).filter fun pq => addr (fun _ => pq) j0 b = p0))).card * 2 ^ e =
-        (Fintype.piFinset (Pr P e x)).card := by
+  · have h2 : (Fintype.piFinset (Function.update (validPairs P e x) j0
+        ((validPairs P e x j0).filter fun pq => addr (fun _ => pq) j0 b = p0))).card * 2 ^ e =
+        (Fintype.piFinset (validPairs P e x)).card := by
       have := this
       rw [show ∀ A B C : ℕ, A * (B * C) = A * B * C from fun A B C => by ring] at this
       exact Nat.eq_of_mul_eq_mul_right hpos this
     rw [mul_comm]; exact h2
-  · have h1 : (Pr P e x j0).card = 0 := by rw [hk, hzero, mul_zero]
-    have h2 : (Fintype.piFinset (Pr P e x)).card = 0 := by
+  · have h1 : (validPairs P e x j0).card = 0 := by rw [hk, hzero, mul_zero]
+    have h2 : (Fintype.piFinset (validPairs P e x)).card = 0 := by
       rw [Fintype.card_piFinset]
       exact prod_eq_zero (mem_univ j0) h1
-    have h3 : (Fintype.piFinset (Function.update (Pr P e x) j0
-        ((Pr P e x j0).filter fun pq => addr (fun _ => pq) j0 b = p0))).card = 0 := by
+    have h3 : (Fintype.piFinset (Function.update (validPairs P e x) j0
+        ((validPairs P e x j0).filter fun pq => addr (fun _ => pq) j0 b = p0))).card = 0 := by
       rw [Fintype.card_piFinset]
       exact prod_eq_zero (mem_univ j0) (by rw [Function.update_self]; exact hzero)
     rw [h2, h3, mul_zero]

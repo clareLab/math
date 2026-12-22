@@ -1,8 +1,8 @@
 module
 
-public import B0016.Poly.Pipe
+public import B0016.Poly.Compose
 public import B0016.Leaf.Block
-public import B0016.Poly.Ask.AnsMain
+public import B0016.Poly.Oracle.XorSem
 
 @[expose] public section
 
@@ -21,7 +21,7 @@ structure LeafIn : Type where
   v : ℕ
 
 def serLeafIn (x : LeafIn) : List ℕ :=
-  [x.σ.len, x.σ.piv0, x.σ.piv1, x.σ.pin, x.s, deg x.s, 2 ^ deg x.s, x.n, x.i, x.u, x.v,
+  [x.σ.len, x.σ.vec0, x.σ.vec1, x.σ.pin, x.s, deg x.s, 2 ^ deg x.s, x.n, x.i, x.u, x.v,
     x.pins.length] ++ x.pins ++ serCNF x.G
 
 section Prog
@@ -123,7 +123,7 @@ def lfGuardG : Gen :=
 
 def lfWnE (w₁ : Ex) : Ex := addE (addE w₁ (.num 1)) (lfP 1)
 
-def lfAskG : Gen :=
+def lfOracleG : Gen :=
   .app (lfPushes [.num 3, lfP 3, lfP 4])
     (.app (.loop (lfP 4) (.app (.loop (.num 7)
         (.push (lfHd (addE (addE (.num 3) (mulE (.num 8) (.bv 1))) (.bv 0)))))
@@ -137,7 +137,7 @@ def lfBlockG : Gen :=
     (.app (.loop (lfP 6) (.loop (lfP 0) lfRowG))
       (.app (lfPushes [.num 1, .num 1])
         (.app (.loop (lfP 1) (.push (.num 0)))
-          (.app lfGuardG (.app (.loop (lfP 5) (.push (.num 0))) lfAskG))))))
+          (.app lfGuardG (.app (.loop (lfP 5) (.push (.num 0))) lfOracleG))))))
 
 def lfInstrsG : Gen :=
   .app (.loop (lfP 8) (.push (.num 0))) (.loop (subE (lfP 1) (.num 1)) lfBlockG)
@@ -321,7 +321,7 @@ theorem gd_lfGuardG : lfGuardG.Gd :=
 theorem gd_lfWnE {w : Ex} (h : w.Gd) : (lfWnE w).Gd := by
   unfold lfWnE; have := gd_lfP 1; gdt
 
-theorem gd_lfAskG : lfAskG.Gd := by
+theorem gd_lfOracleG : lfOracleG.Gd := by
   have := gd_lfP 2; have := gd_lfP 3; have := gd_lfP 4
   have := gd_lfWnE (gd_bv 0); have := gd_lfWnE (gd_bv 2)
   have := gd_lfSrcE (gd_bv 0) (gd_bv 2) (gd_bv 3) (gd_bv 4)
@@ -337,7 +337,7 @@ theorem gd_lfBlockG : lfBlockG.Gd := by
       (ggd_app (gd_lfPushes _ (by simp [gd_num]))
         (ggd_app (ggd_loop (gd_lfP 1) (ggd_push (gd_num 0)))
           (ggd_app gd_lfGuardG (ggd_app (ggd_loop (gd_lfP 5) (ggd_push (gd_num 0)))
-            gd_lfAskG))))))
+            gd_lfOracleG))))))
 
 theorem gd_lfInstrsG : lfInstrsG.Gd := by
   have := gd_lfP 1
@@ -649,7 +649,7 @@ def lfRemapN (x : LeafIn) (e w w₁ val : ℕ) : ℕ :=
 
 def lfBlkSer (q : Polynomial ℕ) (x : LeafIn) (e w : ℕ) : List ℕ :=
   (List.range x.n).flatMap (fun l => (List.range (deg x.s)).flatMap
-    (fun k => lfRowSer (deg x.s) x.σ.piv0 x.σ.piv1 x.i e w l k)) ++
+    (fun k => lfRowSer (deg x.s) x.σ.vec0 x.σ.vec1 x.i e w l k)) ++
   ([1, 1] ++ ((List.range (2 ^ deg x.s)).flatMap (fun _ => [0]) ++
     ((List.range (lfS x)).flatMap (fun v =>
         [2, lfSrcN x e w (w + x.n * lfPN (deg x.s) e (deg x.s)) v,
@@ -695,8 +695,8 @@ theorem lf_filt (d e k c : ℕ) (hk : k < d) :
 
 theorem lf_row (σ : RandLayout) (d n i e l k : ℕ) (hl : l < n) (hk : k < d) :
     (coefRows σ d n i (natBits d (e + 1))).getD (l * d + k) lfDf =
-      (decide (l = i) && (e + 1).testBit k, (σ.piv0 + l * d + k) ::
-        ((List.range d).filter (lfMbN d (e + 1) k)).map (σ.piv1 + l * d + ·)) := by
+      (decide (l = i) && (e + 1).testBit k, (σ.vec0 + l * d + k) ::
+        ((List.range d).filter (lfMbN d (e + 1) k)).map (σ.vec1 + l * d + ·)) := by
   rw [List.getD_eq_getElem?_getD, coefRows_getElem? σ d n i _ l k hl hk, Option.getD_some,
     lf_filt]
   rfl
@@ -753,7 +753,7 @@ theorem lf_serRow_eq (wr c i0 d : ℕ) (b : Bool) (p : ℕ → Bool) :
 theorem lf_rows_ser (σ : RandLayout) (d n i e w : ℕ) :
     (rowsG w (coefRows σ d n i (natBits d (e + 1)))).1.flatMap serInstr =
       (List.range n).flatMap (fun l => (List.range d).flatMap
-        (fun k => lfRowSer d σ.piv0 σ.piv1 i e w l k)) := by
+        (fun k => lfRowSer d σ.vec0 σ.vec1 i e w l k)) := by
   rw [(lf_rowsG _ w).1, coefRows_length, lf_flatMap_range_mul]
   apply List.flatMap_congr
   intro l hl
@@ -833,8 +833,8 @@ def lfBody0 (x : LeafIn) : List (Clause × ℕ) :=
 
 theorem lf_head_eq (x : LeafIn) :
     lfHead x = [3, lfN x, lfB x] ++ (lfBody0 x).flatMap (fun e => serClause e.1 ++ [e.2]) := by
-  have h := serInstr_qfAsk (lfX0 x)
-  simp only [qfAsk, serInstr] at h
+  have h := serInstr_qfOracle (lfX0 x)
+  simp only [qfOracle, serInstr] at h
   have h2 := List.append_cancel_right h
   rw [lfHead, ← h2, List.length_map]
   rfl
@@ -962,12 +962,12 @@ theorem lf_guard_ser (e w : ℕ) :
   rw [← lf_srcs x e w v hv]
   rfl
 
-theorem lf_serInstr_ask (N : ℕ) (body : List (Clause × ℕ)) (r : ℕ) :
-    serInstr (.ask N body r) =
+theorem lf_serInstr_oracle (N : ℕ) (body : List (Clause × ℕ)) (r : ℕ) :
+    serInstr (.oracle N body r) =
       [3, N, body.length] ++ body.flatMap (fun e => serClause e.1 ++ [e.2]) ++ [r] := rfl
 
-theorem lf_ask_ser (e w : ℕ) :
-    serInstr (.ask (qfVars x.s x.n x.G.length) ((qfBody x.s x.n x.G x.pins).map fun g =>
+theorem lf_oracle_ser (e w : ℕ) :
+    serInstr (.oracle (qfVars x.s x.n x.G.length) ((qfBody x.s x.n x.G x.pins).map fun g =>
       (g.1, if g.2.2 then (leafSrcs x.σ (deg x.s) x.pins.length
           (w + x.n * lfPN (deg x.s) e (deg x.s))
           (rowsG w (coefRows x.σ (deg x.s) x.n x.i (natBits (deg x.s) (e + 1)))).2).getD
@@ -982,7 +982,7 @@ theorem lf_ask_ser (e w : ℕ) :
             [lfRemapN x e w (w + x.n * lfPN (deg x.s) e (deg x.s))
               ((lfHead x).getD (3 + 8 * j + 7) 0)]) ++
         [w + x.n * lfPN (deg x.s) e (deg x.s) + 1 + 2 ^ deg x.s + lfS x]) := by
-  rw [lf_serInstr_ask, List.length_map, List.flatMap_map,
+  rw [lf_serInstr_oracle, List.length_map, List.flatMap_map,
     ← lf_flatMap_range_getD (qfBody x.s x.n x.G x.pins) lfDg, lf_srcs_len, List.append_assoc]
   refine congrArg₂ (· ++ ·) rfl (congrArg₂ (· ++ ·) (List.flatMap_congr fun j hj => ?_) rfl)
   rw [List.mem_range] at hj
@@ -997,7 +997,7 @@ theorem lf_block (u' v' : Bits (deg x.s)) (b : Bool) (e w : ℕ) :
   dsimp only
   rw [lf_rows_len]
   simp only [List.flatMap_append, List.flatMap_cons, List.flatMap_nil, List.append_nil,
-    lf_rows_ser, lf_coins, lf_guard_ser, lf_ask_ser, List.append_assoc]
+    lf_rows_ser, lf_coins, lf_guard_ser, lf_oracle_ser, List.append_assoc]
   rfl
 
 theorem lf_block_len (u' v' : Bits (deg x.s)) (b : Bool) (e w : ℕ) :
@@ -1124,8 +1124,8 @@ end Decomp
 section Tables
 
 def lfPar (q : Polynomial ℕ) (x : LeafIn) : List ℕ :=
-  [deg x.s, 2 ^ deg x.s, lfS x, lfN x, lfB x, lfK q x, x.n, x.pins.length, x.σ.len, x.σ.piv0,
-    x.σ.piv1, x.σ.pin, x.i, x.u, x.v]
+  [deg x.s, 2 ^ deg x.s, lfS x, lfN x, lfB x, lfK q x, x.n, x.pins.length, x.σ.len, x.σ.vec0,
+    x.σ.vec1, x.σ.pin, x.i, x.u, x.v]
 
 def lfMbL (x : LeafIn) : List ℕ :=
   (List.range (2 ^ deg x.s - 1)).flatMap fun e => (List.range (deg x.s)).flatMap fun k =>
@@ -1193,11 +1193,11 @@ theorem lf_P8 (hP : L 6 = lfPar q x) (β : List ℕ) : (lfP 8).sem L β = x.σ.l
   rw [lf_P hP]
   rfl
 
-theorem lf_P9 (hP : L 6 = lfPar q x) (β : List ℕ) : (lfP 9).sem L β = x.σ.piv0 := by
+theorem lf_P9 (hP : L 6 = lfPar q x) (β : List ℕ) : (lfP 9).sem L β = x.σ.vec0 := by
   rw [lf_P hP]
   rfl
 
-theorem lf_P10 (hP : L 6 = lfPar q x) (β : List ℕ) : (lfP 10).sem L β = x.σ.piv1 := by
+theorem lf_P10 (hP : L 6 = lfPar q x) (β : List ℕ) : (lfP 10).sem L β = x.σ.vec1 := by
   rw [lf_P hP]
   rfl
 
@@ -1269,9 +1269,9 @@ theorem lf_sem_qfIn (h0 : L 0 = serLeafIn x) (β : List ℕ) :
   simp only [lfQfInG, Gen.sem, lf_pushes_sem, List.map_cons, List.map_nil, lf_in h0, lf_size h0,
     sem_addE, sem_subE, lf_num, lf_bv, List.getD_cons_zero, Ex.sem.eq_5, Ex.sem.eq_7, h0, g4,
     g6, g7, g11, List.flatMap_singleton']
-  rw [lf_copy' (serLeafIn x) [x.σ.len, x.σ.piv0, x.σ.piv1, x.σ.pin, x.s, deg x.s, 2 ^ deg x.s,
+  rw [lf_copy' (serLeafIn x) [x.σ.len, x.σ.vec0, x.σ.vec1, x.σ.pin, x.s, deg x.s, 2 ^ deg x.s,
       x.n, x.i, x.u, x.v, x.pins.length] x.pins (serCNF x.G) rfl 12 x.pins.length rfl rfl,
-    lf_copy' (serLeafIn x) ([x.σ.len, x.σ.piv0, x.σ.piv1, x.σ.pin, x.s, deg x.s, 2 ^ deg x.s,
+    lf_copy' (serLeafIn x) ([x.σ.len, x.σ.vec0, x.σ.vec1, x.σ.pin, x.s, deg x.s, 2 ^ deg x.s,
       x.n, x.i, x.u, x.v, x.pins.length] ++ x.pins) (serCNF x.G) [] (by simp [serLeafIn])
       (12 + x.pins.length) _
       (by simp only [List.length_append, List.length_cons, List.length_nil, Nat.add_comm])
@@ -1295,7 +1295,7 @@ theorem lf_sem_C (h3 : L 3 = outB (lfX0 x)) (β : List ℕ) :
     (genC.relist (fun _ => 3)).sem L β = lfHead x := by
   rw [Gen.sem_relist, Gen.sem_bvd genC (by decide), Gen.sem_inL genC genC_rd]
   simp only [Function.comp_apply, h3]
-  exact qfAsk_eq _
+  exact qfOracle_eq _
 
 theorem lf_head_B (x : LeafIn) : (lfHead x).getD 2 0 = lfB x := by
   rw [lf_head_eq]
@@ -1416,7 +1416,7 @@ theorem lf_sem_row (hP : L 6 = lfPar q x) (h7 : L 7 = lfMbL x) (h8 : L 8 = lfCbL
     (h9 : L 9 = lfPL x) (e w w₁ l k : ℕ) (β : List ℕ) (he : e < 2 ^ deg x.s - 1)
     (hk : k < deg x.s) :
     lfRowG.sem L (k :: l :: w₁ :: w :: e :: β) =
-      lfRowSer (deg x.s) x.σ.piv0 x.σ.piv1 x.i e w l k := by
+      lfRowSer (deg x.s) x.σ.vec0 x.σ.vec1 x.i e w l k := by
   have hwr : (addE (addE (.bv 3) (mulE (.bv 1) (lfRtT (.bv 4)))) (lfPT (.bv 4) (.bv 0))).sem L
       (k :: l :: w₁ :: w :: e :: β) = w + l * lfPN (deg x.s) e (deg x.s) + lfPN (deg x.s) e k := by
     rw [sem_addE, sem_addE, sem_mulE, lf_RtT hP h9 (.bv 4) (k :: l :: w₁ :: w :: e :: β) he,
@@ -1500,14 +1500,14 @@ theorem lf_sem_guard (hP : L 6 = lfPar q x) (h8 : L 8 = lfCbL x) (h9 : L 9 = lfP
     (v :: w₁ :: w :: e :: β) he, lf_pushes_sem]
   rfl
 
-theorem lf_sem_ask (hP : L 6 = lfPar q x) (h4 : L 4 = lfHead x) (h8 : L 8 = lfCbL x)
+theorem lf_sem_oracle (hP : L 6 = lfPar q x) (h4 : L 4 = lfHead x) (h8 : L 8 = lfCbL x)
     (h9 : L 9 = lfPL x) (e w w₁ : ℕ) (β : List ℕ) (he : e < 2 ^ deg x.s - 1) :
-    lfAskG.sem L (w₁ :: w :: e :: β) =
+    lfOracleG.sem L (w₁ :: w :: e :: β) =
       [3, lfN x, lfB x] ++ ((List.range (lfB x)).flatMap (fun j =>
           (List.range 7).flatMap (fun m => [(lfHead x).getD (3 + 8 * j + m) 0]) ++
             [lfRemapN x e w w₁ ((lfHead x).getD (3 + 8 * j + 7) 0)]) ++
         [w₁ + 1 + 2 ^ deg x.s + lfS x]) := by
-  rw [lfAskG, Gen.sem.eq_3, lf_pushes_sem, Gen.sem.eq_3, Gen.sem.eq_4, Gen.sem.eq_2]
+  rw [lfOracleG, Gen.sem.eq_3, lf_pushes_sem, Gen.sem.eq_3, Gen.sem.eq_4, Gen.sem.eq_2]
   simp only [List.map_cons, List.map_nil, lf_num, lf_P3 hP, lf_P4 hP, lfWnE, sem_addE,
     lf_P1 hP, lf_P2 hP, lf_bv, List.getD_cons_zero]
   refine congrArg₂ (· ++ ·) rfl (congrArg₂ (· ++ ·) (List.flatMap_congr fun j _ => ?_) rfl)
@@ -1536,7 +1536,7 @@ theorem lf_sem_block (hP : L 6 = lfPar q x) (h4 : L 4 = lfHead x) (h7 : L 7 = lf
   rw [Gen.sem.eq_6, hw1]
   simp only [Gen.sem.eq_3, Gen.sem.eq_4, Gen.sem.eq_2, lf_P6 hP, lf_P0 hP, lf_P1 hP, lf_P5 hP,
     lf_pushes_sem, List.map_cons, List.map_nil, lf_num, lf_sem_guard hP h8 h9 _ _ _ _ he,
-    lf_sem_ask hP h4 h8 h9 _ _ _ _ he]
+    lf_sem_oracle hP h4 h8 h9 _ _ _ _ he]
   rw [lfBlkSer]
   refine congrArg₂ (· ++ ·) (List.flatMap_congr fun l _ => List.flatMap_congr fun k hk => ?_) rfl
   exact lf_sem_row hP h7 h8 h9 _ _ _ _ _ _ he (List.mem_range.1 hk)
@@ -1626,7 +1626,7 @@ theorem lf_final_eq (q : Polynomial ℕ) (x : LeafIn) (hi : x.i < x.n) :
 
 end Final
 
-section Pipe
+section Compose
 
 theorem lf_foldStep (c : ℕ) (g : Gen) (gs : List Gen) (Ls : List (List ℕ)) (y : List ℕ)
     (h : g.sem (envOf Ls) [c] = y) :
@@ -1634,11 +1634,11 @@ theorem lf_foldStep (c : ℕ) (g : Gen) (gs : List Gen) (Ls : List (List ℕ)) (
       gs.foldl (fun Ls g => Ls ++ [g.sem (envOf Ls) [c]]) (Ls ++ [y]) := by
   rw [List.foldl_cons, h]
 
-theorem lf_pipe (q : Polynomial ℕ) (x : LeafIn) (c : ℕ) :
-    pipeLists (leafStages q) (serLeafIn x) c =
+theorem lf_compose (q : Polynomial ℕ) (x : LeafIn) (c : ℕ) :
+    composeLists (leafStages q) (serLeafIn x) c =
       [serLeafIn x, serIn (lfX0 x), outA (lfX0 x), outB (lfX0 x), lfHead x, serCNF (lfH x),
         lfPar q x, lfMbL x, lfCbL x, lfPL x, lfBaseL q x, lfInstrsL q x, lfFinalL q x] := by
-  unfold pipeLists leafStages
+  unfold composeLists leafStages
   refine (lf_foldStep c _ _ [serLeafIn x] _
     (lf_sem_qfIn (L := envOf [serLeafIn x]) rfl [c])).trans ?_
   refine (lf_foldStep c _ _ [serLeafIn x, serIn (lfX0 x)] _
@@ -1683,14 +1683,14 @@ theorem lf_pipe (q : Polynomial ℕ) (x : LeafIn) (c : ℕ) :
   rfl
 
 theorem sem_leafStages (q : Polynomial ℕ) (x : LeafIn) (hi : x.i < x.n) (c : ℕ) :
-    (pipeLists (leafStages q) (serLeafIn x) c).getLastD [] =
+    (composeLists (leafStages q) (serLeafIn x) c).getLastD [] =
       serSampler (leafS q x.σ x.s x.n x.G x.pins ⟨x.i, hi⟩ (natBits (deg x.s) x.u)
           (natBits (deg x.s) x.v) false) ++
         serSampler (leafS q x.σ x.s x.n x.G x.pins ⟨x.i, hi⟩ (natBits (deg x.s) x.u)
           (natBits (deg x.s) x.v) true) := by
-  rw [lf_pipe, ← lf_final_eq q x hi]
+  rw [lf_compose, ← lf_final_eq q x hi]
   rfl
 
-end Pipe
+end Compose
 
 end B0016.Poly

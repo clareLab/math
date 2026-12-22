@@ -1,6 +1,6 @@
 module
 
-public import B0040.Statements.Template
+public import B0040.Statements.CubeSystem
 
 @[expose] public section
 
@@ -47,21 +47,21 @@ abbrev RelIdx (w : Word P.n) := {r : P.Pref w // r.1 ∈ P.relWords ∧ r.1 ≠ 
 
 def nilPref (w : Word P.n) : P.Pref w := ⟨[], P.nil_mem_prefixes w⟩
 
-def outPref (w : Word P.n) : Bool → P.Pref w
+def endPref (w : Word P.n) : Bool → P.Pref w
   | true => ⟨w, P.w_mem_prefixes w⟩
   | false => P.nilPref w
 
 end FinPres
 
-structure Lamp (P : FinPres) (w : Word P.n) where
+structure PrefVar (P : FinPres) (w : Word P.n) where
   i : Fin 2
   j : Fin 2
   b : P.Pref w
   deriving DecidableEq, Fintype
 
-abbrev LampPair (P : FinPres) (w : Word P.n) := {xx : Lamp P w × Lamp P w // xx.1 ≠ xx.2}
+abbrev PrefVarPair (P : FinPres) (w : Word P.n) := {xx : PrefVar P w × PrefVar P w // xx.1 ≠ xx.2}
 
-structure CtlIdx (P : FinPres) (p : ℕ) where
+structure ChainIdx (P : FinPres) (p : ℕ) where
   l : P.Letter
   k : Fin 4
   i : Fin (p - 1)
@@ -80,29 +80,29 @@ inductive CInst (P : FinPres) (w : Word P.n) where
   deriving DecidableEq, Fintype
 
 inductive Inst (P : FinPres) (w : Word P.n) where
-  | ctl (ι : CInst P w)
-  | out (β : Bool)
+  | chain (ι : CInst P w)
+  | endpt (β : Bool)
   deriving DecidableEq, Fintype
 
 inductive GVar (p : ℕ) (P : FinPres) (w : Word P.n) where
-  | lamp (x : Lamp P w)
-  | lc (xx : LampPair P w)
-  | ctl (σ : Side) (c : CtlIdx P p)
+  | pref (x : PrefVar P w)
+  | lc (xx : PrefVarPair P w)
+  | chain (σ : Side) (c : ChainIdx P p)
   | fx (ι : CInst P w) (i : Fin (p - 1))
-  | lr (c c' : CtlIdx P p)
+  | lr (c c' : ChainIdx P p)
   | endv (i : Fin p)
-  | out (β : Bool)
-  | priv (ι : Inst P w) (v : TV p)
+  | endpt (β : Bool)
+  | copy (ι : Inst P w) (v : CubeVar p)
   deriving DecidableEq, Fintype
 
 inductive GRow (p : ℕ) (P : FinPres) (w : Word P.n) where
-  | lc (xx : LampPair P w)
+  | lc (xx : PrefVarPair P w)
   | rel (r : P.RelIdx w)
   | fx (ι : CInst P w) (i : Fin (p - 1))
-  | lr (c c' : CtlIdx P p)
-  | template (ι : Inst P w) (t : TR p)
-  | output (ι : Inst P w)
-  | readout
+  | lr (c c' : ChainIdx P p)
+  | cube (ι : Inst P w) (t : CubeRow p)
+  | link (ι : Inst P w)
+  | final
   deriving DecidableEq, Fintype
 
 namespace CInst
@@ -129,23 +129,23 @@ def tgt : CInst P w → P.Pref w
   | left l _ => ⟨[l], P.single_mem_prefixes w l⟩
   | right d _ => d.1
 
-def vLamp (σ : Side) (x : P.Pref w) : Lamp P w :=
+def vPrefVar (σ : Side) (x : P.Pref w) : PrefVar P w :=
   match σ with
   | .L => ⟨1, 0, x⟩
   | .R => ⟨0, 1, x⟩
 
-def fixed (ι : CInst P w) : Lamp P w :=
+def fixed (ι : CInst P w) : PrefVar P w :=
   match ι.idx.val with
   | 0 => ⟨0, 0, ι.src⟩
-  | 1 => vLamp ι.side ι.src
+  | 1 => vPrefVar ι.side ι.src
   | 2 => ⟨0, 0, ι.tgt⟩
-  | _ => vLamp ι.side ι.src
+  | _ => vPrefVar ι.side ι.src
 
-def incoming (ι : CInst P w) : Lamp P w :=
+def incoming (ι : CInst P w) : PrefVar P w :=
   match ι.idx.val with
-  | 0 => vLamp ι.side ι.src
+  | 0 => vPrefVar ι.side ι.src
   | 1 => ⟨0, 0, ι.src⟩
-  | 2 => vLamp ι.side ι.src
+  | 2 => vPrefVar ι.side ι.src
   | _ => ⟨0, 0, ι.tgt⟩
 
 def sign (ι : CInst P w) : ℤ :=
@@ -163,11 +163,11 @@ def sgn (ι : CInst P w) : ℤ :=
 def letters (p : ℕ) (ι : CInst P w) : Fin p → GVar p P w :=
   match ι.side with
   | .L => fun t =>
-      if h : t.val < p - 1 then GVar.ctl .L ⟨ι.letter, ι.idx, ⟨t.val, h⟩⟩
-      else GVar.lamp ι.incoming
+      if h : t.val < p - 1 then GVar.chain .L ⟨ι.letter, ι.idx, ⟨t.val, h⟩⟩
+      else GVar.pref ι.incoming
   | .R => fun t =>
-      if h : t.val = 0 then GVar.lamp ι.incoming
-      else GVar.ctl .R ⟨ι.letter, ι.idx, ⟨t.val - 1, by have := t.isLt; omega⟩⟩
+      if h : t.val = 0 then GVar.pref ι.incoming
+      else GVar.chain .R ⟨ι.letter, ι.idx, ⟨t.val - 1, by have := t.isLt; omega⟩⟩
 
 end CInst
 
@@ -176,17 +176,17 @@ namespace Inst
 variable {P : FinPres} {w : Word P.n}
 
 def letters (p : ℕ) : Inst P w → Fin p → GVar p P w
-  | ctl ι => ι.letters p
-  | out β => fun t =>
-      if t.val = 1 then GVar.lamp ⟨0, 0, P.outPref w β⟩
+  | chain ι => ι.letters p
+  | endpt β => fun t =>
+      if t.val = 1 then GVar.pref ⟨0, 0, P.endPref w β⟩
       else GVar.endv ⟨if t.val = 0 then 0 else t.val - 1, by have := t.isLt; split <;> omega⟩
 
-def θ (p : ℕ) (ι : Inst P w) : TV p → GVar p P w
+def θ (p : ℕ) (ι : Inst P w) : CubeVar p → GVar p P w
   | .arr e =>
       if e.1.1 = o p e.1.1.card ∧ e.1.2 = o p e.1.2.card then
         ι.letters p ⟨e.1.1.card, by have := card_le_p e.1.2; have := e.2; omega⟩
-      else GVar.priv ι (.arr e)
-  | v => GVar.priv ι v
+      else GVar.copy ι (.arr e)
+  | v => GVar.copy ι v
 
 end Inst
 
@@ -195,18 +195,18 @@ namespace GRow
 variable {p : ℕ} {P : FinPres} {w : Word P.n}
 
 def row : GRow p P w → List (GVar p P w × ZMod p)
-  | lc xx => [(GVar.lamp xx.1.1, 1), (GVar.lamp xx.1.2, 1), (GVar.lc xx, -1)]
-  | rel r => [(GVar.lamp ⟨0, 0, r.1⟩, 1), (GVar.lamp ⟨0, 0, P.nilPref w⟩, -1)]
+  | lc xx => [(GVar.pref xx.1.1, 1), (GVar.pref xx.1.2, 1), (GVar.lc xx, -1)]
+  | rel r => [(GVar.pref ⟨0, 0, r.1⟩, 1), (GVar.pref ⟨0, 0, P.nilPref w⟩, -1)]
   | fx ι i =>
-      [(GVar.ctl ι.side ⟨ι.letter, ι.idx, i⟩, 1), (GVar.lamp ι.fixed, 1), (GVar.fx ι i, -1)]
-  | lr c c' => [(GVar.ctl .L c, 1), (GVar.ctl .R c', 1), (GVar.lr c c', -1)]
-  | template ι t => t.row.map fun x => (ι.θ p x.1, x.2)
-  | output (.ctl ι) => [(GVar.priv (.ctl ι) .z, 1), (GVar.lamp ι.fixed, ((-ι.sgn : ℤ) : ZMod p))]
-  | output (.out β) => [(GVar.priv (.out β) .z, 1), (GVar.out β, -1)]
-  | readout => [(GVar.out true, 1), (GVar.out false, -1)]
+      [(GVar.chain ι.side ⟨ι.letter, ι.idx, i⟩, 1), (GVar.pref ι.fixed, 1), (GVar.fx ι i, -1)]
+  | lr c c' => [(GVar.chain .L c, 1), (GVar.chain .R c', 1), (GVar.lr c c', -1)]
+  | cube ι t => t.row.map fun x => (ι.θ p x.1, x.2)
+  | link (.chain ι) => [(GVar.copy (.chain ι) .z, 1), (GVar.pref ι.fixed, ((-ι.sgn : ℤ) : ZMod p))]
+  | link (.endpt β) => [(GVar.copy (.endpt β) .z, 1), (GVar.endpt β, -1)]
+  | final => [(GVar.endpt true, 1), (GVar.endpt false, -1)]
 
 def rhs : GRow p P w → ZMod p
-  | readout => 1
+  | final => 1
   | _ => 0
 
 end GRow

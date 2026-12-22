@@ -57,16 +57,6 @@ theorem liftC_block {n : ℕ} (eqs : List ((Fin n → Bool) × Bool)) (x : Fin n
     rw [e, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt (by omega : j < n + 1)]
   simp only [liftC, if_neg h1, h2, h3]
 
-theorem getD_mem_eqs {n : ℕ} (eqs : List ((Fin n → Bool) × Bool)) {t : ℕ} (ht : t < eqs.length) :
-    eqs.getD t ((fun _ => false), false) ∈ eqs := by
-  rw [List.getD_eq_getElem eqs _ ht]
-  exact List.getElem_mem ht
-
-theorem mem_getD_eqs {n : ℕ} (eqs : List ((Fin n → Bool) × Bool)) {e : (Fin n → Bool) × Bool}
-    (he : e ∈ eqs) : ∃ t < eqs.length, eqs.getD t ((fun _ => false), false) = e := by
-  obtain ⟨t, ht, rfl⟩ := List.mem_iff_getElem.mp he
-  exact ⟨t, ht, List.getD_eq_getElem eqs _ ht⟩
-
 theorem compile_sound {n : ℕ} (F : CNF) (eqs : List ((Fin n → Bool) × Bool)) (x : Fin n → Bool)
     (hF : Exact3 n F) (hx : holds (ext x) F = true) (he : Satisfies eqs x) :
     holds (liftC n eqs x) (compileTests n F eqs) = true := by
@@ -89,7 +79,7 @@ theorem compile_sound {n : ℕ} (F : CNF) (eqs : List ((Fin n → Bool) × Bool)
         liftC_block eqs x t (j + 1) (by omega), liftC_block eqs x t j (by omega),
         liftC_low eqs x hj, pre_succ]
     · rw [liftC_block eqs x t n le_rfl]
-      exact he _ (getD_mem_eqs eqs ht)
+      exact he _ (getD_mem ((fun _ => false), false) ht)
 
 theorem compile_complete {n : ℕ} (F : CNF) (eqs : List ((Fin n → Bool) × Bool)) (hF : Exact3 n F)
     (a : ℕ → Bool) (h : holds a (compileTests n F eqs) = true) :
@@ -109,7 +99,7 @@ theorem compile_complete {n : ℕ} (F : CNF) (eqs : List ((Fin n → Bool) × Bo
     · intro c hc l hl
       exact ext_of_lt (fun i : Fin n => a i.val) ((hF c hc).2.2 l hl)
   · intro e he
-    obtain ⟨t, ht, rfl⟩ := mem_getD_eqs eqs he
+    obtain ⟨t, ht, rfl⟩ := mem_getD ((fun _ => false), false) he
     obtain ⟨-, -, hb⟩ := (holds_chainC a n _ _ _).mp (hch t ht)
     rw [← hb, hval t ht n le_rfl]
     rfl

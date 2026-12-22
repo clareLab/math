@@ -25,10 +25,10 @@ theorem width_three {f : CNF} (width : Width f 3) (cap : (X ∪ q.2).card ≤ k)
     (bad : Fails X q f.toFinset a) :
     ∃ I ⊆ vars f.toFinset, Disjoint I (remaining X q) ∧ I.card ≤ 57*(k+1)^3 ∧
       ∀ b : Assignment, (∀ i ∈ I, b i = a i) → Fails X q f.toFinset b := by
-  obtain ⟨I, sub, dis, size, keep⟩ := outer_pins width cap bad
+  obtain ⟨I, sub, dis, size, keep⟩ := fails_on_subcube width cap bad
   exact ⟨I, sub, dis, size.trans (cubic _ _ ((card_le_card subset_union_right).trans cap)), keep⟩
 
-theorem upper (k : ℕ) : Suffices k (57*(k+1)^3) := by
+theorem upper (k : ℕ) : CertificateBound k (57*(k+1)^3) := by
   intro f Y X q a w _ closed cap bad
   obtain ⟨I, inside, away, size, keep⟩ := width_three w cap bad
   exact ⟨I, fun i hi => (mem_union.mp (closed (inside hi))).resolve_right
@@ -60,7 +60,7 @@ theorem outer_certificates {f : CNF} (width : Width f d) (two : 2 ≤ d)
     ∃ I ⊆ vars f.toFinset, Disjoint I (remaining X q) ∧
       I.card ≤ (1 + 2 * (2 * d + 3) ^ (d - 2)) * d * (k + 1) ^ (1 + (d - 1) * (d - 2)) ∧
       ∀ b : Assignment, (∀ i ∈ I, b i = a i) → Fails X q f.toFinset b := by
-  obtain ⟨I, sub, dis, size, keep⟩ := outer_pins width cap bad
+  obtain ⟨I, sub, dis, size, keep⟩ := fails_on_subcube width cap bad
   exact ⟨I, sub, dis, size.trans
     (outer_order two ((card_le_card subset_union_right).trans cap)), keep⟩
 

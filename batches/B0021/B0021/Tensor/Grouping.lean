@@ -1,6 +1,6 @@
 module
 
-public import B0021.Tensor.Flag
+public import B0021.Tensor.DirectSum
 
 @[expose] public section
 
@@ -75,13 +75,9 @@ theorem groupedEquivalent_of_pairEquivalent {u w : Fin 4} (huw : u ≠ w) {c : F
     simp only [pairApply, ite_eq_right hiu, ite_eq_right hiw]
     rfl
 
-private theorem flagSum_const' [CommSemiring K] [DecidableEq F] (B : F → Tensor κ K) (f : F)
-    (z : Fin 4 → κ) : flagSum B (fun i => (f, z i)) = B f z := by
-  simp [flagSum]
-
-theorem pairEquivalent_flagSum [CommSemiring K] [DecidableEq F] {u w : Fin 4} (huw : u ≠ w)
+theorem pairEquivalent_directSum [CommSemiring K] [DecidableEq F] {u w : Fin 4} (huw : u ≠ w)
     {B B' : F → Tensor κ K} (β : F ≃ F) (h : ∀ f, PairEquivalent u w (B f) (B' (β f))) :
-    PairEquivalent u w (flagSum B) (flagSum B') := by
+    PairEquivalent u w (directSum B) (directSum B') := by
   choose σ τ hB using h
   let M : F × F → Equiv.Perm (κ × κ) := fun p =>
     if p.1 = p.2 then σ (β.symm p.1) else Equiv.refl _
@@ -89,7 +85,7 @@ theorem pairEquivalent_flagSum [CommSemiring K] [DecidableEq F] {u w : Fin 4} (h
     ((Equiv.prodShear (β.symm.prodCongr β.symm) M).trans (Equiv.prodProdProdComm F F κ κ))
   let T' : Fin 4 → Equiv.Perm (F × κ) := fun i => Equiv.prodShear β.symm fun g => τ (β.symm g) i
   refine ⟨P, T', fun x => ?_⟩
-  have hflag : ∀ i, (pairApply u w P T' x i).1 = β.symm (x i).1 := by
+  have hfst : ∀ i, (pairApply u w P T' x i).1 = β.symm (x i).1 := by
     intro i
     unfold pairApply
     split_ifs with h1 h2
@@ -104,16 +100,16 @@ theorem pairEquivalent_flagSum [CommSemiring K] [DecidableEq F] {u w : Fin 4} (h
     have hy : pairApply u w P T' (fun i => (g, z i)) =
         fun i => (β.symm g, pairApply u w (σ (β.symm g)) (τ (β.symm g)) z i) := by
       funext i
-      refine Prod.ext (hflag i) ?_
+      refine Prod.ext (hfst i) ?_
       unfold pairApply
       split_ifs <;> simp [P, T', M]
     have hz := hB (β.symm g) z
     rw [β.apply_symm_apply] at hz
-    rw [hy, flagSum_const', flagSum_const', hz]
-  · have h1 : flagSum B' x = 0 := ite_eq_right hx
-    have h2 : flagSum B (pairApply u w P T' x) = 0 := by
+    rw [hy, directSum_const, directSum_const, hz]
+  · have h1 : directSum B' x = 0 := ite_eq_right hx
+    have h2 : directSum B (pairApply u w P T' x) = 0 := by
       refine ite_eq_right fun hy => hx fun i => β.symm.injective ?_
-      rw [← hflag i, ← hflag 0]
+      rw [← hfst i, ← hfst 0]
       exact hy i
     rw [h1, h2]
 

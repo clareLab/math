@@ -71,7 +71,7 @@ theorem comm_pow_eq_one {α β : G} {n : ℕ} (h₁ : Commute ⁅α, β⁆ α) (
   rw [hα] at h
   simpa using h
 
-theorem rotation {A B C : G} (hAC : Commute A C) (hDE : Commute ⁅A, B⁆ ⁅B, C⁆)
+theorem comm_comm_eq_comm_comm {A B C : G} (hAC : Commute A C) (hDE : Commute ⁅A, B⁆ ⁅B, C⁆)
     (hEC : Commute ⁅B, C⁆ C) : ⁅A, ⁅B, C⁆⁆ = ⁅⁅A, B⁆, C⁆ := by
   have hD : A * B * A⁻¹ = ⁅A, B⁆ * B := conj_eq_comm_mul A B
   have hE : B * C * B⁻¹ = ⁅B, C⁆ * C := conj_eq_comm_mul B C
@@ -96,7 +96,7 @@ theorem mul_mul_mul_inv_mul_inv {a b k : G} (ha : Commute k a) (hb : Commute k b
     _ = a * b * (a⁻¹ * b⁻¹ * k) := by rw [e]
     _ = ⁅a, b⁆ * k := by rw [commutatorElement_def]; group
 
-theorem zero_product {α α' β β' : G} (h₁ : Commute α α') (h₂ : Commute β β')
+theorem comm_eq_of_commute_mul {α α' β β' : G} (h₁ : Commute α α') (h₂ : Commute β β')
     (h₃ : Commute α β') (h₄ : Commute α' β) (h : Commute (α * α') (β * β'⁻¹)) :
     ⁅α', β'⁆ = ⁅α, β⁆ ∧ Commute ⁅α, β⁆ α ∧ Commute ⁅α, β⁆ β ∧ Commute ⁅α, β⁆ α' ∧
       Commute ⁅α, β⁆ β' := by

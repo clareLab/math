@@ -1,7 +1,7 @@
 import B0001.Search.Spec
 import B0001.CookLevin.Chain
 import B0001.CookLevin.Row0
-import B0001.CookLevin.DeepFinal
+import B0001.CookLevin.BoundaryFinal
 import B0001.CookLevin.Trans
 import B0001.CookLevin.Cost
 
@@ -9,8 +9,8 @@ noncomputable section
 
 namespace B0001.Search
 
-open Turing Computability B0001.Statements.PNP B0001.Statements.Logic Classical B0001.FragLib
-open B0001.FragLib.Cmd B0001.CL
+open Turing Computability B0001.Statements.PNP B0001.Statements.Logic Classical B0001.TM2Block
+open B0001.TM2Block.Cmd B0001.CL
 
 attribute [local instance] Turing.FinTM2.kFin Turing.FinTM2.ΛFin Turing.FinTM2.σFin
   Turing.FinTM2.Γk₀Fin
@@ -76,7 +76,7 @@ theorem spre_regs (q : Polynomial ℕ) (x : List Bool) (Q T H : ℕ)
   have ht3 : s3.regs .t = T := by rw [c2, x4, hQ, hTT]
   have hh3 : s3.regs .h = H := by rw [c3, x4, hQ, hTT]; exact hH
   have hw3 : s3.regs .w = Wd M.tm H := by rw [c4, hh3, Wd, Nat.mul_comm (cK M.tm) H]
-  have hd3 : s3.regs .dp = (H - slack M.tm) * cK M.tm := by grind
+  have hd3 : s3.regs .bd = (H - slack M.tm) * cK M.tm := by grind
   obtain ⟨-, -, w3, w4⟩ := out_initW M x H Q s3 (by rw [c7, x3]) hq3
   generalize eval (initW M) s3 = s4 at w3 w4 ⊢
   obtain ⟨-, -, r3⟩ := out_initR M x H Q s4 w3 (by rw [w4 .n (by decide) (by decide), hn3])
@@ -85,11 +85,11 @@ theorem spre_regs (q : Polynomial ℕ) (x : List Bool) (Q T H : ℕ)
   have e5 : ∀ r : GR, r ≠ .cg → r ≠ .c1 → r ≠ .c2 → s5.regs r = s3.regs r := by simp_all
   obtain ⟨-, -, p3⟩ := out_initO M H s5 (by rw [e5 .h (by decide) (by decide) (by decide), hh3])
   generalize eval (initO M) s5 = s6 at p3 ⊢
-  obtain ⟨-, -, d3⟩ := out_deepP M T H s6
+  obtain ⟨-, -, d3⟩ := out_boundaryP M T H s6
     (by rw [p3 .t (by decide) (by decide), e5 .t (by decide) (by decide) (by decide), ht3])
     (by rw [p3 .w (by decide) (by decide), e5 .w (by decide) (by decide) (by decide), hw3])
-    (by rw [p3 .dp (by decide) (by decide), e5 .dp (by decide) (by decide) (by decide), hd3]) hsl
-  generalize eval (deepP M) s6 = s7 at d3 ⊢
+    (by rw [p3 .bd (by decide) (by decide), e5 .bd (by decide) (by decide) (by decide), hd3]) hsl
+  generalize eval (boundaryP M) s6 = s7 at d3 ⊢
   have e7 : ∀ r : GR, r ≠ .cg → r ≠ .c1 → r ≠ .c2 → r ≠ .base → s7.regs r = s3.regs r := by simp_all
   obtain ⟨-, -, -, t4⟩ := out_transP M T H s7
     (by rw [e7 .t (by decide) (by decide) (by decide) (by decide), ht3])
@@ -148,12 +148,12 @@ theorem spre_eval_tl (s : St GR) :
     eval spre_tl s = ⟨Function.update (Function.update s.regs .n 0) .q 0, s.inp,
       List.replicate (s.regs .q) true ++ false ::
         (List.replicate (s.regs .n) true ++ false :: s.outr)⟩ := by
-  simp only [spre_tl, df_eval_cons, df_eval_nil, spre_eval_emit, spre_eval_repOne,
+  simp only [spre_tl, bf_eval_cons, bf_eval_nil, spre_eval_emit, spre_eval_repOne,
     Function.update_of_ne (show GR.q ≠ GR.n by decide), List.reverse_cons, List.reverse_nil,
     List.nil_append, List.cons_append]
 
 theorem spre_cost_tl (s : St GR) : cost spre_tl s = 2 * s.regs .n + 2 * s.regs .q + 5 := by
-  simp only [spre_tl, df_cost_cons, df_cost_nil, spre_cost_emit, spre_cost_repOne, spre_eval_emit,
+  simp only [spre_tl, bf_cost_cons, bf_cost_nil, spre_cost_emit, spre_cost_repOne, spre_eval_emit,
     spre_eval_repOne, Function.update_of_ne (show GR.q ≠ GR.n by decide)]
   omega
 
@@ -169,8 +169,8 @@ theorem spre_WF (p : Polynomial ℕ) : WF (preP M p) := by
 
 theorem spre_out (p : Polynomial ℕ) (x : List Bool) :
     (eval (preP M p) ⟨fun _ => 0, x, []⟩).outr.reverse = preF M p x := by
-  have hout := genP_out M p (out_initX M) (out_initW M) (out_initR M) (out_initO M) (out_deepP M)
-    (out_transP M) (out_finalP M) x
+  have hout := genP_out M p (out_initX M) (out_initW M) (out_initR M) (out_initO M)
+    (out_boundaryP M) (out_transP M) (out_finalP M) x
   obtain ⟨hn, hq⟩ := genP_regs M p x
   rw [spre_preP_eval, spre_eval_tl]
   dsimp only
@@ -193,7 +193,7 @@ theorem spre_tail (p : Polynomial ℕ) (x : List Bool) :
   grind
 
 theorem prePolyTime (p : Polynomial ℕ) : PolyTimeFun (preF M p) := by
-  obtain ⟨P, hP⟩ := genP_cost M p (pb_initW M) (pb_initR M) (pb_initO M) (pb_deepP M)
+  obtain ⟨P, hP⟩ := genP_cost M p (pb_initW M) (pb_initR M) (pb_initO M) (pb_boundaryP M)
     (pb_transP M) (pb_finalP M)
   refine ⟨progPoly (preP M p) (spre_WF M p) (preF M p) (spre_out M p)
     (P + Polynomial.C 4 * Polynomial.X + Polynomial.C 4 * p + Polynomial.C 9) (fun x => ?_)⟩

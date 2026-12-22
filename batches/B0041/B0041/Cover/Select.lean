@@ -1,6 +1,6 @@
 module
 
-public import B0041.Centre.Volume
+public import B0041.Center.Volume
 
 @[expose] public section
 
@@ -10,18 +10,18 @@ open Finset
 
 variable {d : ℕ} [NeZero d] {X : Type*} [Fintype X] [DecidableEq X] (s : Fin d → Equiv.Perm X)
 
-def Sep (T : Finset X) (l : ℕ) : Prop := ∀ x ∈ T, ∀ y ∈ T, x ≠ y → ¬ Near s x y l
+def Sep (T : Finset X) (l : ℕ) : Prop := ∀ x ∈ T, ∀ y ∈ T, x ≠ y → ¬ Reach s x y l
 
 omit [NeZero d] [Fintype X] in
 theorem exists_maxSep (S : Finset X) (l : ℕ) :
-    ∃ T ⊆ S, Sep s T l ∧ ∀ x ∈ S, ∃ y ∈ T, Near s x y l := by
+    ∃ T ⊆ S, Sep s T l ∧ ∀ x ∈ S, ∃ y ∈ T, Reach s x y l := by
   classical
   obtain ⟨T, hT, hmax⟩ := exists_max_image (S.powerset.filter fun T => Sep s T l) Finset.card
     ⟨∅, mem_filter.2 ⟨empty_mem_powerset S, fun x hx => absurd hx (notMem_empty x)⟩⟩
   obtain ⟨hTS, hTsep⟩ := mem_filter.1 hT
   refine ⟨T, mem_powerset.1 hTS, hTsep, fun x hx => ?_⟩
   by_cases hxT : x ∈ T
-  · exact ⟨x, hxT, near_refl s x l⟩
+  · exact ⟨x, hxT, reach_refl s x l⟩
   · by_contra hno
     push Not at hno
     have hsep' : Sep s (insert x T) l := by
@@ -31,7 +31,7 @@ theorem exists_maxSep (S : Finset X) (l : ℕ) :
         · exact absurd rfl hab
         · exact hno b hb'
       · rcases mem_insert.1 hb with rfl | hb'
-        · exact fun h => hno a ha' (Near.symm s h)
+        · exact fun h => hno a ha' (Reach.symm s h)
         · exact hTsep a ha' b hb' hab
     have := hmax (insert x T)
       (mem_filter.2 ⟨mem_powerset.2 (insert_subset hx (mem_powerset.1 hTS)), hsep'⟩)
@@ -42,7 +42,7 @@ noncomputable def maxSep (S : Finset X) (l : ℕ) : Finset X := Classical.choose
 
 omit [NeZero d] [Fintype X] in
 theorem maxSep_spec (S : Finset X) (l : ℕ) :
-    maxSep s S l ⊆ S ∧ Sep s (maxSep s S l) l ∧ ∀ x ∈ S, ∃ y ∈ maxSep s S l, Near s x y l :=
+    maxSep s S l ⊆ S ∧ Sep s (maxSep s S l) l ∧ ∀ x ∈ S, ∃ y ∈ maxSep s S l, Reach s x y l :=
   Classical.choose_spec (exists_maxSep s S l)
 
 def scl (K j : ℕ) : ℕ := 2 ^ (K - j)
@@ -59,7 +59,7 @@ theorem scl_anti (K : ℕ) {j j' : ℕ} (h : j ≤ j') : scl K j' ≤ scl K j :=
 
 open Classical in
 noncomputable def candOf (C : Finset X) (r : ℕ) : Finset X :=
-  univ.filter fun x => Clean s x (aB d * r) ∧ x ∉ C
+  univ.filter fun x => DefectFree s x (aB d * r) ∧ x ∉ C
 
 noncomputable def covS (K : ℕ) : ℕ → Finset X
   | 0 => ∅
@@ -74,7 +74,7 @@ theorem covS_succ (K j : ℕ) :
 variable {s}
 
 theorem cent_spec {K j : ℕ} {x : X} (hx : x ∈ cent s K j) :
-    Clean s x (aB d * scl K j) ∧ x ∉ covS s K j := by
+    DefectFree s x (aB d * scl K j) ∧ x ∉ covS s K j := by
   classical
   have := (maxSep_spec s _ _).1 hx
   unfold candOf at this
@@ -88,11 +88,11 @@ theorem covS_mono (K : ℕ) {j j' : ℕ} (h : j ≤ j') : covS s K j ⊆ covS s 
   | step _ ih => exact ih.trans (subset_union_left)
 
 omit [Fintype X] in
-theorem mem_region_self {x : X} {r : ℕ} (hx : Clean s x (aB d * r)) (hr : 1 ≤ r) :
+theorem mem_region_self {x : X} {r : ℕ} (hx : DefectFree s x (aB d * r)) (hr : 1 ≤ r) :
     x ∈ region s x r :=
-  ball_subset_region hx hr ((mem_ball s).2 (near_refl s x r))
+  ball_subset_region hx hr ((mem_ball s).2 (reach_refl s x r))
 
-theorem clean_mem_covS (K j : ℕ) {x : X} (hx : Clean s x (aB d * scl K j)) :
+theorem defectFree_mem_covS (K j : ℕ) {x : X} (hx : DefectFree s x (aB d * scl K j)) :
     x ∈ covS s K (j + 1) := by
   classical
   rw [covS_succ]
@@ -104,7 +104,7 @@ theorem clean_mem_covS (K j : ℕ) {x : X} (hx : Clean s x (aB d * scl K j)) :
       exact mem_filter.2 ⟨mem_univ x, hx, hc⟩
     obtain ⟨y, hy, hxy⟩ := (maxSep_spec s _ _).2.2 x hcand
     refine mem_biUnion.2 ⟨y, hy, ?_⟩
-    exact ball_subset_region (cent_spec hy).1 (one_le_scl K j) ((mem_ball s).2 (Near.symm s hxy))
+    exact ball_subset_region (cent_spec hy).1 (one_le_scl K j) ((mem_ball s).2 (Reach.symm s hxy))
 
 theorem mem_covS {K j : ℕ} {p : X} :
     p ∈ covS s K j ↔ ∃ j' < j, ∃ y ∈ cent s K j', p ∈ region s y (scl K j') := by
@@ -121,11 +121,11 @@ theorem mem_covS {K j : ℕ} {p : X} :
       · exact Or.inl ⟨j', h, y, hy, hp⟩
       · exact Or.inr ⟨y, hy, hp⟩
 
-theorem cent_not_clean {K j : ℕ} (hj : j + 1 ≤ K) {x : X} (hx : x ∈ cent s K (j + 1)) :
-    ¬ Clean s x (aB d * (2 * scl K (j + 1))) := by
+theorem cent_not_defectFree {K j : ℕ} (hj : j + 1 ≤ K) {x : X} (hx : x ∈ cent s K (j + 1)) :
+    ¬ DefectFree s x (aB d * (2 * scl K (j + 1))) := by
   intro hc
   rw [← scl_succ hj] at hc
-  exact (cent_spec hx).2 (clean_mem_covS K j hc)
+  exact (cent_spec hx).2 (defectFree_mem_covS K j hc)
 
 theorem cent_unique {K j j' : ℕ} {x : X} (hx : x ∈ cent s K j) (hx' : x ∈ cent s K j') :
     j = j' := by

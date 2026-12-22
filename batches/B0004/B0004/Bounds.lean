@@ -22,20 +22,20 @@ lemma comp_inr {G : ℕ} {x : Base S G} {g : Fin G} (h : comp x = .inr g) : ∃ 
 
 variable [DecidableEq S] [Fintype S] (sys : System S)
 
-def ActBound (β₀ : ℝ) : Prop := ∀ g : Fin sys.gates.length,
-  (((BSol sys).filter fun y => lam y (sys.gates.get g).act = true).card : ℝ) ≤
+def CondBound (β₀ : ℝ) : Prop := ∀ g : Fin sys.conds.length,
+  (((BSol sys).filter fun y => lam y (sys.conds.get g).cond = true).card : ℝ) ≤
     β₀ * (BSol sys).card
 
-lemma small_bound {β₀ : ℝ} (hβ : 0 ≤ β₀) (hb : ActBound sys β₀)
-    (T : Finset (Base S sys.gates.length)) (hne : T.Nonempty) (hc : T.card ≤ 2) :
+lemma small_bound {β₀ : ℝ} (hβ : 0 ≤ β₀) (hb : CondBound sys β₀)
+    (T : Finset (Base S sys.conds.length)) (hne : T.Nonempty) (hc : T.card ≤ 2) :
     |∑ y ∈ BSol sys, chi T y| ≤ β₀ * (BSol sys).card := by
   obtain ⟨b, hb0⟩ := hne
   rcases b with ⟨s, k⟩ | ⟨g, a⟩
-  · have : ∃ k2 : Fin 3, (Sum.inl (s, k2) : Base S sys.gates.length) ∉ T := by
+  · have : ∃ k2 : Fin 3, (Sum.inl (s, k2) : Base S sys.conds.length) ∉ T := by
       by_contra hall
       push Not at hall
       have hsub : (univ : Finset (Fin 3)).image
-          (fun k2 => (Sum.inl (s, k2) : Base S sys.gates.length)) ⊆ T := by
+          (fun k2 => (Sum.inl (s, k2) : Base S sys.conds.length)) ⊆ T := by
         intro x hx
         simp only [mem_image, mem_univ, true_and] at hx
         obtain ⟨k2, rfl⟩ := hx
@@ -45,17 +45,17 @@ lemma small_bound {β₀ : ℝ} (hβ : 0 ≤ β₀) (hb : ActBound sys β₀)
         Fintype.card_fin] at h3
       omega
     obtain ⟨k2, hk2⟩ := this
-    rw [sum_share_zero sys T s k k2 hb0 hk2, abs_zero]
+    rw [sum_symFlip_zero sys T s k k2 hb0 hk2, abs_zero]
     positivity
   · refine (le_trans ?_ (hb g))
-    by_cases hx : ∃ b : Fin 9, (Sum.inr (g, b) : Base S sys.gates.length) ∈ T ∧ b ≠ a
+    by_cases hx : ∃ b : Fin 9, (Sum.inr (g, b) : Base S sys.conds.length) ∈ T ∧ b ≠ a
     · obtain ⟨b, hbT, hba⟩ := hx
-      apply sum_gate_bound sys T g a b hb0
+      apply sum_gadget_bound sys T g a b hb0
       intro k hk
       by_contra hne
       push Not at hne
       have hsub : ({Sum.inr (g, a), Sum.inr (g, b), Sum.inr (g, k)} :
-          Finset (Base S sys.gates.length)) ⊆ T := by
+          Finset (Base S sys.conds.length)) ⊆ T := by
         intro x hx
         simp only [mem_insert, mem_singleton] at hx
         rcases hx with rfl | rfl | rfl <;> assumption
@@ -65,16 +65,16 @@ lemma small_bound {β₀ : ℝ} (hβ : 0 ≤ β₀) (hb : ActBound sys β₀)
       · simp [hne.2.symm]
       · simp [hba.symm, hne.1.symm]
     · push Not at hx
-      apply sum_gate_bound sys T g a a hb0
+      apply sum_gadget_bound sys T g a a hb0
       intro k hk
       left
       exact hx k hk
 
-lemma interval_bound {β₀ : ℝ} (hβ : 0 ≤ β₀) (hb : ActBound sys β₀)
-    (ρ : ParityRing (Base S sys.gates.length)) (hρ : RingOK ρ)
+lemma interval_bound {β₀ : ℝ} (hβ : 0 ≤ β₀) (hb : CondBound sys β₀)
+    (ρ : XorCycle (Base S sys.conds.length)) (hρ : CycleOK ρ)
     (j k : ℕ) (hjk : j < k) (hk : k < ρ.len) :
     |∑ y ∈ BSol sys, ∏ i ∈ Ico j k, sgn (uAt ρ y i)| ≤ β₀ * (BSol sys).card := by
-  have hq := ringOK_len_pos hρ
+  have hq := cycleOK_len_pos hρ
   set q := ρ.1.length with hqdef
   set T := (univ.filter (fun i : Fin ρ.len => j ≤ (i : ℕ) ∧ (i : ℕ) < k)).image ρ.pos with hT
   have hprod : ∀ y, ∏ i ∈ Ico j k, sgn (uAt ρ y i) = chi T y := by
@@ -133,7 +133,7 @@ lemma interval_bound {β₀ : ℝ} (hβ : 0 ≤ β₀) (hb : ActBound sys β₀)
     have hm : M2 = m := hρ.2.2.1 _ (List.get_mem _ I0) he
     subst hm
     exact hout ⟨h1, h2⟩
-  have hthird : ∀ (i1 : Fin q) (m : Fin 3) (x : Base S sys.gates.length), x = ρ.1.get i1 m →
+  have hthird : ∀ (i1 : Fin q) (m : Fin 3) (x : Base S sys.conds.length), x = ρ.1.get i1 m →
       comp x = comp (ρ.1.get I0 0) → j ≤ i1 + q * m → i1 + q * m < k →
       i1 = I0 ∧ (m = M1 ∨ m = M3) := by
     intro i1 m x hx hcx h1 h2
@@ -159,7 +159,7 @@ lemma interval_bound {β₀ : ℝ} (hβ : 0 ≤ β₀) (hb : ActBound sys β₀)
     obtain ⟨k2, hk2⟩ := comp_inl e2
     rw [hk1] at hmem1
     rw [hk2] at hmem2
-    rw [sum_share_zero sys T s k1 k2 hmem1 hmem2, abs_zero]
+    rw [sum_symFlip_zero sys T s k1 k2 hmem1 hmem2, abs_zero]
     positivity
   · refine le_trans ?_ (hb g)
     have e1 := hρ.2.1 _ (List.get_mem _ I0) M1
@@ -168,10 +168,10 @@ lemma interval_bound {β₀ : ℝ} (hβ : 0 ≤ β₀) (hb : ActBound sys β₀)
     obtain ⟨a, ha⟩ := comp_inr e1
     obtain ⟨b, hb'⟩ := comp_inr e3
     rw [ha] at hmem1
-    apply sum_gate_bound sys T g a b hmem1
+    apply sum_gadget_bound sys T g a b hmem1
     intro k' hk'
     obtain ⟨i1, m, he, h1, h2⟩ := hpos _ hk'
-    have hcm : comp (Sum.inr (g, k') : Base S sys.gates.length) = comp (ρ.1.get I0 0) := by
+    have hcm : comp (Sum.inr (g, k') : Base S sys.conds.length) = comp (ρ.1.get I0 0) := by
       rw [hc]; rfl
     obtain ⟨hi1, hm⟩ := hthird i1 m _ he hcm h1 h2
     subst hi1

@@ -67,8 +67,8 @@ theorem side_complete (n : ℕ) (F : CNF) (s : Fin n → Bool) (o t : ℕ) (a : 
     have := hcl j hj
     rw [hc, holds_clauseC] at this
     simp only [Nat.add_assoc] at this
-    rw [litVal_mask a _ _ _ _ (vin _ h0), litVal_mask a _ _ _ _ (vin _ h1),
-      litVal_mask a _ _ _ _ (vin _ h2)] at this
+    rw [litVal_xor a _ _ _ _ (vin _ h0), litVal_xor a _ _ _ _ (vin _ h1),
+      litVal_xor a _ _ _ _ (vin _ h2)] at this
     simp only [hc, orTwo, List.any_cons, List.any_nil, litVal, Bool.or_false]
     revert this
     cases a (o + (1 + (n + j))) <;> cases (ext x l₀.1 == l₀.2) <;> cases (ext x l₁.1 == l₁.2) <;>

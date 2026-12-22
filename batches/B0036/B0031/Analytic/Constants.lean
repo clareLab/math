@@ -22,7 +22,7 @@ theorem eps_lt : 9 / 1000 * (1 / 1000000) / Real.pi < 3 / 1000000000 := by
   rw [div_lt_iff₀ Real.pi_pos]
   linarith [Real.pi_gt_three]
 
-theorem arg_mob_slope_ge : (9 : ℝ) / 4000 ≤ 4 * (9 / 1000) * 65520 * (1 - 4 * Real.pi / 500) *
+theorem arg_moebius_slope_ge : (9 : ℝ) / 4000 ≤ 4 * (9 / 1000) * 65520 * (1 - 4 * Real.pi / 500) *
     (1 - (4 * Real.pi / 500) ^ 2 / 6) /
     ((15 + 8 * Real.pi / 500 + 1 / 1000000) * (65535 + 8 * Real.pi / 500 + 1 / 1000000)) := by
   have hp := Real.pi_lt_d4

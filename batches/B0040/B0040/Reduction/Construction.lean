@@ -1,6 +1,6 @@
 module
 
-public import B0040.Gadget.Template
+public import B0040.CubeSystem.Solutions
 public import B0040.Basic.LinSys
 public import B0040.Statements.Reduce
 
@@ -11,10 +11,6 @@ namespace B0040
 open scoped commutatorElement
 
 variable {p : ℕ} {P : FinPres} {w : Word P.n}
-
-theorem one_ne_zero_p [Fact p.Prime] : (1 : ZMod p) ≠ 0 := one_ne_zero
-
-theorem neg_one_ne_zero_p [Fact p.Prime] : (-1 : ZMod p) ≠ 0 := neg_ne_zero.mpr one_ne_zero
 
 theorem eta_ne_zero [Fact p.Prime] (h3 : 3 ≤ p) : eta p ≠ 0 := by
   intro h
@@ -28,35 +24,35 @@ theorem Tri.ao_ne_ab (t : Tri p) : t.ao ≠ t.ab := fun h =>
 theorem Tri.od_ne_bd (t : Tri p) : t.od ≠ t.bd := fun h =>
   t.2.2.2 (congrArg (fun e : Arr p => e.1.1) h).symm
 
-theorem TR.normal [Fact p.Prime] (h3 : 3 ≤ p) (r : TR p) :
+theorem CubeRow.normal [Fact p.Prime] (h3 : 3 ≤ p) (r : CubeRow p) :
     (r.row.map Prod.fst).Nodup ∧ ∀ x ∈ r.row, x.2 ≠ 0 := by
-  have h1 := one_ne_zero_p (p := p)
-  have h2 := neg_one_ne_zero_p (p := p)
+  have h1 : (1 : ZMod p) ≠ 0 := one_ne_zero
+  have h2 : (-1 : ZMod p) ≠ 0 := neg_ne_zero.mpr one_ne_zero
   cases r with
   | cm e =>
     refine ⟨?_, ?_⟩
-    · simp [TR.row, e.2.1]
-    · simp [TR.row, h1, h2]
+    · simp [CubeRow.row, e.2.1]
+    · simp [CubeRow.row, h1, h2]
   | rr t =>
     refine ⟨?_, ?_⟩
-    · simp [TR.row, Tri.ao_ne_ab t]
-    · simp [TR.row, h1, h2]
+    · simp [CubeRow.row, Tri.ao_ne_ab t]
+    · simp [CubeRow.row, h1, h2]
   | ss t =>
     refine ⟨?_, ?_⟩
-    · simp [TR.row, Tri.od_ne_bd t]
-    · simp [TR.row, h1, h2]
+    · simp [CubeRow.row, Tri.od_ne_bd t]
+    · simp [CubeRow.row, h1, h2]
   | tt t =>
     refine ⟨?_, ?_⟩
-    · simp [TR.row]
-    · simp [TR.row, h1, h2]
+    · simp [CubeRow.row]
+    · simp [CubeRow.row, h1, h2]
   | bk f i k =>
     refine ⟨?_, ?_⟩
-    · rw [TR.row, List.map_append, List.map_map]
+    · rw [CubeRow.row, List.map_append, List.map_map]
       refine List.Nodup.append ?_ (List.nodup_singleton _) ?_
-      · exact (nodup_arrList.filter _).map fun e e' h => TV.arr.inj h
+      · exact (nodup_arrList.filter _).map fun e e' h => CubeVar.arr.inj h
       · simp
     · intro x hx
-      rw [TR.row, List.mem_append] at hx
+      rw [CubeRow.row, List.mem_append] at hx
       rcases hx with hx | hx
       · obtain ⟨e, he, rfl⟩ := List.mem_map.mp hx
         have := (List.mem_filter.mp he).2
@@ -67,12 +63,12 @@ theorem TR.normal [Fact p.Prime] (h3 : 3 ≤ p) (r : TR p) :
         exact h2
   | cb f i =>
     refine ⟨?_, ?_⟩
-    · rw [TR.row, List.map_append, List.map_map]
+    · rw [CubeRow.row, List.map_append, List.map_map]
       refine List.Nodup.append ?_ (List.nodup_singleton _) ?_
-      · exact (List.nodup_finRange p).map fun k k' h => (TV.bk.inj h).2.2
+      · exact (List.nodup_finRange p).map fun k k' h => (CubeVar.bk.inj h).2.2
       · simp
     · intro x hx
-      rw [TR.row, List.mem_append] at hx
+      rw [CubeRow.row, List.mem_append] at hx
       rcases hx with hx | hx
       · obtain ⟨k, -, rfl⟩ := List.mem_map.mp hx
         exact h1
@@ -81,12 +77,12 @@ theorem TR.normal [Fact p.Prime] (h3 : 3 ≤ p) (r : TR p) :
         exact h2
   | fm f =>
     refine ⟨?_, ?_⟩
-    · rw [TR.row, List.map_append, List.map_map]
+    · rw [CubeRow.row, List.map_append, List.map_map]
       refine List.Nodup.append ?_ (List.nodup_singleton _) ?_
-      · exact (List.nodup_finRange p).map fun i i' h => (TV.cb.inj h).2
+      · exact (List.nodup_finRange p).map fun i i' h => (CubeVar.cb.inj h).2
       · simp
     · intro x hx
-      rw [TR.row, List.mem_append] at hx
+      rw [CubeRow.row, List.mem_append] at hx
       rcases hx with hx | hx
       · obtain ⟨i, -, rfl⟩ := List.mem_map.mp hx
         exact h1
@@ -95,8 +91,8 @@ theorem TR.normal [Fact p.Prime] (h3 : 3 ≤ p) (r : TR p) :
         exact h2
   | z =>
     refine ⟨?_, ?_⟩
-    · simp [TR.row]
-    · simp [TR.row, h2, eta_ne_zero h3]
+    · simp [CubeRow.row]
+    · simp [CubeRow.row, h2, eta_ne_zero h3]
 
 def IsPathArr (e : Arr p) : Prop := e.1.1 = o p e.1.1.card ∧ e.1.2 = o p e.1.2.card
 
@@ -124,8 +120,8 @@ theorem θ_path (ι : Inst P w) (j : Fin p) : ι.θ p (.arr (pathArr p j)) = ι.
   congr 1
   exact Fin.ext hc
 
-theorem θ_cases (ι : Inst P w) (v : TV p) :
-    (∃ j, v = .arr (pathArr p j) ∧ ι.θ p v = ι.letters p j) ∨ ι.θ p v = .priv ι v := by
+theorem θ_cases (ι : Inst P w) (v : CubeVar p) :
+    (∃ j, v = .arr (pathArr p j) ∧ ι.θ p v = ι.letters p j) ∨ ι.θ p v = .copy ι v := by
   cases v with
   | arr e =>
     by_cases hpe : IsPathArr e
@@ -133,7 +129,7 @@ theorem θ_cases (ι : Inst P w) (v : TV p) :
         have := card_le_p e.1.2
         have := e.2
         omega
-      refine Or.inl ⟨⟨e.1.1.card, hlt⟩, congrArg TV.arr (eq_pathArr hpe hlt), ?_⟩
+      refine Or.inl ⟨⟨e.1.1.card, hlt⟩, congrArg CubeVar.arr (eq_pathArr hpe hlt), ?_⟩
       have h := hpe
       unfold IsPathArr at h
       simp only [θ]
@@ -150,12 +146,12 @@ theorem θ_cases (ι : Inst P w) (v : TV p) :
   | fm f => exact Or.inr rfl
   | z => exact Or.inr rfl
 
-theorem θ_z (ι : Inst P w) : ι.θ p .z = .priv ι .z := rfl
+theorem θ_z (ι : Inst P w) : ι.θ p .z = .copy ι .z := rfl
 
-theorem letters_ne_priv (ι : Inst P w) (j : Fin p) (ι' : Inst P w) (v : TV p) :
-    ι.letters p j ≠ .priv ι' v := by
+theorem letters_ne_copy (ι : Inst P w) (j : Fin p) (ι' : Inst P w) (v : CubeVar p) :
+    ι.letters p j ≠ .copy ι' v := by
   cases ι with
-  | ctl c =>
+  | chain c =>
     cases c with
     | left l k =>
       simp only [letters, CInst.letters, CInst.side]
@@ -163,7 +159,7 @@ theorem letters_ne_priv (ι : Inst P w) (j : Fin p) (ι' : Inst P w) (v : TV p) 
     | right d k =>
       simp only [letters, CInst.letters, CInst.side]
       split_ifs <;> simp
-  | out β =>
+  | endpt β =>
     simp only [letters]
     split_ifs <;> simp
 
@@ -173,7 +169,7 @@ theorem letters_injective (ι : Inst P w) : Function.Injective (ι.letters p) :=
   have ht' := t'.isLt
   apply Fin.ext
   cases ι with
-  | ctl c =>
+  | chain c =>
     cases c with
     | left l k =>
       simp only [letters, CInst.letters, CInst.side] at h
@@ -182,7 +178,7 @@ theorem letters_injective (ι : Inst P w) : Function.Injective (ι.letters p) :=
     | right d k =>
       simp only [letters, CInst.letters, CInst.side] at h
       by_cases h1 : t.val = 0 <;> by_cases h2 : t'.val = 0 <;> simp [h1, h2] at h <;> omega
-  | out β =>
+  | endpt β =>
     simp only [letters] at h
     by_cases h1 : t.val = 1 <;> by_cases h2 : t'.val = 1
     · omega
@@ -197,11 +193,11 @@ theorem θ_injective (ι : Inst P w) : Function.Injective (ι.θ p) := by
   · rw [hj, hj'] at h
     rw [letters_injective ι h]
   · rw [hj, hv'] at h
-    exact absurd h (letters_ne_priv ι j ι v')
+    exact absurd h (letters_ne_copy ι j ι v')
   · rw [hv, hj'] at h
-    exact absurd h.symm (letters_ne_priv ι j' ι v)
+    exact absurd h.symm (letters_ne_copy ι j' ι v)
   · rw [hv, hv'] at h
-    exact (GVar.priv.inj h).2
+    exact (GVar.copy.inj h).2
 
 end Inst
 
@@ -217,8 +213,8 @@ theorem CInst.sgn_cases (ι : CInst P w) : ι.sgn = 1 ∨ ι.sgn = -1 := by
 
 theorem GRow.normal [Fact p.Prime] (h3 : 3 ≤ p) (r : GRow p P w) :
     (r.row.map Prod.fst).Nodup ∧ ∀ x ∈ r.row, x.2 ≠ 0 := by
-  have h1 := one_ne_zero_p (p := p)
-  have h2 := neg_one_ne_zero_p (p := p)
+  have h1 : (1 : ZMod p) ≠ 0 := one_ne_zero
+  have h2 : (-1 : ZMod p) ≠ 0 := neg_ne_zero.mpr one_ne_zero
   cases r with
   | lc xx =>
     refine ⟨?_, ?_⟩
@@ -237,30 +233,30 @@ theorem GRow.normal [Fact p.Prime] (h3 : 3 ≤ p) (r : GRow p P w) :
     refine ⟨?_, ?_⟩
     · simp [GRow.row]
     · simp [GRow.row, h1, h2]
-  | template ι t =>
-    obtain ⟨hn, hz⟩ := TR.normal h3 t
+  | cube ι t =>
+    obtain ⟨hn, hz⟩ := CubeRow.normal h3 t
     refine ⟨?_, ?_⟩
     · rw [GRow.row, List.map_map]
-      have e : (Prod.fst ∘ fun x : TV p × ZMod p => (ι.θ p x.1, x.2)) = ι.θ p ∘ Prod.fst := rfl
+      have e : (Prod.fst ∘ fun x : CubeVar p × ZMod p => (ι.θ p x.1, x.2)) = ι.θ p ∘ Prod.fst := rfl
       rw [e, ← List.map_map]
       exact hn.map (Inst.θ_injective ι)
     · intro x hx
       rw [GRow.row] at hx
       obtain ⟨y, hy, rfl⟩ := List.mem_map.mp hx
       exact hz y hy
-  | output ι =>
+  | link ι =>
     cases ι with
-    | ctl c =>
+    | chain c =>
       refine ⟨?_, ?_⟩
       · simp [GRow.row]
       · have hs : ((c.sgn : ℤ) : ZMod p) ≠ 0 := by
           rcases CInst.sgn_cases c with h | h <;> rw [h] <;> simp [h1]
         simp [GRow.row, h1, hs]
-    | out β =>
+    | endpt β =>
       refine ⟨?_, ?_⟩
       · simp [GRow.row]
       · simp [GRow.row, h1, h2]
-  | readout =>
+  | final =>
     refine ⟨?_, ?_⟩
     · simp [GRow.row]
     · simp [GRow.row, h1, h2]
@@ -288,27 +284,27 @@ theorem sol_prod [Fact p.Prime] (h3 : 3 ≤ p) (h : (reduce p P w).IsSol X j) (r
   rw [reduce_row h3 r, reduce_rhs] at e
   exact e
 
-theorem sol_template [Fact p.Prime] (h3 : 3 ≤ p) (h : (reduce p P w).IsSol X j)
+theorem sol_cube [Fact p.Prime] (h3 : 3 ≤ p) (h : (reduce p P w).IsSol X j)
     (ι : Inst P w) :
     X (ι.θ p .z) = rnest ((List.finRange p).map fun t => X (ι.letters p t)) ∧
     ∀ (l : List H) (a : H), (List.finRange p).map (fun t => X (ι.letters p t)) = l ++ [a] →
       X (ι.θ p .z) = ⁅rnest l, a⁆ := by
-  have hcomm : ∀ r : TR p, ∀ x ∈ r.row, ∀ y ∈ r.row,
+  have hcomm : ∀ r : CubeRow p, ∀ x ∈ r.row, ∀ y ∈ r.row,
       Commute ((X ∘ ι.θ p) x.1) ((X ∘ ι.θ p) y.1) := by
     intro r x hx y hy
-    exact sol_comm h3 h (.template ι r) (ι.θ p x.1, x.2) (List.mem_map_of_mem hx)
+    exact sol_comm h3 h (.cube ι r) (ι.θ p x.1, x.2) (List.mem_map_of_mem hx)
       (ι.θ p y.1, y.2) (List.mem_map_of_mem hy)
-  have hprod : ∀ r : TR p, (r.row.map fun x => (X ∘ ι.θ p) x.1 ^ x.2.val).prod = 1 := by
+  have hprod : ∀ r : CubeRow p, (r.row.map fun x => (X ∘ ι.θ p) x.1 ^ x.2.val).prod = 1 := by
     intro r
-    have e : (((GRow.template ι r).row).map fun x => X x.1 ^ x.2.val).prod = j ^ (0 : ZMod p).val :=
-      sol_prod h3 h (.template ι r)
+    have e : (((GRow.cube ι r).row).map fun x => X x.1 ^ x.2.val).prod = j ^ (0 : ZMod p).val :=
+      sol_prod h3 h (.cube ι r)
     rw [ZMod.val_zero, pow_zero] at e
     simp only [GRow.row, List.map_map] at e
     exact e
   have hpath : (List.finRange p).map (fun t => (X ∘ ι.θ p) (.arr (pathArr p t))) =
       (List.finRange p).map fun t => X (ι.letters p t) :=
     List.map_congr_left fun t _ => by rw [Function.comp_apply, Inst.θ_path]
-  obtain ⟨hA, hB⟩ := template_sound h3 (X ∘ ι.θ p) (fun v => h.pow_X _) hcomm hprod
+  obtain ⟨hA, hB⟩ := z_eq_rnest_path h3 (X ∘ ι.θ p) (fun v => h.pow_X _) hcomm hprod
   rw [hpath] at hA hB
   exact ⟨hA, hB⟩
 

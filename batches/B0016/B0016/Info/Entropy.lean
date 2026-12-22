@@ -234,4 +234,22 @@ theorem mi_le_entropy₂ {p : α × β → ℝ} (h : ∀ x, 0 ≤ p x) : mi p �
   unfold mi
   linarith [entropy_marg₁_le h]
 
+theorem sum_coins_div (A : Approximator) (N : ℕ) (G : CNF) (g : (Fin N → Bool) → ℝ) :
+    (∑ c : Fin (coinLen A N G) → Bool, g (A.out N G (List.ofFn c))) / 2 ^ coinLen A N G =
+      ∑ y, outProb A N G y * g y := by
+  rw [← Finset.sum_fiberwise' Finset.univ (fun c => A.out N G (List.ofFn c)) g,
+    Finset.sum_div]
+  refine Finset.sum_congr rfl fun y _ => ?_
+  rw [Finset.sum_const, nsmul_eq_mul, outProb]
+  ring
+
+theorem isDistr_outProb (A : Approximator) (N : ℕ) (G : CNF) : IsDistr (outProb A N G) := by
+  refine ⟨fun y => div_nonneg (Nat.cast_nonneg _) (by positivity), ?_⟩
+  have h := sum_coins_div A N G (fun _ => 1)
+  simp only [mul_one] at h
+  rw [← h, Finset.sum_const, Finset.card_univ, Fintype.card_fun, Fintype.card_bool,
+    Fintype.card_fin, nsmul_eq_mul, mul_one]
+  push_cast
+  exact div_self (by positivity)
+
 end B0016

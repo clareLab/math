@@ -187,8 +187,8 @@ theorem coinPrefixed_hashS (k : ℕ) (G : List Instr) (w₀ : ℕ) (ws xs : List
   · show G ++ _ ++ _ = _
     conv_lhs => rw [hg]
     simp only [List.append_assoc]
-  · exact askAt_append.2 ⟨askAt_append.2 ⟨h.2, askAt_replicate_coin _ _⟩,
-      askAt_of_deterministic _ (toeplitzG_det _ _ _ _)⟩
+  · exact oracleAt_append.2 ⟨oracleAt_append.2 ⟨h.2, oracleAt_replicate_coin _ _⟩,
+      oracleAt_of_deterministic _ (toeplitzG_det _ _ _ _)⟩
 
 theorem coinPrefixed_unifS (k : ℕ) (G : List Instr) (w₀ : ℕ) (ws xs : List ℕ) (ℓ : ℕ)
     (h : CoinPrefixed k ⟨G, []⟩) : CoinPrefixed k (unifS G w₀ ws xs ℓ) := by
@@ -197,7 +197,7 @@ theorem coinPrefixed_unifS (k : ℕ) (G : List Instr) (w₀ : ℕ) (ws xs : List
   · show G ++ _ = _
     conv_lhs => rw [hg]
     simp only [List.append_assoc]
-  · exact askAt_append.2 ⟨h.2, askAt_replicate_coin _ _⟩
+  · exact oracleAt_append.2 ⟨h.2, oracleAt_replicate_coin _ _⟩
 
 theorem fixS_hashS (σ : Word) (G : List Instr) (w₀ : ℕ) (ws xs : List ℕ) (ℓ : ℕ)
     (h : σ.length ≤ G.length) :
@@ -365,7 +365,7 @@ theorem coinBitsFrom_cons_of_ne (w : ℕ) (g : Instr) (gs : List Instr) (hg : g 
   | coin => exact absurd rfl hg
   | const b => rfl
   | nand i j => rfl
-  | ask N body => rfl
+  | oracle N body => rfl
 
 theorem coinBitsFrom_append (gs hs : List Instr) (w : ℕ) :
     coinBitsFrom w (gs ++ hs) = coinBitsFrom w gs ++ coinBitsFrom (w + instrsWidth gs) hs := by
@@ -427,7 +427,7 @@ theorem coinBitsFrom_map_shift (k δ : ℕ) (gs : List Instr) :
       rw [coinBitsFrom_cons_coin, coinBitsFrom_cons_coin, ih]
     | const b => exact ih (w + 1)
     | nand i j => exact ih (w + 1)
-    | ask N body => exact ih (w + N)
+    | oracle N body => exact ih (w + N)
 
 theorem coinBits_prodS_of_take {k : ℕ} {C : Sampler} (D : Sampler)
     (hC : C.instrs.take k = List.replicate k Instr.coin) :

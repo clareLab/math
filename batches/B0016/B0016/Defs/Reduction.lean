@@ -30,7 +30,7 @@ def flatCopies (M : ℕ) : ℕ := 2 ^ 16 * (M + 1) ^ 6
 
 def polarExp (occ : ℕ) : ℕ := Nat.clog 2 (100 * (occ + 1)) + 4
 
-structure Plan : Type where
+structure Params : Type where
   s : ℕ
   n₀ : ℕ
   n : ℕ
@@ -40,7 +40,7 @@ structure Plan : Type where
   jb : ℕ
   R : ℕ
 
-def planOf (s₀ N₀ : ℕ) (G : CNF) : Plan :=
+def paramsOf (s₀ N₀ : ℕ) (G : CNF) : Params :=
   let n₀ := varCount G
   let nF := norm3 G
   let top := roundOf nF.1 nF.2 nF.1
@@ -50,16 +50,16 @@ def planOf (s₀ N₀ : ℕ) (G : CNF) : Plan :=
   let R := 2 ^ Nat.clog 2 (1000 * (J + 1))
   ⟨s, n₀, nF.1, nF.2, T, randOff (deg s) nF.1 nF.2 T, Nat.log 2 R, R⟩
 
-def Plan.len (p : Plan) : ℕ := p.base + p.jb
+def Params.len (p : Params) : ℕ := p.base + p.jb
 
-def Plan.jw (p : Plan) : List ℕ := (List.range p.jb).map (p.base + ·)
+def Params.jw (p : Params) : List ℕ := (List.range p.jb).map (p.base + ·)
 
-def Plan.layout (p : Plan) (τ : ℕ) : RandLayout :=
+def Params.layout (p : Params) (τ : ℕ) : RandLayout :=
   let o := randOff (deg p.s) p.n p.F τ
   let n' := (roundOf p.n p.F τ).1
   ⟨p.len, o, o + n' * deg p.s, o + 2 * n' * deg p.s⟩
 
-def Plan.edLeaf (p : Plan) (q : Polynomial ℕ) (τ i u v : ℕ) : Sampler × Sampler :=
+def Params.edLeaf (p : Params) (q : Polynomial ℕ) (τ i u v : ℕ) : Sampler × Sampler :=
   let tr := roundOf p.n p.F τ
   if h : i < tr.1 then
     (leafS q (p.layout τ) p.s tr.1 tr.2.1 tr.2.2 ⟨i, h⟩ (natBits (deg p.s) u) (natBits (deg p.s) v)
@@ -68,7 +68,7 @@ def Plan.edLeaf (p : Plan) (q : Polynomial ℕ) (τ i u v : ℕ) : Sampler × Sa
         true)
   else nearPair
 
-def Plan.edPair (p : Plan) (q : Polynomial ℕ) (idx : ℕ) : Sampler × Sampler :=
+def Params.edPair (p : Params) (q : Polynomial ℕ) (idx : ℕ) : Sampler × Sampler :=
   let m := 2 ^ deg p.s
   let i := idx % p.n₀
   let v := idx / p.n₀ % m
@@ -86,7 +86,7 @@ def red (q : Polynomial ℕ) (s₀ N₀ L₀ : ℕ) (G : CNF) : Sampler × Sampl
   if (encCNF G).length < L₀ ∨ G = [] ∨ [] ∈ G then
     (if satB G then farPair else nearPair)
   else
-    let p := planOf s₀ N₀ G
+    let p := paramsOf s₀ N₀ G
     let f := decodeFml G p.n₀ (2 ^ deg p.s) p.rounds
     let P := f.sd p.len (toSD p.len f.leaves.length) (p.edPair q)
     (closeS p.len P.1, closeS p.len P.2)

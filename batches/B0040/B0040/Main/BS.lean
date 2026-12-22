@@ -1,7 +1,7 @@
 module
 
 public import B0040.Statements.Lin
-public import B0040.Gadget.Injective
+public import B0040.CubeSystem.Injective
 
 @[expose] public section
 

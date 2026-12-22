@@ -25,7 +25,7 @@ theorem pSubsetNP : PSubsetNP := by
   refine ⟨d ∘ Prod.fst, 0, ⟨TMComp.compPoly Proj.projPoly Md false⟩, fun x => ?_⟩
   simp_all
 
-theorem cookLevinBridge : CookLevin → SatPIffPEqNP := by
+theorem satPIffPEqNP_of_cookLevin : CookLevin → SatPIffPEqNP := by
   rintro ⟨hNP, hHard⟩
   constructor
   · intro hP L hL

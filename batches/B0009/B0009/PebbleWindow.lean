@@ -42,12 +42,12 @@ theorem Window.join (u : Window g I J B W E) (v : Window g B W X Y H) :
 
 private theorem cut_step {O' B' : Finset Nat} {n : Nat}
     (cut : ∃ U V E, Play g s U V (t-n) ∧ E.card ≤ n ∧ Window g V (U \ V) B (O \ B) E)
-    (one : Window g B (O \ B) B' (O' \ B') H) (cost : H.card ≤ 1) :
+    (one : Window g B (O \ B) B' (O' \ B') H) (hcount : H.card ≤ 1) :
     ∃ U V E, Play g s U V ((t+1)-(n+1)) ∧ E.card ≤ n+1 ∧
       Window g V (U \ V) B' (O' \ B') E := by
-  obtain ⟨U, V, E, run, price, w⟩ := cut
+  obtain ⟨U, V, E, run, hcard, w⟩ := cut
   rw [Nat.succ_sub_succ_eq_sub]
-  exact ⟨U, V, E ∪ H, run, (card_union_le ..).trans (Nat.add_le_add price cost), w.join one⟩
+  exact ⟨U, V, E ∪ H, run, (card_union_le ..).trans (Nat.add_le_add hcard hcount), w.join one⟩
 
 theorem Play.cut (h : Play g s O B t) (n : Nat) :
     ∃ U V E, Play g s U V (t-n) ∧ E.card ≤ n ∧ Window g V (U \ V) B (O \ B) E := by
@@ -102,7 +102,7 @@ theorem phase_bound (g : Graph) (s L q : Nat) (marks : Finset Nat)
       exact ⟨∅, Window.empty, by simp⟩
     | succ n ih =>
       obtain ⟨U, V, H, past, small, win⟩ := h.cut L
-      obtain ⟨E, w, price⟩ := ih U V (u-L) past (by rw [Nat.succ_mul] at le; omega)
+      obtain ⟨E, w, hcard⟩ := ih U V (u-L) past (by rw [Nat.succ_mul] at le; omega)
       have bound : (V ∪ (O \ B)).card ≤ 2*s := by
         have hi := (card_le_card past.valid.1).trans past.valid.2.2
         have ho := (card_le_card (sdiff_subset (s := O) (t := B))).trans h.valid.2.2
@@ -110,11 +110,11 @@ theorem phase_bound (g : Graph) (s L q : Nat) (marks : Finset Nat)
       have num := phase H _ small bound win.boundary
       refine ⟨E ∪ H, w.join win, ?_⟩
       rw [inter_union_distrib_left, Nat.succ_mul]
-      exact (card_union_le ..).trans (Nat.add_le_add price num)
-  obtain ⟨E, win, price⟩ := aux p _ _ t run short
+      exact (card_union_le ..).trans (Nat.add_le_add hcard num)
+  obtain ⟨E, win, hcard⟩ := aux p _ _ t run short
   have hit : g.target ∈ E := by simpa using win.black (mem_singleton_self _)
   have closed : Frontier g E ∅ := by simpa using win.boundary
-  rw [inter_eq_left.mpr (forced E hit closed)] at price
-  exact price
+  rw [inter_eq_left.mpr (forced E hit closed)] at hcard
+  exact hcard
 
 end B0009.Pebbling

@@ -58,9 +58,9 @@ def Covers (k M : Nat) (D : Finset Term) (F G : Finset β) (H : Finset (Finset �
 theorem leaf {F : Finset β} (width : ∀ t ∈ D, t.card ≤ k)
     (clean : ∀ t ∈ D, Consistent t) (short : ∀ t ∈ D, (d.support t \ F).card ≤ 1) :
     d.Covers k M D F ∅ {D.biUnion fun t => d.support t \ F} := by
-  intro a P R keep _ grant agree live
+  intro a P R keep _ grant agree hsat
   rcases grant _ (mem_singleton_self _) with all | ⟨b, hb, privateBlock, outside⟩
-  · obtain ⟨t, ht, ok⟩ := live
+  · obtain ⟨t, ht, ok⟩ := hsat
     refine plan_of_term ht (width t ht) (clean t ht) (fun l hl _ => ok l hl) ?_
     intro x hx
     by_cases h : x ∈ F
@@ -152,8 +152,8 @@ theorem tree {r : Nat} (small : ∀ b, (d.cells b).card ≤ r) (M j : Nat)
       rw [Nat.add_mul, Nat.add_mul]
       unfold G₀
       omega
-    · intro a P R fixed root matchable agree live
-      obtain ⟨t, ht, sat⟩ := live
+    · intro a P R fixed root matchable agree hsat
+      obtain ⟨t, ht, sat⟩ := hsat
       obtain ⟨b, hb, hT, fresh⟩ := hit t ht
       let S := (d.cells b).filter (fun x => a x)
       let u : J := ⟨⟨b, S⟩,
@@ -169,9 +169,9 @@ theorem tree {r : Nat} (small : ∀ b, (d.cells b).card ≤ r) (M j : Nat)
       · exact fun x hx => root (mem_union_right _ (mem_biUnion.mpr ⟨u, mem_univ _, hx⟩))
       · exact fun U hu => matchable U (mem_biUnion.mpr ⟨u, mem_univ _, hu⟩)
       · intro z hz l hl hmem
-        obtain ⟨old, _, demand⟩ := mem_filter.mp hz
+        obtain ⟨old, _, hpat⟩ := mem_filter.mp hz
         rcases mem_insert.mp hmem with e | hf
-        · exact (pattern l e).symm.trans (demand l hl e)
+        · exact (pattern l e).symm.trans (hpat l hl e)
         · exact agree z old l hl hf
 
 end Partition

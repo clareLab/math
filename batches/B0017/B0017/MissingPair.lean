@@ -1,10 +1,10 @@
 module
 
-public import B0017.Patch
+public import B0017.Twist
 
 @[expose] public section
 
-namespace B0017.Threshold
+namespace B0017.Z4Cube
 open B0017.Statements
 open Finset
 noncomputable section
@@ -59,22 +59,23 @@ private theorem shifted (s : Finset Label) (r : V) (out : ¬ ortho k r)
   · next eq =>
     subst l
     apply (shift_swap exp _ _ _ _ _).symm
-    change t+r ∈ (shadow (H k) : Set V)
+    change t+r ∈ (projImage (H k) : Set V)
     rw [al k]
     exact parallel k t r off out
   · next ne =>
     apply (shift_mem exp _ _).symm
-    change normal v ∉ (shadow (H l) : Set V) ∨ r ∈ (shadow (H l) : Set V)
+    change normal v ∉ (projImage (H l) : Set V) ∨ r ∈ (projImage (H l) : Set V)
     rw [al l]
     exact or_iff_not_imp_left.mpr fun h => ok l hl ne
       (mem_filter.mpr ⟨mem_univ _, not_not.mp h⟩)
 
-theorem vacant (exp : ∀ t : E, t+t = 0) (al : Aligned H) (bad : ¬ FullPairs H) :
+theorem exists_binary_of_not_fullPairs (exp : ∀ t : E, t+t = 0) (al : Aligned H)
+    (hnot : ¬ FullPairs H) :
     ∃ U : Label → AddSubgroup ((V × V) × E),
       ∀ s : Finset Label, Nat.card ↥(s.inf H) = Nat.card ↥(s.inf U) := by
-  unfold FullPairs at bad
-  push Not at bad
-  obtain ⟨i, j, ne, off⟩ := bad
+  unfold FullPairs at hnot
+  push Not at hnot
+  obtain ⟨i, j, ne, off⟩ := hnot
   let v := point i j
   obtain ⟨k, ik, jk, hk⟩ := (show ∀ x y, x ≠ y →
     ∃ z, x ≠ z ∧ y ≠ z ∧ z ∈ line (point x y) by decide +kernel) i j ne
@@ -86,8 +87,8 @@ theorem vacant (exp : ∀ t : E, t+t = 0) (al : Aligned H) (bad : ¬ FullPairs H
   refine ⟨replacement exp al (normal_ne v) on_ tk, fun s => ?_⟩
   by_cases both : i ∈ s ∧ j ∈ s
   · apply unaffected
-    intro x h _ hit
-    exact off ⟨x, ⟨h i both.1 ik, h j both.2 jk⟩, hit⟩
+    intro x h _ hproj
+    exact off ⟨x, ⟨h i both.1 ik, h j both.2 jk⟩, hproj⟩
   by_cases js : j ∈ s
   · apply shifted _ _ _ _ _ _ u uk
     intro l hl lk mem
@@ -107,4 +108,4 @@ theorem vacant (exp : ∀ t : E, t+t = 0) (al : Aligned H) (bad : ¬ FullPairs H
     · exact (lk rfl).elim
 
 end
-end B0017.Threshold
+end B0017.Z4Cube

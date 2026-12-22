@@ -9,11 +9,11 @@ import Mathlib.Tactic.Ring
 
 namespace B0022.Alternation
 open Finset B0022.Statements
-open B0012.Statements (ClauseSet Block Assignment Miss Lose step put exist bound)
+open B0012.Statements (ClauseSet Block Assignment Falsified Lose step put exist bound)
 open B0013.Register (Seed stream)
 
 def LoseOn (l : List Seed) (K : ClauseSet) : List Block → Assignment → Prop
-  | [], a => Miss K a
+  | [], a => Falsified K a
   | b :: ps, a => ∃ y ∈ l, ∀ x ∈ l, LoseOn l K ps (step a b (stream y) (stream x))
 
 theorem bound_step (k d n : ℕ) : bound k d n ≤ bound k d (n + 1) := by
@@ -23,9 +23,6 @@ theorem bound_step (k d n : ℕ) : bound k d n ≤ bound k d (n + 1) := by
   refine le_trans ?_ (Nat.le_self_pow (by omega) _)
   have := Nat.le_mul_of_pos_left (bound k d n) hd
   omega
-
-theorem bound_mono (k d : ℕ) {n m : ℕ} (h : n ≤ m) : bound k d n ≤ bound k d m :=
-  monotone_nat_of_le_succ (bound_step k d) h
 
 theorem lose_on_iff {l : List Seed} {K : ClauseSet} {d k σ N t : ℕ}
     (cov : ∀ I : Finset ℕ, (∀ i ∈ I, i < N) → I.card ≤ σ →
@@ -55,7 +52,7 @@ theorem lose_on_iff {l : List Seed} {K : ClauseSet} {d k σ N t : ℕ}
     rintro ⟨y, hy⟩
     obtain ⟨I, sub, card, keep⟩ := B0012.small_cores.2 K b ps d k a y wide (e ▸ cnt) hy
     have small : I.card ≤ σ :=
-      card.trans ((Nat.mul_le_mul_left d (bound_mono k d len1)).trans big)
+      card.trans ((Nat.mul_le_mul_left d (monotone_nat_of_le_succ (bound_step k d) len1)).trans big)
     obtain ⟨z, hz, agree⟩ := cov I
       (fun i hi => inside b List.mem_cons_self i (mem_union_left _ (sub hi))) small y
     exact ⟨z, hz, fun x _ => (ih _).mpr (keep _ agree _)⟩

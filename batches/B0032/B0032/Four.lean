@@ -9,7 +9,7 @@ import Mathlib.Data.Nat.Bitwise
 namespace B0032.Four
 open Finset B0023.Statements B0025.Statements B0025 B0032 B0032.Statements
 
-def tst : ℕ → Ex 2 4
+def testPoint : ℕ → Ex 2 4
   | 0 => (![0, 0], false)
   | 1 => (![0, 1], false)
   | 2 => (![0, 2], false)
@@ -41,8 +41,8 @@ theorem ix2_lt (z : Ex 2 4) : ix2 z < 14 := by
 
 theorem fits_iff_vec : ∀ c < 10, ∀ x0 x1 : Fin 4, ∀ b : Bool,
     (hyp c ![x0, x1] = b ↔
-      hyp c (tst (ix1 (![x0, x1], b))).1 = (tst (ix1 (![x0, x1], b))).2 ∧
-        hyp c (tst (ix2 (![x0, x1], b))).1 = (tst (ix2 (![x0, x1], b))).2) := by
+      hyp c (testPoint (ix1 (![x0, x1], b))).1 = (testPoint (ix1 (![x0, x1], b))).2 ∧
+        hyp c (testPoint (ix2 (![x0, x1], b))).1 = (testPoint (ix2 (![x0, x1], b))).2) := by
   decide +kernel
 
 theorem vec_eta (x : Fin 2 → Fin 4) : ![x 0, x 1] = x := by
@@ -50,29 +50,30 @@ theorem vec_eta (x : Fin 2 → Fin 4) : ![x 0, x 1] = x := by
   rcases two_cases i with rfl | rfl <;> rfl
 
 theorem fits_iff {c : ℕ} (hc : c < 10) (z : Ex 2 4) :
-    hyp c z.1 = z.2 ↔ hyp c (tst (ix1 z)).1 = (tst (ix1 z)).2 ∧
-      hyp c (tst (ix2 z)).1 = (tst (ix2 z)).2 := by
+    hyp c z.1 = z.2 ↔ hyp c (testPoint (ix1 z)).1 = (testPoint (ix1 z)).2 ∧
+      hyp c (testPoint (ix2 z)).1 = (testPoint (ix2 z)).2 := by
   obtain ⟨x, b⟩ := z
   have h := fits_iff_vec c hc (x 0) (x 1) b
   rwa [vec_eta x] at h
 
-def bad : List ℕ := [687, 687, 688, 1038, 720, 3084, 848, 7176, 15696, 15696]
+def conflictBits : List ℕ := [687, 687, 688, 1038, 720, 3084, 848, 7176, 15696, 15696]
 
-theorem bad_eq : ∀ c < 10, bad.getD c 0 = bits (fun m => hyp c (tst m).1 != (tst m).2) 14 := by
+theorem conflictBits_eq : ∀ c < 10,
+    conflictBits.getD c 0 = bits (fun m => hyp c (testPoint m).1 != (testPoint m).2) 14 := by
   decide +kernel
 
-theorem fit_of_bit {s c m : ℕ} (zero : s &&& bad.getD c 0 = 0) (hc : c < 10) (hm : m < 14)
-    (bit : s.testBit m = true) : hyp c (tst m).1 = (tst m).2 := by
+theorem fit_of_bit {s c m : ℕ} (zero : s &&& conflictBits.getD c 0 = 0) (hc : c < 10) (hm : m < 14)
+    (bit : s.testBit m = true) : hyp c (testPoint m).1 = (testPoint m).2 := by
   have h := congrArg (Nat.testBit · m) zero
   simp only [Nat.testBit_and, Nat.zero_testBit, bit, Bool.true_and] at h
-  rw [bad_eq c hc, testBit_bits, decide_eq_true hm, Bool.true_and] at h
+  rw [conflictBits_eq c hc, testBit_bits, decide_eq_true hm, Bool.true_and] at h
   simpa using h
 
-def real (s : ℕ) : Bool := (List.range 10).any fun c => s &&& bad.getD c 0 == 0
+def realizable (s : ℕ) : Bool := (List.range 10).any fun c => s &&& conflictBits.getD c 0 == 0
 
-theorem real_mono {s u : ℕ} (r : real s = true)
-    (sub : ∀ m, u.testBit m = true → s.testBit m = true) : real u = true := by
-  simp only [real, List.any_eq_true, List.mem_range, beq_iff_eq] at r ⊢
+theorem realizable_mono {s u : ℕ} (r : realizable s = true)
+    (sub : ∀ m, u.testBit m = true → s.testBit m = true) : realizable u = true := by
+  simp only [realizable, List.any_eq_true, List.mem_range, beq_iff_eq] at r ⊢
   obtain ⟨c, hc, h⟩ := r
   refine ⟨c, hc, eq_zero_of_testBit fun m => ?_⟩
   have hm := congrArg (Nat.testBit · m) h
@@ -88,25 +89,25 @@ def keepOf (s : ℕ) : ℕ := entry s % 2 ^ 14
 
 def codeOf (s : ℕ) : ℕ := entry s / 2 ^ 14
 
-def pop (k : ℕ) : ℕ := ((range 14).filter fun m => k.testBit m = true).card
+def popcount (k : ℕ) : ℕ := ((range 14).filter fun m => k.testBit m = true).card
 
-def good (s : ℕ) : Bool :=
-  !real s ||
-    (keepOf s &&& s == keepOf s && decide (pop (keepOf s) ≤ 2) && decide (codeOf s < 10) &&
-      s &&& bad.getD (codeOf s) 0 == 0 &&
+def tableEntryOK (s : ℕ) : Bool :=
+  !realizable s ||
+    (keepOf s &&& s == keepOf s && decide (popcount (keepOf s) ≤ 2) && decide (codeOf s < 10) &&
+      s &&& conflictBits.getD (codeOf s) 0 == 0 &&
       (List.range 14).all fun m =>
         !(s.testBit m && !(keepOf s).testBit m) || entry (s ^^^ 2 ^ m) == entry s)
 
-theorem table_ok : allBelow good (2 ^ 14) = true := by
+theorem table_ok : allFrom tableEntryOK 0 (2 ^ 14) = true := by
   decide +kernel
 
-theorem good_spec {s : ℕ} (hs : s < 2 ^ 14) (r : real s = true) :
-    keepOf s &&& s = keepOf s ∧ pop (keepOf s) ≤ 2 ∧ codeOf s < 10 ∧
-      s &&& bad.getD (codeOf s) 0 = 0 ∧
+theorem tableEntryOK_spec {s : ℕ} (hs : s < 2 ^ 14) (r : realizable s = true) :
+    keepOf s &&& s = keepOf s ∧ popcount (keepOf s) ≤ 2 ∧ codeOf s < 10 ∧
+      s &&& conflictBits.getD (codeOf s) 0 = 0 ∧
       ∀ m < 14, s.testBit m = true → (keepOf s).testBit m = false →
         entry (s ^^^ 2 ^ m) = entry s := by
-  have g := of_allBelow table_ok s hs
-  simp only [good, r, Bool.not_true, Bool.false_or, Bool.and_eq_true, beq_iff_eq,
+  have g := of_allFrom table_ok s (Nat.zero_le _) (by rw [Nat.zero_add]; exact hs)
+  simp only [tableEntryOK, r, Bool.not_true, Bool.false_or, Bool.and_eq_true, beq_iff_eq,
     decide_eq_true_eq, List.all_eq_true, List.mem_range] at g
   obtain ⟨⟨⟨⟨k, p⟩, c⟩, b⟩, d⟩ := g
   refine ⟨k, p, c, b, fun m hm sm km => ?_⟩
@@ -115,7 +116,7 @@ theorem good_spec {s : ℕ} (hs : s < 2 ^ 14) (r : real s = true) :
     beq_iff_eq] at h
   exact h
 
-theorem table_stable : ∀ s, s < 2 ^ 14 → real s = true → ∀ u,
+theorem table_stable : ∀ s, s < 2 ^ 14 → realizable s = true → ∀ u,
     (∀ m, (keepOf s).testBit m = true → u.testBit m = true) →
     (∀ m, u.testBit m = true → s.testBit m = true) → entry u = entry s := by
   intro s
@@ -137,7 +138,7 @@ theorem table_stable : ∀ s, s < 2 ^ 14 → real s = true → ∀ u,
     have h := Nat.testBit_lt_two_pow (lt_of_lt_of_le hs (Nat.pow_le_pow_right (by decide) big))
     rw [h] at sm
     exact absurd sm (by decide)
-  obtain ⟨-, -, -, -, del⟩ := good_spec hs rs
+  obtain ⟨-, -, -, -, del⟩ := tableEntryOK_spec hs rs
   have km : (keepOf s).testBit m = false := by
     cases hk : (keepOf s).testBit m
     · rfl
@@ -148,7 +149,7 @@ theorem table_stable : ∀ s, s < 2 ^ 14 → real s = true → ∀ u,
     rw [Nat.testBit_xor, Nat.testBit_two_pow]
   have lt : s ^^^ 2 ^ m < s := Nat.lt_of_testBit m (by rw [bit, sm]; simp) sm
     (fun j hj => by rw [bit]; simp [Nat.ne_of_lt hj])
-  have rs' : real (s ^^^ 2 ^ m) = true := real_mono rs fun j hj => by
+  have rs' : realizable (s ^^^ 2 ^ m) = true := realizable_mono rs fun j hj => by
     rw [bit] at hj
     cases hsj : s.testBit j
     · rw [hsj, Bool.false_xor, decide_eq_true_eq] at hj
@@ -177,12 +178,12 @@ theorem testBit_proj {S : Finset (Ex 2 4)} {m : ℕ} :
 
 theorem proj_lt (S : Finset (Ex 2 4)) : proj S < 2 ^ 14 := bits_lt _ _
 
-theorem real_proj {S : Finset (Ex 2 4)} (h : ∃ f : Thresholds 2 4, ∀ z ∈ S, fits z f) :
-    real (proj S) = true := by
+theorem realizable_proj {S : Finset (Ex 2 4)} (h : ∃ f : Thresholds 2 4, ∀ z ∈ S, fits z f) :
+    realizable (proj S) = true := by
   obtain ⟨f, hf⟩ := h
   obtain ⟨j, t, ht, e⟩ := f.2
   have lt := j.isLt
-  simp only [real, List.any_eq_true, List.mem_range, beq_iff_eq]
+  simp only [realizable, List.any_eq_true, List.mem_range, beq_iff_eq]
   refine ⟨j + 2 * t, by omega, eq_zero_of_testBit fun m => ?_⟩
   rw [Nat.testBit_and]
   cases hm : (proj S).testBit m
@@ -192,42 +193,42 @@ theorem real_proj {S : Finset (Ex 2 4)} (h : ∃ f : Thresholds 2 4, ∀ z ∈ S
       rw [hyp_code, ← e]
       exact hf z hz
     have both := (fits_iff (by omega) z).mp fz
-    have hm' : hyp (j + 2 * t) (tst m).1 = (tst m).2 := by
+    have hm' : hyp (j + 2 * t) (testPoint m).1 = (testPoint m).2 := by
       rcases hzm with rfl | rfl
       · exact both.1
       · exact both.2
-    rw [bad_eq (j + 2 * t) (by omega), testBit_bits, decide_eq_true m14]
+    rw [conflictBits_eq (j + 2 * t) (by omega), testBit_bits, decide_eq_true m14]
     simp [hm']
 
-noncomputable def wit (S : Finset (Ex 2 4)) (m : ℕ) : Finset (Ex 2 4) :=
+noncomputable def witness (S : Finset (Ex 2 4)) (m : ℕ) : Finset (Ex 2 4) :=
   if h : InProj S m then {h.choose} else ∅
 
 noncomputable def keepS (S : Finset (Ex 2 4)) : Finset (Ex 2 4) :=
-  ((range 14).filter fun m => (keepOf (proj S)).testBit m = true).biUnion (wit S)
+  ((range 14).filter fun m => (keepOf (proj S)).testBit m = true).biUnion (witness S)
 
 def outS (S : Finset (Ex 2 4)) : Thresholds 2 4 :=
   Thresholds.of (axisOf (codeOf (proj S))) (min (codeOf (proj S) / 2) 4) (min_le_right _ _)
 
-theorem keepS_card {S : Finset (Ex 2 4)} (r : real (proj S) = true) : (keepS S).card ≤ 2 := by
-  obtain ⟨-, p, -⟩ := good_spec (proj_lt S) r
+theorem keepS_card {S : Finset (Ex 2 4)} (r : realizable (proj S) = true) : (keepS S).card ≤ 2 := by
+  obtain ⟨-, p, -⟩ := tableEntryOK_spec (proj_lt S) r
   calc (keepS S).card
       ≤ ((range 14).filter fun m => (keepOf (proj S)).testBit m = true).card * 1 :=
-        card_biUnion_le_card_mul _ _ _ fun m _ => by unfold wit; split <;> simp
-    _ ≤ 2 := by simpa [pop] using p
+        card_biUnion_le_card_mul _ _ _ fun m _ => by unfold witness; split <;> simp
+    _ ≤ 2 := by simpa [popcount] using p
 
 theorem four_scheme : HasScheme 2 4 2 := by
   refine ⟨⟨fun s i => keepS (s i), fun s i => outS (s i), ?_, ?_, ?_, ?_⟩⟩
   · intro s _ i z hz
     obtain ⟨m, -, hm⟩ := mem_biUnion.mp hz
-    unfold wit at hm
+    unfold witness at hm
     split at hm
     · rename_i h
       rw [mem_singleton.mp hm]
       exact h.choose_spec.1
     · simp at hm
   · rintro s ⟨f, hf⟩ i z hz
-    have r := real_proj ⟨f i, fun z hz => hf i z hz⟩
-    obtain ⟨-, -, hc, hb, -⟩ := good_spec (proj_lt _) r
+    have r := realizable_proj ⟨f i, fun z hz => hf i z hz⟩
+    obtain ⟨-, -, hc, hb, -⟩ := tableEntryOK_spec (proj_lt _) r
     show cut (axisOf (codeOf (proj (s i)))) (min (codeOf (proj (s i)) / 2) 4) z.1 = z.2
     rw [min_eq_left (show codeOf (proj (s i)) / 2 ≤ 4 by omega)]
     refine (fits_iff hc z).mpr ⟨?_, ?_⟩
@@ -235,8 +236,8 @@ theorem four_scheme : HasScheme 2 4 2 := by
     · exact fit_of_bit hb hc (ix2_lt z) (testBit_proj.mpr ⟨ix2_lt z, z, hz, Or.inr rfl⟩)
   · rintro s t ⟨f, hf⟩ kept sub
     funext i
-    have r := real_proj ⟨f i, fun z hz => hf i z hz⟩
-    obtain ⟨ks, -⟩ := good_spec (proj_lt _) r
+    have r := realizable_proj ⟨f i, fun z hz => hf i z hz⟩
+    obtain ⟨ks, -⟩ := tableEntryOK_spec (proj_lt _) r
     have k_sub (m : ℕ) (hm : (keepOf (proj (s i))).testBit m = true) :
         (proj (t i)).testBit m = true := by
       have hs : (proj (s i)).testBit m = true := by
@@ -246,7 +247,7 @@ theorem four_scheme : HasScheme 2 4 2 := by
       obtain ⟨m14, h⟩ := testBit_proj.mp hs
       have mem : h.choose ∈ keepS (s i) := by
         refine mem_biUnion.mpr ⟨m, mem_filter.mpr ⟨mem_range.mpr m14, hm⟩, ?_⟩
-        unfold wit
+        unfold witness
         rw [dite_eq_left h]
         exact mem_singleton_self _
       exact testBit_proj.mpr ⟨m14, h.choose, kept i mem, h.choose_spec.2⟩
@@ -262,9 +263,9 @@ theorem four_scheme : HasScheme 2 4 2 := by
     simp only [outS, Thresholds.of_val, c]
   · rintro s ⟨f, hf⟩
     rw [Fintype.sum_unique]
-    exact keepS_card (real_proj ⟨f default, fun z hz => hf default z hz⟩)
+    exact keepS_card (realizable_proj ⟨f default, fun z hz => hf default z hz⟩)
 
-theorem not_sat_two_four : ¬ Sat 2 4 := fun h => by
+theorem not_works_two_four : ¬ Works 2 4 := fun h => by
   have := (h 4 2 le_rfl).mp four_scheme
   omega
 

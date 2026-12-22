@@ -1,6 +1,6 @@
 module
 
-public import B0013.TapeHandoff
+public import B0013.TapeCompose
 public import B0013.UniformCompiler
 
 @[expose] public section
@@ -43,13 +43,13 @@ theorem transfer {d e B c : Nat} {g : Nat → Nat} (mono : Monotone g)
         (b = true ↔ HasSolution f) := by
   obtain ⟨front, P, Q, reduce⟩ := reduce
   obtain ⟨back, R, solve⟩ := solve
-  let full := Handoff.join front back
+  let full := Compose.join front back
   refine ⟨{full with answer := fun q => !(full.answer q)},
     (P.comp (sourcePoly c) + 1) + R.comp (Q.comp (Polynomial.X + C c * Polynomial.X)),
     fun n M f pos few => ?_⟩
   obtain ⟨p, out, legal, game, small, long⟩ := reduce n M f pos
   obtain ⟨b, run, correct⟩ := solve p legal
-  obtain ⟨i, le, final, path, stop, ans⟩ := Handoff.compose front back out run
+  obtain ⟨i, le, final, path, stop, ans⟩ := Compose.compose front back out run
   refine ⟨!b, ⟨i, le.trans ?_, final, path, stop, congrArg Bool.not ans⟩, ?_⟩
   · have grow : g (existential p ^ e) ≤ g (B * c * n) := by
       apply mono

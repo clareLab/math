@@ -1,7 +1,7 @@
 module
 
 public import B0038.Seq.Select
-public import B0038.Linear.Seed
+public import B0038.Linear.Generators
 public import B0038.Algebra.FinAlg
 
 @[expose] public section
@@ -14,31 +14,31 @@ universe u
 
 noncomputable section
 
-section Glue
+section BlockDiag
 
 variable {k : Type u} [Field k] {V : Type*} [AddCommGroup V] [Module k V]
 variable {Z₁ Z₂ C : Submodule k V} (h₁ : IsCompl Z₁ (Z₂ ⊔ C)) (h₂ : IsCompl Z₂ (Z₁ ⊔ C))
   (hC : IsCompl C (Z₁ ⊔ Z₂))
 
-theorem rk_sub_glue_le_comp [FiniteDimensional k V] (A : Module.End k V) (A₁ : Module.End k Z₁)
+theorem rk_sub_dsum_le_comp [FiniteDimensional k V] (A : Module.End k V) (A₁ : Module.End k Z₁)
     (A₂ : Module.End k Z₂) :
-    rk (A - glue h₁ h₂ hC A₁ A₂) ≤ rk (A ∘ₗ Z₁.subtype - Z₁.subtype ∘ₗ A₁) +
+    rk (A - dsum h₁ h₂ hC A₁ A₂) ≤ rk (A ∘ₗ Z₁.subtype - Z₁.subtype ∘ₗ A₁) +
       rk (A ∘ₗ Z₂.subtype - Z₂.subtype ∘ₗ A₂) + finrank k C := by
-  have e : A - glue h₁ h₂ hC A₁ A₂ =
+  have e : A - dsum h₁ h₂ hC A₁ A₂ =
       (A ∘ₗ Z₁.subtype - Z₁.subtype ∘ₗ A₁) ∘ₗ Submodule.projectionOnto _ _ h₁ +
       (A ∘ₗ Z₂.subtype - Z₂.subtype ∘ₗ A₂) ∘ₗ Submodule.projectionOnto _ _ h₂ +
       (A ∘ₗ C.subtype - C.subtype) ∘ₗ Submodule.projectionOnto _ _ hC := by
     refine LinearMap.ext fun x => ?_
-    have hx := congrArg A (decomp h₁ h₂ hC x)
+    have hx := congrArg A (sum_projectionOnto_three h₁ h₂ hC x)
     rw [map_add, map_add] at hx
-    simp only [LinearMap.sub_apply, LinearMap.add_apply, LinearMap.comp_apply, glue_apply,
+    simp only [LinearMap.sub_apply, LinearMap.add_apply, LinearMap.comp_apply, dsum_apply,
       Submodule.subtype_apply]
     rw [← hx]
     abel
   rw [e]
   exact rk_three_le _ _ _ _ _ _
 
-end Glue
+end BlockDiag
 
 section Finite
 
@@ -80,7 +80,7 @@ theorem linearIndependent_snoc {s : ℕ} {ι : Type*} [Fintype ι] (T : ι → U
   | last => exact hlast i
   | cast l => exact hrest l i
 
-theorem exists_seeds [FiniteDimensional k U] [FiniteDimensional k Q] {ι : Type*} [Fintype ι]
+theorem exists_gens [FiniteDimensional k U] [FiniteDimensional k Q] {ι : Type*} [Fintype ι]
     (hι : 0 < Fintype.card ι) (T : ι → U →ₗ[k] Q) (R : ℕ)
     (hT : ∀ c : ι → k, c ≠ 0 → R ≤ rk (∑ j, c j • T j)) :
     ∃ (s : ℕ) (v : Fin s → U), LinearIndependent k (fun x : Fin s × ι => T x.2 (v x.1)) ∧
@@ -103,7 +103,7 @@ theorem exists_seeds [FiniteDimensional k U] [FiniteDimensional k Q] {ι : Type*
   have hW := finrank_span_eq_card hv
   simp only [Fintype.card_prod, Fintype.card_fin] at hW
   let e := Fintype.equivFin ι
-  obtain ⟨u, hu⟩ := exists_seed (fun j => T (e.symm j))
+  obtain ⟨u, hu⟩ := exists_gen (fun j => T (e.symm j))
     (Submodule.span k (Set.range fun x : Fin _ × ι => T x.2 (v x.1))) fun c hc => by
       have hc' : (fun i => c (e i)) ≠ 0 := by
         intro h0
@@ -180,11 +180,11 @@ theorem boxLE_boxPoly {L : ℕ} (c : Fin L × Fin L → k) : BoxLE (L - 1) (boxP
 def freeOp (A B : Module.End k V) (a b : ℕ) : Module.End k V :=
   B * A ^ a * B ^ b - A ^ a * B ^ (b + 1)
 
-def freeSeeds (A B : Module.End k V) (L : ℕ) : Submodule k V :=
+def freeGens (A B : Module.End k V) (L : ℕ) : Submodule k V :=
   ⨅ x ∈ (Finset.univ.filter fun x : Fin L × Fin L => (x.2 : ℕ) + 1 < L),
     LinearMap.ker (freeOp A B x.1 x.2)
 
-theorem freeOp_apply_of_mem {A B : Module.End k V} {L : ℕ} {v : V} (hv : v ∈ freeSeeds A B L)
+theorem freeOp_apply_of_mem {A B : Module.End k V} {L : ℕ} {v : V} (hv : v ∈ freeGens A B L)
     (x : Fin L × Fin L) (hx : (x.2 : ℕ) + 1 < L) : freeOp A B x.1 x.2 v = 0 := by
   have := (Submodule.mem_iInf _).1 hv x
   rw [Submodule.mem_iInf] at this
@@ -199,8 +199,8 @@ theorem rk_freeOp_le [FiniteDimensional k V] (A B : Module.End k V) (a b : ℕ) 
   rw [rk_comm_symm]
   exact rk_comm_pow_left_le A B a
 
-theorem finrank_le_freeSeeds [FiniteDimensional k V] (A B : Module.End k V) (L : ℕ) :
-    finrank k V ≤ finrank k (freeSeeds A B L) + L * L * (L * rk (comm A B)) := by
+theorem finrank_le_freeGens [FiniteDimensional k V] (A B : Module.End k V) (L : ℕ) :
+    finrank k V ≤ finrank k (freeGens A B L) + L * L * (L * rk (comm A B)) := by
   classical
   have h1 := finrank_le_iInf_ker_add
     (Finset.univ.filter fun x : Fin L × Fin L => (x.2 : ℕ) + 1 < L)
@@ -213,7 +213,7 @@ theorem finrank_le_freeSeeds [FiniteDimensional k V] (A B : Module.End k V) (L :
     simp
   have h4 := Nat.mul_le_mul_right (L * rk (comm A B)) h3
   have : finrank k ↥(⨅ x ∈ (Finset.univ.filter fun x : Fin L × Fin L => (x.2 : ℕ) + 1 < L),
-      LinearMap.ker (freeOp A B x.1 x.2)) = finrank k (freeSeeds A B L) := rfl
+      LinearMap.ker (freeOp A B x.1 x.2)) = finrank k (freeGens A B L) := rfl
   omega
 
 def shiftA (s L : ℕ) : Equiv.Perm (Fin s × (Fin L × Fin L)) :=
@@ -228,7 +228,7 @@ theorem shiftA_apply (s L : ℕ) (x : Fin s × (Fin L × Fin L)) :
 theorem shiftB_apply (s L : ℕ) (x : Fin s × (Fin L × Fin L)) :
     shiftB s L x = (x.1, (x.2.1, finRotate L x.2.2)) := rfl
 
-theorem exists_box_repair [FiniteDimensional k V] (A B : Module.End k V) (L' s : ℕ)
+theorem exists_commApprox_of_shift_basis [FiniteDimensional k V] (A B : Module.End k V) (L' s : ℕ)
     (W : Submodule k V) (b : Basis (Fin s × (Fin (L' + 1) × Fin (L' + 1))) k W)
     (hA : ∀ x, x.2.1 ≠ Fin.last L' → A (b x) = b (shiftA s (L' + 1) x))
     (hB : ∀ x, x.2.2 ≠ Fin.last L' → B (b x) = b (shiftB s (L' + 1) x)) :
@@ -260,11 +260,11 @@ theorem exists_box_repair [FiniteDimensional k V] (A B : Module.End k V) (L' s :
       Finset (Fin s × (Fin (L' + 1) × Fin (L' + 1)))).card = s * (L' + 1) := by simp
   have hcard2 : (Finset.univ ×ˢ (Finset.univ ×ˢ {Fin.last L'}) :
       Finset (Fin s × (Fin (L' + 1) × Fin (L' + 1)))).card = s * (L' + 1) := by simp
-  refine ⟨glue h₁ h₂ hC (b.equiv b (shiftA s (L' + 1))).toLinearMap 1,
-    glue h₁ h₂ hC (b.equiv b (shiftB s (L' + 1))).toLinearMap 1,
-    glue_mul_comm h₁ h₂ hC hcomm rfl, isUnit_glue h₁ h₂ hC uA isUnit_one,
-    isUnit_glue h₁ h₂ hC uB isUnit_one, ?_, ?_⟩
-  · have g1 := rk_sub_glue_le_comp h₁ h₂ hC A (b.equiv b (shiftA s (L' + 1))).toLinearMap 1
+  refine ⟨dsum h₁ h₂ hC (b.equiv b (shiftA s (L' + 1))).toLinearMap 1,
+    dsum h₁ h₂ hC (b.equiv b (shiftB s (L' + 1))).toLinearMap 1,
+    dsum_mul_comm h₁ h₂ hC hcomm rfl, isUnit_dsum h₁ h₂ hC uA isUnit_one,
+    isUnit_dsum h₁ h₂ hC uB isUnit_one, ?_, ?_⟩
+  · have g1 := rk_sub_dsum_le_comp h₁ h₂ hC A (b.equiv b (shiftA s (L' + 1))).toLinearMap 1
     have g3 := rk_le_card_of_basis b
       (A ∘ₗ W.subtype - W.subtype ∘ₗ (b.equiv b (shiftA s (L' + 1))).toLinearMap)
       (Finset.univ ×ˢ ({Fin.last L'} ×ˢ Finset.univ)) fun x hx => by
@@ -275,7 +275,7 @@ theorem exists_box_repair [FiniteDimensional k V] (A B : Module.End k V) (L' s :
         rw [hA x hx', sub_self]
     have := g2 A
     omega
-  · have g1 := rk_sub_glue_le_comp h₁ h₂ hC B (b.equiv b (shiftB s (L' + 1))).toLinearMap 1
+  · have g1 := rk_sub_dsum_le_comp h₁ h₂ hC B (b.equiv b (shiftB s (L' + 1))).toLinearMap 1
     have g3 := rk_le_card_of_basis b
       (B ∘ₗ W.subtype - W.subtype ∘ₗ (b.equiv b (shiftB s (L' + 1))).toLinearMap)
       (Finset.univ ×ˢ (Finset.univ ×ˢ {Fin.last L'})) fun x hx => by
@@ -296,19 +296,19 @@ theorem free_level [FiniteDimensional k V] (A B : Module.End k V) (L κ : ℕ) (
       L * rk (B - B') ≤ finrank k V + L * (κ + L * L + L * L * (L * rk (comm A B))) := by
   classical
   obtain ⟨L', rfl⟩ : ∃ L', L = L' + 1 := ⟨L - 1, by omega⟩
-  have hUs := finrank_le_freeSeeds A B (L' + 1)
-  obtain ⟨s, v, hv, hR⟩ := exists_seeds Fintype.card_pos
+  have hUs := finrank_le_freeGens A B (L' + 1)
+  obtain ⟨s, v, hv, hR⟩ := exists_gens Fintype.card_pos
     (fun x : Fin (L' + 1) × Fin (L' + 1) =>
-      (A ^ (x.1 : ℕ) * B ^ (x.2 : ℕ)) ∘ₗ (freeSeeds A B (L' + 1)).subtype)
-    (finrank k (freeSeeds A B (L' + 1)) - κ) fun c hc => by
+      (A ^ (x.1 : ℕ) * B ^ (x.2 : ℕ)) ∘ₗ (freeGens A B (L' + 1)).subtype)
+    (finrank k (freeGens A B (L' + 1)) - κ) fun c hc => by
       have e : (∑ x, c x • ((A ^ (x.1 : ℕ) * B ^ (x.2 : ℕ)) ∘ₗ
-          (freeSeeds A B (L' + 1)).subtype)) =
-          (∑ x, c x • (A ^ (x.1 : ℕ) * B ^ (x.2 : ℕ))) ∘ₗ (freeSeeds A B (L' + 1)).subtype :=
+          (freeGens A B (L' + 1)).subtype)) =
+          (∑ x, c x • (A ^ (x.1 : ℕ) * B ^ (x.2 : ℕ))) ∘ₗ (freeGens A B (L' + 1)).subtype :=
         LinearMap.ext fun w => by simp
       rw [e]
       have h1 := rk_add_finrank_ker
-        ((∑ x, c x • (A ^ (x.1 : ℕ) * B ^ (x.2 : ℕ))) ∘ₗ (freeSeeds A B (L' + 1)).subtype)
-      have h2 := finrank_ker_comp_le (freeSeeds A B (L' + 1)).subtype
+        ((∑ x, c x • (A ^ (x.1 : ℕ) * B ^ (x.2 : ℕ))) ∘ₗ (freeGens A B (L' + 1)).subtype)
+      have h2 := finrank_ker_comp_le (freeGens A B (L' + 1)).subtype
         (∑ x, c x • (A ^ (x.1 : ℕ) * B ^ (x.2 : ℕ)))
       rw [Submodule.ker_subtype, finrank_bot, add_zero] at h2
       have h3 := hK c hc
@@ -318,7 +318,7 @@ theorem free_level [FiniteDimensional k V] (A B : Module.End k V) (L κ : ℕ) (
       (A ^ (x.2.1 : ℕ) * B ^ (x.2.2 : ℕ)) (v x.1 : V)) := hv
   have hWdim := finrank_span_eq_card hv
   simp only [Fintype.card_prod, Fintype.card_fin] at hWdim
-  obtain ⟨A', B', hc, uA, uB, hA, hB⟩ := exists_box_repair A B L' s _ (Basis.span hv)
+  obtain ⟨A', B', hc, uA, uB, hA, hB⟩ := exists_commApprox_of_shift_basis A B L' s _ (Basis.span hv)
     (fun x hx => by
       simp only [Basis.coe_span_apply, shiftA_apply]
       rw [coe_finRotate_of_ne_last hx, pow_succ', mul_assoc]
@@ -369,14 +369,14 @@ namespace System
 
 variable {σ : Setting.{u}} (S : System σ)
 
-theorem free_blocks (η : ℝ) (hη : ∀ g : σ.PolySeq, S.kerLen g ≤ η) (L : ℕ) (hL : 1 ≤ L)
-    (ε : ℝ) (hε : 0 < ε) : S.Repairable (η + 1 / L + ε) := by
+theorem free_blocks (η : ℝ) (hη : ∀ g : σ.PolySeq, S.kerDensity g ≤ η) (L : ℕ) (hL : 1 ≤ L)
+    (ε : ℝ) (hε : 0 < ε) : S.HasCommApprox (η + 1 / L + ε) := by
   classical
   have hη0 : 0 ≤ η := by
     obtain ⟨one, -⟩ : ∃ one : σ.PolySeq, ∀ i, one.1 i = 1 :=
       ⟨⟨fun _ => 1, ⟨0, Eventually.of_forall fun _ => ⟨BoxLE.one 0, one_ne_zero⟩⟩⟩,
         fun _ => rfl⟩
-    exact (S.kerLen_mem_Icc one).1.trans (hη one)
+    exact (S.kerDensity_mem_Icc one).1.trans (hη one)
   have hboxker : ∀ᶠ i in (σ.ω : Filter ℕ), ∀ c : Fin L × Fin L → σ.k i, c ≠ 0 →
       (finrank (σ.k i) (LinearMap.ker
         (∑ x : Fin L × Fin L, c x • (S.A i ^ (x.1 : ℕ) * S.B i ^ (x.2 : ℕ)))) : ℝ) ≤
@@ -393,7 +393,7 @@ theorem free_blocks (η : ℝ) (hη : ∀ g : σ.PolySeq, S.kerLen g ≤ η) (L 
       ⟨⟨fun i => boxPoly (c i), ⟨L - 1, by
         filter_upwards [hc] with i hi
         exact ⟨boxLE_boxPoly _, boxPoly_ne_zero hi.1⟩⟩⟩, fun _ => rfl⟩
-    have h1 : η + ε / 2 ≤ S.kerLen g := by
+    have h1 : η + ε / 2 ≤ S.kerDensity g := by
       refine Setting.le_limUnder_ratio_of_eventually
         (x := fun i => finrank (σ.k i) (LinearMap.ker (ev2 (S.A i) (S.B i) (g.1 i))))
         (fun i => S.finrank_le_n i _) ?_

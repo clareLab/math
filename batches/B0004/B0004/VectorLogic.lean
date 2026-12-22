@@ -1,5 +1,5 @@
-import B0004.Exceptions
-import B0004.SizeDA
+import B0004.TwoTrue
+import B0004.AddressSize
 
 namespace B0004
 
@@ -34,8 +34,8 @@ lemma veqs_def : (vecSystem I k).eqs = ([.one], true) :: ((List.finRange k).flat
       (List.finRange (I.cols.length + 1)).map (fun p => (vPrefixEq a p, false)) ++
         [([.pre a (Fin.last _), .one], false)]) ++ (List.finRange I.h).map (tgtEq I k) := rfl
 
-lemma vgates_def : (vecSystem I k).gates = (List.finRange k).flatMap fun a =>
-    (List.finRange (I.cols.length + 1)).map (vPrefixGate a) := rfl
+lemma vconds_def : (vecSystem I k).conds = (List.finRange k).flatMap fun a =>
+    (List.finRange (I.cols.length + 1)).map (vPrefixCond a) := rfl
 
 lemma vmem_one : ([VSym.one], true) ∈ (vecSystem I k).eqs := by
   rw [veqs_def]
@@ -57,9 +57,9 @@ lemma vmem_tgt (i : Fin I.h) : tgtEq I k i ∈ (vecSystem I k).eqs := by
   rw [veqs_def]
   exact List.mem_append_right _ (List.mem_map.2 ⟨i, List.mem_finRange i, rfl⟩)
 
-lemma vmem_gate (a : Fin k) (p : Fin (I.cols.length + 1)) :
-    vPrefixGate a p ∈ (vecSystem I k).gates := by
-  rw [vgates_def]
+lemma vmem_cond (a : Fin k) (p : Fin (I.cols.length + 1)) :
+    vPrefixCond a p ∈ (vecSystem I k).conds := by
+  rw [vconds_def]
   exact List.mem_flatMap.2 ⟨a, List.mem_finRange a, List.mem_map.2 ⟨p, List.mem_finRange p, rfl⟩⟩
 
 lemma veqs_cases (q : List (VS I k) × Bool) (h : q ∈ (vecSystem I k).eqs) :
@@ -78,9 +78,9 @@ lemma veqs_cases (q : List (VS I k) × Bool) (h : q ∈ (vecSystem I k).eqs) :
   · obtain ⟨i, -, rfl⟩ := List.mem_map.1 h
     exact Or.inr (Or.inr (Or.inr ⟨i, rfl⟩))
 
-lemma vgates_cases (γ : Gate (VS I k)) (h : γ ∈ (vecSystem I k).gates) :
-    ∃ a p, γ = vPrefixGate a p := by
-  rw [vgates_def] at h
+lemma vconds_cases (γ : CondXor (VS I k)) (h : γ ∈ (vecSystem I k).conds) :
+    ∃ a p, γ = vPrefixCond a p := by
+  rw [vconds_def] at h
   obtain ⟨a, -, h⟩ := List.mem_flatMap.1 h
   obtain ⟨p, -, rfl⟩ := List.mem_map.1 h
   exact ⟨a, p, rfl⟩
@@ -115,8 +115,8 @@ lemma sysOK_vec : SysOK (vecSystem I k) := by
       simp only [VSym.sel.injEq] at hp'
       exact hne hp'.1.symm
   · intro γ hγ
-    obtain ⟨a, p, rfl⟩ := vgates_cases I k γ hγ
-    simp only [vPrefixGate]
+    obtain ⟨a, p, rfl⟩ := vconds_cases I k γ hγ
+    simp only [vPrefixCond]
     split_ifs <;> simp
 
 def cval (q : Fin (I.cols.length + 1)) (i : Fin I.h) : Bool :=
@@ -137,7 +137,7 @@ lemma xor_sel (A : Fin (I.cols.length + 1)) (i : Fin I.h) :
   · let p0 : Fin I.cols.length := ⟨A - 1, by have := A.isLt; omega⟩
     have : (fun p : Fin I.cols.length => decide (p.succ = A)) = fun p => decide (p = p0) := by
       funext p
-      apply dec_congr
+      apply decide_eq_decide.mpr
       constructor
       · intro h
         apply Fin.ext

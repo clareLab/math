@@ -39,15 +39,6 @@ theorem isolationDecoder : IsolationDecoder := by
   · exact (isolate_spec n F hn hF O tests []).2.1 y hy
   · exact (isolate_spec n F hn hF O tests []).2.2 hiso hlog
 
-theorem sum_map_eq_const {α : Type} (l : List α) (f : α → ℕ) (c : ℕ) (h : ∀ a ∈ l, f a = c) :
-    (l.map f).sum = l.length * c := by
-  induction l with
-  | nil => simp
-  | cons a l ih =>
-    rw [List.map_cons, List.sum_cons, h a (by simp), ih (fun b hb => h b (by simp [hb])),
-      List.length_cons]
-    ring
-
 theorem fewSolutionDecoder : FewSolutionDecoder := by
   intro K _ _ _ n m s F elems coord hn hF helems hnd hadd hinj hK
   obtain ⟨hlen, heqlen, hiso⟩ := fieldIsolation K n m s elems coord helems hadd hinj hK
@@ -62,7 +53,7 @@ theorem fewSolutionDecoder : FewSolutionDecoder := by
         gadgetSize (n + eqs.length * (n + 1)) (F.length + eqs.length * (4 * n + 8)) ^ 4)).sum =
         (fieldTests n m elems coord).length * (256 * (n + m * (n + 1)) *
           gadgetSize (n + m * (n + 1)) (F.length + m * (4 * n + 8)) ^ 4) :=
-      sum_map_eq_const _ _ _ (fun eqs h => by rw [heqlen eqs h])
+      sum_map_const (fun eqs h => by rw [heqlen eqs h])
     calc _ ≤ _ := hcalls O
       _ = _ := hsum
       _ = Fintype.card K ^ 2 * (256 * (n + m * (n + 1)) *

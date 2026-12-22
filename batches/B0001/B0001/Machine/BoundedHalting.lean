@@ -1,6 +1,6 @@
 import Mathlib
 import B0001.Statements.LevinReduction
-import B0001.Machine.Bridge
+import B0001.Machine.StackEq
 
 namespace B0001.BoundedHalting
 
@@ -64,13 +64,13 @@ theorem bh_progVerify_inst (p x w : Word) (t : ℕ) :
 theorem bh_halts_mono {p : Word} {e : List ℕ} {f g : ℕ} {o : List ℕ}
     (h : B0001.Statements.Stack.HaltsWithin (B0001.Statements.Stack.ofWord p) e f o) (hfg : f ≤ g) :
     B0001.Statements.Stack.HaltsWithin (B0001.Statements.Stack.ofWord p) e g o :=
-  (B0001.Univ.stackBridge p e g o).2 (((B0001.Univ.stackBridge p e f o).1 h).mono hfg)
+  (B0001.Univ.haltsWithin_iff p e g o).2 (((B0001.Univ.haltsWithin_iff p e f o).1 h).mono hfg)
 
 theorem bh_halts_unique {p : Word} {e : List ℕ} {f g : ℕ} {o o' : List ℕ}
     (h : Statements.Stack.HaltsWithin (Statements.Stack.ofWord p) e f o)
     (h' : Statements.Stack.HaltsWithin (Statements.Stack.ofWord p) e g o') : o = o' := by
-  have h1 := (B0001.Univ.stackBridge p e (max f g) o).1 (bh_halts_mono h (le_max_left f g))
-  have h2 := (B0001.Univ.stackBridge p e (max f g) o').1 (bh_halts_mono h' (le_max_right f g))
+  have h1 := (B0001.Univ.haltsWithin_iff p e (max f g) o).1 (bh_halts_mono h (le_max_left f g))
+  have h2 := (B0001.Univ.haltsWithin_iff p e (max f g) o').1 (bh_halts_mono h' (le_max_right f g))
   exact h1.2.symm.trans h2.2
 
 theorem bh_bits_one : ∀ y : Word,

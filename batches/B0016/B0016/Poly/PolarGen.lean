@@ -1,9 +1,9 @@
 module
 
-public import B0016.Poly.Pipe
+public import B0016.Poly.Compose
 public import B0016.Poly.SamGen
 public import B0016.SD.PolarSize
-public import B0016.Poly.Ask.AskGen
+public import B0016.Poly.Oracle.OracleGen
 
 @[expose] public section
 
@@ -1368,28 +1368,29 @@ theorem gd_roundGs : ∀ g ∈ roundGs, g.Gd := by
   · exact gd_roundG
   · exact gd_capG
 
-theorem pipe_round (l : List ℕ) :
-    pipeOut roundGs (.num 1) l =
+theorem compose_round (l : List ℕ) :
+    composeOut roundGs (.num 1) l =
       if (encNats (roundG.sem (inL l) [0])).length ≤ capV (l.getD 2 0) then
         roundG.sem (inL l) [0] else l := by
-  have e1 : pipeLists [roundG] l 0 = [l, roundG.sem (inL l) [0]] := by
-    rw [show [roundG] = ([] : List Gen) ++ [roundG] from rfl, pipeLists_snoc, pipeLists_nil,
+  have e1 : composeLists [roundG] l 0 = [l, roundG.sem (inL l) [0]] := by
+    rw [show [roundG] = ([] : List Gen) ++ [roundG] from rfl, composeLists_snoc, composeLists_nil,
       envOf_single]
     rfl
-  have e2 : (pipeLists roundGs l 0).getLastD [] =
+  have e2 : (composeLists roundGs l 0).getLastD [] =
       capG.sem (envOf [l, roundG.sem (inL l) [0]]) [0] := by
-    rw [show roundGs = [roundG] ++ [capG] from rfl, pipeLists_last, e1]
-  simp only [pipeOut, Ex.sem, List.range_one, List.flatMap_cons, List.flatMap_nil,
+    rw [show roundGs = [roundG] ++ [capG] from rfl, composeLists_last, e1]
+  simp only [composeOut, Ex.sem, List.range_one, List.flatMap_cons, List.flatMap_nil,
     List.append_nil, e2, sem_capG]
   simp [envOf]
 
 theorem iter_hdr (l : List ℕ) : ∀ i,
-    ((pipeOut roundGs (.num 1))^[i] l).getD 2 0 = l.getD 2 0 ∧
-      (encNats ((pipeOut roundGs (.num 1))^[i] l)).length ≤ capV (l.getD 2 0) + (encNats l).length
+    ((composeOut roundGs (.num 1))^[i] l).getD 2 0 = l.getD 2 0 ∧
+      (encNats ((composeOut roundGs (.num 1))^[i] l)).length ≤
+        capV (l.getD 2 0) + (encNats l).length
   | 0 => ⟨rfl, by simp⟩
   | i + 1 => by
       obtain ⟨h1, h2⟩ := iter_hdr l i
-      rw [Function.iterate_succ_apply', pipe_round]
+      rw [Function.iterate_succ_apply', compose_round]
       split_ifs with hc
       · refine ⟨by rw [round_head, h1], ?_⟩
         rw [h1] at hc
@@ -1831,14 +1832,6 @@ theorem cap_ok (occ S i : ℕ) (hS : occ + 1 ≤ S) (hi : i ≤ polarExp occ) :
   unfold capV
   omega
 
-theorem getD_le_enc (l : List ℕ) (i : ℕ) : l.getD i 0 ≤ (encNats l).length := by
-  rw [List.getD_eq_getElem?_getD]
-  cases h : l[i]? with
-  | none => simp
-  | some a =>
-      simp only [Option.getD_some]
-      exact (lt_encNats_length l a (List.mem_of_getElem? h)).le
-
 open Polynomial in
 noncomputable def capP : Polynomial ℕ := C (2 ^ 160) * (X + 1) ^ 16 + X
 
@@ -1846,7 +1839,7 @@ theorem capP_eval (n : ℕ) : capP.eval n = capV n + n := by
   simp [capP, capV]
 
 theorem iter_bound (l : List ℕ) (i : ℕ) :
-    (encNats ((pipeOut roundGs (.num 1))^[i] l)).length ≤ capP.eval (encNats l).length := by
+    (encNats ((composeOut roundGs (.num 1))^[i] l)).length ≤ capP.eval (encNats l).length := by
   rw [capP_eval]
   have h1 := (iter_hdr l i).2
   have h2 := capV_mono (getD_le_enc l 2)
@@ -1854,14 +1847,14 @@ theorem iter_bound (l : List ℕ) (i : ℕ) :
 
 theorem round_step (occ k S : ℕ) (ts : List Tk)
     (h : (encNats (stOf occ k S (ts.map (Tk.adv k)))).length ≤ capV S) :
-    pipeOut roundGs (.num 1) (stOf occ k S ts) = stOf occ k S (ts.map (Tk.adv k)) := by
+    composeOut roundGs (.num 1) (stOf occ k S ts) = stOf occ k S (ts.map (Tk.adv k)) := by
   have e : (stOf occ k S ts).getD 2 0 = S := by simp [stOf]
-  rw [pipe_round, round_st, e, ite_eq_left h]
+  rw [compose_round, round_st, e, ite_eq_left h]
 
 theorem iter_eq (occ k S : ℕ) (P : Sampler × Sampler)
     (t : List (List (List (Sampler × Sampler))))
     (hS : (encNats (occ :: serTab (k, P, t))).length = S) :
-    ∀ i ≤ polarExp occ, (pipeOut roundGs (.num 1))^[i] (stOf occ k S (tabToks P t)) =
+    ∀ i ≤ polarExp occ, (composeOut roundGs (.num 1))^[i] (stOf occ k S (tabToks P t)) =
       stOf occ k S ((tabToks P t).map ((Tk.adv k)^[i]))
   | 0, _ => by simp
   | i + 1, hi => by

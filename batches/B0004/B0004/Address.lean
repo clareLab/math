@@ -1,4 +1,4 @@
-import B0004.Physical
+import B0004.Moments
 
 namespace B0004
 
@@ -57,13 +57,13 @@ section Address
 
 variable (P : CSP) (e : ℕ)
 
-abbrev DS : Type := Sym P.n P.cons.length (2 ^ e) (2 ^ P.w)
+abbrev AddrSym : Type := Sym P.n P.cons.length (2 ^ e) (2 ^ P.w)
 
 def addr {B Q : ℕ} (a : Fin B → Fin Q × Fin Q) (j : Fin B) (b : Bool) : Fin Q :=
   if b then (a j).2 else (a j).1
 
 def encode (x : Fin P.n → Bool) (a : Fin P.cons.length → Fin (2 ^ e) × Fin (2 ^ e)) :
-    DS P e → Bool
+    AddrSym P e → Bool
   | .one => true
   | .src v => x v
   | .sel j b p => decide (p = addr a j b)
@@ -82,94 +82,95 @@ instance (x : Fin P.n → Bool) (a : Fin P.cons.length → Fin (2 ^ e) × Fin (2
   inferInstanceAs (Decidable (∀ j, word P.w (a j) ∈ (P.cons.get j).2 ∧
     ∀ t : Fin P.w, (word P.w (a j)).testBit t = x ((P.cons.get j).1 t)))
 
-def bucketEq (j : Fin P.cons.length) (b : Bool) (u : Fin (2 ^ P.w)) : List (DS P e) × Bool :=
+def bucketEq (j : Fin P.cons.length) (b : Bool) (u : Fin (2 ^ P.w)) : List (AddrSym P e) × Bool :=
   (.bkt j b u :: ((List.finRange (2 ^ e)).filter
     fun p : Fin (2 ^ e) => label P.w p = u).map (.sel j b), false)
 
-def payloadEq (j : Fin P.cons.length) (t : Fin P.w) : List (DS P e) × Bool :=
+def bitEq (j : Fin P.cons.length) (t : Fin P.w) : List (AddrSym P e) × Bool :=
   (.src ((P.cons.get j).1 t) :: [false, true].flatMap fun b =>
     ((List.finRange (2 ^ P.w)).filter fun u : Fin (2 ^ P.w) => u.val.testBit t.val).map
       (.bkt j b), false)
 
-def lookEq (j : Fin P.cons.length) (u : Fin (2 ^ P.w)) : List (DS P e) × Bool :=
+def lookEq (j : Fin P.cons.length) (u : Fin (2 ^ P.w)) : List (AddrSym P e) × Bool :=
   (.look j u :: ((List.finRange (2 ^ P.w)).filter
     fun a : Fin (2 ^ P.w) => a.val ∈ (P.cons.get j).2).map
     (fun a : Fin (2 ^ P.w) => .bkt j true (bxor u a)), false)
 
-lemma eqs_def : (daSystem P e).eqs = ([.one], true) :: (List.finRange P.cons.length).flatMap
+lemma eqs_def : (addrSystem P e).eqs = ([.one], true) :: (List.finRange P.cons.length).flatMap
     fun j => ([false, true].flatMap fun b =>
         (List.finRange (2 ^ e)).map (fun p => (prefixEq j b p, false)) ++
         ([.pre j b (lastPos e), .one], false) ::
           (List.finRange (2 ^ P.w)).map (bucketEq P e j b)) ++
-      (List.finRange P.w).map (payloadEq P e j) ++ (List.finRange (2 ^ P.w)).map (lookEq P e j) :=
+      (List.finRange P.w).map (bitEq P e j) ++ (List.finRange (2 ^ P.w)).map (lookEq P e j) :=
   rfl
 
-lemma gates_def : (daSystem P e).gates = (List.finRange P.cons.length).flatMap fun j =>
-    ([false, true].flatMap fun b => (List.finRange (2 ^ e)).map (prefixGate j b)) ++
+lemma conds_def : (addrSystem P e).conds = (List.finRange P.cons.length).flatMap fun j =>
+    ([false, true].flatMap fun b => (List.finRange (2 ^ e)).map (prefixCond j b)) ++
       (List.finRange (2 ^ e)).map fun p => ⟨.sel j false p, [.look j (label P.w p), .one]⟩ :=
   rfl
 
 lemma mem_bool (b : Bool) : b ∈ [false, true] := by cases b <;> simp
 
-lemma mem_eqs_one : ([Sym.one], true) ∈ (daSystem P e).eqs := by
+lemma mem_eqs_one : ([Sym.one], true) ∈ (addrSystem P e).eqs := by
   rw [eqs_def]; exact List.mem_cons_self
 
-lemma mem_eqs_body (j : Fin P.cons.length) (q : List (DS P e) × Bool)
+lemma mem_eqs_body (j : Fin P.cons.length) (q : List (AddrSym P e) × Bool)
     (h : q ∈ ([false, true].flatMap fun b =>
         (List.finRange (2 ^ e)).map (fun p => (prefixEq j b p, false)) ++
         ([.pre j b (lastPos e), .one], false) ::
           (List.finRange (2 ^ P.w)).map (bucketEq P e j b)) ++
-      (List.finRange P.w).map (payloadEq P e j) ++ (List.finRange (2 ^ P.w)).map (lookEq P e j)) :
-    q ∈ (daSystem P e).eqs := by
+      (List.finRange P.w).map (bitEq P e j) ++ (List.finRange (2 ^ P.w)).map (lookEq P e j)) :
+    q ∈ (addrSystem P e).eqs := by
   rw [eqs_def]
   exact List.mem_cons_of_mem _ (List.mem_flatMap.2 ⟨j, List.mem_finRange j, h⟩)
 
-lemma mem_eqs_side (j : Fin P.cons.length) (b : Bool) (q : List (DS P e) × Bool)
+lemma mem_eqs_side (j : Fin P.cons.length) (b : Bool) (q : List (AddrSym P e) × Bool)
     (h : q ∈ (List.finRange (2 ^ e)).map (fun p => (prefixEq j b p, false)) ++
         ([.pre j b (lastPos e), .one], false) :: (List.finRange (2 ^ P.w)).map (bucketEq P e j b)) :
-    q ∈ (daSystem P e).eqs :=
+    q ∈ (addrSystem P e).eqs :=
   mem_eqs_body P e j q (List.mem_append_left _ (List.mem_append_left _
     (List.mem_flatMap.2 ⟨b, mem_bool b, h⟩)))
 
 lemma mem_eqs_prefix (j : Fin P.cons.length) (b : Bool) (p : Fin (2 ^ e)) :
-    (prefixEq j b p, false) ∈ (daSystem P e).eqs :=
+    (prefixEq j b p, false) ∈ (addrSystem P e).eqs :=
   mem_eqs_side P e j b _ (List.mem_append_left _ (List.mem_map.2 ⟨p, List.mem_finRange p, rfl⟩))
 
 lemma mem_eqs_last (j : Fin P.cons.length) (b : Bool) :
-    (([.pre j b (lastPos e), .one], false) : List (DS P e) × Bool) ∈ (daSystem P e).eqs :=
+    (([.pre j b (lastPos e), .one], false) : List (AddrSym P e) × Bool) ∈ (addrSystem P e).eqs :=
   mem_eqs_side P e j b _ (List.mem_append_right _ List.mem_cons_self)
 
 lemma mem_eqs_bucket (j : Fin P.cons.length) (b : Bool) (u : Fin (2 ^ P.w)) :
-    bucketEq P e j b u ∈ (daSystem P e).eqs :=
+    bucketEq P e j b u ∈ (addrSystem P e).eqs :=
   mem_eqs_side P e j b _ (List.mem_append_right _ (List.mem_cons_of_mem _
     (List.mem_map.2 ⟨u, List.mem_finRange u, rfl⟩)))
 
-lemma mem_eqs_payload (j : Fin P.cons.length) (t : Fin P.w) :
-    payloadEq P e j t ∈ (daSystem P e).eqs :=
+lemma mem_eqs_bit (j : Fin P.cons.length) (t : Fin P.w) :
+    bitEq P e j t ∈ (addrSystem P e).eqs :=
   mem_eqs_body P e j _ (List.mem_append_left _ (List.mem_append_right _
     (List.mem_map.2 ⟨t, List.mem_finRange t, rfl⟩)))
 
 lemma mem_eqs_look (j : Fin P.cons.length) (u : Fin (2 ^ P.w)) :
-    lookEq P e j u ∈ (daSystem P e).eqs :=
+    lookEq P e j u ∈ (addrSystem P e).eqs :=
   mem_eqs_body P e j _ (List.mem_append_right _
     (List.mem_map.2 ⟨u, List.mem_finRange u, rfl⟩))
 
-lemma mem_gates_prefix (j : Fin P.cons.length) (b : Bool) (p : Fin (2 ^ e)) :
-    prefixGate j b p ∈ (daSystem P e).gates := by
-  rw [gates_def]
+lemma mem_conds_prefix (j : Fin P.cons.length) (b : Bool) (p : Fin (2 ^ e)) :
+    prefixCond j b p ∈ (addrSystem P e).conds := by
+  rw [conds_def]
   exact List.mem_flatMap.2 ⟨j, List.mem_finRange j, List.mem_append_left _
     (List.mem_flatMap.2 ⟨b, mem_bool b, List.mem_map.2 ⟨p, List.mem_finRange p, rfl⟩⟩)⟩
 
-lemma mem_gates_look (j : Fin P.cons.length) (p : Fin (2 ^ e)) :
-    (⟨.sel j false p, [.look j (label P.w p), .one]⟩ : Gate (DS P e)) ∈ (daSystem P e).gates := by
-  rw [gates_def]
+lemma mem_conds_look (j : Fin P.cons.length) (p : Fin (2 ^ e)) :
+    (⟨.sel j false p, [.look j (label P.w p), .one]⟩ : CondXor (AddrSym P e)) ∈
+      (addrSystem P e).conds := by
+  rw [conds_def]
   exact List.mem_flatMap.2 ⟨j, List.mem_finRange j, List.mem_append_right _
     (List.mem_map.2 ⟨p, List.mem_finRange p, rfl⟩)⟩
 
-lemma eqs_cases (q : List (DS P e) × Bool) (h : q ∈ (daSystem P e).eqs) :
+lemma eqs_cases (q : List (AddrSym P e) × Bool) (h : q ∈ (addrSystem P e).eqs) :
     q = ([.one], true) ∨ ∃ j : Fin P.cons.length,
       (∃ b p, q = (prefixEq j b p, false)) ∨ (∃ b, q = ([.pre j b (lastPos e), .one], false)) ∨
-      (∃ b u, q = bucketEq P e j b u) ∨ (∃ t, q = payloadEq P e j t) ∨
+      (∃ b u, q = bucketEq P e j b u) ∨ (∃ t, q = bitEq P e j t) ∨
       (∃ u, q = lookEq P e j u) := by
   rw [eqs_def] at h
   rcases List.mem_cons.1 h with h | h
@@ -192,10 +193,10 @@ lemma eqs_cases (q : List (DS P e) × Bool) (h : q ∈ (daSystem P e).eqs) :
   · obtain ⟨u, -, rfl⟩ := List.mem_map.1 h
     exact Or.inr (Or.inr (Or.inr (Or.inr ⟨u, rfl⟩)))
 
-lemma gates_cases (γ : Gate (DS P e)) (h : γ ∈ (daSystem P e).gates) :
-    ∃ j : Fin P.cons.length, (∃ b p, γ = prefixGate j b p) ∨
+lemma conds_cases (γ : CondXor (AddrSym P e)) (h : γ ∈ (addrSystem P e).conds) :
+    ∃ j : Fin P.cons.length, (∃ b p, γ = prefixCond j b p) ∨
       ∃ p, γ = ⟨.sel j false p, [.look j (label P.w p), .one]⟩ := by
-  rw [gates_def] at h
+  rw [conds_def] at h
   obtain ⟨j, -, h⟩ := List.mem_flatMap.1 h
   refine ⟨j, ?_⟩
   rcases List.mem_append.1 h with h | h

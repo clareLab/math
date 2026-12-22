@@ -82,8 +82,8 @@ variable [Finite K] [FiniteDimensional K R] {t : ℕ} (A : Fin t → FinMod.{u, 
 
 theorem jointImage_close (U : ∀ c, Submodule K (A c).carrier) (M N : FinMod.{u, v, w} K R)
     (hM : 0 < M.dim) (hN : 0 < N.dim) {δ : ℝ}
-    (hjoint : |normRank M (toMat (jointTest A U)) - normRank N (toMat (jointTest A U))| < δ)
-    (hhom : |normRank M (toMat (homTest A U)) - normRank N (toMat (homTest A U))| < δ)
+    (hjoint : |normRank M (toMat (jointRankMat A U)) - normRank N (toMat (jointRankMat A U))| < δ)
+    (hhom : |normRank M (toMat (homRankMat A U)) - normRank N (toMat (homRankMat A U))| < δ)
     (hmn : (M.dim : ℝ) - N.dim ≤ δ * N.dim) :
     (finrank K (jointImage A U M) : ℝ) ≤ finrank K (jointImage A U N) + 3 * δ * N.dim := by
   have hMd : (0 : ℝ) < M.dim := by exact_mod_cast hM
@@ -95,10 +95,10 @@ theorem jointImage_close (U : ∀ c, Submodule K (A c).carrier) (M N : FinMod.{u
   have hEN := finrank_jointImage_real A U N hN
   rw [hEM] at hle ⊢
   rw [hEN]
-  generalize normRank M (toMat (jointTest A U)) = pM at *
-  generalize normRank M (toMat (homTest A U)) = qM at *
-  generalize normRank N (toMat (jointTest A U)) = pN at *
-  generalize normRank N (toMat (homTest A U)) = qN at *
+  generalize normRank M (toMat (jointRankMat A U)) = pM at *
+  generalize normRank M (toMat (homRankMat A U)) = qM at *
+  generalize normRank N (toMat (jointRankMat A U)) = pN at *
+  generalize normRank N (toMat (homRankMat A U)) = qN at *
   generalize (M.dim : ℝ) = m at *
   generalize (N.dim : ℝ) = n at *
   have he0 : 0 ≤ pM - qM := by
@@ -158,7 +158,7 @@ theorem epsClose_of_dim_lt {n₀ : ℕ} {δ : ℝ} (hδ0 : 0 < δ) (hδn₀ : δ
       omega)
   exact epsClose_of_iso hε M N φ
 
-theorem packing_dim_bounds {ε δ a c₀ m n dB dSupp β cc : ℝ} (hε : 0 < ε) (hε1 : ε < 1)
+theorem supported_dim_bounds {ε δ a c₀ m n dB dSupp β cc : ℝ} (hε : 0 < ε) (hε1 : ε < 1)
     (ha0 : 0 < a) (hδ0 : 0 < δ) (hn : 0 < n) (hδ1 : δ ≤ 1 / 2) (haδ : a * δ ≤ ε / 24)
     (hδ24 : δ ≤ ε / 24) (hm1 : (1 - δ) * n ≤ m) (hc₀ : 8 * a * (c₀ + 1) ≤ ε * n)
     (hjr : (1 - ε / 4) * m ≤ dB) (hB : dB ≤ dSupp + cc * a) (hcc : cc ≤ β + c₀)
@@ -180,8 +180,8 @@ theorem packing_dim_bounds {ε δ a c₀ m n dB dSupp β cc : ℝ} (hε : 0 < ε
 
 end Tests
 
-theorem finite_test [Fintype K] [FiniteDimensional K R] {H : Set (FinMod.{u, v, w} K R)}
-    (hH : Hyperfinite H) (ε : ℝ) (hε : 0 < ε) :
+theorem epsClose_of_normRank_close [Fintype K] [FiniteDimensional K R]
+    {H : Set (FinMod.{u, v, w} K R)} (hH : Hyperfinite H) (ε : ℝ) (hε : 0 < ε) :
     ∃ (t : ℕ) (T : Fin t → Mat R) (δ : ℝ), 0 < δ ∧ ∀ M ∈ H, ∀ N : FinMod.{u, v, w} K R,
       0 < N.dim → 1 - δ ≤ (M.dim : ℝ) / N.dim → (M.dim : ℝ) / N.dim ≤ 1 + δ →
       (∀ i, |normRank M (T i) - normRank N (T i)| < δ) → EpsClose ε M N := by
@@ -226,7 +226,7 @@ theorem finite_test [Fintype K] [FiniteDimensional K R] {H : Set (FinMod.{u, v, 
     (Σ d : Fin n₀, (Fin (finrank K R) → Matrix (Fin d) (Fin d) K))
   let _ : Fintype TestIdx := Fintype.ofFinite _
   let test : TestIdx → Mat R := Sum.elim
-    (fun p => if p.2 then toMat (jointTest A p.1) else toMat (homTest A p.1))
+    (fun p => if p.2 then toMat (jointRankMat A p.1) else toMat (homRankMat A p.1))
     (fun dc => toMat (homMat (Module.finBasis K R) dc.2))
   let e := Fintype.equivFin TestIdx
   refine ⟨Fintype.card TestIdx, fun i => test (e.symm i), δ, hδ0, ?_⟩
@@ -253,7 +253,7 @@ theorem finite_test [Fintype K] [FiniteDimensional K R] {H : Set (FinMod.{u, v, 
     have hsig : ∀ U : ∀ c, Submodule K (A c).carrier,
         sigmaU A τ U ≤ finrank K (jointImage A U N) + β := by
       intro U
-      have h1 := lower_bound A τ M j U
+      have h1 := sigmaU_le_finrank_ker_add A τ M j U
       rw [hker, zero_add] at h1
       have h2 := jointImage_close A U M N (by exact_mod_cast hMd) hN
         (by simpa [test] using htest (Sum.inl (U, true)))
@@ -261,7 +261,7 @@ theorem finite_test [Fintype K] [FiniteDimensional K R] {H : Set (FinMod.{u, v, 
       have h1' : (sigmaU A τ U : ℝ) ≤ finrank K (jointImage A U M) := by exact_mod_cast h1
       have h3 : (sigmaU A τ U : ℝ) ≤ finrank K (jointImage A U N) + β := by linarith
       exact_mod_cast h3
-    obtain ⟨S, F, hScard, hFinj⟩ := packing A τ N β c₀ hc₀ hsig
+    obtain ⟨S, F, hScard, hFinj⟩ := exists_map_supported_injective A τ N β c₀ hc₀ hsig
     have hFi : Function.Injective (F.domRestrict (supported A τ S)) := by
       intro x y hxy
       have h := hFinj (x.1 - y.1) (Submodule.sub_mem _ x.2 y.2)
@@ -289,7 +289,7 @@ theorem finite_test [Fintype K] [FiniteDimensional K R] {H : Set (FinMod.{u, v, 
       have h := (div_le_iff₀ hε).mp hn₀
       nlinarith
     obtain ⟨hPM, hPN⟩ :=
-      packing_dim_bounds hε hε1 ha0 hδ0 hNd hδ1 haδ hδ24 hm1 hc₀' hjr' hB hcard hβ
+      supported_dim_bounds hε hε1 ha0 hδ0 hNd hδ1 haδ hδ24 hm1 hc₀' hjr' hB hcard hβ
     refine ⟨(supported A τ S).map j, (supported A τ S).map F, ⟨eP.symm.trans eQ⟩, ?_, ?_⟩
     · rw [hPdim]
       exact hPM

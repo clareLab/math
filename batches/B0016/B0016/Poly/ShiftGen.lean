@@ -1,7 +1,7 @@
 module
 
 public import B0016.Poly.SamGen
-public import B0016.Poly.Ask.Kit
+public import B0016.Poly.Oracle.Lemmas
 
 @[expose] public section
 

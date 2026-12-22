@@ -1,11 +1,11 @@
 module
 
-public import B0007.Cylinder
-public import B0007.Failed
+public import B0007.Certificate
 public import B0007.Layers
+public import B0007.MinimalCore
 public import B0007.OrBound
-public import B0007.PinBound
-public import B0007.PrivateRows
+public import B0007.OuterBound
+public import B0007.RankBound
 public import B0007.Statements.Basic
 public import B0007.TestFamily
 public import B0007.TwoBlocks
@@ -16,7 +16,7 @@ public section
 namespace B0007
 
 theorem R0022 : Statements.FailedCylinder :=
-  fun _ _ _ _ width bad => failed_cylinder width bad
+  fun _ _ _ _ width bad => exists_falsifying_subcube width bad
 
 #print axioms R0022
 

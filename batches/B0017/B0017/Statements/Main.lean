@@ -22,20 +22,20 @@ open Finset
   finite abelian groups -/
 def AbelianEntropyEscapes : Prop :=
   (∀ (K V : Type) [DivisionRing K] [AddCommGroup V] [Module K V] [FiniteDimensional K V]
-      (A B C D E F G X : Submodule K V), score dim A B C D E F G X ≤ 0) ∧
-    closedCone IsRankFunction ⊆ {r | setScore r ≤ 0} ∧
-    setScore witnessEntropy = 1 ∧ witnessEntropy ∉ closedCone IsRankFunction ∧
-    closedCone IsFiniteFieldProfile ⊂ closedCone IsAbelianProfile
+      (A B C D E F G X : Submodule K V), ineqT dim A B C D E F G X ≤ 0) ∧
+    closedCone IsRankFunction ⊆ {r | setIneqT r ≤ 0} ∧
+    setIneqT witnessEntropy = 1 ∧ witnessEntropy ∉ closedCone IsRankFunction ∧
+    closedCone IsFqCharacterizable ⊂ closedCone IsAbelianCharacterizable
 
 /-- R0050 The separation survives balancing and modular shifts: with T, h and the closed cone of
   R0049 (i), let δ_i(s) = [i ∈ s], N the full set and T'(g) = T(g) - Σ_i T(δ_i)·(g(N) - g(N∖i));
   then T'(δ_i) = 0 for every i, T' ≤ 0 on the closed cone, h(N∖i) = h(N) for every i and T'(h) = 1,
   so h is not in the closure of {v - Σ_i d_i δ_i : v in the closed cone, d ∈ R^8} -/
 def BalancedSeparation : Prop :=
-  (∀ i, balancedScore (atom i) = 0) ∧
-    closedCone IsRankFunction ⊆ {g | balancedScore g ≤ 0} ∧
+  (∀ i, balancedIneqT (atom i) = 0) ∧
+    closedCone IsRankFunction ⊆ {g | balancedIneqT g ≤ 0} ∧
     (∀ i, witnessEntropy (univ.erase i) = witnessEntropy univ) ∧
-    balancedScore witnessEntropy = 1 ∧ witnessEntropy ∉ shiftedCone
+    balancedIneqT witnessEntropy = 1 ∧ witnessEntropy ∉ shiftedCone
 
 /-- R0051 Linear rank inequalities for every k ≥ 1: for subspaces A_i, D_i (i in an index set of
   size k+1), G and X of a finite-dimensional vector space over a division ring and indices a ≠ l,
@@ -67,21 +67,21 @@ def TorsionCount : Prop :=
   polymatroid; (ii) for some eight subgroups, h is not in the closed cone of R0049 (i) -/
 def EightThreshold : Prop :=
   ∀ (E : Type) [AddCommGroup E] [Finite E], (∀ t : E, t + t = 0) →
-    (∀ n ≤ 7, ∀ H : Fin n → AddSubgroup (Cube × E), IsMixedProfile (profile 2 H)) ∧
-    ∃ H : Fin 8 → AddSubgroup (Cube × E), profile 2 H ∉ closedCone IsRankFunction
+    (∀ n ≤ 7, ∀ H : Fin n → AddSubgroup (Cube × E), IsMixedRepresentable (logIndex 2 H)) ∧
+    ∃ H : Fin 8 → AddSubgroup (Cube × E), logIndex 2 H ∉ closedCone IsRankFunction
 
 def SixRecode : Prop :=
   ∀ (I E : Type) [Fintype I] [AddCommGroup E], (∀ t : E, t + t = 0) →
-    Fintype.card I ≤ 6 → ∀ H : I → AddSubgroup (Cube × E), BinaryRecoding H
+    Fintype.card I ≤ 6 → ∀ H : I → AddSubgroup (Cube × E), GF2Linearizable H
 
 def CarryChart : Prop :=
   ∀ (p : ℕ) (G B E I : Type) [AddCommGroup G] [AddCommGroup B] [AddCommGroup E]
     [Finite B] [Finite E] (f : G ≃ B), 0 < p → (∀ x : B, p • x = 0) → f 0 = 0 →
     (∀ x y, ∃ a b : ℕ, f (x + y + p • (a • x + b • y)) = f x + f y) →
-    (∀ t : E, p • t = 0) → ∀ H : I → AddSubgroup (G × E), IsProfile p (profile p H)
+    (∀ t : E, p • t = 0) → ∀ H : I → AddSubgroup (G × E), IsRepresentable p (logIndex p H)
 
 def IndexTwoSplit : Prop :=
   ∀ (I G : Type) [AddCommGroup G] [Finite G] (bit : G →+ Fin 2), Function.Surjective bit →
-    ∀ H : I → AddSubgroup G, profile 2 H = profile 2 (kernelPart bit H) + oddCharge bit H
+    ∀ H : I → AddSubgroup G, logIndex 2 H = logIndex 2 (kernelPart bit H) + kernelIndicator bit H
 
 end B0017.Statements

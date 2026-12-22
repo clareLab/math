@@ -1,6 +1,6 @@
 module
 
-public import B0039.Comparison.Surgery
+public import B0039.Comparison.Rounding
 public import Mathlib.Algebra.Order.Star.Int
 
 @[expose] public section

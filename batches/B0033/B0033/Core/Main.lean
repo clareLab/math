@@ -26,7 +26,7 @@ theorem dim_le_of_isUnit {n r N : ℕ} (hN : Odd N) (f : ℕ → Mat n) (h1 : f 
     obtain ⟨k, hk⟩ := hN
     omega
   have : NeZero N := ⟨by omega⟩
-  obtain ⟨B⟩ := Balanced.nonempty hn hN2 f h1 hfN hdef
+  obtain ⟨B⟩ := ScaledMap.nonempty hn hN2 f h1 hfN hdef
   have hkey := two_add_hs_dev_le hN hn (pa B.F) (pa_isStarProjection B.F)
   have hsl := B.slack hN
   obtain ⟨⟨ta, qa⟩, ⟨tb, qb⟩⟩ := B.dev_bounds hN

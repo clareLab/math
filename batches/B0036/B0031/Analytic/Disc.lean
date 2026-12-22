@@ -46,8 +46,8 @@ private theorem norm_wq_sub_le (z : ℂ) (hz : ‖z‖ = 1 / 500) (s : ℝ) (hs 
   linarith [norm_sub_le ((zq z - 1) + ((1 / 1000000 : ℝ) : ℂ) * I) ((s - 1 : ℝ) : ℂ),
     norm_add_le (zq z - 1) (((1 / 1000000 : ℝ) : ℂ) * I), norm_zq_sub_one_le z hz, h1, h2]
 
-theorem arg_mob_lower (z : ℂ) (hz : ‖z‖ = 1 / 500) (hx : 0 ≤ z.re) :
-    9 / 4000 * z.re ≤ 9 / 1000 / Real.pi * arg (mob z) := by
+theorem arg_moebius_lower (z : ℂ) (hz : ‖z‖ = 1 / 500) (hx : 0 ≤ z.re) :
+    9 / 4000 * z.re ≤ 9 / 1000 / Real.pi * arg (moebius z) := by
   have hpi := Real.pi_pos
   have hre := Complex.abs_re_le_norm z
   have him := Complex.abs_im_le_norm z
@@ -94,26 +94,26 @@ theorem arg_mob_lower (z : ℂ) (hz : ‖z‖ = 1 / 500) (hx : 0 ≤ z.re) :
       (15 + 8 * Real.pi / 500 + 1 / 1000000) * (65535 + 8 * Real.pi / 500 + 1 / 1000000) :=
     mul_le_mul hn1 hn2 (norm_nonneg _) (by positivity)
   have hge := arg_moebius_ge (s₁ := 16) (s₂ := 65536) hwpos (by norm_num)
-  rw [← mob_eq, div_le_iff₀ hN] at hge
-  have hΘ0 : 0 ≤ arg (mob z) := by
-    rw [mob_eq]
+  rw [← moebius_eq, div_le_iff₀ hN] at hge
+  have hΘ0 : 0 ≤ arg (moebius z) := by
+    rw [moebius_eq]
     exact Complex.arg_nonneg_iff.2
       (im_moebius_pos (s₁ := 16) (s₂ := 65536) hwpos (by norm_num)).le
   have hD : 0 < (15 + 8 * Real.pi / 500 + 1 / 1000000) *
       (65535 + 8 * Real.pi / 500 + 1 / 1000000) := by positivity
-  have h1 := (le_div_iff₀ hD).1 arg_mob_slope_ge
+  have h1 := (le_div_iff₀ hD).1 arg_moebius_slope_ge
   have h2 : 65520 * (4 * Real.pi * z.re *
       ((1 - 4 * Real.pi / 500) * (1 - (4 * Real.pi / 500) ^ 2 / 6))) ≤
-      arg (mob z) * ((15 + 8 * Real.pi / 500 + 1 / 1000000) *
+      arg (moebius z) * ((15 + 8 * Real.pi / 500 + 1 / 1000000) *
         (65535 + 8 * Real.pi / 500 + 1 / 1000000)) := by
     calc _ ≤ 65520 * (wq z).im := mul_le_mul_of_nonneg_left himq (by norm_num)
-      _ ≤ arg (mob z) * (‖wq z - ((16 : ℝ) : ℂ)‖ * ‖wq z - ((65536 : ℝ) : ℂ)‖) := by
+      _ ≤ arg (moebius z) * (‖wq z - ((16 : ℝ) : ℂ)‖ * ‖wq z - ((65536 : ℝ) : ℂ)‖) := by
           linarith [hge]
       _ ≤ _ := mul_le_mul_of_nonneg_left hNle hΘ0
-  rw [div_mul_eq_mul_div₀ (9 / 1000 : ℝ) (arg (mob z)) Real.pi, le_div_iff₀ hpi]
+  rw [div_mul_eq_mul_div₀ (9 / 1000 : ℝ) (arg (moebius z)) Real.pi, le_div_iff₀ hpi]
   have key : 9 / 4000 * z.re * Real.pi * ((15 + 8 * Real.pi / 500 + 1 / 1000000) *
       (65535 + 8 * Real.pi / 500 + 1 / 1000000)) ≤
-      9 / 1000 * arg (mob z) * ((15 + 8 * Real.pi / 500 + 1 / 1000000) *
+      9 / 1000 * arg (moebius z) * ((15 + 8 * Real.pi / 500 + 1 / 1000000) *
         (65535 + 8 * Real.pi / 500 + 1 / 1000000)) := by
     calc _ = (9 / 4000 * ((15 + 8 * Real.pi / 500 + 1 / 1000000) *
           (65535 + 8 * Real.pi / 500 + 1 / 1000000))) * (z.re * Real.pi) := by ring
@@ -122,22 +122,22 @@ theorem arg_mob_lower (z : ℂ) (hz : ‖z‖ = 1 / 500) (hx : 0 ≤ z.re) :
           mul_le_mul_of_nonneg_right h1 (mul_nonneg hx hpi.le)
       _ = 9 / 1000 * (65520 * (4 * Real.pi * z.re *
           ((1 - 4 * Real.pi / 500) * (1 - (4 * Real.pi / 500) ^ 2 / 6)))) := by ring
-      _ ≤ 9 / 1000 * (arg (mob z) * ((15 + 8 * Real.pi / 500 + 1 / 1000000) *
+      _ ≤ 9 / 1000 * (arg (moebius z) * ((15 + 8 * Real.pi / 500 + 1 / 1000000) *
           (65535 + 8 * Real.pi / 500 + 1 / 1000000))) :=
           mul_le_mul_of_nonneg_left h2 (by norm_num)
       _ = _ := by ring
   exact le_of_mul_le_mul_right key hD
 
-private def discE (n : ℕ) (z : ℂ) : ℂ :=
+private def discWeight (n : ℕ) (z : ℂ) : ℂ :=
   -(((n : ℝ) : ℂ) * (-((187 / 200000 : ℝ) : ℂ) * z -
     ((63 / 800 : ℝ) : ℂ) * (((1 / 250000 : ℝ) : ℂ) + z * z) +
     ((9 / 1000 * (1 / 1000000) / Real.pi : ℝ) : ℂ)))
 
-private theorem re_discE (n : ℕ) (z : ℂ) :
-    (discE n z).re = -(n * (-(187 / 200000) * z.re -
+private theorem re_discWeight (n : ℕ) (z : ℂ) :
+    (discWeight n z).re = -(n * (-(187 / 200000) * z.re -
       63 / 800 * (1 / 250000 + (z.re * z.re - z.im * z.im)) +
       9 / 1000 * (1 / 1000000) / Real.pi)) := by
-  simp only [discE, Complex.neg_re, Complex.neg_im, Complex.mul_re, Complex.mul_im,
+  simp only [discWeight, Complex.neg_re, Complex.neg_im, Complex.mul_re, Complex.mul_im,
     Complex.add_re, Complex.add_im, Complex.sub_re, Complex.sub_im, Complex.ofReal_re,
     Complex.ofReal_im]
   ring
@@ -153,16 +153,16 @@ private theorem disc_max (W : ℂ → ℂ) (hW : Differentiable ℂ W) (r : ℝ)
 theorem disc_bound (n : ℕ) (f : ℂ → ℂ) (hf : Differentiable ℂ f)
     (hgrowth : ∀ z : ℂ, ‖f z‖ ≤ Real.exp (n * (Real.log 3 ^ 2 / 4) * z.re ^ 2))
     (hS : ∀ z : ℂ, 0 ≤ z.re → z.re ≤ 1 / 4 →
-      ‖f z‖ ≤ Real.exp (n * (1 / 1000 * z.re - 9 / 1000 / Real.pi * arg (mob z) +
+      ‖f z‖ ≤ Real.exp (n * (1 / 1000 * z.re - 9 / 1000 / Real.pi * arg (moebius z) +
         9 / 1000 * (1 / 1000000) / Real.pi))) :
     ‖f 0‖ ≤ Real.exp (n * (-(63 / 200000000) + 9 / 1000 * (1 / 1000000) / Real.pi)) := by
   have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg n
   have hε : (0 : ℝ) ≤ 9 / 1000 * (1 / 1000000) / Real.pi := by positivity
-  have hE : Differentiable ℂ (fun z => discE n z) := by
-    simp only [discE]
+  have hE : Differentiable ℂ (fun z => discWeight n z) := by
+    simp only [discWeight]
     fun_prop
-  have hWd : Differentiable ℂ (fun z => f z * Complex.exp (discE n z)) := hf.fun_mul hE.cexp
-  have hcirc : ∀ z : ℂ, ‖z‖ = 1 / 500 → ‖f z * Complex.exp (discE n z)‖ ≤ 1 := by
+  have hWd : Differentiable ℂ (fun z => f z * Complex.exp (discWeight n z)) := hf.fun_mul hE.cexp
+  have hcirc : ∀ z : ℂ, ‖z‖ = 1 / 500 → ‖f z * Complex.exp (discWeight n z)‖ ≤ 1 := by
     intro z hz
     have hre := Complex.abs_re_le_norm z
     rw [hz] at hre
@@ -177,7 +177,7 @@ theorem disc_bound (n : ℕ) (f : ℂ → ℂ) (hf : Differentiable ℂ f)
       · refine (hS z h0 (by linarith [hx.2])).trans (Real.exp_le_exp.2 ?_)
         refine mul_le_mul_of_nonneg_left ?_ hn
         have hxx : z.re * z.re ≤ z.re * (1 / 500) := mul_le_mul_of_nonneg_left hx.2 h0
-        linarith [arg_mob_lower z hz h0, hxx, hsq]
+        linarith [arg_moebius_lower z hz h0, hxx, hsq]
       · refine (hgrowth z).trans (Real.exp_le_exp.2 ?_)
         have hxx : z.re * z.re ≤ z.re * (-(1 / 500)) := mul_le_mul_of_nonpos_left hx.1 h0.le
         have h2 : Real.log 3 ^ 2 / 4 * z.re ^ 2 ≤ 31 / 100 * z.re ^ 2 :=
@@ -189,13 +189,13 @@ theorem disc_bound (n : ℕ) (f : ℂ → ℂ) (hf : Differentiable ℂ f)
         calc (n : ℝ) * (Real.log 3 ^ 2 / 4) * z.re ^ 2 =
             n * (Real.log 3 ^ 2 / 4 * z.re ^ 2) := by ring
           _ ≤ _ := mul_le_mul_of_nonneg_left h3 hn
-    rw [norm_mul, Complex.norm_exp, re_discE]
+    rw [norm_mul, Complex.norm_exp, re_discWeight]
     refine (mul_le_mul_of_nonneg_right hfz (Real.exp_pos _).le).trans (le_of_eq ?_)
     rw [← Real.exp_add]
     simp
-  have h0 : ‖f 0 * Complex.exp (discE n 0)‖ ≤ 1 :=
-    disc_max (fun z => f z * Complex.exp (discE n z)) hWd (1 / 500) (by norm_num) hcirc
-  rw [norm_mul, Complex.norm_exp, re_discE, Complex.zero_re, Complex.zero_im] at h0
+  have h0 : ‖f 0 * Complex.exp (discWeight n 0)‖ ≤ 1 :=
+    disc_max (fun z => f z * Complex.exp (discWeight n z)) hWd (1 / 500) (by norm_num) hcirc
+  rw [norm_mul, Complex.norm_exp, re_discWeight, Complex.zero_re, Complex.zero_im] at h0
   refine ((le_div_iff₀ (Real.exp_pos _)).2 h0).trans (le_of_eq ?_)
   rw [one_div, ← Real.exp_neg]
   congr 1

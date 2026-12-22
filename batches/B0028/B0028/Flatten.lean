@@ -12,16 +12,16 @@ noncomputable section
 
 variable {K I : Type*} [Field K]
 
-def repeatQ (S : Quad I K) (m : ℕ) : Quad (Fin m → I) K :=
+def tpow (S : Tensor4 I K) (m : ℕ) : Tensor4 (Fin m → I) K :=
   fun a b c d => ∏ i, S (a i) (b i) (c i) (d i)
 
-def flat (S : Quad I K) : Matrix I (I × I × I) K :=
+def flattening (S : Tensor4 I K) : Matrix I (I × I × I) K :=
   Matrix.of fun i t => S i t.1 t.2.1 t.2.2
 
-theorem read_power (S : Tensor I K) (p : Frame) (m : ℕ) :
-    read (tensorPower S m) p = repeatQ (read S p) m := by
+theorem curryPerm_tensorPower (S : Tensor I K) (p : ModePerm) (m : ℕ) :
+    curryPerm (tensorPower S m) p = tpow (curryPerm S p) m := by
   funext a b c d
-  unfold repeatQ read tensorPower
+  unfold tpow curryPerm tensorPower
   apply prod_congr rfl
   intro i _
   congr 1
@@ -30,7 +30,7 @@ theorem read_power (S : Tensor I K) (p : Frame) (m : ℕ) :
   generalize p j = k
   fin_cases k <;> rfl
 
-def collect (m : ℕ) :
+def piProdEquiv (m : ℕ) :
     ((Fin m → I) × (Fin m → I) × (Fin m → I)) ≃ (Fin m → I × I × I) where
   toFun t i := (t.1 i, t.2.1 i, t.2.2 i)
   invFun v := (fun i => (v i).1, fun i => (v i).2.1, fun i => (v i).2.2)
@@ -39,17 +39,17 @@ def collect (m : ℕ) :
 
 variable [Fintype I]
 
-theorem rank_repeat (S : Quad I K) (m : ℕ) :
-    (flat (repeatQ S m)).rank = (flat S).rank^m := by
-  rw [← parallel_rank]
-  exact (parallel (flat S) m).rank_submatrix (Equiv.refl _) (collect m)
+theorem rank_flattening_tpow (S : Tensor4 I K) (m : ℕ) :
+    (flattening (tpow S m)).rank = (flattening S).rank^m := by
+  rw [← rank_kroneckerPow]
+  exact (kroneckerPow (flattening S) m).rank_submatrix (Equiv.refl _) (piProdEquiv m)
 
-def complement : Frame := (Equiv.swap 0 2).trans (Equiv.swap 1 3)
+def swapHalves : ModePerm := (Equiv.swap 0 2).trans (Equiv.swap 1 3)
 
 omit [Field K] [Fintype I] in
-theorem exchange (S : Tensor I K) (p : Frame) (a b c d : I) :
-    read S (p.trans complement) a b c d = read S p c d a b := by
-  unfold read
+theorem curryPerm_swapHalves (S : Tensor I K) (p : ModePerm) (a b c d : I) :
+    curryPerm S (p.trans swapHalves) a b c d = curryPerm S p c d a b := by
+  unfold curryPerm
   congr 1
   funext i
   simp only [Function.comp_apply, Equiv.trans_apply]

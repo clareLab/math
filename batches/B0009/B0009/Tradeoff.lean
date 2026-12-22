@@ -10,14 +10,14 @@ namespace B0009.Resolution
 
 open Finset
 
-variable {F Q : BlockCNF} {k r s c d l : Nat} {read : Readout} {B : Blocks}
+variable {F Q : BlockCNF} {k r s c d l : Nat} {read : SubstFn} {B : Blocks}
 
 theorem source_downloads {rule} (h : Refutes Q k s rule d l) : d ≤ l := by
   obtain ⟨_, path, _⟩ := h
   exact path.downloads_le
 
 theorem Resolve.sound {G : BlockCNF} {C : Clause} (h : Resolve G C)
-    (a : Assignment) (model : ∀ U ∈ G, Hit raw a U) : Hit raw a C := by
+    (a : Assignment) (model : ∀ U ∈ G, Sat idSubst a U) : Sat idSubst a C := by
   cases h with
   | @pivot A B p left right _ _ _ =>
     obtain ⟨x, hx, on⟩ := model _ left
@@ -27,7 +27,7 @@ theorem Resolve.sound {G : BlockCNF} {C : Clause} (h : Resolve G C)
       have ne : y ≠ opposite p := by
         intro he
         subst y
-        change raw p.1 a = !p.2 at yes
+        change idSubst p.1 a = !p.2 at yes
         rw [on] at yes
         simp at yes
       exact ⟨y, mem_union_right _ (mem_erase.mpr ⟨ne, hy⟩), yes⟩

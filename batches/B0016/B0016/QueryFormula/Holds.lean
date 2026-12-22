@@ -35,13 +35,13 @@ theorem nval_not (env : Node → Bool) (v : Node) (b : Bool) :
 theorem nval_nneg (env : Node → Bool) (l : NLit) : nval env (nneg l) = !nval env l := by
   simp only [nval, nneg]; cases env l.1 <;> cases l.2 <;> rfl
 
-theorem nval_zeroL (env : Node → Bool) : nval env zeroL = env Node.mask :=
-  nval_true env Node.mask
+theorem nval_zeroL (env : Node → Bool) : nval env zeroL = env Node.sign :=
+  nval_true env Node.sign
 
-theorem nval_oneL (env : Node → Bool) : nval env oneL = !env Node.mask :=
-  nval_false env Node.mask
+theorem nval_oneL (env : Node → Bool) : nval env oneL = !env Node.sign :=
+  nval_false env Node.sign
 
-theorem nval_mask (env : Node → Bool) (v : Node) (b X μ : Bool) (h : env v = (X ^^ μ)) :
+theorem nval_sign (env : Node → Bool) (v : Node) (b X μ : Bool) (h : env v = (X ^^ μ)) :
     nval env (v, b) = ((X == b) ^^ μ) := by
   simp only [nval, h]; cases X <;> cases b <;> cases μ <;> rfl
 
@@ -64,11 +64,11 @@ theorem defVal_copy (env : Node → Bool) (u : NLit) (sp : Node) :
     defVal env (Def.copy u sp) = nval env u := rfl
 
 theorem defVal_andD (env : Node → Bool) (u v : NLit) :
-    defVal env (andD u v) = maj3 (nval env u) (nval env v) (env Node.mask) := by
+    defVal env (andD u v) = maj3 (nval env u) (nval env v) (env Node.sign) := by
   simp only [andD, defVal, nval_zeroL]
 
 theorem defVal_orD (env : Node → Bool) (u v : NLit) :
-    defVal env (orD u v) = maj3 (nval env u) (nval env v) (!env Node.mask) := by
+    defVal env (orD u v) = maj3 (nval env u) (nval env v) (!env Node.sign) := by
   simp only [orD, defVal, nval_oneL]
 
 theorem maj3_and (A B μ : Bool) : maj3 (A ^^ μ) (B ^^ μ) μ = ((A && B) ^^ μ) := by
@@ -77,21 +77,21 @@ theorem maj3_and (A B μ : Bool) : maj3 (A ^^ μ) (B ^^ μ) μ = ((A && B) ^^ μ
 theorem maj3_or (A B μ : Bool) : maj3 (A ^^ μ) (B ^^ μ) (!μ) = ((A || B) ^^ μ) := by
   cases A <;> cases B <;> cases μ <;> rfl
 
-theorem defVal_andD_mask {env : Node → Bool} {u v : NLit} {A B : Bool}
-    (hu : nval env u = (A ^^ env Node.mask)) (hv : nval env v = (B ^^ env Node.mask)) :
-    defVal env (andD u v) = ((A && B) ^^ env Node.mask) := by
+theorem defVal_andD_sign {env : Node → Bool} {u v : NLit} {A B : Bool}
+    (hu : nval env u = (A ^^ env Node.sign)) (hv : nval env v = (B ^^ env Node.sign)) :
+    defVal env (andD u v) = ((A && B) ^^ env Node.sign) := by
   rw [defVal_andD, hu, hv, maj3_and]
 
-theorem defVal_orD_mask {env : Node → Bool} {u v : NLit} {A B : Bool}
-    (hu : nval env u = (A ^^ env Node.mask)) (hv : nval env v = (B ^^ env Node.mask)) :
-    defVal env (orD u v) = ((A || B) ^^ env Node.mask) := by
+theorem defVal_orD_sign {env : Node → Bool} {u v : NLit} {A B : Bool}
+    (hu : nval env u = (A ^^ env Node.sign)) (hv : nval env v = (B ^^ env Node.sign)) :
+    defVal env (orD u v) = ((A || B) ^^ env Node.sign) := by
   rw [defVal_orD, hu, hv, maj3_or]
 
-theorem nval_zeroL_mask (env : Node → Bool) : nval env zeroL = (false ^^ env Node.mask) := by
-  rw [nval_zeroL]; cases env Node.mask <;> rfl
+theorem nval_zeroL_sign (env : Node → Bool) : nval env zeroL = (false ^^ env Node.sign) := by
+  rw [nval_zeroL]; cases env Node.sign <;> rfl
 
-theorem nval_oneL_mask (env : Node → Bool) : nval env oneL = (true ^^ env Node.mask) := by
-  rw [nval_oneL]; cases env Node.mask <;> rfl
+theorem nval_oneL_sign (env : Node → Bool) : nval env oneL = (true ^^ env Node.sign) := by
+  rw [nval_oneL]; cases env Node.sign <;> rfl
 
 theorem evalGuard_always {n d : ℕ} (z : Fin n → Bits d) (π : ℕ → Bool) (P : Bits d → Bool) :
     evalGuard z π P always = true := by
@@ -122,9 +122,9 @@ theorem gholds_instr1 (env : Node → Bool) (ev : Guard → Bool) (hev : ev alwa
 theorem gholds_checkBody (env : Node → Bool) (ev : Guard → Bool) (hev : ev always = true)
     (m : ℕ) (cl : ℕ → Clause) :
     gholds env ev (checkBody m cl) = (List.range m).all fun c =>
-      (env (Node.chk c) || nval env (varL ((cl c).getD 2 (0, true))) || env Node.mask) &&
+      (env (Node.chk c) || nval env (varL ((cl c).getD 2 (0, true))) || env Node.sign) &&
         (!env (Node.chk c) || !nval env (varL ((cl c).getD 2 (0, true))) ||
-          !env Node.mask) := by
+          !env Node.sign) := by
   simp only [checkBody, gholds_flatMap]
   simp only [gholds, List.all_cons, List.all_nil, List.any_cons,
     List.any_nil, hev, nval_true, nval_false, nval_not, varL, Bool.not_true, Bool.false_or,
@@ -132,15 +132,15 @@ theorem gholds_checkBody (env : Node → Bool) (ev : Guard → Bool) (hev : ev a
 
 theorem gholds_pinBody (env : Node → Bool) (ev : Guard → Bool) (pins : List ℕ) :
     gholds env ev (pinBody pins) = (List.range pins.length).all fun k =>
-      (!ev (Src.pin k, false) || (env (Node.var (pins.getD k 0)) == env Node.mask)) &&
-        (!ev (Src.pin k, true) || (env (Node.var (pins.getD k 0)) == !env Node.mask)) := by
+      (!ev (Src.pin k, false) || (env (Node.var (pins.getD k 0)) == env Node.sign)) &&
+        (!ev (Src.pin k, true) || (env (Node.var (pins.getD k 0)) == !env Node.sign)) := by
   simp only [pinBody, gholds_flatMap, gholds_append, gholds_map_guard, nholds_defClauses,
     defVal_copy, nval_zeroL, nval_oneL]
 
 theorem gholds_tableBody (env : Node → Bool) (ev : Guard → Bool) (s : ℕ) :
     gholds env ev (tableBody s) = (List.range (2 ^ deg s)).all fun j =>
-      (!ev (Src.tab j, true) || (env Node.mask || !env (endA s j) || !env (endB s j))) &&
-        (!ev (Src.tab j, false) || (!env Node.mask || env (endA s j) || env (endB s j))) := by
+      (!ev (Src.tab j, true) || (env Node.sign || !env (endA s j) || !env (endB s j))) &&
+        (!ev (Src.tab j, false) || (!env Node.sign || env (endA s j) || env (endB s j))) := by
   simp only [tableBody, gholds_flatMap]
   simp only [gholds, List.all_cons, List.all_nil, List.any_cons,
     List.any_nil, nval_true, nval_false, Bool.or_false, Bool.and_true, Bool.or_assoc]

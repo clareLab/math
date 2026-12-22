@@ -22,11 +22,11 @@ instance (i : Source) : NeZero i.M := ⟨i.positive⟩
 
 def raw (i : Source) := sourceWord i.clauses
 
-theorem decoded : On raw (fun i => (unary i.n, source i.clauses)) := by
+theorem decoded : PolyFrom raw (fun i => (unary i.n, source i.clauses)) := by
   refine ⟨_, Poly.decodeD (([], []) : Word × CNF), fun i => ?_⟩
   simp [raw, source_word, unary]
 
-theorem lengthOn : Small raw (fun i => i.M) := by
+theorem clauseCount_poly : PolyUnaryFrom raw (fun i => i.M) := by
   have program : Poly (fun f : CNF => f.map (fun _ => false)) :=
     (Poly.const (A := Clause) false).map
   refine ((decoded.map Poly.snd).map program).congr ?_
@@ -36,9 +36,9 @@ theorem lengthOn : Small raw (fun i => i.M) := by
 theorem implementation (h : Nat) :
     ∃ make : Word → Word, Poly make ∧
       ∀ n M : Nat, ∀ [NeZero M], ∀ f : Three n M,
-        make (sourceWord f) = Bits.encode (packet (negate h f)) := by
-  have small : Small raw (fun i => i.n) := decoded.map Poly.fst
-  obtain ⟨make, fast, eq⟩ := emitProgram (f := Source.clauses) h small lengthOn
+        make (sourceWord f) = Bits.encode (toInstance (negate h f)) := by
+  have small : PolyUnaryFrom raw (fun i => i.n) := decoded.map Poly.fst
+  obtain ⟨make, fast, eq⟩ := emitProgram (f := Source.clauses) h small clauseCount_poly
     (decoded.map Poly.snd)
   exact ⟨make, fast, fun n M nz f => eq ⟨n, M, nz.out, f⟩⟩
 

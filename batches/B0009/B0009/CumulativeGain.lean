@@ -7,7 +7,7 @@ import Mathlib.Tactic.Ring
 
 open B0009.Statements
 
-namespace B0009.Pebbling.Repeated.Cost
+namespace B0009.Pebbling.Repeated.Downloads
 open Finset Resolution
 
 theorem simultaneous_gain :
@@ -19,7 +19,7 @@ theorem simultaneous_gain :
           gain*l < d' ∧ d' ≤ l' ∧ gain*z < z') := by
   obtain ⟨C, K, pos, family⟩ := curve
   refine ⟨C, pos, ?_⟩
-  intro s room gain floor
+  intro s hspace gain floor
   let r := 4*s
   let n := 8*gain*K*r + r + 6*floor + 3
   have hr : 0 < r := by unfold r; omega
@@ -27,7 +27,7 @@ theorem simultaneous_gain :
   have many : n ≤ r*n := Nat.le_mul_of_pos_left _ hr
   have large : 3 ≤ r*n := by unfold n at *; omega
   obtain ⟨Q, ⟨size, _⟩, width, _, small, d, l, z, fast, len, vol⟩ := family r n hr tall large
-  obtain ⟨lower, ds, ls, zs, slow, _⟩ := small s room le_rfl
+  obtain ⟨lower, ds, ls, zs, slow, _⟩ := small s hspace le_rfl
   have count : floor < Q.card := by
     rw [Nat.mul_assoc 2] at size
     unfold n at *
@@ -54,4 +54,4 @@ theorem simultaneous_gain :
       _ < _ := win.trans_le t
   exact ⟨Nat.lt_of_mul_lt_mul_left (by omega : s*(gain*l) < s*d'), dl, by omega⟩
 
-end B0009.Pebbling.Repeated.Cost
+end B0009.Pebbling.Repeated.Downloads

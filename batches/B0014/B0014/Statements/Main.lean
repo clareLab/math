@@ -29,9 +29,9 @@ def FixedWidthSeparation : Prop :=
   ∀ b : ℕ, 3 ≤ b → ∀ α : ℝ, 0 < α →
     ∃ c : ℝ, 0 < c ∧
       WithHighProb (fun n => Scopes n b (clauseCount α n)) fun n S =>
-        ∀ (σ : Signing n (clauseCount α n)) (core : Finset (BoolFun n)),
-          BinaryScalarRefutation (axioms S σ) (factorDeg := b - 1) core →
-            Real.exp (c * n) ≤ productCount core
+        ∀ (σ : Signing n (clauseCount α n)) (products : Finset (BoolFun n)),
+          ScalarSpanRefutation (axioms S σ) (factorDeg := b - 1) products →
+            Real.exp (c * n) ≤ productCount products
 
 /-- R0046 Exponential size for refuting random b-CNFs with polynomial coefficients and a-ary rules:
   for all b ≥ 3 and α > 0 there are μ, c > 0 such that, with probability tending to 1 over ⌊αn⌋
@@ -47,10 +47,10 @@ def SharedProductsBound : Prop :=
     ∃ μ c : ℝ, 0 < μ ∧ 0 < c ∧
       WithHighProb (fun n => Scopes n b (clauseCount α n)) fun n S =>
         ∀ (σ : Signing n (clauseCount α n)) (a : ℕ), 2 ≤ a → a ^ b ≤ n →
-          ∀ core : Finset (BoolFun n),
-            SharedRefutation (axioms S σ) (arity := a) (clauses := ⌊μ * n⌋₊)
-                (factorDeg := b - 1) (coeffDeg := ⌊μ * n / a⌋₊) core →
-              c * n / a ^ b ≤ Real.log (2 * productCount core)
+          ∀ products : Finset (BoolFun n),
+            CoefficientSpanRefutation (axioms S σ) (arity := a) (clauses := ⌊μ * n⌋₊)
+                (factorDeg := b - 1) (coeffDeg := ⌊μ * n / a⌋₊) products →
+              c * n / a ^ b ≤ Real.log (2 * productCount products)
 
 def RandomUnsatisfiable : Prop :=
   ∀ b : ℕ, 3 ≤ b → ∀ α : ℝ, Real.log 2 / -Real.log (1 - 1 / 2 ^ b) < α →
@@ -59,12 +59,12 @@ def RandomUnsatisfiable : Prop :=
 
 def LinearFactorsComplete : Prop :=
   ∀ (n b m : ℕ) (S : Scopes n b m) (σ : Signing n m), Unsatisfiable (axioms S σ) →
-    ∃ core : Finset (BoolFun n),
-      BinaryScalarRefutation (axioms S σ) (factorDeg := 1) core ∧ productCount core ≤ 2 ^ n
+    ∃ products : Finset (BoolFun n),
+      ScalarSpanRefutation (axioms S σ) (factorDeg := 1) products ∧ productCount products ≤ 2 ^ n
 
 def WidthFactorsShort : Prop :=
   ∀ (n b m : ℕ) (S : Scopes n b m) (σ : Signing n m), Unsatisfiable (axioms S σ) →
-    ∃ core : Finset (BoolFun n),
-      BinaryScalarRefutation (axioms S σ) (factorDeg := b) core ∧ productCount core ≤ m
+    ∃ products : Finset (BoolFun n),
+      ScalarSpanRefutation (axioms S σ) (factorDeg := b) products ∧ productCount products ≤ m
 
 end B0014.Statements

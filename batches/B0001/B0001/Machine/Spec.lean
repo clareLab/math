@@ -1,11 +1,15 @@
-import B0001.TM2.Frag
+import B0001.TM2.Block
 import B0001.TM2.Unary
 
 noncomputable section
 
 namespace B0001.Univ
 
-open Turing B0001.FragLib
+open Turing B0001.TM2Block
+
+theorem iterate_trans {α : Type} {f : α → α} {a b c : α} {m n : ℕ} (h1 : f^[m] a = b)
+    (h2 : f^[n] b = c) : f^[n + m] a = c := by
+  rw [Function.iterate_add_apply, h1, h2]
 
 inductive Instr
   | halt
@@ -215,7 +219,7 @@ def inp : UK := 0
 def out : UK := 1
 def desc : UK := 2
 def ext : UK := 3
-def budget : UK := 4
+def clock : UK := 4
 def res : UK := 5
 def st : UK := 6
 def aux : UK := 7
@@ -232,43 +236,43 @@ def ms (j : Fin 12) : UK := ⟨32 + j.val, by omega⟩
 def ws (j : Fin 20) : UK := ⟨44 + j.val, by omega⟩
 end UK
 
-def IPriv (j : UK) : Prop := 6 ≤ j.val ∧ j.val < 44
+def IFree (j : UK) : Prop := 6 ≤ j.val ∧ j.val < 44
 
-instance (j : UK) : Decidable (IPriv j) := by unfold IPriv; infer_instance
+instance (j : UK) : Decidable (IFree j) := by unfold IFree; infer_instance
 
-def SPriv (j : UK) : Prop := 16 ≤ j.val ∧ j.val < 24
+def SFree (j : UK) : Prop := 16 ≤ j.val ∧ j.val < 24
 
-instance (j : UK) : Decidable (SPriv j) := by unfold SPriv; infer_instance
+instance (j : UK) : Decidable (SFree j) := by unfold SFree; infer_instance
 
-def RPriv (j : UK) : Prop := 24 ≤ j.val ∧ j.val < 32
+def RFree (j : UK) : Prop := 24 ≤ j.val ∧ j.val < 32
 
-instance (j : UK) : Decidable (RPriv j) := by unfold RPriv; infer_instance
+instance (j : UK) : Decidable (RFree j) := by unfold RFree; infer_instance
 
 def encSym (s : ℕ) : List Bool := List.replicate (s + 1) true ++ [false]
 
 def encSeg (l : List ℕ) : List Bool := l.flatMap encSym ++ [false]
 
-def encStore (s : ℕ → List ℕ) (m : ℕ) : List Bool := (List.range m).flatMap fun j => encSeg (s j)
+def encStacks (s : ℕ → List ℕ) (m : ℕ) : List Bool := (List.range m).flatMap fun j => encSeg (s j)
 
-def StoreRep (s : ℕ → List ℕ) (w : List Bool) : Prop :=
-  ∃ m, (∀ j, m ≤ j → s j = []) ∧ w = encStore s m
+def StacksRep (s : ℕ → List ℕ) (w : List Bool) : Prop :=
+  ∃ m, (∀ j, m ≤ j → s j = []) ∧ w = encStacks s m
 
-structure Store where
-  push : Frag UK (Option Bool)
-  pop : Frag UK (Option Bool)
+structure Stacks where
+  push : Block UK (Option Bool)
+  pop : Block UK (Option Bool)
   a : ℕ
   d : ℕ
   push_spec : ∀ (S : UK → List Bool) (s : ℕ → List ℕ) (k c : ℕ),
-    StoreRep s (S UK.st) → S UK.aux = [] → S UK.sk = u k → S UK.sv = u c →
-    (∀ j, SPriv j → S j = []) →
-    ∃ w, StoreRep (Function.update s k (c :: s k)) w ∧ w.length ≤ (S UK.st).length + k + c + 3 ∧
+    StacksRep s (S UK.st) → S UK.aux = [] → S UK.sk = u k → S UK.sv = u c →
+    (∀ j, SFree j → S j = []) →
+    ∃ w, StacksRep (Function.update s k (c :: s k)) w ∧ w.length ≤ (S UK.st).length + k + c + 3 ∧
       RunsLe push none S none
         (fun j => if j = UK.st then w else if j = UK.sk ∨ j = UK.sv then [] else S j)
         (a * ((S UK.st).length + k + c + 1) ^ d)
   pop_spec : ∀ (S : UK → List Bool) (s : ℕ → List ℕ) (k : ℕ),
-    StoreRep s (S UK.st) → S UK.aux = [] → S UK.sk = u k → S UK.sv = [] → S UK.sflag = [] →
-    (∀ j, SPriv j → S j = []) →
-    ∃ w, StoreRep (Function.update s k (s k).tail) w ∧ w.length ≤ (S UK.st).length + k + 1 ∧
+    StacksRep s (S UK.st) → S UK.aux = [] → S UK.sk = u k → S UK.sv = [] → S UK.sflag = [] →
+    (∀ j, SFree j → S j = []) →
+    ∃ w, StacksRep (Function.update s k (s k).tail) w ∧ w.length ≤ (S UK.st).length + k + 1 ∧
       RunsLe pop none S none
         (fun j => if j = UK.st then w else if j = UK.sk then []
           else if j = UK.sv then u ((s k).headD 0)
@@ -287,44 +291,44 @@ def tblOf : Instr → List ℕ
 
 def instrAt (p : List Bool) (n : ℕ) : Instr := (ofWord p).getD n .halt
 
-structure Reader where
-  fetch : Frag UK (Option Bool)
-  look : Frag UK (Option Bool)
+structure Decoder where
+  decodeInstr : Block UK (Option Bool)
+  lookup : Block UK (Option Bool)
   a : ℕ
   d : ℕ
-  fetch_spec : ∀ (S : UK → List Bool) (p : List Bool) (n : ℕ),
+  decodeInstr_spec : ∀ (S : UK → List Bool) (p : List Bool) (n : ℕ),
     S UK.desc = p → S UK.lbl = u n → S UK.ftag = [] → S UK.fa = [] → S UK.fb = [] →
-    S UK.fc = [] → (∀ j, RPriv j → S j = []) →
-    RunsLe fetch none S none
+    S UK.fc = [] → (∀ j, RFree j → S j = []) →
+    RunsLe decodeInstr none S none
       (fun j => if j = UK.ftag then u (fieldsOf (instrAt p n)).1
         else if j = UK.fa then u (fieldsOf (instrAt p n)).2.1
         else if j = UK.fb then u (fieldsOf (instrAt p n)).2.2.1
         else if j = UK.fc then u (fieldsOf (instrAt p n)).2.2.2 else S j)
       (a * (p.length + n + 1) ^ d)
-  look_spec : ∀ (S : UK → List Bool) (p : List Bool) (n c : ℕ),
+  lookup_spec : ∀ (S : UK → List Bool) (p : List Bool) (n c : ℕ),
     S UK.desc = p → S UK.lbl = u n → S UK.sv = u c → S UK.fc = [] →
-    (∀ j, RPriv j → S j = []) →
-    RunsLe look none S none
+    (∀ j, RFree j → S j = []) →
+    RunsLe lookup none S none
       (fun j => if j = UK.fc then u ((tblOf (instrAt p n)).getD c 0) else S j)
       (a * (p.length + n + c + 1) ^ d)
 
-def interpOut (S : UK → List Bool) (c : Cfg) : UK → List Bool :=
-  fun j => if j = UK.ext ∨ j = UK.budget then [] else if j = UK.res then resBits c else S j
+def simOut (S : UK → List Bool) (c : Cfg) : UK → List Bool :=
+  fun j => if j = UK.ext ∨ j = UK.clock then [] else if j = UK.res then resBits c else S j
 
-structure Interp where
-  F : Frag UK (Option Bool)
-  H : Frag UK (Option Bool)
+structure Simulator where
+  F : Block UK (Option Bool)
+  H : Block UK (Option Bool)
   a : ℕ
   d : ℕ
   F_spec : ∀ (S : UK → List Bool) (p : List Bool) (e : List ℕ) (f : ℕ),
-    S UK.desc = p → S UK.ext = ulist e → S UK.budget = u f → S UK.res = [] →
-    (∀ j, IPriv j → S j = []) →
-    RunsLe F none S none (interpOut S (runFor (ofWord p) e f))
+    S UK.desc = p → S UK.ext = ulist e → S UK.clock = u f → S UK.res = [] →
+    (∀ j, IFree j → S j = []) →
+    RunsLe F none S none (simOut S (runFor (ofWord p) e f))
       (a * (p.length + (ulist e).length + f + 1) ^ d)
   H_spec : ∀ (S : UK → List Bool) (p : List Bool) (e : List ℕ) (f : ℕ),
-    S UK.desc = p → S UK.ext = ulist e → S UK.budget = [] → S UK.res = [] →
-    (∀ j, IPriv j → S j = []) → (runFor (ofWord p) e f).pc = none →
-    RunsLe H none S none (interpOut S (runFor (ofWord p) e f))
+    S UK.desc = p → S UK.ext = ulist e → S UK.clock = [] → S UK.res = [] →
+    (∀ j, IFree j → S j = []) → (runFor (ofWord p) e f).pc = none →
+    RunsLe H none S none (simOut S (runFor (ofWord p) e f))
       (a * (p.length + (ulist e).length + f + 1) ^ d)
 
 end B0001.Univ

@@ -8,29 +8,29 @@ import Mathlib.Tactic.Choose
 namespace B0013.Wide
 open Statements Finset
 
-variable {h m n : Nat} {F : Payload h m n} {y : Fin n → Bool}
+variable {h m n : Nat} {F : ThreeDNF h m n} {y : Fin n → Bool}
 
-theorem certify (g : Fin m) (p : Pick h m) (u : Tables h m → Bool)
+theorem certify (g : Fin m) (p : CellTuple h m) (u : UVar h m → Bool)
     (t : Fin h) (z : Cell h m) (j : Fin (h+1)) (hit : u (t, z) = true)
     (diff : z j ≠ p t j) :
-    Check F y (location g p) u (bypass t j z) := by
-  refine ⟨ready g p, ⟨Or.inr ⟨t, by simp [useTable, bypass]⟩, ?_⟩,
+    Check F y (location g p) u (selectCell t j z) := by
+  refine ⟨selects_location g p, ⟨Or.inr ⟨t, by simp [useTable, selectCell]⟩, ?_⟩,
     fun _ => Or.inr (Or.inr rfl), fun _ _ => Or.inr (Or.inl rfl)⟩
   intro s
   by_cases same : s = t
   · subst s
-    refine ⟨Or.inr ⟨j, by simp [axis, bypass]⟩, ?_, ?_⟩
+    refine ⟨Or.inr ⟨j, by simp [axis, selectCell]⟩, ?_, ?_⟩
     · intro i
-      refine ⟨Or.inr (by simp [digit, bypass, Address.point]), ?_, ?_⟩
-      · simpa only [digit, bypass, Sum.elim_inr, ↓reduceIte] using (Address.chosen (z i)).2
+      refine ⟨Or.inr (by simp [digit, selectCell, Address.point]), ?_, ?_⟩
+      · simpa only [digit, selectCell, Sum.elim_inr, ↓reduceIte] using (Address.chosen (z i)).2
       intro a
       by_cases ji : i = j
       · subst i
         by_cases eq : z j = a
         · subst a
           exact Or.inr (Or.inr (by simp [location, slot, Address.point, Ne.symm diff]))
-        exact Or.inr (Or.inl (by simp [bypass, digit, Address.point, eq]))
-      exact Or.inl (by simp [axis, bypass, ji])
+        exact Or.inr (Or.inl (by simp [selectCell, digit, Address.point, eq]))
+      exact Or.inl (by simp [axis, selectCell, ji])
     intro w
     by_cases same : z = w
     · exact Or.inl (same ▸ hit)
@@ -38,18 +38,18 @@ theorem certify (g : Fin m) (p : Pick h m) (u : Tables h m → Bool)
       by_contra! no
       exact same (funext no)
     obtain ⟨i, ne⟩ := different
-    exact Or.inr ⟨i, by simp [digit, bypass, Address.point, ne]⟩
-  refine ⟨Or.inl (by simp [useTable, bypass, same]), ?_, ?_⟩
-  · simp [useTable, bypass, same, digit, axis, Address.chain]
-  exact fun _ => Or.inr ⟨0, by simp [digit, bypass, same]⟩
+    exact Or.inr ⟨i, by simp [digit, selectCell, Address.point, ne]⟩
+  refine ⟨Or.inl (by simp [useTable, selectCell, same]), ?_, ?_⟩
+  · simp [useTable, selectCell, same, digit, axis, Address.chain]
+  exact fun _ => Or.inr ⟨0, by simp [digit, selectCell, same]⟩
 
 theorem win (good : DNF F y) : ∃ x, ∀ u, ∃ v, Check F y x u v := by
-  obtain ⟨⟨g, p⟩, live⟩ := good
+  obtain ⟨⟨g, p⟩, hz⟩ := good
   refine ⟨location g p, fun u => ?_⟩
   by_cases other : ∃ t z j, u (t, z) = true ∧ z j ≠ p t j
   · obtain ⟨t, z, j, hit, ne⟩ := other
     exact ⟨_, certify g p u t z j hit ne⟩
-  refine ⟨normal g, ready g p, ?_, ?_, ?_⟩
+  refine ⟨normal g, selects_location g p, ?_, ?_, ?_⟩
   · refine ⟨Or.inl rfl, fun _ => ⟨Or.inl rfl, ?_, ?_⟩⟩
     · simp [useTable, normal, digit, axis, Address.chain]
     exact fun _ => Or.inr ⟨0, rfl⟩
@@ -69,7 +69,7 @@ theorem win (good : DNF F y) : ∃ x, ∀ u, ∃ v, Check F y x u v := by
         rfl
       exact other ⟨t, q t, j, hit, diff⟩
     subst q
-    exact Or.inl (live l)
+    exact Or.inl (hz l)
   exact Or.inr (Or.inl (by simp [disable, normal, e]))
 
 theorem sound (ok : ∃ x, ∀ u, ∃ v, Check F y x u v) : DNF F y := by
@@ -77,9 +77,9 @@ theorem sound (ok : ∃ x, ∀ u, ∃ v, Check F y x u v) : DNF F y := by
   obtain ⟨_, sel, _, _, _⟩ := all (fun _ => false)
   obtain ⟨g, hg⟩ := Address.has_point (sel (group h))
   choose p hp using (fun t j => Address.has_point (sel (slot t j)))
-  let u : Tables h m → Bool := fun (t, z) => decide (z = p t)
+  let u : UVar h m → Bool := fun (t, z) => decide (z = p t)
   obtain ⟨v, _, ⟨active, guard⟩, close, data⟩ := all u
-  have off : v (escape h m) ≠ true := by
+  have off : v (extra h m) ≠ true := by
     intro on
     obtain ⟨t, yes⟩ := active.resolve_left (by simp [on])
     obtain ⟨axisChosen, provide, read⟩ := guard t
@@ -98,7 +98,7 @@ theorem sound (ok : ∃ x, ∀ u, ∃ v, Check F y x u v) : DNF F y := by
   refine ⟨(g, p), fun l => (data _ l).resolve_right ?_⟩
   simp [enabled, u]
 
-theorem game (F : Payload h m n) (y : Fin n → Bool) :
+theorem game (F : ThreeDNF h m n) (y : Fin n → Bool) :
     (∃ x, ∀ u, ∃ v, Check F y x u v) ↔ DNF F y := ⟨sound, win⟩
 
 end B0013.Wide

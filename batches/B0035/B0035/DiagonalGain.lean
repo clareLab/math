@@ -187,10 +187,10 @@ theorem val_lt_of_fV (P : Params n a) {x : ZMod n} (h : (fV n a x : ℝ) = 1) : 
   rw [ite_eq_right hc] at h
   norm_num at h
 
-theorem grow_eq (Q : Matrix (ZMod n) (ZMod n) ℝ) :
-    grow n a Q = ∑ i, (fV n a (2 * i + 1) : ℝ) *
+theorem gRow_eq (Q : Matrix (ZMod n) (ZMod n) ℝ) :
+    gRow n a Q = ∑ i, (fV n a (2 * i + 1) : ℝ) *
       ∑ u, ∑ v, (if u = v then 0 else Q i u * Q i v * (2 * fV n a (u + v) - 1)) := by
-  unfold grow
+  unfold gRow
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl fun u _ => ?_
@@ -205,10 +205,10 @@ theorem sum3_comm [Fintype (ZMod n)] (F : ZMod n → ZMod n → ZMod n → ℝ) 
         Finset.sum_congr rfl fun i _ => Finset.sum_comm
     _ = ∑ u, ∑ i, ∑ j, F i j u := Finset.sum_comm
 
-theorem gcol_eq (Q : Matrix (ZMod n) (ZMod n) ℝ) :
-    gcol n a Q = ∑ u, (fV n a (2 * u) : ℝ) *
+theorem gCol_eq (Q : Matrix (ZMod n) (ZMod n) ℝ) :
+    gCol n a Q = ∑ u, (fV n a (2 * u) : ℝ) *
       ∑ i, ∑ j, (if i = j then 0 else Q i u * Q j u * (2 * fV n a (i + j + 1) - 1)) := by
-  unfold gcol
+  unfold gCol
   have e : ∀ i j : ZMod n, (if i = j then (0 : ℝ) else
       ∑ u, Q i u * Q j u * ((fV n a (2 * u) : ℝ) * (2 * fV n a (i + j + 1) - 1)))
       = ∑ u, (fV n a (2 * u) : ℝ) *
@@ -304,10 +304,10 @@ theorem row_zero_pairs (P : Params n a) (hQ : Q ∈ doublyStochastic ℝ (ZMod n
         exact Finset.sum_congr rfl fun v _ => hsplit u v
     _ ≤ badRow n a L i + 2 * (1 - mrow n L Q i) := add_le_add hshort hlong
 
-theorem grow_ge (P : Params n a) (hQ : Q ∈ doublyStochastic ℝ (ZMod n)) (hL : 2 * L + 1 ≤ a) :
+theorem gRow_ge (P : Params n a) (hQ : Q ∈ doublyStochastic ℝ (ZMod n)) (hL : 2 * L + 1 ≤ a) :
     (∑ i, (fV n a (2 * i + 1) : ℝ) * (1 - (2 * prow n L Q i - 1) ^ 2)) / 2 - 8 * L - 4
-      - 6 * wl n L Q ≤ grow n a Q := by
-  rw [grow_eq]
+      - 6 * wl n L Q ≤ gRow n a Q := by
+  rw [gRow_eq]
   have hrow : ∀ i, (fV n a (2 * i + 1) : ℝ) * ((1 - (2 * prow n L Q i - 1) ^ 2) / 2
         - 6 * (1 - mrow n L Q i)) - 2 * badRow n a L i
       ≤ (fV n a (2 * i + 1) : ℝ) *
@@ -410,10 +410,10 @@ theorem col_zero_pairs (P : Params n a) (hQ : Q ∈ doublyStochastic ℝ (ZMod n
         exact Finset.sum_congr rfl fun j _ => by ring
     _ ≤ badCol n a L u + 2 * (1 - mcol n L Q u) := add_le_add hshort hlong
 
-theorem gcol_ge (P : Params n a) (hQ : Q ∈ doublyStochastic ℝ (ZMod n)) (hL : 2 * L + 1 ≤ a) :
+theorem gCol_ge (P : Params n a) (hQ : Q ∈ doublyStochastic ℝ (ZMod n)) (hL : 2 * L + 1 ≤ a) :
     (∑ u, (fV n a (2 * u) : ℝ) * (1 - (2 * pcol n L Q u - 1) ^ 2)) / 2 - 8 * L - 4
-      - 6 * wl n L Q ≤ gcol n a Q := by
-  rw [gcol_eq]
+      - 6 * wl n L Q ≤ gCol n a Q := by
+  rw [gCol_eq]
   have hcol : ∀ u, (fV n a (2 * u) : ℝ) * ((1 - (2 * pcol n L Q u - 1) ^ 2) / 2
         - 6 * (1 - mcol n L Q u)) - 2 * badCol n a L u
       ≤ (fV n a (2 * u) : ℝ) *

@@ -1,6 +1,6 @@
 module
 
-public import B0041.Closure.Product
+public import B0041.Commuting.Product
 
 @[expose] public section
 

@@ -64,11 +64,11 @@ theorem autB_autB {δ : ZMod n} (hδ : 2 * δ = 0) (r : Bool) (u : ZMod n) :
   · linear_combination hδ
   · ring
 
-theorem dd_autB (δ : ZMod n) (r : Bool) (x y : ZMod n) :
-    dd n (autB n a δ r x) (autB n a δ r y) = dd n x y := by
+theorem circDist_autB (δ : ZMod n) (r : Bool) (x y : ZMod n) :
+    circDist n (autB n a δ r x) (autB n a δ r y) = circDist n x y := by
   cases r <;> simp only [autB]
-  · exact dd_add_left _ _ _
-  · exact dd_sub_left _ _ _
+  · exact circDist_add_left _ _ _
+  · exact circDist_sub_left _ _ _
 
 def autBPerm (n a : ℕ) (δ : ZMod n) (hδ : 2 * δ = 0) (r : Bool) : Equiv.Perm (ZMod n) :=
   Function.Involutive.toPerm (autB n a δ r) (autB_autB hδ r)
@@ -106,9 +106,9 @@ theorem bbar_iso_eq (P : Params n a) (c0 : ZMod n) {ε : ℤ} (hε : ε = 1 ∨ 
 
 theorem costBarIso_eq (P : Params n a) (c0 : ZMod n) {ε : ℤ} (hε : ε = 1 ∨ ε = -1) :
     ∑ i, ∑ j, |abar n a i j - bbar n a (isoF n c0 ε i) (isoF n c0 ε j)|
-      = n * (2 * mm n a (cpr n a c0 ε) 1) := by
+      = n * (2 * truncDist n a (cpr n a c0 ε) 1) := by
   have hrow : ∀ i : ZMod n, ∑ j, |abar n a i j - bbar n a (isoF n c0 ε i) (isoF n c0 ε j)|
-      = 2 * mm n a (cpr n a c0 ε) 1 := by
+      = 2 * truncDist n a (cpr n a c0 ε) 1 := by
     intro i
     simp only [bbar_iso_eq P c0 hε]
     have e : ∑ j, |abar n a i j - fV n a ((i + j + 1) + (cpr n a c0 ε - 1))|
@@ -132,30 +132,30 @@ theorem lift_two_mul_even (P : Params n a) (w : ZMod n) : ∃ C : ℤ, lift n (2
   rw [hm'] at hk
   exact ⟨w.val + m * k, by linear_combination hk⟩
 
-theorem auto_of_mm (P : Params n a) (hn : 2 ^ 16 ≤ n) (c0 : ZMod n) {ε : ℤ}
-    (hε : ε = 1 ∨ ε = -1) (hM : mm n a (cpr n a c0 ε) 1 ≤ 1795) :
+theorem exists_aut_of_truncDist_le (P : Params n a) (hn : 2 ^ 16 ≤ n) (c0 : ZMod n) {ε : ℤ}
+    (hε : ε = 1 ∨ ε = -1) (hM : truncDist n a (cpr n a c0 ε) 1 ≤ 1795) :
     ∃ δ : ZMod n, 2 * δ = 0 ∧ ∃ r : Bool,
-      ∀ x, dd n (isoF n c0 ε x) (autB n a δ r x) ≤ 898 := by
+      ∀ x, circDist n (isoF n c0 ε x) (autB n a δ r x) ≤ 898 := by
   have han := P.two_a
   have h3a := P.three_a
   have hn' : 65536 ≤ n := by simpa using hn
-  have hd1 : dd n (cpr n a c0 ε) 1 ≤ 1795 := by
-    unfold mm at hM
-    have := dd_nonneg (n := n) (cpr n a c0 ε) 1
+  have hd1 : circDist n (cpr n a c0 ε) 1 ≤ 1795 := by
+    unfold truncDist at hM
+    have := circDist_nonneg (n := n) (cpr n a c0 ε) 1
     omega
-  have hone : dd n (1 : ZMod n) 0 = 1 := by
-    have := dd_eq_of_cast (n := n) 1 0 1 (by simp) (by norm_num; omega)
+  have hone : circDist n (1 : ZMod n) 0 = 1 := by
+    have := circDist_eq_of_cast (n := n) 1 0 1 (by simp) (by norm_num; omega)
     simpa using this
-  have hd0 : dd n (cpr n a c0 ε) 0 ≤ 1796 := by
-    have := dd_triangle (n := n) (cpr n a c0 ε) 1 0
+  have hd0 : circDist n (cpr n a c0 ε) 0 ≤ 1796 := by
+    have := circDist_triangle (n := n) (cpr n a c0 ε) 1 0
     linarith
   have hdC : ∀ w : ZMod n, cpr n a c0 ε = 2 * w →
       ∃ C : ℤ, 2 * |C| ≤ 1796 ∧ (2 : ZMod n) * (C : ZMod n) = cpr n a c0 ε := by
     intro w hw
     obtain ⟨C, hC⟩ := lift_two_mul_even P w
     refine ⟨C, ?_, ?_⟩
-    · have e : dd n (cpr n a c0 ε) 0 = |lift n (2 * w)| := by
-        rw [hw]; unfold dd; rw [sub_zero]
+    · have e : circDist n (cpr n a c0 ε) 0 = |lift n (2 * w)| := by
+        rw [hw]; unfold circDist; rw [sub_zero]
       rw [e, hC, abs_mul, abs_two] at hd0
       exact hd0
     · have e := lift_cast (n := n) (2 * w)
@@ -167,7 +167,7 @@ theorem auto_of_mm (P : Params n a) (hn : 2 ^ 16 ≤ n) (c0 : ZMod n) {ε : ℤ}
     · rw [mul_sub, hC2, cpr, ite_eq_left rfl, sub_self]
     · have e : isoF n c0 1 x = autB n a (c0 - C) false x + (C : ZMod n) := by
         simp only [isoF, autB, Int.cast_one, one_mul]; ring
-      rw [e, dd_off_zero _ C (by omega)]
+      rw [e, circDist_off_zero _ C (by omega)]
       omega
   · obtain ⟨C, hC1, hC2⟩ := hdC ((((a - 1) / 2 : ℕ) : ZMod n) - c0)
       (by rw [cpr, ite_eq_right (by norm_num), mul_sub, two_mul_half P])
@@ -177,7 +177,7 @@ theorem auto_of_mm (P : Params n a) (hn : 2 ^ 16 ≤ n) (c0 : ZMod n) {ε : ℤ}
     · have e : autB n a (c0 - (((a - 1) / 2 : ℕ) : ZMod n) + C) true x
           = isoF n c0 (-1) x + (C : ZMod n) := by
         simp only [isoF, autB, Int.cast_neg, Int.cast_one]; ring
-      rw [e, dd_comm, dd_off_zero _ C (by omega)]
+      rw [e, circDist_comm, circDist_off_zero _ C (by omega)]
       omega
 
 end B0035

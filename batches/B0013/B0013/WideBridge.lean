@@ -21,23 +21,23 @@ theorem lift {J A : Type} [Numbered A] (ix : J → A) (inj : Function.Injective 
   have e : ∃ s, g s = g j := ⟨j, rfl⟩
   simp only [z, dite_eq_left e, unique e.choose_spec]
 
-theorem projection (F : Payload h m n) (a x u v : Assignment) :
+theorem projection (F : ThreeDNF h m n) (a x u v : Assignment) :
     eval (matrix F) (step (put a (X h m n) x) (later h m n) u v) = true ↔
-      Check F (a ∘ tag (A := Wire h m n) ∘ outside) (x ∘ tag (A := Wire h m n) ∘ ask)
-        (u ∘ tag (A := Wire h m n) ∘ cell) (v ∘ tag (A := Wire h m n) ∘ answer) := by
+      Check F (a ∘ tag (A := Var h m n) ∘ outside) (x ∘ tag (A := Var h m n) ∘ ask)
+        (u ∘ tag (A := Var h m n) ∘ cell) (v ∘ tag (A := Var h m n) ∘ answer) := by
   rw [matrix, encoded, sat_emit]
   apply iff_of_eq
   congr 1 <;> funext z <;>
     simp [step, put, X, later, Function.comp_def, region_mem, outside, cell, ask, answer,
       -Prod.exists, -Sum.exists]
 
-theorem suffix (F : Payload h m n) (a : Assignment) :
+theorem suffix (F : ThreeDNF h m n) (a : Assignment) :
     (∃ x, ∀ u, ∃ v, eval (matrix F) (step (put a (X h m n) x) (later h m n) u v) = true) ↔
-      DNF F (a ∘ tag (A := Wire h m n) ∘ outside) := by
+      DNF F (a ∘ tag (A := Var h m n) ∘ outside) := by
   rw [← game]
   constructor
   · rintro ⟨x, yes⟩
-    refine ⟨x ∘ tag (A := Wire h m n) ∘ ask, fun u => ?_⟩
+    refine ⟨x ∘ tag (A := Var h m n) ∘ ask, fun u => ?_⟩
     obtain ⟨z, hz⟩ := lift (cell (n := n)) (fun _ _ e => Sum.inl.inj (Sum.inr.inj e)) u
     obtain ⟨v, hv⟩ := yes z
     rw [projection, hz] at hv
@@ -45,26 +45,26 @@ theorem suffix (F : Payload h m n) (a : Assignment) :
   rintro ⟨x, yes⟩
   obtain ⟨b, hb⟩ := lift (ask (n := n)) (fun _ _ e => Sum.inr.inj (Sum.inl.inj e)) x
   refine ⟨b, fun u => ?_⟩
-  obtain ⟨v, hv⟩ := yes (u ∘ tag (A := Wire h m n) ∘ cell)
+  obtain ⟨v, hv⟩ := yes (u ∘ tag (A := Var h m n) ∘ cell)
   obtain ⟨r, hr⟩ := lift (answer (n := n)) (fun _ _ e => Sum.inr.inj (Sum.inr.inj e)) v
   exact ⟨r, by rwa [projection, hb, hr]⟩
 
-theorem fails (F : Payload h m n) (a : Assignment) :
+theorem fails (F : ThreeDNF h m n) (a : Assignment) :
     Fails (X h m n) (later h m n) (matrix F).toFinset a ↔
-      ¬ DNF F (a ∘ tag (A := Wire h m n) ∘ outside) := by
+      ¬ DNF F (a ∘ tag (A := Var h m n) ∘ outside) := by
   classical
   rw [← suffix]
-  simp only [Fails, Lose, miss_iff]
+  simp only [Fails, Lose, falsified_iff]
   push Not
   rfl
 
-theorem four (F : Payload h m n) (a : Assignment) :
+theorem four (F : ThreeDNF h m n) (a : Assignment) :
     Four (matrix F) (initial h m n) (later h m n) a ↔ ∀ y, DNF F y := by
   have fixed (b : Assignment) :
       put a (Y h m n) b ∘ tag ∘ (outside (h := h) (m := m) (n := n)) =
-        b ∘ tag (A := Wire h m n) ∘ outside := by
+        b ∘ tag (A := Var h m n) ∘ outside := by
     funext j
-    have mem : tag (A := Wire h m n) (outside j) ∈ Y h m n := (region_mem ..).mpr ⟨j, rfl⟩
+    have mem : tag (A := Var h m n) (outside j) ∈ Y h m n := (region_mem ..).mpr ⟨j, rfl⟩
     simp only [Function.comp_apply, put, ite_eq_left mem]
   constructor
   · intro test y

@@ -1,5 +1,5 @@
 import B0001.CookLevin.Tableau
-import B0001.TM2.RegDSL
+import B0001.TM2.RegisterProg
 import B0001.CookLevin.SatNP
 
 noncomputable section
@@ -240,7 +240,7 @@ theorem theTab_ok (x : List Bool) :
         obtain ⟨i, hi, rfl⟩ := hc
         simp only [List.mem_singleton] at hl; subst hl
         exact ⟨hi, none_mem M _⟩
-  · simp only [deepCl, List.mem_flatMap, List.mem_range, List.mem_map, List.mem_filter,
+  · simp only [boundaryCl, List.mem_flatMap, List.mem_range, List.mem_map, List.mem_filter,
       decide_eq_true_eq] at hD
     obtain ⟨r, -, k, -, i, ⟨hi, -⟩, rfl⟩ := hD
     simp only [List.mem_singleton] at hl; subst hl

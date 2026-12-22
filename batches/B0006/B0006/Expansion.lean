@@ -8,17 +8,17 @@ public import B0006.Statements.Pebbling
 namespace B0006
 open Finset Statements
 
-variable {F Q : BlockCNF} {read : Readout} {B : Blocks} {k r s d l : Nat}
+variable {F Q : BlockCNF} {read : BlockFunction} {B : Blocks} {k r s d l : Nat}
 
 theorem exclude_iff (V T : Finset Nat) (a : Assignment) :
-    ¬ Hit raw a (exclude V T) ↔ ∀ i ∈ V, a i = pattern T i := by
+    ¬ Hit idFunction a (exclude V T) ↔ ∀ i ∈ V, a i = pattern T i := by
   constructor
   · intro no i hi
     by_contra ne
     exact no ⟨(i, !pattern T i), mem_image_of_mem _ hi, Bool.eq_not_of_ne ne⟩
   · rintro same ⟨l, hl, on⟩
     obtain ⟨i, hi, rfl⟩ := mem_image.mp hl
-    simp [raw, same i hi] at on
+    simp [idFunction, same i hi] at on
 
 theorem expansion_spec (free : NonAuthoritarian k (blocks F) B read) :
     Substitution F read (expansion B read) := by
@@ -46,12 +46,12 @@ theorem expansion_spec (free : NonAuthoritarian k (blocks F) B read) :
       mem_image_of_mem _ (mem_filter.mpr ⟨mem_powerset.mpr (filter_subset _ _), bad⟩)
     exact (exclude_iff V T a).mpr eq (yes _ mem)
 
-theorem source_downloads {rule} (h : Refutes Q k s rule d l) : d ≤ l := by
+theorem downloads_le_length {rule} (h : Refutes Q k s rule d l) : d ≤ l := by
   obtain ⟨_, path, _⟩ := h
   exact path.downloads_le
 
 theorem Statements.Resolve.sound {G : BlockCNF} {C : Clause} (h : Resolve G C)
-    (a : Assignment) (model : ∀ U ∈ G, Hit raw a U) : Hit raw a C := by
+    (a : Assignment) (model : ∀ U ∈ G, Hit idFunction a U) : Hit idFunction a C := by
   cases h with
   | @pivot A B p left right _ _ _ =>
     obtain ⟨x, hx, on⟩ := model _ left
@@ -60,7 +60,7 @@ theorem Statements.Resolve.sound {G : BlockCNF} {C : Clause} (h : Resolve G C)
     · subst x
       have ne : y ≠ opposite p := by
         rintro rfl
-        simp_all [raw, opposite]
+        simp_all [idFunction, opposite]
       exact ⟨y, mem_union_right _ (mem_erase.mpr ⟨ne, hy⟩), yes⟩
     · exact ⟨x, mem_union_left _ (mem_erase.mpr ⟨e, hx⟩), on⟩
 

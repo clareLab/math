@@ -61,7 +61,7 @@ def IsolationDecoder : Prop :=
       Solution n F y) ∧
     (∀ O : Oracle, (∃ eqs ∈ tests, ∃ x, Solution n F x ∧ Satisfies eqs x ∧
         ∀ y, Solution n F y → Satisfies eqs y → y = x) →
-      (∀ e ∈ ((isolateRun n F tests).run O []).2, Legal e) →
+      (∀ e ∈ ((isolateRun n F tests).run O []).2, HalfRadiusAnswer e) →
       ∃ y, ((isolateRun n F tests).run O []).1 = some y)
 
 def FieldIsolation : Prop :=
@@ -95,7 +95,7 @@ def FewSolutionDecoder : Prop :=
       ((isolateRun n F (fieldTests n m elems coord)).run O []).1 = some y → Solution n F y) ∧
     (∀ O : Oracle, (∃ x, Solution n F x) →
       (Finset.univ.filter (fun x : Fin n → Bool => holds (ext x) F = true)).card ≤ s →
-      (∀ e ∈ ((isolateRun n F (fieldTests n m elems coord)).run O []).2, Legal e) →
+      (∀ e ∈ ((isolateRun n F (fieldTests n m elems coord)).run O []).2, HalfRadiusAnswer e) →
       ∃ y, ((isolateRun n F (fieldTests n m elems coord)).run O []).1 = some y)
 
 end B0003.Statements

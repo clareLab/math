@@ -25,7 +25,7 @@ def Indexed (f : CNF) (N : ℕ) : Prop := ∀ c ∈ f, ∀ l ∈ c, l.1 < N
 def Completes (f : CNF) (V : Finset ℕ) (a : Assignment) : Prop :=
   ∃ b : Assignment, (∀ i, i ∉ V → a i = b i) ∧ eval f b = true
 
-def radius (k d : ℕ) : ℕ := ∑ j ∈ range d, (d - j) * k.choose j
+def certificateBound (k d : ℕ) : ℕ := ∑ j ∈ range d, (d - j) * k.choose j
 
 /-- R0022 Short counterexample certificates for two-block QBF: in a CNF of width d with an inner
   block of k variables, every outer assignment with no inner completion has none on a whole
@@ -33,7 +33,7 @@ def radius (k d : ℕ) : ℕ := ∑ j ∈ range d, (d - j) * k.choose j
   formula -/
 def FailedCylinder : Prop :=
   ∀ (f : CNF) (V : Finset ℕ) (d : ℕ) (a : Assignment), Width f d → ¬ Completes f V a →
-    ∃ I : Finset ℕ, I.card ≤ radius V.card d ∧ Disjoint I V ∧
+    ∃ I : Finset ℕ, I.card ≤ certificateBound V.card d ∧ Disjoint I V ∧
       (∀ i ∈ I, ∃ c ∈ f, ∃ l ∈ c, l.1 = i) ∧
       ∀ b : Assignment, (∀ i ∈ I, b i = a i) → ¬ Completes f V b
 
@@ -42,10 +42,10 @@ def FailedCylinder : Prop :=
   decides, for every width-d CNF with indices below N, whether every outer assignment has an
   inner completion -/
 def TwoBlocks : Prop :=
-  ∀ (V : Finset ℕ) (d N : ℕ), ∃ rows : Finset Assignment,
-    rows.card ≤ (2 * (2 ^ radius V.card d * N + 1)) ^ 2 ∧
+  ∀ (V : Finset ℕ) (d N : ℕ), ∃ tests : Finset Assignment,
+    tests.card ≤ (2 * (2 ^ certificateBound V.card d * N + 1)) ^ 2 ∧
       ∀ f : CNF, Width f d → Indexed f N →
-        ((∀ a : Assignment, Completes f V a) ↔ ∀ a ∈ rows, Completes f V a)
+        ((∀ a : Assignment, Completes f V a) ↔ ∀ a ∈ tests, Completes f V a)
 
 /-- R0024 Width lower bound for OR encodings: if a width-d CNF has an inner completion exactly
   when one of n inputs is true, with an inner block of k variables, then n <= R_d(k) =
@@ -53,6 +53,6 @@ def TwoBlocks : Prop :=
 def OrBound : Prop :=
   ∀ (f : CNF) (V Y : Finset ℕ) (d : ℕ), Width f d →
     (∀ a : Assignment, Completes f V a ↔ ∃ i ∈ Y, a i = true) →
-      Y.card ≤ radius V.card d
+      Y.card ≤ certificateBound V.card d
 
 end B0007.Statements

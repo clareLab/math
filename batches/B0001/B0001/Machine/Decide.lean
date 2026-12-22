@@ -3,14 +3,14 @@ import B0001.Statements.Levin
 import B0001.Search.ToDecision
 import B0001.CookLevin.Theorem
 import B0001.CookLevin.SatTM
-import B0001.TM2.RegDSL
+import B0001.TM2.RegisterProg
 import B0001.TM2.Comp
 
 noncomputable section
 
 namespace B0001.Univ
 
-open Turing B0001.FragLib
+open Turing B0001.TM2Block
 
 theorem ud_poly_le (p : Polynomial ℕ) (n : ℕ) :
     p.eval n ≤ p.eval 1 * (n + 1) ^ p.natDegree := by
@@ -117,7 +117,7 @@ structure ud_St where
   out : List Bool
   desc : List Bool
   ext : List Bool
-  budget : List Bool
+  clock : List Bool
   res : List Bool
   w0 : List Bool
   w1 : List Bool
@@ -130,7 +130,7 @@ structure ud_St where
 
 def ud_St.toS (s : ud_St) : UK → List Bool := fun j =>
   if j = UK.inp then s.inp else if j = UK.out then s.out else if j = UK.desc then s.desc
-  else if j = UK.ext then s.ext else if j = UK.budget then s.budget else if j = UK.res then s.res
+  else if j = UK.ext then s.ext else if j = UK.clock then s.clock else if j = UK.res then s.res
   else if j = ud_W0 then s.w0 else if j = ud_W1 then s.w1 else if j = ud_W2 then s.w2
   else if j = ud_W3 then s.w3 else if j = ud_W4 then s.w4 else if j = ud_W5 then s.w5
   else if j = ud_W6 then s.w6 else if j = ud_W7 then s.w7 else []
@@ -145,7 +145,7 @@ variable (s : ud_St) (l : List Bool)
 @[simp] theorem ud_g_out : s.toS UK.out = s.out := by simp (config := {decide := true}) [ud_St.toS]
 @[simp] theorem ud_g_desc : s.toS UK.desc = s.desc := by rfl
 @[simp] theorem ud_g_ext : s.toS UK.ext = s.ext := by simp (config := {decide := true}) [ud_St.toS]
-@[simp] theorem ud_g_budget : s.toS UK.budget = s.budget := by rfl
+@[simp] theorem ud_g_clock : s.toS UK.clock = s.clock := by rfl
 @[simp] theorem ud_g_res : s.toS UK.res = s.res := by simp (config := {decide := true}) [ud_St.toS]
 @[simp] theorem ud_g_w0 : s.toS ud_W0 = s.w0 := by simp (config := {decide := true}) [ud_St.toS]
 @[simp] theorem ud_g_w1 : s.toS ud_W1 = s.w1 := by simp (config := {decide := true}) [ud_St.toS]
@@ -172,8 +172,8 @@ variable (s : ud_St) (l : List Bool)
   funext j; by_cases h : j = UK.ext
   · subst h; simp
   · rw [Function.update_of_ne h]; simp [ud_St.toS, h]
-@[simp] theorem ud_s_budget : Function.update s.toS UK.budget l = { s with budget := l }.toS := by
-  funext j; by_cases h : j = UK.budget
+@[simp] theorem ud_s_clock : Function.update s.toS UK.clock l = { s with clock := l }.toS := by
+  funext j; by_cases h : j = UK.clock
   · subst h; simp
   · rw [Function.update_of_ne h]; simp [ud_St.toS, h]
 @[simp] theorem ud_s_res : Function.update s.toS UK.res l = { s with res := l }.toS := by
@@ -213,20 +213,20 @@ variable (s : ud_St) (l : List Bool)
   · subst h; simp
   · rw [Function.update_of_ne h]; simp [ud_St.toS, h]
 
-theorem ud_priv (j : UK) (hj : IPriv j) : s.toS j = [] := by
-  have ne : ∀ k : UK, ¬ IPriv k → j ≠ k := fun k hk h => hk (h ▸ hj)
+theorem ud_free (j : UK) (hj : IFree j) : s.toS j = [] := by
+  have ne : ∀ k : UK, ¬ IFree k → j ≠ k := fun k hk h => hk (h ▸ hj)
   simp [ud_St.toS, ne UK.inp (by decide), ne UK.out (by decide), ne UK.desc (by decide),
-    ne UK.ext (by decide), ne UK.budget (by decide), ne UK.res (by decide), ne ud_W0 (by decide),
+    ne UK.ext (by decide), ne UK.clock (by decide), ne UK.res (by decide), ne ud_W0 (by decide),
     ne ud_W1 (by decide), ne ud_W2 (by decide), ne ud_W3 (by decide), ne ud_W4 (by decide),
     ne ud_W5 (by decide), ne ud_W6 (by decide), ne ud_W7 (by decide)]
 
-theorem ud_interpOut (c : Cfg) :
-    interpOut s.toS c = { s with ext := [], budget := [], res := resBits c }.toS := by
+theorem ud_simOut (c : Cfg) :
+    simOut s.toS c = { s with ext := [], clock := [], res := resBits c }.toS := by
   funext j
-  simp only [interpOut]
+  simp only [simOut]
   by_cases h1 : j = UK.ext
   · subst h1; simp
-  by_cases h2 : j = UK.budget
+  by_cases h2 : j = UK.clock
   · subst h2; simp (config := {decide := true})
   by_cases h3 : j = UK.res
   · subst h3; simp (config := {decide := true})
@@ -248,10 +248,10 @@ theorem ud_fin (y : List Bool) :
   · subst h; simp
   · simp [ud_St.toS, h, ud_St.nil]
 
-def ud_mp (F : Frag UK (Option Bool)) : ℕ :=
+def ud_mp (F : Block UK (Option Bool)) : ℕ :=
   Finset.univ.sup fun l => TMComp.pushes (F.code l)
 
-theorem ud_iter_len (F : Frag UK (Option Bool)) :
+theorem ud_iter_len (F : Block UK (Option Bool)) :
     ∀ (t : ℕ) (c c' : TM2.Cfg (BΓ UK) F.L (Option Bool)),
     (flip bind (TM2.step F.code))^[t] (some c) = some c' →
     ∀ k, (c'.stk k).length ≤ (c.stk k).length + ud_mp F * t
@@ -275,13 +275,13 @@ theorem ud_iter_len (F : Frag UK (Option Bool)) :
                 exact le_trans (TMComp.stepAux_len _ v S k) (Nat.add_le_add_left hp _)
           rw [Nat.mul_succ]; omega
 
-theorem ud_runsLe_len {F : Frag UK (Option Bool)} {v v' : Option Bool} {S S' : UK → List Bool}
+theorem ud_runsLe_len {F : Block UK (Option Bool)} {v v' : Option Bool} {S S' : UK → List Bool}
     {B : ℕ} (h : RunsLe F v S v' S' B) (k : UK) : (S' k).length ≤ (S k).length + ud_mp F * B := by
   obtain ⟨t, ht, hr⟩ := h
   have := ud_iter_len F t ⟨some F.start, v, S⟩ ⟨none, v', S'⟩ hr k
   exact this.trans (Nat.add_le_add_left (Nat.mul_le_mul_left _ ht) _)
 
-def ud_mvb (a b : UK) : Frag UK (Option Bool) :=
+def ud_mvb (a b : UK) : Block UK (Option Bool) :=
   loop (popTest a) (blk (.push b (fun v => v.getD false) (.load (fun _ => none) .halt)))
 
 theorem ud_mvb_run {a b : UK} (hab : a ≠ b) : ∀ (l : List Bool) (v : Option Bool)
@@ -326,7 +326,7 @@ theorem ud_mulLoop_run {a b c t : UK} (hab : a ≠ b) (hac : a ≠ c) (hat : a �
       refine ((RunsLe.iter h1 hcp ih).stk ?_).mono (by omega)
       grind
 
-def ud_mulStep (a b c t : UK) : Frag UK (Option Bool) := seq (loop (popTest a) (cp b c t)) (mv c a)
+def ud_mulStep (a b c t : UK) : Block UK (Option Bool) := seq (loop (popTest a) (cp b c t)) (mv c a)
 
 theorem ud_mulStep_run {a b c t : UK} (hab : a ≠ b) (hac : a ≠ c) (hat : a ≠ t) (hbc : b ≠ c)
     (hbt : b ≠ t) (hct : c ≠ t) (p m : ℕ) (v : Option Bool) (S : ∀ k, List (BΓ UK k))
@@ -339,7 +339,7 @@ theorem ud_mulStep_run {a b c t : UK} (hab : a ≠ b) (hac : a ≠ c) (hat : a �
   refine (r1.seq r2).stk ?_
   stk_eq
 
-def ud_powK (a b c t : UK) : ℕ → Frag UK (Option Bool)
+def ud_powK (a b c t : UK) : ℕ → Block UK (Option Bool)
   | 0 => blk (.load (fun _ => none) .halt)
   | k + 1 => seq (ud_mulStep a b c t) (ud_powK a b c t k)
 
@@ -489,12 +489,12 @@ def ud_encBody : TM2.Stmt (BΓ UK) Unit (Option Bool) :=
     (.push ud_W0 (fun _ => false) (.push ud_W1 (fun _ => false)
       (.push ud_W2 (fun _ => true) (.load (fun _ => none) .halt))))
 
-def ud_enc : Frag UK (Option Bool) := loop (popTest UK.inp) (blk ud_encBody)
+def ud_enc : Block UK (Option Bool) := loop (popTest UK.inp) (blk ud_encBody)
 
-def ud_budget (Cf K : ℕ) : Frag UK (Option Bool) :=
+def ud_clock (Cf K : ℕ) : Block UK (Option Bool) :=
   seq (blk (pushU ud_W2 1)) (seq (blk (pushU ud_W5 1))
     (seq (ud_powK ud_W5 ud_W2 ud_W6 ud_W7 K)
-      (seq (B0001.Search.SC.scale ud_W5 UK.budget Cf) (clr ud_W2))))
+      (seq (B0001.Search.SC.scale ud_W5 UK.clock Cf) (clr ud_W2))))
 
 def ud_popRes : TM2.Stmt (BΓ UK) Unit (Option Bool) := .pop UK.res (fun _ o => o) .halt
 
@@ -504,24 +504,24 @@ def ud_convBody : TM2.Stmt (BΓ UK) Unit (Option Bool) :=
     (.pop ud_W4 (fun _ o => o) (.branch (fun v => v.isSome)
       (pushBits ud_W3 [true, true, true, false]) (pushBits ud_W3 [true, true, false])))
 
-def ud_conv : Frag UK (Option Bool) := loop (popTest UK.res) (blk ud_convBody)
+def ud_conv : Block UK (Option Bool) := loop (popTest UK.res) (blk ud_convBody)
 
-def ud_verdictS : TM2.Stmt (BΓ UK) Unit (Option Bool) :=
+def ud_acceptS : TM2.Stmt (BΓ UK) Unit (Option Bool) :=
   .pop UK.res (fun _ _ => none) (.pop UK.res (fun _ o => o)
     (.push UK.out (fun v => v.getD false) (.load (fun _ => none) .halt)))
 
-def ud_halted (I : Interp) : Frag UK (Option Bool) :=
+def ud_halted (I : Simulator) : Block UK (Option Bool) :=
   seq ud_conv (seq (ud_mvb ud_W3 UK.ext) (seq (ud_mvb ud_W1 UK.ext) (seq I.H
-    (seq (blk ud_verdictS) (seq (clr UK.res) (clr UK.desc))))))
+    (seq (blk ud_acceptS) (seq (clr UK.res) (clr UK.desc))))))
 
-def ud_noHalt : Frag UK (Option Bool) :=
+def ud_noHalt : Block UK (Option Bool) :=
   seq (clr ud_W1) (seq (blk (pushBits UK.out [false])) (clr UK.desc))
 
-def ud_tail (I : Interp) : Frag UK (Option Bool) :=
+def ud_tail (I : Simulator) : Block UK (Option Bool) :=
   seq (blk ud_popRes) (br ud_noHalt (ud_halted I))
 
-def ud_dec (I : Interp) (pw vcode : List Bool) (Cf K : ℕ) : Frag UK (Option Bool) :=
-  seq ud_enc (seq (ud_mvb ud_W0 UK.ext) (seq (ud_budget Cf K)
+def ud_dec (I : Simulator) (pw vcode : List Bool) (Cf K : ℕ) : Block UK (Option Bool) :=
+  seq ud_enc (seq (ud_mvb ud_W0 UK.ext) (seq (ud_clock Cf K)
     (seq (blk (pushBits UK.desc pw.reverse)) (seq I.F (seq (clr UK.desc)
       (seq (blk (pushBits UK.desc vcode.reverse)) (ud_tail I)))))))
 
@@ -570,9 +570,9 @@ theorem ud_enc_run : ∀ (x : List Bool) (v : Option Bool) (s : ud_St), s.inp = 
           congr 1
           all_goals simp [ud_rz_cons, bitCode, ud_wNum1, List.replicate_succ']
 
-theorem ud_budget_run (Cf K n : ℕ) (v : Option Bool) (s : ud_St) (h2 : s.w2 = u n) (h5 : s.w5 = [])
-    (h6 : s.w6 = []) (h7 : s.w7 = []) (hf : s.budget = []) :
-    RunsLe (ud_budget Cf K) v s.toS none { s with w2 := [], budget := u (Cf * (n + 1) ^ K) }.toS
+theorem ud_clock_run (Cf K n : ℕ) (v : Option Bool) (s : ud_St) (h2 : s.w2 = u n) (h5 : s.w5 = [])
+    (h6 : s.w6 = []) (h7 : s.w7 = []) (hf : s.clock = []) :
+    RunsLe (ud_clock Cf K) v s.toS none { s with w2 := [], clock := u (Cf * (n + 1) ^ K) }.toS
       (1 + (1 + (ud_powCost (n + 1) 1 K + ((2 * (n + 1) ^ K + 1) + (2 * (n + 1) + 1))))) := by
   have r1 : RunsLe (blk (pushU ud_W2 1)) v s.toS none { s with w2 := u (n + 1) }.toS 1 := by
     refine (RunsLe.blk (stepAux_pushU ud_W2 1 v s.toS)).stk ?_
@@ -588,16 +588,16 @@ theorem ud_budget_run (Cf K n : ℕ) (v : Option Bool) (s : ud_St) (h2 : s.w2 = 
       (by decide) (by decide) (by decide) (by decide) (by decide) (n + 1) K 1 none _
       (by simp) (by simp) (by simp [h6]) (by simp [h7])).stk ?_
     simp
-  have r4 : RunsLe (B0001.Search.SC.scale ud_W5 UK.budget Cf) none
+  have r4 : RunsLe (B0001.Search.SC.scale ud_W5 UK.clock Cf) none
       { s with w2 := u (n + 1), w5 := u ((n + 1) ^ K) }.toS none
-      { s with w2 := u (n + 1), w5 := [], budget := u (Cf * (n + 1) ^ K) }.toS
+      { s with w2 := u (n + 1), w5 := [], clock := u (Cf * (n + 1) ^ K) }.toS
       (2 * (n + 1) ^ K + 1) := by
-    refine (B0001.Search.SC.runs_scale (a := ud_W5) (b := UK.budget) (by decide) Cf
+    refine (B0001.Search.SC.runs_scale (a := ud_W5) (b := UK.clock) (by decide) Cf
       ((n + 1) ^ K) none _ (by simp)).stk ?_
     simp [hf, mul_comm]
   have r5 : RunsLe (clr ud_W2) none
-      { s with w2 := u (n + 1), w5 := [], budget := u (Cf * (n + 1) ^ K) }.toS none
-      { s with w2 := [], budget := u (Cf * (n + 1) ^ K) }.toS (2 * (n + 1) + 1) := by
+      { s with w2 := u (n + 1), w5 := [], clock := u (Cf * (n + 1) ^ K) }.toS none
+      { s with w2 := [], clock := u (Cf * (n + 1) ^ K) }.toS (2 * (n + 1) + 1) := by
     refine ((runs_clr ud_W2 (u (n + 1)) none _ (by simp)).stk ?_).mono (by simp)
     simp [h5]
   exact r1.seq (r2.seq (r3.seq (r4.seq r5)))
@@ -642,12 +642,12 @@ theorem ud_conv_run : ∀ (l : List Bool) (f : Bool) (v : Option Bool) (s : ud_S
           exact ((RunsLe.iter h1 (RunsLe.blk (ud_convBody_true _ f h4)) ih).stk rfl).mono
             (by simp only [List.length_cons]; omega)
 
-theorem ud_verdict_step (b : Bool) (s : ud_St) (hr : s.res = true :: wNum (bitCode b)) :
-    TM2.stepAux ud_verdictS none s.toS =
+theorem ud_accept_step (b : Bool) (s : ud_St) (hr : s.res = true :: wNum (bitCode b)) :
+    TM2.stepAux ud_acceptS none s.toS =
       ⟨none, none, { s with res := ud_vres b, out := b :: s.out }.toS⟩ := by
-  cases b <;> simp [ud_verdictS, TM2.stepAux, hr, bitCode, ud_wNum0, ud_wNum1, ud_vres]
+  cases b <;> simp [ud_acceptS, TM2.stepAux, hr, bitCode, ud_wNum0, ud_wNum1, ud_vres]
 
-theorem ud_halted_run (I : Interp) (V : List Bool × List Bool → Bool) (vcode : List Bool)
+theorem ud_halted_run (I : Simulator) (V : List Bool × List Bool → Bool) (vcode : List Bool)
     (cV qV : ℕ) (hV : ∀ x y : List Bool, HaltsWithin (ofWord vcode) (pairCode x y)
       (cV * (x.length + y.length + 1) ^ qV) [bitCode (V (x, y))])
     (x : List Bool) (o : List ℕ) :
@@ -686,15 +686,15 @@ theorem ud_halted_run (I : Interp) (V : List Bool × List Bool → Bool) (vcode 
       (I.a * (vcode.length + (ulist (pairCode x (decodeBits o))).length +
           cV * (x.length + (decodeBits o).length + 1) ^ qV + 1) ^ I.d) := by
     refine (I.H_spec _ vcode (pairCode x (decodeBits o)) _ (by simp) (by simp) (by simp) (by simp)
-      (ud_priv _) hh.1).stk ?_
-    rw [ud_interpOut]
+      (ud_free _) hh.1).stk ?_
+    rw [ud_simOut]
     simp [resBits, hh.1, hh.2, ulist]
-  have r5 : RunsLe (blk ud_verdictS) none
+  have r5 : RunsLe (blk ud_acceptS) none
       (⟨[], [], vcode, [], [], true :: wNum (bitCode (V (x, decodeBits o))), [], [], [], [], [], [],
         [], []⟩ : ud_St).toS none
       (⟨[], [V (x, decodeBits o)], vcode, [], [], ud_vres (V (x, decodeBits o)), [], [], [], [], [],
         [], [], []⟩ : ud_St).toS 1 :=
-    RunsLe.blk (ud_verdict_step _ _ rfl)
+    RunsLe.blk (ud_accept_step _ _ rfl)
   have r6 : RunsLe (clr UK.res) none
       (⟨[], [V (x, decodeBits o)], vcode, [], [], ud_vres (V (x, decodeBits o)), [], [], [], [], [],
         [], [], []⟩ : ud_St).toS none
@@ -721,7 +721,7 @@ theorem ud_tailB_mono (a d lv cV qV n : ℕ) {R R' : ℕ} (h : R ≤ R') :
   unfold ud_tailB
   gcongr
 
-theorem ud_tail_run (I : Interp) (V : List Bool × List Bool → Bool) (vcode : List Bool)
+theorem ud_tail_run (I : Simulator) (V : List Bool × List Bool → Bool) (vcode : List Bool)
     (cV qV : ℕ) (hV : ∀ x y : List Bool, HaltsWithin (ofWord vcode) (pairCode x y)
       (cV * (x.length + y.length + 1) ^ qV) [bitCode (V (x, y))])
     (x : List Bool) (c : Cfg) :
@@ -798,15 +798,15 @@ theorem ud_tail_run (I : Interp) (V : List Bool × List Bool → Bool) (vcode : 
 
 def ud_bF (a d lp Cf K n : ℕ) : ℕ := a * (lp + 2 * n + Cf * (n + 1) ^ K + 1) ^ d
 
-def ud_budgetB (K n : ℕ) : ℕ :=
+def ud_clockB (K n : ℕ) : ℕ :=
   1 + (1 + ((K + 1) * (9 * (1 * (n + 1) ^ (K + 1)) + 2) + ((2 * (n + 1) ^ K + 1) +
     (2 * (n + 1) + 1))))
 
 def ud_headB (a d lp Cf K n : ℕ) : ℕ :=
-  (2 * n + 1) + ((4 * n + 1) + (ud_budgetB K n + (1 + (ud_bF a d lp Cf K n +
+  (2 * n + 1) + ((4 * n + 1) + (ud_clockB K n + (1 + (ud_bF a d lp Cf K n +
     ((2 * lp + 1) + 1)))))
 
-theorem ud_run (I : Interp) (pw vcode : List Bool) (V : List Bool × List Bool → Bool) (cV qV : ℕ)
+theorem ud_run (I : Simulator) (pw vcode : List Bool) (V : List Bool × List Bool → Bool) (cV qV : ℕ)
     (hV : ∀ x y : List Bool, HaltsWithin (ofWord vcode) (pairCode x y)
       (cV * (x.length + y.length + 1) ^ qV) [bitCode (V (x, y))])
     (Cf K : ℕ) (x : List Bool) :
@@ -828,13 +828,13 @@ theorem ud_run (I : Interp) (pw vcode : List Bool) (V : List Bool × List Bool �
       (2 * (ud_rz x).length + 1) := by
     refine (ud_mvb_run (by decide) (ud_rz x) none _ (by simp)).stk ?_
     simp [ud_rz]
-  have r3 : RunsLe (ud_budget Cf K) none
+  have r3 : RunsLe (ud_clock Cf K) none
       (⟨[], [], [], ud_zx x, [], [], [], ud_rz x, u x.length, [], [], [], [], []⟩ : ud_St).toS none
       (⟨[], [], [], ud_zx x, u (Cf * (x.length + 1) ^ K), [], [], ud_rz x, [], [], [], [], [], []⟩ :
         ud_St).toS
       (1 + (1 + (ud_powCost (x.length + 1) 1 K + ((2 * (x.length + 1) ^ K + 1) +
         (2 * (x.length + 1) + 1))))) :=
-    ud_budget_run Cf K x.length none _ rfl rfl rfl rfl rfl
+    ud_clock_run Cf K x.length none _ rfl rfl rfl rfl rfl
   have r4 : RunsLe (blk (pushBits UK.desc pw.reverse)) none
       (⟨[], [], [], ud_zx x, u (Cf * (x.length + 1) ^ K), [], [], ud_rz x, [], [], [], [], [], []⟩ :
         ud_St).toS none
@@ -850,8 +850,8 @@ theorem ud_run (I : Interp) (pw vcode : List Bool) (V : List Bool × List Bool �
       (I.a * (pw.length + (ulist (x.map bitCode)).length + Cf * (x.length + 1) ^ K + 1) ^ I.d) := by
     have h := I.F_spec (⟨[], [], pw, ud_zx x, u (Cf * (x.length + 1) ^ K), [], [], ud_rz x, [], [],
       [], [], [], []⟩ : ud_St).toS pw (x.map bitCode) (Cf * (x.length + 1) ^ K) (by simp)
-      (by simp [ud_zx]) (by simp) (by simp) (ud_priv _)
-    rw [ud_interpOut] at h
+      (by simp [ud_zx]) (by simp) (by simp) (ud_free _)
+    rw [ud_simOut] at h
     exact h
   have r6 : RunsLe (clr UK.desc) none
       (⟨[], [], pw, [], [], resBits (runFor (ofWord pw) (x.map bitCode) (Cf * (x.length + 1) ^ K)),
@@ -885,7 +885,7 @@ theorem ud_run (I : Interp) (pw vcode : List Bool) (V : List Bool × List Bool �
       hres.trans (Nat.mul_le_mul_left _ hBF)
     have hT := ud_tailB_mono I.a I.d vcode.length cV qV x.length hR
     have hpow := ud_powCost_le (x.length + 1) (by omega) K 1
-    simp only [ud_headB, ud_budgetB]
+    simp only [ud_headB, ud_clockB]
     omega
 
 open Polynomial in
@@ -907,11 +907,11 @@ def ud_P (a d mp lp lv cV qV Cf K : ℕ) : Polynomial ℕ :=
 theorem ud_P_eval (a d mp lp lv cV qV Cf K n : ℕ) :
     (ud_P a d mp lp lv cV qV Cf K).eval n =
       ud_headB a d lp Cf K n + ud_tailB a d lv cV qV n (mp * ud_bF a d lp Cf K n) := by
-  simp only [ud_P, ud_headB, ud_budgetB, ud_tailB, ud_bF, Polynomial.eval_add, Polynomial.eval_mul,
+  simp only [ud_P, ud_headB, ud_clockB, ud_tailB, ud_bF, Polynomial.eval_add, Polynomial.eval_mul,
     Polynomial.eval_pow, Polynomial.eval_C, Polynomial.eval_X, Polynomial.eval_one,
     Polynomial.eval_ofNat]
 
-theorem ud_machine (I : Interp) (pw vcode : List Bool) (V : List Bool × List Bool → Bool)
+theorem ud_machine (I : Simulator) (pw vcode : List Bool) (V : List Bool × List Bool → Bool)
     (cV qV : ℕ) (hV : ∀ x y : List Bool, HaltsWithin (ofWord vcode) (pairCode x y)
       (cV * (x.length + y.length + 1) ^ qV) [bitCode (V (x, y))])
     (Cf K : ℕ) : ∃ P : Polynomial ℕ, ∀ x : List Bool,
@@ -923,7 +923,7 @@ theorem ud_machine (I : Interp) (pw vcode : List Bool) (V : List Bool × List Bo
   rw [ud_P_eval]
   exact ud_run I pw vcode V cV qV hV Cf K x
 
-def ud_polyTM (D : Frag UK (Option Bool)) (g : List Bool → Bool) (P : Polynomial ℕ)
+def ud_polyTM (D : Block UK (Option Bool)) (g : List Bool → Bool) (P : Polynomial ℕ)
     (h : ∀ x : List Bool, RunsLe D none (fun k => if k = UK.inp then x else []) none
       (fun k => if k = UK.out then [g x] else []) (P.eval x.length)) :
     TM2ComputableInPolyTime (Computability.encodingList Bool).encode
@@ -947,7 +947,7 @@ def ud_polyTM (D : Frag UK (Option Bool)) (g : List Bool → Bool) (P : Polynomi
       grind
     grind
 
-theorem ud_eq_of_poly (I : Interp) (hC : CompileSpec) (U : B0001.Statements.Levin.BinTM)
+theorem ud_eq_of_poly (I : Simulator) (hC : CompileSpec) (U : B0001.Statements.Levin.BinTM)
     (hU : B0001.Statements.Levin.Sound B0001.Statements.Levin.satVerify U)
     (hP : B0001.Statements.Levin.PolyOnSat U) : B0001.Statements.PNP.PEqNP := by
   obtain ⟨PU, cU, -, hPU⟩ := hC U.tm Bool Bool bitCode bitCode bitCode_injective bitCode_injective
@@ -974,11 +974,11 @@ theorem ud_eq_of_poly (I : Interp) (hC : CompileSpec) (U : B0001.Statements.Levi
     obtain ⟨hpc, hstk⟩ := hh.mono hle
     simp [ud_bit, hpc, hstk, decodeBits_bitCode, hs]
 
-theorem universalPolyIff_of (I : Interp) (hC : CompileSpec) :
+theorem universalPolyIff_of (I : Simulator) (hC : CompileSpec) :
     B0001.Statements.Levin.UniversalPolyIff :=
   fun U hU => ⟨ud_eq_of_poly I hC U hU.1, ud_poly_of_eq U hU⟩
 
-theorem iff_of (I : Interp) (hC : CompileSpec)
+theorem iff_of (I : Simulator) (hC : CompileSpec)
     (hE : B0001.Statements.Levin.UniversalExists) :
     B0001.Statements.Levin.SoundPolySearcherIff := by
   constructor

@@ -27,12 +27,7 @@ theorem natDegree_diffPoly {n : ℕ} (x y : Fin n → Bool) :
   exact (natDegree_C_mul_X_pow_le _ _).trans (by omega)
 
 theorem diffPoly_ne_zero {n : ℕ} {x y : Fin n → Bool} (h : x ≠ y) : diffPoly (K := K) x y ≠ 0 := by
-  obtain ⟨i0, hi0⟩ : ∃ i, x i ≠ y i := by
-    by_contra hc
-    apply h
-    funext i
-    by_contra hne
-    exact hc ⟨i, hne⟩
+  obtain ⟨i0, hi0⟩ := Function.ne_iff.mp h
   intro hz
   have hcoeff := congrArg (fun p => Polynomial.coeff p i0.val) hz
   simp only [diffPoly, finsetSum_coeff, coeff_C_mul_X_pow, coeff_zero] at hcoeff

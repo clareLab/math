@@ -1,7 +1,7 @@
 module
 
 public import B0038.Seq.Setting
-public import B0038.Linear.Glue
+public import B0038.Linear.BlockDiag
 
 @[expose] public section
 
@@ -79,36 +79,38 @@ def Admissible : Prop :=
   (σ.α → σ.Negl fun i => (finrank (σ.k i) (LinearMap.ker (S.A i)) : ℝ)) ∧
   (σ.β → σ.Negl fun i => (finrank (σ.k i) (LinearMap.ker (S.B i)) : ℝ))
 
-def RepairAt (i : ℕ) (c : ℝ) : Prop :=
+def HasCommApproxAt (i : ℕ) (c : ℝ) : Prop :=
   ∃ A' B' : Module.End (σ.k i) (S.X i), A' * B' = B' * A' ∧
     (rk (S.A i - A') : ℝ) ≤ c ∧ (rk (S.B i - B') : ℝ) ≤ c ∧
     (σ.α → IsUnit A') ∧ (σ.β → IsUnit B')
 
-def Repairable (τ : ℝ) : Prop :=
-  ∀ᶠ i in (σ.ω : Filter ℕ), S.RepairAt i (τ * σ.n i)
+def HasCommApprox (τ : ℝ) : Prop :=
+  ∀ᶠ i in (σ.ω : Filter ℕ), S.HasCommApproxAt i (τ * σ.n i)
 
-def FullyRepairable : Prop := ∀ τ : ℝ, 0 < τ → S.Repairable τ
+def IsRankStable : Prop := ∀ τ : ℝ, 0 < τ → S.HasCommApprox τ
 
-def kerLen (f : σ.PolySeq) : ℝ :=
+def kerDensity (f : σ.PolySeq) : ℝ :=
   limUnder (σ.ω : Filter ℕ) fun i =>
     (finrank (σ.k i) (LinearMap.ker (ev2 (S.A i) (S.B i) (f.1 i))) : ℝ) / σ.n i
 
-def kerLen1 (D : ℕ) (h : σ.PolySeq1) : ℝ :=
+def kerDensity1 (D : ℕ) (h : σ.PolySeq1) : ℝ :=
   limUnder (σ.ω : Filter ℕ) fun i =>
     (finrank (σ.k i) (LinearMap.ker (Polynomial.aeval (S.A i - S.B i ^ D) (h.1 i))) : ℝ) / σ.n i
 
 variable {S}
 
-theorem RepairAt.mono {i : ℕ} {c c' : ℝ} (h : S.RepairAt i c) (hc : c ≤ c') : S.RepairAt i c' := by
+theorem HasCommApproxAt.mono {i : ℕ} {c c' : ℝ} (h : S.HasCommApproxAt i c) (hc : c ≤ c') :
+    S.HasCommApproxAt i c' := by
   obtain ⟨A', B', h1, h2, h3, h4, h5⟩ := h
   exact ⟨A', B', h1, h2.trans hc, h3.trans hc, h4, h5⟩
 
-theorem Repairable.mono {τ τ' : ℝ} (h : S.Repairable τ) (hτ : τ ≤ τ') : S.Repairable τ' := by
+theorem HasCommApprox.mono {τ τ' : ℝ} (h : S.HasCommApprox τ) (hτ : τ ≤ τ') :
+    S.HasCommApprox τ' := by
   filter_upwards [h] with i hi
   exact hi.mono (mul_le_mul_of_nonneg_right hτ (Nat.cast_nonneg _))
 
-theorem fullyRepairable_of_forall (h : ∀ τ : ℝ, 0 < τ → ∃ τ' ≤ τ, S.Repairable τ') :
-    S.FullyRepairable := fun τ hτ => by
+theorem isRankStable_of_forall (h : ∀ τ : ℝ, 0 < τ → ∃ τ' ≤ τ, S.HasCommApprox τ') :
+    S.IsRankStable := fun τ hτ => by
   obtain ⟨τ', hτ', h'⟩ := h τ hτ
   exact h'.mono hτ'
 
@@ -117,24 +119,24 @@ variable (S)
 theorem finrank_le_n (i : ℕ) (W : Submodule (σ.k i) (S.X i)) : finrank (σ.k i) W ≤ σ.n i :=
   (Submodule.finrank_le _).trans (S.dim_le i)
 
-theorem kerLen_mem_Icc (f : σ.PolySeq) : S.kerLen f ∈ Set.Icc (0 : ℝ) 1 :=
+theorem kerDensity_mem_Icc (f : σ.PolySeq) : S.kerDensity f ∈ Set.Icc (0 : ℝ) 1 :=
   Setting.limUnder_ratio_mem_Icc
     (x := fun i => finrank (σ.k i) (LinearMap.ker (ev2 (S.A i) (S.B i) (f.1 i))))
     fun i => S.finrank_le_n i _
 
-theorem kerLen1_mem_Icc (D : ℕ) (h : σ.PolySeq1) : S.kerLen1 D h ∈ Set.Icc (0 : ℝ) 1 :=
+theorem kerDensity1_mem_Icc (D : ℕ) (h : σ.PolySeq1) : S.kerDensity1 D h ∈ Set.Icc (0 : ℝ) 1 :=
   Setting.limUnder_ratio_mem_Icc
     (x := fun i => finrank (σ.k i) (LinearMap.ker (Polynomial.aeval (S.A i - S.B i ^ D) (h.1 i))))
     fun i => S.finrank_le_n i _
 
-theorem bddAbove_kerLen : BddAbove (Set.range S.kerLen) :=
-  ⟨1, by rintro _ ⟨f, rfl⟩; exact (S.kerLen_mem_Icc f).2⟩
+theorem bddAbove_kerDensity : BddAbove (Set.range S.kerDensity) :=
+  ⟨1, by rintro _ ⟨f, rfl⟩; exact (S.kerDensity_mem_Icc f).2⟩
 
-theorem bddAbove_kerLen1 (D : ℕ) : BddAbove (Set.range (S.kerLen1 D)) :=
-  ⟨1, by rintro _ ⟨h, rfl⟩; exact (S.kerLen1_mem_Icc D h).2⟩
+theorem bddAbove_kerDensity1 (D : ℕ) : BddAbove (Set.range (S.kerDensity1 D)) :=
+  ⟨1, by rintro _ ⟨h, rfl⟩; exact (S.kerDensity1_mem_Icc D h).2⟩
 
-theorem fullyRepairable_of_negl_dim
-    (h : σ.Negl fun i => (finrank (σ.k i) (S.X i) : ℝ)) : S.FullyRepairable := by
+theorem isRankStable_of_negl_dim
+    (h : σ.Negl fun i => (finrank (σ.k i) (S.X i) : ℝ)) : S.IsRankStable := by
   intro τ hτ
   filter_upwards [h τ hτ] with i hi
   refine ⟨1, 1, rfl, ?_, ?_, fun _ => isUnit_one, fun _ => isUnit_one⟩
@@ -174,10 +176,10 @@ theorem restrict_admissible (hS : S.Admissible) (Z C : ∀ i, Submodule (σ.k i)
     simp only [Pi.add_apply]
     exact_mod_cast h1.trans (Nat.add_le_add_right h2 _)
 
-theorem restrict_repairAt_iff (Z C : ∀ i, Submodule (σ.k i) (S.X i))
+theorem restrict_hasCommApproxAt_iff (Z C : ∀ i, Submodule (σ.k i) (S.X i))
     (hZC : ∀ i, IsCompl (Z i) (C i)) (hA : σ.Negl fun i => (defect (S.A i) (Z i) : ℝ))
     (hB : σ.Negl fun i => (defect (S.B i) (Z i) : ℝ)) (i : ℕ) (c : ℝ) :
-    (S.restrict Z C hZC hA hB).RepairAt i c ↔
+    (S.restrict Z C hZC hA hB).HasCommApproxAt i c ↔
       ∃ A' B' : Module.End (σ.k i) (Z i), A' * B' = B' * A' ∧
         (rk (compress (hZC i) (S.A i) - A') : ℝ) ≤ c ∧
         (rk (compress (hZC i) (S.B i) - B') : ℝ) ≤ c ∧ (σ.α → IsUnit A') ∧ (σ.β → IsUnit B') :=
@@ -216,21 +218,21 @@ theorem perturb_admissible (hS : S.Admissible) (A' B' : ∀ i, Module.End (σ.k 
     simp only [Pi.add_apply]
     exact_mod_cast this
 
-theorem perturb_repairAt_iff (A' B' : ∀ i, Module.End (σ.k i) (S.X i))
+theorem perturb_hasCommApproxAt_iff (A' B' : ∀ i, Module.End (σ.k i) (S.X i))
     (hA : σ.Negl fun i => (rk (S.A i - A' i) : ℝ)) (hB : σ.Negl fun i => (rk (S.B i - B' i) : ℝ))
     (i : ℕ) (c : ℝ) :
-    (S.perturb A' B' hA hB).RepairAt i c ↔
+    (S.perturb A' B' hA hB).HasCommApproxAt i c ↔
       ∃ A'' B'' : Module.End (σ.k i) (S.X i), A'' * B'' = B'' * A'' ∧
         (rk (A' i - A'') : ℝ) ≤ c ∧ (rk (B' i - B'') : ℝ) ≤ c ∧ (σ.α → IsUnit A'') ∧
         (σ.β → IsUnit B'') :=
   Iff.rfl
 
-theorem repairable_of_perturb (A' B' : ∀ i, Module.End (σ.k i) (S.X i))
+theorem hasCommApprox_of_perturb (A' B' : ∀ i, Module.End (σ.k i) (S.X i))
     (hA : σ.Negl fun i => (rk (S.A i - A' i) : ℝ)) (hB : σ.Negl fun i => (rk (S.B i - B' i) : ℝ))
-    (τ : ℝ) (h : (S.perturb A' B' hA hB).Repairable τ) (ε : ℝ) (hε : 0 < ε) :
-    S.Repairable (τ + ε) := by
+    (τ : ℝ) (h : (S.perturb A' B' hA hB).HasCommApprox τ) (ε : ℝ) (hε : 0 < ε) :
+    S.HasCommApprox (τ + ε) := by
   filter_upwards [h, hA ε hε, hB ε hε] with i hi hai hbi
-  obtain ⟨A'', B'', hc, ha, hb, hα, hβ⟩ := (S.perturb_repairAt_iff A' B' hA hB i _).1 hi
+  obtain ⟨A'', B'', hc, ha, hb, hα, hβ⟩ := (S.perturb_hasCommApproxAt_iff A' B' hA hB i _).1 hi
   refine ⟨A'', B'', hc, ?_, ?_, hα, hβ⟩
   · have h1 := rk_sub_le_rk_sub_add (S.A i) (A' i) A''
     have h3 : (rk (S.A i - A'') : ℝ) ≤ rk (S.A i - A' i) + rk (A' i - A'') := by exact_mod_cast h1
@@ -239,41 +241,41 @@ theorem repairable_of_perturb (A' B' : ∀ i, Module.End (σ.k i) (S.X i))
     have h3 : (rk (S.B i - B'') : ℝ) ≤ rk (S.B i - B' i) + rk (B' i - B'') := by exact_mod_cast h1
     linarith
 
-theorem fullyRepairable_of_perturb (A' B' : ∀ i, Module.End (σ.k i) (S.X i))
+theorem isRankStable_of_perturb (A' B' : ∀ i, Module.End (σ.k i) (S.X i))
     (hA : σ.Negl fun i => (rk (S.A i - A' i) : ℝ)) (hB : σ.Negl fun i => (rk (S.B i - B' i) : ℝ))
-    (h : (S.perturb A' B' hA hB).FullyRepairable) : S.FullyRepairable := by
+    (h : (S.perturb A' B' hA hB).IsRankStable) : S.IsRankStable := by
   intro τ hτ
-  have := S.repairable_of_perturb A' B' hA hB (τ / 2) (h (τ / 2) (by positivity)) (τ / 2)
+  have := S.hasCommApprox_of_perturb A' B' hA hB (τ / 2) (h (τ / 2) (by positivity)) (τ / 2)
     (by positivity)
   rwa [add_halves] at this
 
-theorem repairable_glue (Z₁ Z₂ C : ∀ i, Submodule (σ.k i) (S.X i))
+theorem hasCommApprox_dsum (Z₁ Z₂ C : ∀ i, Submodule (σ.k i) (S.X i))
     (h₁ : ∀ i, IsCompl (Z₁ i) (Z₂ i ⊔ C i)) (h₂ : ∀ i, IsCompl (Z₂ i) (Z₁ i ⊔ C i))
     (hA₁ : σ.Negl fun i => (defect (S.A i) (Z₁ i) : ℝ))
     (hB₁ : σ.Negl fun i => (defect (S.B i) (Z₁ i) : ℝ))
     (hA₂ : σ.Negl fun i => (defect (S.A i) (Z₂ i) : ℝ))
     (hB₂ : σ.Negl fun i => (defect (S.B i) (Z₂ i) : ℝ)) (τ₁ τ₂ θ : ℝ)
-    (r₁ : (S.restrict Z₁ (fun i => Z₂ i ⊔ C i) h₁ hA₁ hB₁).Repairable τ₁)
-    (r₂ : (S.restrict Z₂ (fun i => Z₁ i ⊔ C i) h₂ hA₂ hB₂).Repairable τ₂)
+    (r₁ : (S.restrict Z₁ (fun i => Z₂ i ⊔ C i) h₁ hA₁ hB₁).HasCommApprox τ₁)
+    (r₂ : (S.restrict Z₂ (fun i => Z₁ i ⊔ C i) h₂ hA₂ hB₂).HasCommApprox τ₂)
     (hC : ∀ᶠ i in (σ.ω : Filter ℕ), (finrank (σ.k i) (C i) : ℝ) ≤ θ * σ.n i)
-    (ε : ℝ) (hε : 0 < ε) : S.Repairable (τ₁ + τ₂ + θ + ε) := by
+    (ε : ℝ) (hε : 0 < ε) : S.HasCommApprox (τ₁ + τ₂ + θ + ε) := by
   filter_upwards [r₁, r₂, hC, hA₁ (ε / 2) (by positivity), hA₂ (ε / 2) (by positivity),
     hB₁ (ε / 2) (by positivity), hB₂ (ε / 2) (by positivity)] with i hr₁ hr₂ hCi ha₁ ha₂ hb₁ hb₂
-  obtain ⟨A₁, B₁, c₁, hA₁', hB₁', hα₁, hβ₁⟩ := (S.restrict_repairAt_iff _ _ _ _ _ i _).1 hr₁
-  obtain ⟨A₂, B₂, c₂, hA₂', hB₂', hα₂, hβ₂⟩ := (S.restrict_repairAt_iff _ _ _ _ _ i _).1 hr₂
+  obtain ⟨A₁, B₁, c₁, hA₁', hB₁', hα₁, hβ₁⟩ := (S.restrict_hasCommApproxAt_iff _ _ _ _ _ i _).1 hr₁
+  obtain ⟨A₂, B₂, c₂, hA₂', hB₂', hα₂, hβ₂⟩ := (S.restrict_hasCommApproxAt_iff _ _ _ _ _ i _).1 hr₂
   have hC' := isCompl_of_isCompl_isCompl (h₁ i) (h₂ i)
-  refine ⟨glue (h₁ i) (h₂ i) hC' A₁ A₂, glue (h₁ i) (h₂ i) hC' B₁ B₂,
-    glue_mul_comm (h₁ i) (h₂ i) hC' c₁ c₂, ?_, ?_,
-    fun hα => isUnit_glue (h₁ i) (h₂ i) hC' (hα₁ hα) (hα₂ hα),
-    fun hβ => isUnit_glue (h₁ i) (h₂ i) hC' (hβ₁ hβ) (hβ₂ hβ)⟩
-  · have e := rk_sub_glue_le (h₁ i) (h₂ i) hC' (S.A i) A₁ A₂
-    have e' : (rk (S.A i - glue (h₁ i) (h₂ i) hC' A₁ A₂) : ℝ) ≤
+  refine ⟨dsum (h₁ i) (h₂ i) hC' A₁ A₂, dsum (h₁ i) (h₂ i) hC' B₁ B₂,
+    dsum_mul_comm (h₁ i) (h₂ i) hC' c₁ c₂, ?_, ?_,
+    fun hα => isUnit_dsum (h₁ i) (h₂ i) hC' (hα₁ hα) (hα₂ hα),
+    fun hβ => isUnit_dsum (h₁ i) (h₂ i) hC' (hβ₁ hβ) (hβ₂ hβ)⟩
+  · have e := rk_sub_dsum_le (h₁ i) (h₂ i) hC' (S.A i) A₁ A₂
+    have e' : (rk (S.A i - dsum (h₁ i) (h₂ i) hC' A₁ A₂) : ℝ) ≤
         defect (S.A i) (Z₁ i) + rk (compress (h₁ i) (S.A i) - A₁) + defect (S.A i) (Z₂ i) +
           rk (compress (h₂ i) (S.A i) - A₂) + finrank (σ.k i) (C i) := by
       exact_mod_cast e
     linarith
-  · have e := rk_sub_glue_le (h₁ i) (h₂ i) hC' (S.B i) B₁ B₂
-    have e' : (rk (S.B i - glue (h₁ i) (h₂ i) hC' B₁ B₂) : ℝ) ≤
+  · have e := rk_sub_dsum_le (h₁ i) (h₂ i) hC' (S.B i) B₁ B₂
+    have e' : (rk (S.B i - dsum (h₁ i) (h₂ i) hC' B₁ B₂) : ℝ) ≤
         defect (S.B i) (Z₁ i) + rk (compress (h₁ i) (S.B i) - B₁) + defect (S.B i) (Z₂ i) +
           rk (compress (h₂ i) (S.B i) - B₂) + finrank (σ.k i) (C i) := by
       exact_mod_cast e

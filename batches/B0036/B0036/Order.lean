@@ -29,11 +29,6 @@ theorem trace_submatrix_le {A : Matrix τ τ ℂ} (hA : A.PosSemidef) {e : ι �
   exact sum_comp_le he (fun t => (A t t).re)
     fun t => (Complex.nonneg_iff.mp (hA.diag_nonneg (i := t))).1
 
-omit [DecidableEq τ] [DecidableEq ι] in
-theorem trace_submatrix_eq (A : Matrix τ τ ℂ) {e : ι → τ} (he : Bijective e) :
-    (A.submatrix e e).trace = A.trace :=
-  he.sum_comp fun t => A t t
-
 omit [DecidableEq ι] in
 private theorem trace_mul_re_nonneg {X Y : Matrix ι ι ℂ} (hX : X.PosSemidef)
     (hY : Y.PosSemidef) : 0 ≤ (X * Y).trace.re := by
@@ -68,18 +63,11 @@ private theorem purity_submatrix_le {A : Matrix τ τ ℂ} (hA : A.IsHermitian) 
         sum_comp_le he (fun u => ∑ u', ‖A u u'‖ ^ 2)
           fun _ => Finset.sum_nonneg fun _ _ => sq_nonneg _
 
-omit [DecidableEq τ] [DecidableEq ι] in
-theorem purity_submatrix_eq {A : Matrix τ τ ℂ} (hA : A.IsHermitian) {e : ι → τ}
-    (he : Bijective e) : (A.submatrix e e * A.submatrix e e).trace.re = (A * A).trace.re := by
-  rw [B0031.purity_eq hA, B0031.purity_eq (hA.submatrix e)]
-  calc ∑ p, ∑ p', ‖A.submatrix e e p p'‖ ^ 2 = ∑ p, ∑ u', ‖A (e p) u'‖ ^ 2 :=
-        Finset.sum_congr rfl fun p _ => he.sum_comp fun u' => ‖A (e p) u'‖ ^ 2
-    _ = ∑ u, ∑ u', ‖A u u'‖ ^ 2 := he.sum_comp fun u => ∑ u', ‖A u u'‖ ^ 2
-
 omit [DecidableEq τ] in
-theorem purity_pass {A : Matrix τ τ ℂ} (hA : A.PosSemidef) {e : ι → τ} (he : Injective e)
-    {M : Matrix ι ι ℂ} (hM : M.PosSemidef) (hD : (A.submatrix e e - M).PosSemidef) {l : ℝ}
-    (h : (A * A).trace.re ≤ l) : (M * M).trace.re ≤ l :=
+theorem purity_le_of_le_submatrix {A : Matrix τ τ ℂ} (hA : A.PosSemidef) {e : ι → τ}
+    (he : Injective e) {M : Matrix ι ι ℂ} (hM : M.PosSemidef)
+    (hD : (A.submatrix e e - M).PosSemidef) {l : ℝ} (h : (A * A).trace.re ≤ l) :
+    (M * M).trace.re ≤ l :=
   (purity_mono hM hD).trans ((purity_submatrix_le hA.isHermitian he).trans h)
 
 omit [Fintype τ] [Fintype ι] in
@@ -91,7 +79,8 @@ private theorem submatrix_smul_one_sub (A : Matrix τ τ ℂ) {e : ι → τ} (h
     he.eq_iff]
 
 omit [Fintype τ] [Fintype ι] in
-theorem operator_pass {A : Matrix τ τ ℂ} {e : ι → τ} (he : Injective e) {M : Matrix ι ι ℂ}
+theorem posSemidef_smul_one_sub_of_le_submatrix {A : Matrix τ τ ℂ} {e : ι → τ} (he : Injective e)
+    {M : Matrix ι ι ℂ}
     (hD : (A.submatrix e e - M).PosSemidef) {l : ℝ}
     (h : (l • (1 : Matrix τ τ ℂ) - A).PosSemidef) :
     (l • (1 : Matrix ι ι ℂ) - M).PosSemidef := by
@@ -100,14 +89,6 @@ theorem operator_pass {A : Matrix τ τ ℂ} {e : ι → τ} (he : Injective e) 
     rwa [submatrix_smul_one_sub A he l] at this
   have := h1.add hD
   rwa [sub_add_sub_cancel] at this
-
-omit [Fintype τ] [Fintype ι] in
-theorem operator_back {A : Matrix τ τ ℂ} {e : ι → τ} (he : Bijective e) {l : ℝ}
-    (h : (l • (1 : Matrix ι ι ℂ) - A.submatrix e e).PosSemidef) :
-    (l • (1 : Matrix τ τ ℂ) - A).PosSemidef := by
-  rw [← Matrix.posSemidef_submatrix_equiv (Equiv.ofBijective e he),
-    submatrix_smul_one_sub A (Equiv.ofBijective e he).injective l]
-  exact h
 
 omit [Fintype ι] [DecidableEq ι] in
 theorem sub_partial_posSemidef {V Q : Type*} [Fintype V] [DecidableEq V] [Fintype Q]
