@@ -1,0 +1,145 @@
+module
+
+public import B0041.Centre.Volume
+
+@[expose] public section
+
+namespace B0041
+
+open Finset
+
+variable {d : ℕ} [NeZero d] {X : Type*} [Fintype X] [DecidableEq X] (s : Fin d → Equiv.Perm X)
+
+def Sep (T : Finset X) (l : ℕ) : Prop := ∀ x ∈ T, ∀ y ∈ T, x ≠ y → ¬ Near s x y l
+
+omit [NeZero d] [Fintype X] in
+theorem exists_maxSep (S : Finset X) (l : ℕ) :
+    ∃ T ⊆ S, Sep s T l ∧ ∀ x ∈ S, ∃ y ∈ T, Near s x y l := by
+  classical
+  obtain ⟨T, hT, hmax⟩ := exists_max_image (S.powerset.filter fun T => Sep s T l) Finset.card
+    ⟨∅, mem_filter.2 ⟨empty_mem_powerset S, fun x hx => absurd hx (notMem_empty x)⟩⟩
+  obtain ⟨hTS, hTsep⟩ := mem_filter.1 hT
+  refine ⟨T, mem_powerset.1 hTS, hTsep, fun x hx => ?_⟩
+  by_cases hxT : x ∈ T
+  · exact ⟨x, hxT, near_refl s x l⟩
+  · by_contra hno
+    push Not at hno
+    have hsep' : Sep s (insert x T) l := by
+      intro a ha b hb hab
+      rcases mem_insert.1 ha with rfl | ha'
+      · rcases mem_insert.1 hb with rfl | hb'
+        · exact absurd rfl hab
+        · exact hno b hb'
+      · rcases mem_insert.1 hb with rfl | hb'
+        · exact fun h => hno a ha' (Near.symm s h)
+        · exact hTsep a ha' b hb' hab
+    have := hmax (insert x T)
+      (mem_filter.2 ⟨mem_powerset.2 (insert_subset hx (mem_powerset.1 hTS)), hsep'⟩)
+    rw [card_insert_of_notMem hxT] at this
+    omega
+
+noncomputable def maxSep (S : Finset X) (l : ℕ) : Finset X := Classical.choose (exists_maxSep s S l)
+
+omit [NeZero d] [Fintype X] in
+theorem maxSep_spec (S : Finset X) (l : ℕ) :
+    maxSep s S l ⊆ S ∧ Sep s (maxSep s S l) l ∧ ∀ x ∈ S, ∃ y ∈ maxSep s S l, Near s x y l :=
+  Classical.choose_spec (exists_maxSep s S l)
+
+def scl (K j : ℕ) : ℕ := 2 ^ (K - j)
+
+theorem one_le_scl (K j : ℕ) : 1 ≤ scl K j := Nat.one_le_two_pow
+
+theorem scl_succ {K j : ℕ} (h : j + 1 ≤ K) : scl K j = 2 * scl K (j + 1) := by
+  unfold scl
+  rw [show K - j = K - (j + 1) + 1 by omega, pow_succ]
+  ring
+
+theorem scl_anti (K : ℕ) {j j' : ℕ} (h : j ≤ j') : scl K j' ≤ scl K j :=
+  Nat.pow_le_pow_right (by norm_num) (by omega)
+
+open Classical in
+noncomputable def candOf (C : Finset X) (r : ℕ) : Finset X :=
+  univ.filter fun x => Clean s x (aB d * r) ∧ x ∉ C
+
+noncomputable def covS (K : ℕ) : ℕ → Finset X
+  | 0 => ∅
+  | j + 1 => covS K j ∪ (maxSep s (candOf s (covS K j) (scl K j)) (scl K j)).biUnion
+      fun x => region s x (scl K j)
+
+noncomputable def cent (K j : ℕ) : Finset X := maxSep s (candOf s (covS s K j) (scl K j)) (scl K j)
+
+theorem covS_succ (K j : ℕ) :
+    covS s K (j + 1) = covS s K j ∪ (cent s K j).biUnion fun x => region s x (scl K j) := rfl
+
+variable {s}
+
+theorem cent_spec {K j : ℕ} {x : X} (hx : x ∈ cent s K j) :
+    Clean s x (aB d * scl K j) ∧ x ∉ covS s K j := by
+  classical
+  have := (maxSep_spec s _ _).1 hx
+  unfold candOf at this
+  exact (mem_filter.1 this).2
+
+theorem cent_sep (K j : ℕ) : Sep s (cent s K j) (scl K j) := (maxSep_spec s _ _).2.1
+
+theorem covS_mono (K : ℕ) {j j' : ℕ} (h : j ≤ j') : covS s K j ⊆ covS s K j' := by
+  induction h with
+  | refl => exact Subset.refl _
+  | step _ ih => exact ih.trans (subset_union_left)
+
+omit [Fintype X] in
+theorem mem_region_self {x : X} {r : ℕ} (hx : Clean s x (aB d * r)) (hr : 1 ≤ r) :
+    x ∈ region s x r :=
+  ball_subset_region hx hr ((mem_ball s).2 (near_refl s x r))
+
+theorem clean_mem_covS (K j : ℕ) {x : X} (hx : Clean s x (aB d * scl K j)) :
+    x ∈ covS s K (j + 1) := by
+  classical
+  rw [covS_succ]
+  by_cases hc : x ∈ covS s K j
+  · exact mem_union_left _ hc
+  · refine mem_union_right _ ?_
+    have hcand : x ∈ candOf s (covS s K j) (scl K j) := by
+      unfold candOf
+      exact mem_filter.2 ⟨mem_univ x, hx, hc⟩
+    obtain ⟨y, hy, hxy⟩ := (maxSep_spec s _ _).2.2 x hcand
+    refine mem_biUnion.2 ⟨y, hy, ?_⟩
+    exact ball_subset_region (cent_spec hy).1 (one_le_scl K j) ((mem_ball s).2 (Near.symm s hxy))
+
+theorem mem_covS {K j : ℕ} {p : X} :
+    p ∈ covS s K j ↔ ∃ j' < j, ∃ y ∈ cent s K j', p ∈ region s y (scl K j') := by
+  induction j with
+  | zero => simp [covS]
+  | succ j ih =>
+    rw [covS_succ, mem_union, ih, mem_biUnion]
+    constructor
+    · rintro (⟨j', hj', y, hy, hp⟩ | ⟨y, hy, hp⟩)
+      · exact ⟨j', by omega, y, hy, hp⟩
+      · exact ⟨j, by omega, y, hy, hp⟩
+    · rintro ⟨j', hj', y, hy, hp⟩
+      rcases Nat.lt_succ_iff_lt_or_eq.1 hj' with h | rfl
+      · exact Or.inl ⟨j', h, y, hy, hp⟩
+      · exact Or.inr ⟨y, hy, hp⟩
+
+theorem cent_not_clean {K j : ℕ} (hj : j + 1 ≤ K) {x : X} (hx : x ∈ cent s K (j + 1)) :
+    ¬ Clean s x (aB d * (2 * scl K (j + 1))) := by
+  intro hc
+  rw [← scl_succ hj] at hc
+  exact (cent_spec hx).2 (clean_mem_covS K j hc)
+
+theorem cent_unique {K j j' : ℕ} {x : X} (hx : x ∈ cent s K j) (hx' : x ∈ cent s K j') :
+    j = j' := by
+  by_contra hne
+  rcases lt_or_gt_of_ne hne with h | h
+  · have h1 : x ∈ covS s K (j + 1) := by
+      rw [covS_succ]
+      exact mem_union_right _
+        (mem_biUnion.2 ⟨x, hx, mem_region_self (cent_spec hx).1 (one_le_scl K j)⟩)
+    exact (cent_spec hx').2 (covS_mono K (by omega) h1)
+  · have h1 : x ∈ covS s K (j' + 1) := by
+      rw [covS_succ]
+      exact mem_union_right _
+        (mem_biUnion.2 ⟨x, hx', mem_region_self (cent_spec hx').1 (one_le_scl K j')⟩)
+    exact (cent_spec hx).2 (covS_mono K (by omega) h1)
+
+end B0041
