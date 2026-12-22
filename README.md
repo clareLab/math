@@ -6,6 +6,8 @@ License: MIT, except the third-party code in `batches/B0008/OAI` (Apache-2.0) an
 `batches/B0008/FixedPointTheorems` (MIT, with an Apache-2.0 patch); see `batches/B0008/NOTICE`
 and `batches/B0020/NOTICE`.
 
+- [B0052](batches/B0052)
+  - R0113 Up to seven subgroups of (Z/p^2)^3 × E become F_p-subspaces under one bijection: for every odd prime p, every abelian group E with pE = 0 and subgroups H_i, i ∈ I, of (Z/p^2)^3 × E with |I| ≤ 7, (i) some bijection f : (Z/p^2)^3 × E → F_p^6 × E and F_p-subspaces U_i of F_p^6 × E have f(H_i) = U_i for every i; (ii) if E is finite, h(s) = log_p[(Z/p^2)^3 × E : ∩_{i∈s} H_i] is an F_p-representable polymatroid and log_2[(Z/p^2)^3 × E : ∩_{i∈s} H_i] = (log_2 p)·h(s)
 - [B0051](batches/B0051)
   - R0112 Profiles of up to seven subgroups of (Z/4)^3 are GF(2)/GF(q) mixtures: for every odd prime q, R0052 (i) holds with GF(q) in place of GF(7)
 - [B0050](batches/B0050)
