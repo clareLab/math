@@ -6,6 +6,8 @@ License: MIT, except the third-party code in `batches/B0008/OAI` (Apache-2.0) an
 `batches/B0008/FixedPointTheorems` (MIT, with an Apache-2.0 patch); see `batches/B0008/NOTICE`
 and `batches/B0020/NOTICE`.
 
+- [B0051](batches/B0051)
+  - R0112 Profiles of up to seven subgroups of (Z/4)^3 are GF(2)/GF(q) mixtures: for every odd prime q, R0052 (i) holds with GF(q) in place of GF(7)
 - [B0050](batches/B0050)
   - R0111 Matrix pairs of size 4m with commutator of rank 4 and each matrix at rank distance at least m from the centralizer of the other, and no rank stability of almost commuting matrices with one matrix fixed: for every m ≥ 1 and every field F, the block diagonal matrices A = S ⊕ U and B = U ⊕ S over F, where S and U are the 2m × 2m matrices over F with rows and columns indexed by {0, …, 2m − 1}, S e_i = e_(i + 1 mod 2m), U e_i = e_i + e_(i + m) for i < m and U e_i = e_i for i ≥ m, for the standard basis vectors e_i, have rank(AB − BA) = 4, rank(B − B′) ≥ m for every matrix B′ of the same size commuting with A and rank(A − A′) ≥ m for every matrix A′ of the same size commuting with B; and for every field F and every real number ε ≤ 1/4, no δ > 0 is such that for every n all n × n matrices A and B over F with rank(AB − BA) < δn have an n × n matrix B′ over F that commutes with A and has rank(B − B′) < εn, and none is such that for every n all n × n matrices A and B over F with rank(AB − BA) < δn have an n × n matrix A′ over F that commutes with B and has rank(A − A′) < εn
     - Earlier, over the complex numbers, for every A of size n ≥ 4 with distinct eigenvalues and some B with commutator of rank at most 2, only B at rank distance at least n/2 from the centralizer of A: [Glebsky and Rivera](https://arxiv.org/abs/0802.3874v2), Theorem 8
