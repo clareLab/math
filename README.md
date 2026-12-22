@@ -6,6 +6,9 @@ License: MIT, except the third-party code in `batches/B0008/OAI` (Apache-2.0) an
 `batches/B0008/FixedPointTheorems` (MIT, with an Apache-2.0 patch); see `batches/B0008/NOTICE`
 and `batches/B0020/NOTICE`.
 
+- [B0053](batches/B0053)
+  - R0114 Round hierarchy in width three for every k ≥ 3: for all k ≥ 3, t ≥ 1 and N ≥ 1200k there is an unsatisfiable CNF of width at most 3, each variable occurring at most 5 times, with between tN² and 2¹⁸·tN² variables and clauses, whose round t − 1 of R0034 and iterate t − 1 of the operator of R0103 on the partial assignments of at most k variables that satisfy every clause they cover are nonempty, also after adding any clauses that hold whenever each new variable equals a fixed function of at most N/(1200k) original variables, and whose round t and iterate t are empty, also after adding any clauses on the original and any new variables
+    - Earlier, the question whether more than one iteration is needed: [Ó Conghaile](https://arxiv.org/abs/2206.15253v1), Appendix E, last paragraph
 - [B0052](batches/B0052)
   - R0113 Up to seven subgroups of (Z/p^2)^3 × E become F_p-subspaces under one bijection: for every odd prime p, every abelian group E with pE = 0 and subgroups H_i, i ∈ I, of (Z/p^2)^3 × E with |I| ≤ 7, (i) some bijection f : (Z/p^2)^3 × E → F_p^6 × E and F_p-subspaces U_i of F_p^6 × E have f(H_i) = U_i for every i; (ii) if E is finite, h(s) = log_p[(Z/p^2)^3 × E : ∩_{i∈s} H_i] is an F_p-representable polymatroid and log_2[(Z/p^2)^3 × E : ∩_{i∈s} H_i] = (log_2 p)·h(s)
 - [B0051](batches/B0051)
