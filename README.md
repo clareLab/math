@@ -6,6 +6,10 @@ License: MIT, except the third-party code in `batches/B0008/OAI` (Apache-2.0) an
 `batches/B0008/FixedPointTheorems` (MIT, with an Apache-2.0 patch); see `batches/B0008/NOTICE`
 and `batches/B0020/NOTICE`.
 
+- [B0048](batches/B0048)
+  - R0106 Two conditional min-entropy bounds with a common conditioning system defeat simultaneous smoothing: with Ω on four qubits A, B, C and D as in R0072, let R′ = (log 3)/2 − 1/1000 with natural logarithms; then for every n, every subnormalized state σ on n copies of the four qubits, with marginals σ_AB on A^nB^n and σ_AC on A^nC^n, and all subnormalized states τ and τ′ on A^n such that σ_AB ≤ e^{−nR′} τ ⊗ 1_{B^n} and σ_AC ≤ e^{−nR′} τ′ ⊗ 1_{C^n}, the overlap ⟨Ω^{⊗n}, σ Ω^{⊗n}⟩ lies in [0, e^{−n/2000000}]
+    - Earlier, with purity bounds on the AB, AC and BC marginals, no conditioning system and a smaller slack: [Collins](https://arxiv.org/abs/2609.25726v1), Theorem 2.5
+    - Earlier, the question: [Colomer and Winter](https://arxiv.org/abs/2304.12114v3), Section 2, equation (2.1)
 - [B0047](batches/B0047)
   - R0105 For four parties, a holographic entropy inequality satisfied by every grouping of the bulk sites can fail on the boundary: let L = 4Σ I(i:j) + Σ_i I(A:i) − 7Σ I₃(i:j:k), with I and I₃ the mutual and tripartite information of a table on the subsets of {A, …, E} and the sums over the pairs, elements and triples of {B, C, D, E}; let five sites a, …, e carry the qubit state GHZ_abcde^{⊗5} ⊗ GHZ_abc^{⊗3}, let h(U) be the base-2 von Neumann entropy of its marginal on the sites in U, and for S ⊆ {A, …, E} let H(S) be the minimum over sets W of sites of h(W) plus the weight of the edge cut of W ∪ S in the graph joining a to A with weight 13/4 and b, c, d, e to B, C, D, E with weight 10; then L ≥ 0 is a four-party holographic entropy inequality, L(S ↦ h(φ⁻¹(S))) ≥ 0 for every map φ from the sites to {A, …, E}, L(H) = −1, and for every S ⊆ {A, …, E}, 4H(S) is the base-2 von Neumann entropy of the marginal on S of GHZ_ABCDE ⊗ GHZ_BCDE^{⊗19} ⊗ GHZ_ABC^{⊗12}
     - Earlier, the question: [Akers, Hernández-Cuenca and Rath](https://arxiv.org/abs/2108.07280v2), Section 5, page 20
