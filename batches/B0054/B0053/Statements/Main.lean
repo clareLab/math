@@ -1,0 +1,95 @@
+module
+
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Data.Fin.Tuple.Basic
+public import Mathlib.Data.Finset.Card
+
+@[expose] public section
+
+namespace B0053
+
+abbrev Literal (n : ℕ) := Fin n × Bool
+
+abbrev Clause (n : ℕ) := List (Literal n)
+
+abbrev CNF (n : ℕ) := List (Clause n)
+
+def Satisfies {n : ℕ} (a : Fin n → Bool) (F : CNF n) : Prop :=
+  ∀ c ∈ F, ∃ l ∈ c, a l.1 = l.2
+
+def WidthAtMost {n : ℕ} (F : CNF n) (d : ℕ) : Prop :=
+  ∀ c ∈ F, c.length ≤ d
+
+def occurrences {n : ℕ} (F : CNF n) (x : Fin n) : ℕ :=
+  (F.map fun c => c.countP fun l => l.1 = x).sum
+
+def OccurrencesAtMost {n : ℕ} (F : CNF n) (d : ℕ) : Prop :=
+  ∀ x : Fin n, occurrences F x ≤ d
+
+abbrev Partial {n : ℕ} (U : Finset (Fin n)) := {x // x ∈ U} → Bool
+
+def restrict {n : ℕ} {U W : Finset (Fin n)} (h : U ⊆ W) (s : Partial W) : Partial U :=
+  fun x => s ⟨x.1, h x.2⟩
+
+def PartialSatisfies {n : ℕ} (F : CNF n) (U : Finset (Fin n)) (s : Partial U) : Prop :=
+  ∀ c ∈ F, ∀ hc : (∀ l ∈ c, l.1 ∈ U), ∃ l, ∃ hl : l ∈ c, s ⟨l.1, hc l hl⟩ = l.2
+
+abbrev Family (n : ℕ) := (U : Finset (Fin n)) → Partial U → Prop
+
+def partialSolutions {n : ℕ} (F : CNF n) (k : ℕ) : Family n :=
+  fun U s => U.card ≤ k ∧ PartialSatisfies F U s
+
+def Subfamily {n : ℕ} (S T : Family n) : Prop :=
+  ∀ U s, S U s → T U s
+
+def Vanishes {n : ℕ} (S : Family n) : Prop :=
+  ∀ U s, ¬ S U s
+
+def DownwardClosed {n : ℕ} (S : Family n) : Prop :=
+  ∀ (U W : Finset (Fin n)) (h : U ⊆ W) (s : Partial W), S W s → S U (restrict h s)
+
+def Forth {n : ℕ} (k : ℕ) (S : Family n) : Prop :=
+  ∀ (U : Finset (Fin n)) (s : Partial U), S U s → U.card < k → ∀ x : Fin n,
+    ∃ s' : Partial (insert x U), S (insert x U) s' ∧
+      restrict (Finset.subset_insert x U) s' = s
+
+def Consistent {n : ℕ} (k : ℕ) (S : Family n) : Prop :=
+  DownwardClosed S ∧ Forth k S
+
+def consistencyClosure {n : ℕ} (k : ℕ) (S : Family n) : Family n :=
+  fun U s => ∃ T : Family n, Subfamily T S ∧ Consistent k T ∧ T U s
+
+def marginal {n : ℕ} {U W : Finset (Fin n)} (h : U ⊆ W) (r : Partial W → ℤ)
+    (s : Partial U) : ℤ :=
+  ∑ w : Partial W, if restrict h w = s then r w else 0
+
+def IntegerExtendable {n : ℕ} (k : ℕ) (S : Family n) (C : Finset (Fin n))
+    (s : Partial C) : Prop :=
+  ∃ r : (U : Finset (Fin n)) → Partial U → ℤ,
+    (∀ U t, r U t ≠ 0 → S U t) ∧
+    (∀ t, r C t = if t = s then 1 else 0) ∧
+    ∀ U W : Finset (Fin n), U.card ≤ k → W.card ≤ k →
+      marginal (Finset.inter_subset_left : U ∩ W ⊆ U) (r U) =
+        marginal (Finset.inter_subset_right : U ∩ W ⊆ W) (r W)
+
+def integerFilter {n : ℕ} (k : ℕ) (S : Family n) : Family n :=
+  fun U s => S U s ∧ IntegerExtendable k S U s
+
+def rounds {n : ℕ} (F : CNF n) (k : ℕ) : ℕ → Family n
+  | 0 => consistencyClosure k (partialSolutions F k)
+  | r + 1 => consistencyClosure k (integerFilter k (rounds F k r))
+
+def embedClause {n : ℕ} (m : ℕ) (c : Clause n) : Clause (n + m) :=
+  c.map fun l => (Fin.castAdd m l.1, l.2)
+
+def extend {n m : ℕ} (F : CNF n) (G : CNF (n + m)) : CNF (n + m) :=
+  F.map (embedClause m) ++ G
+
+def BoundedDefinitions (n m b : ℕ) (G : CNF (n + m)) : Prop :=
+  ∃ (B : Fin m → Finset (Fin n)) (f : Fin m → (Fin n → Bool) → Bool),
+    (∀ j, (B j).card ≤ b) ∧
+    (∀ j (x x' : Fin n → Bool), (∀ i ∈ B j, x i = x' i) → f j x = f j x') ∧
+    ∀ x : Fin n → Bool, Satisfies (Fin.append x fun j => f j x) G
+
+end B0053
