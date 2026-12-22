@@ -28,9 +28,9 @@ def MinimallyUnsatisfiable (D : Finset (Finset Term)) : Prop :=
 def varSet (D : Finset (Finset Term)) : Finset ℕ :=
   D.biUnion fun d => d.biUnion fun t => t.image Prod.fst
 
-/-- R0017 Nordström–Razborov conjecture: every minimally unsatisfiable set of m k-DNF formulas
-  with no complementary literals in a term, minimal in that replacing one term of one formula
-  by any proper subterm makes the set satisfiable, has at most (km)^k variables -/
+/-- R0017 Nordström–Razborov conjecture: every minimally unsatisfiable set of m k-DNF formulas with
+  no complementary literals in a term, minimal in that deleting any literal from any term of a
+  single formula makes the set satisfiable, has at most (km)^k variables -/
 def NordstromRazborov : Prop :=
   ∀ (k : ℕ) (D : Finset (Finset Term)), 0 < k →
     (∀ d ∈ D, ∀ t ∈ d, t.card ≤ k) →

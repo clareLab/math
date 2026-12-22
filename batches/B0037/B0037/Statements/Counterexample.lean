@@ -29,25 +29,13 @@ def ExhaustiveFolner (K : Type u) (S : Type*) [Field K] [Ring S] [Algebra K S] :
 
 /-- R0086 Over every finite field K, a rank algebra with an exhaustive Følner sequence whose rank
   function on the product of K with the 12-arrow Kronecker algebra is no limit of normalised ranks
-  along a hyperfinite sequence of modules: for every finite field K let Λ be the K-algebra of the
-  13 × 13 matrices [[a, 0], [x, cI]] with a and c in K, x in K^12 and I the 12 × 12 identity matrix
-  (the 12-arrow Kronecker algebra), and let R = K × Λ; a module is a finite-dimensional left
-  R-module on which K acts through R, dim is the dimension over K, submodules are over R, for a ring
-  S a matrix over S is a k × l matrix over S with k, l ≥ 1 and a Sylvester rank function on S is a
-  real function r on matrices over S with r(1) = 1 for the 1 × 1 identity matrix,
-  r([[A, 0], [0, B]]) = r(A) + r(B), r([[A, 0], [C, B]]) ≥ r(A) + r(B), r(AB) ≤ r(A) and
-  r(AB) ≤ r(B) for all matrices A, B and C over S of compatible sizes, the normalised rank rk_M(A)
-  of a matrix A over R on a module M ≠ 0 is the dimension of the image of the map M^l → M^k,
-  v ↦ (Σ_j A_ij v_j)_i, divided by dim M, and a sequence of modules is hyperfinite if for every
-  η > 0 there is a natural number L such that every term M has submodules P_1, …, P_s, for some
-  natural number s, whose sum is direct, each of dimension at most L, with
-  dim(P_1 + … + P_s) ≥ (1 − η) dim M; then there are a rank algebra over K, that is a K-algebra S in
-  which every y has some z with yzy = y together with a Sylvester rank function r on S such that
-  r(A) = 0 only for zero matrices A, an exhaustive Følner sequence of S, that is finite-dimensional
-  K-subspaces W_0 ⊆ W_1 ⊆ … of S with 1 in W_0 and union S such that dim(W_n + aW_n)/dim W_n → 1 for
-  every a in S, where aW_n = {aw : w in W_n}, and a unital K-algebra homomorphism ρ : R → S such
-  that no hyperfinite sequence N_n of nonzero modules has rk_{N_n}(A) → r(ρ(A)) as n → ∞ for every
-  matrix A over R, with ρ applied entrywise -/
+  along a hyperfinite sequence of modules: for every finite field K and R = K × Λ with Λ the
+  12-arrow Kronecker algebra over K, there are a von Neumann regular K-algebra S with a faithful
+  Sylvester rank function r, an increasing sequence of finite-dimensional K-subspaces W_n of S with
+  1 ∈ W_0 and union S such that dim(W_n + aW_n)/dim W_n → 1 for every a in S, and a K-algebra
+  homomorphism ρ : R → S such that no hyperfinite sequence N_n of nonzero finite-dimensional
+  R-modules has rk_{N_n}(A) → r(ρ(A)) as n → ∞ for every matrix A over R, where rk_N(A) =
+  dim(AN^l)/dim N for a k × l matrix A -/
 def AmenableRankAlgebraCounterexample : Prop :=
   ∀ (K : Type u) [Field K] [Fintype K],
     ∃ (S : RankAlgebra.{u} K) (ρ : (K × ↥(kronecker K 12)) →ₐ[K] S.carrier),

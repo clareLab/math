@@ -68,24 +68,18 @@ def eta (b : ℕ) : ℝ := if Odd b then 1 / (b : ℝ) else 0
 
 end
 
-/-- R0079 Edit distance can exceed its optimal-transport relaxation by a factor of 3/2 − ε for
-  every ε > 0: for simple graphs G and H on finite vertex sets V and W of the same size N,
-  with 0/1 adjacency matrices A_G and A_H, the edit cost of a bijection π from V to W is the number
-  of ordered pairs (v, v′) of vertices of G with A_G(v, v′) ≠ A_H(πv, πv′), and the edit distance
-  δ_ed(G, H) is the least edit cost, an infimum over the nonempty finite set of bijections, divided
-  by N²; a fractional alignment is a matrix Q indexed by V × W with nonnegative entries and with
-  every row sum and every column sum equal to 1/N, and the optimal-transport distance δ_ed^OT(G, H)
-  is the infimum, over the nonempty set of fractional alignments Q, of the sum over
-  v, v′ in V and w, w′ in W of |A_G(v, v′) − A_H(w, w′)| Q(v, w) Q(v′, w′); then for every ε > 0
-  there are simple graphs G and H on one finite vertex set with δ_ed^OT(G, H) > 0 and
-  δ_ed(G, H) ≥ (3/2 − ε) δ_ed^OT(G, H); explicitly, for natural numbers n ≥ 1 and a let G(n, a)
-  and H(n, a) be the simple graphs on Z/n in which distinct i and j are adjacent exactly when the
-  representative in {0, …, n − 1} of i + j + 1, respectively of i + j, is less than a;
-  for every m ≥ 1, with n = 6m + 2 and a = 2m + 1, the graphs G = G(n, a) and H = H(n, a) satisfy
-  2n − 256n/log₂ n ≤ n² δ_ed(G, H) ≤ 2n − 2, 2 ≤ n² δ_ed^OT(G, H) ≤ 8m + 2, δ_ed^OT(G, H) > 0 and
-  δ_ed(G, H) ≥ (3/2 − 256/log₂ n) δ_ed^OT(G, H), and for the matrix Q
-  with Q(i, i) = Q(i, i + 1) = 1/(2n) for every i and all other entries 0 the sum defining
-  δ_ed^OT(G, H), evaluated at Q, equals (8m + 2)/n² -/
+/-- R0079 Edit distance can exceed its optimal-transport relaxation by a factor of 3/2 − ε for every
+  ε > 0: for simple graphs G and H on N vertices each with adjacency matrices A_G and A_H, δ_ed(G,
+  H) is the minimum over bijections π of Σ_{v, v′} |A_G(v, v′) − A_H(πv, πv′)|/N² and δ_ed^OT(G, H)
+  the infimum over couplings Q of the uniform distributions on the two vertex sets of Σ_{v, v′, w,
+  w′} |A_G(v, v′) − A_H(w, w′)| Q(v, w) Q(v′, w′); let G(n, a) and H(n, a) be the graphs on ℤ/n in
+  which distinct i and j are adjacent when the residue of i + j + 1, respectively of i + j, in {0,
+  …, n − 1} is less than a; then for every ε > 0 there are graphs G and H with δ_ed^OT(G, H) > 0 and
+  δ_ed(G, H) ≥ (3/2 − ε) δ_ed^OT(G, H); and for every m ≥ 1, with n = 6m + 2, a = 2m + 1, G = G(n,
+  a) and H = H(n, a), 2n − 256n/log₂ n ≤ n² δ_ed(G, H) ≤ 2n − 2, 2 ≤ n² δ_ed^OT(G, H) ≤ 8m + 2,
+  δ_ed^OT(G, H) > 0, δ_ed(G, H) ≥ (3/2 − 256/log₂ n) δ_ed^OT(G, H), and the sum defining δ_ed^OT(G,
+  H) equals (8m + 2)/n² at the coupling Q with Q(i, i) = Q(i, i + 1) = 1/(2n) and all other entries
+  0 -/
 def ThreeHalvesGap : Prop :=
   (∀ ε : ℝ, 0 < ε →
     ∃ (V : Type) (_ : Fintype V) (G H : SimpleGraph V) (_ : DecidableRel G.Adj)
@@ -102,24 +96,17 @@ def ThreeHalvesGap : Prop :=
     (3 / 2 - 256 / Real.logb 2 n) * deltaOT (graphG n a) (graphH n a) ≤
       deltaEd (graphG n a) (graphH n a)
 
-/-- R0080 Up to 256n/log₂ n, n² times the optimal-transport distance of two graphs G(n, a) and
-  H(n, a) on Z/n is n + a, and n² times the edit distance of their b-fold blow-ups is
-  n + a + (n − a)/b² for odd b and n + a for even b ≥ 2, for even n ≥ 4 and odd a in [n/3, n/2]: for
-  simple graphs G and H on finite vertex sets V and W of the same size N, with 0/1 adjacency
-  matrices A_G and A_H, the edit cost of a bijection π from V to W is the number of ordered pairs
-  (v, v′) of vertices of G with A_G(v, v′) ≠ A_H(πv, πv′), the edit distance δ_ed(G, H) is the least
-  edit cost, an infimum over the nonempty finite set of bijections, divided by N², and the
-  optimal-transport distance δ_ed^OT(G, H) is the infimum, over the nonempty set of matrices Q
-  indexed by V × W with nonnegative entries and with every row sum and every column sum equal to
-  1/N, of the sum over v, v′ in V and w, w′ in W of |A_G(v, v′) − A_H(w, w′)| Q(v, w) Q(v′, w′); for
-  b ≥ 1 the b-fold blow-up G^(b) of G is the graph on V × {0, …, b − 1} in which (v, s) and (v′, s′)
-  are adjacent exactly when v and v′ are adjacent in G; for natural numbers n ≥ 1 and a let G(n, a)
-  and H(n, a) be the simple graphs on Z/n in which distinct i and j are adjacent exactly when the
-  representative in {0, …, n − 1} of i + j + 1, respectively of i + j, is less than a, and let
-  η_b = 1/b for odd b and η_b = 0 for even b; then for every even n ≥ 4, every odd a with n ≤ 3a and
-  2a ≤ n and every b ≥ 1, n + a + (n − a)η_b² − 256n/log₂ n ≤ n² δ_ed(G(n, a)^(b), H(n, a)^(b))
-  ≤ n + a − 1 + (n − a − 1)η_b²
-  and n + a − 256n/log₂ n ≤ n² δ_ed^OT(G(n, a), H(n, a)) ≤ n + a − 1 -/
+/-- R0080 Up to 256n/log₂ n, n² times the edit distance of the b-fold blow-ups of G(n, a) and H(n,
+  a) is n + a + (n − a)/b² for odd b and n + a for even b: for simple graphs G and H on N vertices
+  each with adjacency matrices A_G and A_H, δ_ed(G, H) is the minimum over bijections π of Σ_{v, v′}
+  |A_G(v, v′) − A_H(πv, πv′)|/N² and δ_ed^OT(G, H) the infimum over couplings Q of the uniform
+  distributions on the two vertex sets of Σ_{v, v′, w, w′} |A_G(v, v′) − A_H(w, w′)| Q(v, w) Q(v′,
+  w′); let G(n, a) and H(n, a) be the graphs on ℤ/n in which distinct i and j are adjacent when the
+  residue of i + j + 1, respectively of i + j, in {0, …, n − 1} is less than a, and let η_b = 1/b
+  for odd b and η_b = 0 for even b; then for every even n ≥ 4, every odd a with n/3 ≤ a ≤ n/2 and
+  every b ≥ 1, with G = G(n, a) and H = H(n, a), the b-fold blow-ups G^(b) and H^(b) satisfy n + a +
+  (n − a)η_b² − 256n/log₂ n ≤ n² δ_ed(G^(b), H^(b)) ≤ n + a − 1 + (n − a − 1)η_b² and n + a −
+  256n/log₂ n ≤ n² δ_ed^OT(G, H) ≤ n + a − 1 -/
 def BlowupParity : Prop :=
   ∀ (n a b : ℕ) [NeZero n], 4 ≤ n → Even n → Odd a → n ≤ 3 * a → 2 * a ≤ n → 1 ≤ b →
     ((n : ℝ) + a + (n - a) * eta b ^ 2 - 256 * n / Real.logb 2 n ≤

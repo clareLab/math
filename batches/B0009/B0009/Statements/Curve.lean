@@ -21,12 +21,11 @@ def ResolutionCurve : Prop :=
       (∃ d l, Refutes Q 1 s Syntax d l ∧ s*l ≤ K * (r*n*n))) ∧
     (∃ d l, Refutes Q 1 (C*r) Syntax d l ∧ l ≤ K * (2*r*n+1))
 
-/-- R0032 Tight cumulative-space curve for resolution: for a constant C and all 1 ≤ r ≤ n with
-  rn ≥ 3 some CNF with Θ(rn) clauses of width at most 6 has least cumulative space (the sum
-  over all steps of the number of formulas held) Θ(rn²) at every peak formula space C ≤ s ≤
-  r/4, where the length is Θ(rn²/s), and Θ(r²n) over all peaks, attained at peak Cr, lower
-  bounds holding for every semantic R(1) refutation and upper bounds attained by resolution
-  with weakening -/
+/-- R0032 Tight cumulative-space curve for resolution: for a constant C and all 1 ≤ r ≤ n with rn ≥
+  3 some CNF with Θ(rn) clauses of width at most 6 has least cumulative space Θ(rn²) at every peak
+  formula space C ≤ s ≤ r/4, where the length is Θ(rn²/s), and Θ(r²n) over all peaks, attained at
+  peak Cr with length Θ(rn), lower bounds holding for every semantic R(1) refutation and upper
+  bounds attained by resolution with weakening -/
 def CumulativeCurve : Prop :=
   ∃ C K : Nat, 0 < C ∧ ∀ r n : Nat, 0 < r → r ≤ n → 3 ≤ r*n → ∃ Q : BlockCNF,
     (2*r*n ≤ Q.card * 6 ∧ Q.card ≤ (2*r*n+1)*64) ∧

@@ -33,10 +33,10 @@ def TreeProductEmbeddable.{u} {n : ℕ} (D : Fin n → Fin n → ℝ) : Prop :=
 noncomputable def tenPoint (i j : Fin 10) : ℝ :=
   if i = j then 0 else if i.val < 8 ∧ j.val < 8 then 2 else 2 / Real.sqrt 3
 
-/-- R0056 Spectral metrics need not be of negative type: if every complete geodesic space with
-  spectral prices is CAT(0), the ten-point metric with eight points at mutual distance 2 and two
-  points at distance 2/sqrt(3) from all others is realised in a space with spectral prices and is
-  not of negative type -/
+/-- R0056 Conditionally, spectral metrics need not be of negative type: the metric on ten points,
+  eight at mutual distance 2 and two at 2/√3 from all others, is not of negative type and, for every
+  field K, is realised with spectral prices over K if complete geodesic spaces with such prices are
+  CAT(0) -/
 def NotNegativeType : Prop :=
   (∀ (K : Type) [Field K], GeodesicSpectralCATZero K → SpectralRealizable K tenPoint) ∧
     ¬ NegativeType tenPoint
@@ -45,10 +45,10 @@ noncomputable def fivePoint (i j : Fin 5) : ℝ :=
   if i = j then 0 else if i.val < 3 ∧ j.val < 3 then 2
   else if 3 ≤ i.val ∧ 3 ≤ j.val then 1 else Real.sqrt 5 / 2
 
-/-- R0057 Spectral metrics need not embed in L1: if every complete geodesic space with spectral
-  prices is CAT(0), the five-point metric with three points at mutual distance 2, two at distance
-  1 and cross distances sqrt(5)/2 is realised in a space with spectral prices and embeds
-  isometrically in no L1 space -/
+/-- R0057 Conditionally, spectral metrics need not embed in L1: the metric on five points, three at
+  mutual distance 2, two at distance 1 and cross distances √5/2, embeds in no L1 space and, for
+  every field K, is realised with spectral prices over K if complete geodesic spaces with such
+  prices are CAT(0) -/
 def NotL1.{u} : Prop :=
   (∀ (K : Type) [Field K], GeodesicSpectralCATZero K → SpectralRealizable K fivePoint) ∧
     ¬ L1Embeddable.{u} fivePoint
@@ -62,10 +62,10 @@ noncomputable def sevenPoint : Fin 7 → Fin 7 → ℝ :=
     ![1, 2, √2, 2, 2, 0, √2],
     ![1, √2, 2, 2, 2, √2, 0]]
 
-/-- R0058 Spectral metrics need not embed in l2-products of trees: if every complete geodesic
-  space with spectral prices is CAT(0), an explicit seven-point metric is realised in a space
-  with spectral prices and embeds isometrically in no l2-product of spaces satisfying the
-  four-point condition, Hilbert spaces included -/
+/-- R0058 Conditionally, spectral metrics need not embed in l2-products of trees: an explicit
+  seven-point metric embeds isometrically in no l2-product of spaces satisfying the four-point
+  condition and, for every field K, is realised with spectral prices over K if complete geodesic
+  spaces with such prices are CAT(0) -/
 def NotTreeProduct.{u} : Prop :=
   (∀ (K : Type) [Field K], GeodesicSpectralCATZero K → SpectralRealizable K sevenPoint) ∧
     ¬ TreeProductEmbeddable.{u} sevenPoint

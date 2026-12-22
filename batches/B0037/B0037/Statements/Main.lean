@@ -145,32 +145,24 @@ def kronecker (K : Type u) [Field K] (m : ℕ) :
   add_mem' := kroneckerSet_add_mem
   algebraMap_mem' := kroneckerSet_algebraMap_mem
 
-/-- R0082 Close dimensions and close normalised ranks of finitely many matrices give large
-  isomorphic submodules over finite fields when one module lies in a hyperfinite set, and not over
-  infinite fields: for a field K and a finite-dimensional K-algebra R, a module is a
-  finite-dimensional left R-module on which K acts through R, dim is the dimension over K,
-  submodules and isomorphisms are over R, a matrix is a k × l matrix over R with k, l ≥ 1, and the
-  normalised rank rk_M(A) of a matrix A on a module M ≠ 0 is the dimension of the image of the map
-  M^l → M^k, v ↦ (Σ_j A_ij v_j)_i, divided by dim M; a Sylvester rank function is a real function r
-  on matrices with r(1) = 1 for the 1 × 1 identity matrix, r([[A, 0], [0, B]]) = r(A) + r(B),
-  r([[A, 0], [C, B]]) ≥ r(A) + r(B), r(AB) ≤ r(A) and r(AB) ≤ r(B) for all matrices A, B and C of
-  compatible sizes, and the set of Sylvester rank functions carries the topology of pointwise
-  convergence; a set H of modules is hyperfinite if for every η > 0 there is a natural number L such
-  that every M in H has submodules P_1, …, P_s, for some natural number s, whose sum is direct, each
-  of dimension at most L, with dim(P_1 + … + P_s) ≥ (1 − η) dim M; modules M and N are ε-close if
-  there are isomorphic submodules P ⊆ M and Q ⊆ N with dim P ≥ (1 − ε) dim M and
-  dim Q ≥ (1 − ε) dim N; then for every finite field K, every finite-dimensional K-algebra R and
-  every hyperfinite set H of modules, rk_M is a Sylvester rank function for every module M ≠ 0, for
-  every ε > 0 there are matrices A_1, …, A_t and δ > 0 such that every M in H and every module N ≠ 0
-  with 1 − δ ≤ dim M/dim N ≤ 1 + δ and |rk_M(A_i) − rk_N(A_i)| < δ for all i are ε-close, and for
-  every metric d on the set of Sylvester rank functions that induces its topology and every ε > 0
-  there is δ > 0 such that every M in H and every module N ≠ 0 with 1 − δ ≤ dim M/dim N ≤ 1 + δ and
-  d(rk_M, rk_N) < δ are ε-close; and for every infinite field K, with R the K-algebra of the 3 × 3
-  matrices [[a, 0, 0], [b, c, 0], [d, 0, c]] with a, b, c and d in K (the Kronecker algebra), the
-  set of two-dimensional modules is hyperfinite, for all matrices A_1, …, A_t there are
-  two-dimensional modules M and N that are not 1/4-close and satisfy rk_M(A_i) = rk_N(A_i) for all
-  i, and, if K is countable, for every metric d as above and every δ > 0 there are two-dimensional
-  modules M and N that are not 1/4-close and satisfy d(rk_M, rk_N) < δ -/
+/-- R0082 Close dimensions and normalised ranks give large isomorphic submodules over finite fields
+  when one module lies in a hyperfinite set, and not over infinite fields: for a field K and a
+  finite-dimensional K-algebra R, modules are finite-dimensional R-modules, dim is the dimension
+  over K, rk_M(A) = dim(AM^l)/dim M for a module M ≠ 0 and a k × l matrix A over R, a set H of
+  modules is hyperfinite if for every η > 0 there is L such that every M in H has independent
+  submodules of dimension at most L whose sum has dimension at least (1 − η) dim M, and modules M
+  and N are ε-close if they have isomorphic submodules of dimensions at least (1 − ε) dim M and (1 −
+  ε) dim N; then, if K is finite, for every hyperfinite set H of modules, rk_M is a Sylvester rank
+  function for every module M ≠ 0, for every ε > 0 there are matrices A_1, …, A_t and δ > 0 such
+  that every M in H and every module N ≠ 0 with 1 − δ ≤ dim M/dim N ≤ 1 + δ and |rk_M(A_i) −
+  rk_N(A_i)| < δ for all i are ε-close, and for every metric d inducing the topology of pointwise
+  convergence on the space of Sylvester rank functions on R and every ε > 0 there is δ > 0 such that
+  every M in H and every module N ≠ 0 with 1 − δ ≤ dim M/dim N ≤ 1 + δ and d(rk_M, rk_N) < δ are
+  ε-close; and if K is infinite and R is the Kronecker algebra over K, the set of two-dimensional
+  modules is hyperfinite, for all matrices A_1, …, A_t there are two-dimensional modules M and N
+  that are not 1/4-close with rk_M(A_i) = rk_N(A_i) for all i, and, if K is countable, for every
+  metric d as above and every δ > 0 there are two-dimensional modules M and N that are not 1/4-close
+  with d(rk_M, rk_N) < δ -/
 def EpsCloseFiniteFields : Prop :=
   (∀ (K : Type u) (R : Type v) [Field K] [Fintype K] [Ring R] [Algebra K R]
       [FiniteDimensional K R] (H : Set (FinMod.{u, v, w} K R)), Hyperfinite H →
@@ -200,15 +192,13 @@ def EpsCloseFiniteFields : Prop :=
 
 /-- R0083 Over a finite field, the least kernel dimension of a homomorphism from a direct sum of
   copies of fixed modules into a module is the largest deficiency of a tuple of subspaces up to an
-  additive constant: for a finite field K with q elements and a finite-dimensional K-algebra R, a
-  module is a finite-dimensional left R-module on which K acts through R, and dim is the dimension
-  over K; let A_1, …, A_t and Y be modules, m_1, …, m_t natural numbers and B the direct sum of m_c
-  copies of A_c over all c; for a tuple U = (U_1, …, U_t) of K-subspaces U_c ⊆ A_c let E_U(Y) be the
-  sum over c of the images f(U_c) under all R-linear maps f : A_c → Y, call
-  Σ_c m_c dim U_c − dim E_U(Y) the deficiency of U, and let L be the number of such tuples; then
-  every R-linear map F : B → Y satisfies Σ_c m_c dim U_c ≤ dim ker F + dim E_U(Y) for every tuple U,
-  and for every natural number β such that Σ_c m_c dim U_c ≤ dim E_U(Y) + β for every tuple U, some
-  R-linear map F : B → Y has q^(dim ker F) ≤ L·q^β -/
+  additive constant: for a finite field K with q elements, a finite-dimensional K-algebra R,
+  finite-dimensional R-modules A_1, …, A_t and Y, natural numbers m_1, …, m_t and B = A_1^{m_1} ⊕ …
+  ⊕ A_t^{m_t}, with dim the dimension over K, E_U(Y) the sum of the images f(U_c) over all c and all
+  homomorphisms f : A_c → Y for a tuple U of K-subspaces U_c ⊆ A_c, Σ_c m_c dim U_c − dim E_U(Y) the
+  deficiency of U and L the number of such tuples, every homomorphism F : B → Y has dim ker F at
+  least the deficiency of every tuple, and for every natural number β at least the deficiency of
+  every tuple some homomorphism F : B → Y has q^(dim ker F) ≤ L·q^β -/
 def CommonMapKernel : Prop :=
   ∀ (K : Type u) (R : Type v) [Field K] [Fintype K] [Ring R] [Algebra K R] [FiniteDimensional K R]
     (t : ℕ) (A : Fin t → FinMod.{u, v, w} K R) (m : Fin t → ℕ) (Y : FinMod.{u, v, w} K R),
@@ -222,16 +212,10 @@ def CommonMapKernel : Prop :=
           Nat.card (∀ c, Submodule K (A c).carrier) * Fintype.card K ^ β
 
 /-- R0084 Over a finite field, a sequence of modules whose normalised ranks approach those of a
-  hyperfinite sequence is hyperfinite: for a finite field K and a finite-dimensional K-algebra R, a
-  module is a finite-dimensional left R-module on which K acts through R, dim is the dimension over
-  K, submodules are over R, a matrix is a k × l matrix over R with k, l ≥ 1, and the normalised rank
-  rk_M(A) of a matrix A on a module M ≠ 0 is the dimension of the image of the map M^l → M^k,
-  v ↦ (Σ_j A_ij v_j)_i, divided by dim M; a sequence of modules is hyperfinite if for every η > 0
-  there is a natural number L such that every term M has submodules P_1, …, P_s, for some natural
-  number s, whose sum is direct, each of dimension at most L, with
-  dim(P_1 + … + P_s) ≥ (1 − η) dim M; then for all sequences M_n and N_n of nonzero modules such
-  that rk_{M_n}(A) − rk_{N_n}(A) tends to 0 as n → ∞ for every matrix A, if M_n is hyperfinite then
-  N_n is hyperfinite -/
+  hyperfinite sequence is hyperfinite: for a finite field K, a finite-dimensional K-algebra R and
+  sequences M_n and N_n of nonzero finite-dimensional R-modules such that rk_{M_n}(A) − rk_{N_n}(A)
+  → 0 as n → ∞ for every matrix A over R, where rk_M(A) = dim_K(AM^l)/dim_K M for a k × l matrix A,
+  if M_n is hyperfinite then N_n is hyperfinite -/
 def HyperfiniteByRanks : Prop :=
   ∀ (K : Type u) (R : Type v) [Field K] [Fintype K] [Ring R] [Algebra K R] [FiniteDimensional K R]
     (M : ℕ → FinMod.{u, v, w₁} K R) (N : ℕ → FinMod.{u, v, w₂} K R),
@@ -240,21 +224,14 @@ def HyperfiniteByRanks : Prop :=
     Hyperfinite (Set.range M) → Hyperfinite (Set.range N)
 
 /-- R0085 Every stable module parameter is testable over a finite field when all modules form a
-  hyperfinite set: for a finite field K and a finite-dimensional K-algebra R, a module is a
-  finite-dimensional left R-module on which K acts through R, dim is the dimension over K,
-  submodules and isomorphisms are over R, M^k is the direct sum of k copies of a module M, a matrix
-  is a k × l matrix over R with k, l ≥ 1, and the normalised rank rk_M(A) of a matrix A on a module
-  M ≠ 0 is the dimension of the image of the map M^l → M^k, v ↦ (Σ_j A_ij v_j)_i, divided by dim M;
-  a set H of modules is hyperfinite if for every η > 0 there is a natural number L such that every M
-  in H has submodules P_1, …, P_s, for some natural number s, whose sum is direct, each of dimension
-  at most L, with dim(P_1 + … + P_s) ≥ (1 − η) dim M; a real function p on modules is a stable
-  parameter if it is bounded, p(M) = p(N) whenever M and N are isomorphic, for every ε > 0 there is
-  δ > 0 with |p(M) − p(P)| < ε for every module M and every submodule P of M with
-  dim P ≥ (1 − δ) dim M, and p(M^k) converges as k → ∞ for every module M; p is testable if for
-  every ε > 0 there are δ > 0, matrices A_1, …, A_t, a natural number n ≥ 1 and a function F from
-  ℝ^t to ℝ such that |F(x) − p(M)| ≤ ε for every module M with dim M ≥ n and every x in ℝ^t with
-  |x_i − rk_M(A_i)| ≤ δ for all i; then if the set of all modules is hyperfinite, every stable
-  parameter is testable -/
+  hyperfinite set: for a finite field K and a finite-dimensional K-algebra R such that the set of
+  finite-dimensional R-modules is hyperfinite, every bounded isomorphism-invariant real function p
+  on these modules such that p(M^k) converges as k → ∞ for every M and p is stable, that is for
+  every ε > 0 some δ > 0 gives |p(M) − p(P)| < ε for every module M and every submodule P with dim P
+  ≥ (1 − δ) dim M, is testable, that is for every ε > 0 there are δ > 0, matrices A_1, …, A_t over
+  R, n ≥ 1 and F : ℝ^t → ℝ with |F(x) − p(M)| ≤ ε for every module M with dim M ≥ n and every x in
+  ℝ^t with |x_i − rk_M(A_i)| ≤ δ for all i, where dim is the dimension over K and rk_M(A) =
+  dim(AM^l)/dim M for a k × l matrix A -/
 def StableTestable : Prop :=
   ∀ (K : Type u) (R : Type v) [Field K] [Fintype K] [Ring R] [Algebra K R] [FiniteDimensional K R],
     Hyperfinite (Set.univ : Set (FinMod.{u, v, w} K R)) →

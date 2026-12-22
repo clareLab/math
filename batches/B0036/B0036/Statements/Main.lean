@@ -30,28 +30,15 @@ def marginalOn {κ : Type} [Fintype κ] [DecidableEq κ] (S : Finset κ) {n : �
   fun u u' => ∑ v : Fin n → {i // i ∉ S} → Fin 2,
     σ (fun k => glue S (u k) (v k)) (fun k => glue S (u' k) (v k))
 
-/-- R0081 Two crossing marginals defeat simultaneous smoothing for every pair of crossing sets of
-  qubits that leaves some qubit outside both: write ω = (−1 + i√3)/2 and let Ω be the unit vector on
-  four qubits A, B, C and D whose entries, indexed by the words x = x_A x_B x_C x_D in {0, 1}^4, are
-  Ω(0011) = Ω(1100) = 1/√6, Ω(0101) = Ω(1010) = ω/√6, Ω(0110) = Ω(1001) = ω²/√6 and 0 at the other
-  ten words; let the parties form a finite set, each party holding one qubit, so that the basis of
-  all parties is indexed by the configurations, the maps from the parties to {0, 1}; let a, b, c and
-  d be parties and S and T sets of parties such that a lies in S and in T, b lies in S but not in T,
-  c lies in T but not in S, and d lies in neither; let Φ be the vector on all parties in which a, b,
-  c and d carry Ω as A, B, C and D and every other party carries the basis vector 0, that is, Φ(x) =
-  Ω(x(a) x(b) x(c) x(d)) if x is 0 at every party other than a, b, c and d, and Φ(x) = 0 otherwise;
-  for a natural number n, the n copies of all parties, with the copies of each party merged into one
-  party, have the basis indexed by the maps x from {0, …, n−1} to the configurations, and Φ^{⊗n}(x)
-  is the product over i < n of Φ(x_i); for a complex matrix σ indexed by these maps and a set U of
-  parties, its marginal σ_U is the matrix indexed by the maps u from {0, …, n−1} to the maps from U
-  to {0, 1} whose entry at (u, u′) is the sum, over all maps v from {0, …, n−1} to the maps from the
-  parties outside U to {0, 1}, of σ(x, x′), where x_i and x′_i are the configurations that agree
-  with u_i and u′_i on U and with v_i outside U; let R = log 2 + (log 3)/2 − 1/1000 with natural
-  logarithms, where log 2 + (log 3)/2 is the von Neumann entropy of the marginals of Φ on S and on
-  T; then for every n and every positive semidefinite σ of trace at most 1 such that either Tr(σ_S²)
-  ≤ e^{−nR} and Tr(σ_T²) ≤ e^{−nR}, or both e^{−nR} I − σ_S and e^{−nR} I − σ_T are positive
-  semidefinite, the overlap ⟨Φ^{⊗n}, σ Φ^{⊗n}⟩, the sum over all x and y of the complex conjugate of
-  Φ^{⊗n}(x) times σ(x, y) Φ^{⊗n}(y), is a real number in the closed interval [0, e^{−n/2000000}] -/
+/-- R0081 Two crossing marginals defeat simultaneous smoothing whenever some qubit lies outside
+  both: let Ω = (|0011⟩ + |1100⟩ + ω|0101⟩ + ω|1010⟩ + ω²|0110⟩ + ω²|1001⟩)/√6 on four qubits A, B,
+  C and D, with ω = e^{2πi/3}, and let R = log 2 + (log 3)/2 − 1/1000 with natural logarithms; for
+  parties a, b, c and d of a finite set of qubits and sets S and T of parties with a ∈ S ∩ T, b ∈ S
+  \ T, c ∈ T \ S and d ∉ S ∪ T, let Φ be Ω on a, b, c and d, as A, B, C and D, tensored with |0⟩ on
+  every other party; then for every n and every positive semidefinite operator σ of trace at most 1
+  on n copies of all parties whose marginals σ_S and σ_T either both have purity at most e^{−nR} or
+  both have operator norm at most e^{−nR}, the overlap ⟨Φ^{⊗n}, σ Φ^{⊗n}⟩ lies in [0,
+  e^{−n/2000000}] -/
 def CrossingMarginals : Prop :=
   ∀ (κ : Type) [Fintype κ] [DecidableEq κ] (a b c d : κ) (S T : Finset κ),
     a ∈ S → a ∈ T → b ∈ S → b ∉ T → c ∈ T → c ∉ S → d ∉ S → d ∉ T →

@@ -107,10 +107,10 @@ def TrueTagSurvives : Prop :=
     (∀ c c', 1 ≤ ∑ j, sgn (y (c, c') j) * sgn (Z c c' j)) →
     ((2 ^ r) ^ 2 : ℤ) ≤ score L y χ
 
-/-- R0009 Half-radius recovery of unique 3-SAT witnesses: an explicit adaptive decoder making at
-  most 256 n N^4 queries returns the unique satisfying assignment of every uniquely
-  satisfiable exact-3 CNF from any answers within Hamming distance floor(N/2) of the unique
-  solutions of its cross-masked gadget formulas on N variables -/
+/-- R0009 Half-radius recovery of unique 3-SAT witnesses: an explicit decoder given an exact-3 CNF
+  on n variables makes at most 256 n N^4 queries, all gadget formulas on N variables, outputs only
+  solutions, and the unique one, if any, from answers within Hamming distance floor(N/2) of the
+  unique solutions of the queries -/
 def HalfRadiusDecoder : Prop :=
   ∀ (n : ℕ) (F : CNF), Exact3 n F →
     (∀ O : Oracle, ((decoder n F).run O []).2.length ≤ 256 * n * gadgetSize n F.length ^ 4) ∧

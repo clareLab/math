@@ -56,12 +56,11 @@ structure NonAuthoritarian (k : Nat) (J : Finset Nat) (B : Blocks) (read : Reado
 def Substitution (F : BlockCNF) (read : Readout) (expand : Clause → BlockCNF) : Prop :=
   ∀ C ∈ F, ∀ a, Hit read a C ↔ ∀ U ∈ expand C, Hit raw a U
 
-/-- R0019 Space transfer from semantic k-DNF resolution to resolution: if a CNF with clauses of
-  width at most c is substituted through k-non-authoritarian functions on disjoint blocks of
-  at most r bits, a semantic R(k) refutation of the substituted formula in formula space s
-  with d axiom downloads yields a resolution refutation of the original formula in variable
-  space at most 2b, with at most d downloads and length at most d(1+3^b·c), where b =
-  (1+k+k·2^r)^(k-1)·s^k -/
+/-- R0019 Space transfer from semantic k-DNF resolution to resolution: if a c-CNF is substituted
+  through k-non-authoritarian functions on disjoint blocks of at most r bits, a semantic R(k)
+  refutation of the substituted formula in formula space s with d axiom downloads yields a
+  resolution refutation of the original formula in variable space at most 2b, with at most d
+  downloads and length at most d(1+3^b·c), where b = (1+k+k·2^r)^(k-1)·s^k -/
 def ResolutionTransfer : Prop :=
   ∀ (k r s c d l : Nat) (F : BlockCNF) (B : Blocks) (read : Readout)
     (expand : Clause → BlockCNF), 0 < k → 0 < r →

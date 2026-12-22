@@ -49,20 +49,17 @@ def serSampler (C : Sampler) : List ℕ :=
 
 def encPair (C D : Sampler) : Word := encNats (serSampler C ++ serSampler D)
 
-/-- R0048 Square-root advantage at half radius reduces SAT to statistical difference: for every
-  c > √(ln 2), every N₀ and every polynomial p there is a map from CNFs G to pairs of
-  samplers, computed on unary encodings in polynomial time by a Mathlib TM2 machine with
-  output length polynomial in the length |G| of the encoding of G, such that for every
-  approximator (any function, not necessarily computable) that draws p(N+|H|) fair coins on a
-  formula H on N variables and, on every exact-3 CNF H with an odd number N ≥ N₀ of variables
-  (three distinct variables below N in each clause) and a unique satisfying assignment x,
-  outputs a word within Hamming distance ⌊N/2⌋ of x with probability at least 1/2 + c/√N, the
-  output distributions of the two samplers are at total variation distance at least 97/100 if
-  G is satisfiable and at most 3/100 if not; a sampler is a straight-line program that,
-  starting from the empty string, appends fair coins, constants, NANDs of two of its bits and
-  the N output bits of the approximator run on the listed clauses whose selector bits are set,
-  with its coins read from consecutive bits from a given position, and outputs its bits at
-  listed positions, every read past the end giving 0 -/
+/-- R0048 Square-root advantage at half radius reduces SAT to statistical difference: for every c >
+  √(ln 2), every N₀ and every polynomial p there is a map sending each CNF G to a pair of samplers,
+  computable in polynomial time on unary encodings with output of polynomial length, such that for
+  every approximator, computable or not, that draws p(N+|H|) fair coins on a formula H with N
+  variables and encoding length |H| and, on every exact-3-CNF H on an odd number N ≥ N₀ of variables
+  with a unique satisfying assignment x, outputs a word within Hamming distance ⌊N/2⌋ of x with
+  probability at least 1/2 + c/√N, the two samplers of G have output distributions at total
+  variation distance at least 97/100 if G is satisfiable and at most 3/100 if not; a sampler is a
+  straight-line program of fair coins, constants, NANDs of two of its bits and approximator calls on
+  the clauses of a fixed list whose selector bits are set, with coins read from consecutive bits,
+  that outputs listed bits, every read past the end giving 0 -/
 def SqrtAdvantageToSD : Prop :=
   ∀ (c : ℝ) (N₀ : ℕ), Real.sqrt (Real.log 2) < c → ∀ p : Polynomial ℕ,
     ∃ R : CNF → Sampler × Sampler,

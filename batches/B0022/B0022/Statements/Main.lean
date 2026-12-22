@@ -19,12 +19,11 @@ def TwoGameAccepts (d : ℕ) (w : List Bool) : Prop :=
   ∃ p, instanceWord p = w ∧ Legal d p ∧ TwoBlocks p ∧ TwoGameTrue p
 
 /-- R0061 Single-tape algorithm for two-block QBF with few existential variables: for d ≥ 2 some
-  Mathlib TM0 machine with finitely many states and symbols, run on any binary word w, halts within
-  2^(c·(k+1)^(d−1))·P(|w|) steps for a natural c and a polynomial P depending only on d, and
-  accepts, as read from its halting state, exactly the words that encode, in the code of R0043, a
-  tagged instance of width d (as in R0043) with only Y and X tags whose closed game ∀Y ∃X is true; k
-  is the number of entries tagged X or V in the list of the tagged instance that w encodes, whether
-  the CNF uses them or not (0 if w encodes none) -/
+  single-tape Turing machine halts on every binary word w within 2^(c·(k+1)^(d−1))·P(|w|) steps, for
+  a natural c and a polynomial P depending only on d, and accepts exactly the words that encode, in
+  the code of R0043, a tagged instance of width d (as in R0043) with only Y and X tags whose closed
+  game ∀Y ∃X is true; k is the number of entries tagged X or V in the list of the tagged instance
+  that w encodes (0 if w encodes none) -/
 def TwoGameSolver : Prop :=
   ∀ d : ℕ, 2 ≤ d → ∃ (m : Model) (c : ℕ) (P : Polynomial ℕ), ∀ w : List Bool, ∃ b : Bool,
     Halts m w b (2 ^ (c * (decodedCount w + 1) ^ (d - 1)) * P.eval w.length) ∧
@@ -56,14 +55,13 @@ def RoundGameAccepts (d t : ℕ) (w : List Bool) : Prop :=
   ∃ p, labelledWord p = w ∧ LabelLegal d t p ∧ RoundGameTrue t p
 
 /-- R0062 Single-tape algorithm for QBF with a fixed number of rounds and few existential variables:
-  for d ≥ 1 and every t some Mathlib TM0 machine with finitely many states and symbols, run on any
-  binary word w, halts within 2^(c·(k+1)^(d^t))·P(|w|) steps for a natural c and a polynomial P
-  depending only on d and t, and accepts, as read from its halting state, exactly the words that
-  encode, in the code of R0043 with labels in binary, a labelled instance (a list of natural numbers
-  and a CNF) of width d (as in R0043) with all labels below 2t whose closed game ∀U_1 ∃E_1 … ∀U_t
-  ∃E_t is true, where U_i and E_i are the entries labelled 2i−2 and 2i−1 (blocks may be empty); k is
-  the number of entries with an odd label in the list of the labelled instance that w encodes,
-  whether the CNF uses them or not (0 if w encodes none) -/
+  for d ≥ 1 and every t some single-tape Turing machine halts on every binary word w within
+  2^(c·(k+1)^(d^t))·P(|w|) steps, for a natural c and a polynomial P depending only on d and t, and
+  accepts exactly the words that encode, in the code of R0043 with labels in binary, a labelled
+  instance (a list of natural numbers and a CNF) of width d (as in R0043) with all labels below 2t
+  whose closed game ∀U_1 ∃E_1 … ∀U_t ∃E_t is true, where U_i and E_i are the entries labelled 2i−2
+  and 2i−1; k is the number of entries with an odd label in the list of the labelled instance that w
+  encodes (0 if w encodes none) -/
 def RoundGameSolver : Prop :=
   ∀ d t : ℕ, 1 ≤ d → ∃ (m : Model) (c : ℕ) (P : Polynomial ℕ), ∀ w : List Bool, ∃ b : Bool,
     Halts m w b (2 ^ (c * (decodedOdd w + 1) ^ (d ^ t)) * P.eval w.length) ∧

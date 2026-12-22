@@ -5,12 +5,11 @@ namespace B0008.Statements
 open OAI.LinearAlgebra.SpectralBooks
 
 open scoped Classical in
-/-- R0025 Attachment principle for spectral placement prices: for a finite spectral space X, a
-  point u, a set C not containing u, a subset Y0 of C and lam >= 0, X embeds with all prices
-  kept into a finite spectral space containing a copy of C glued at u that keeps every price
-  of placements into C with u, with joint diagonal delta(X) + delta(C with u)/(lam+1), and for
-  each y in Y0 a point at distance lam/(lam+1)·d(u,y) from u and d(u,y)/(lam+1) from both y
-  and its copy -/
+/-- R0025 Attachment principle for spectral placement prices: for a finite metric space X with
+  spectral placement prices, a point u, sets Y0 ⊆ C not containing u and λ ≥ 0, X embeds with its
+  prices into a finite space with such prices that also holds a copy of C ∪ {u} with its prices,
+  glued at u, with diagonal price δ(X) + δ(C ∪ {u})/(λ+1) on the union and, for each y in Y0, a
+  point at distance λ·d(u,y)/(λ+1) from u and d(u,y)/(λ+1) from both y and its copy -/
 def Attachment : Prop :=
   ∀ (K : Type) [Field K] (X : Type) [MetricSpace X] [Fintype X]
     (P : SpectralPlacementPrices K X) (u : X) (C Y₀ : Finset X) (lam : ℝ),

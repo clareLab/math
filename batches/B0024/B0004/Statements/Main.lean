@@ -11,17 +11,19 @@ def CompilerCSP : Prop :=
 
 /-- R0012 3-SAT to exact 3-SAT under a near-pairwise-independence promise: for every eps > 0 there
   is a natural a and an explicit satisfiability-preserving map, running time not claimed, from
-  3-CNFs with m clauses of three literals each (repeats allowed) to exact 3-CNFs with
-  M <= 2^(16+11a) (m+1)^(a+1) clauses whose uniform law on satisfying assignments, when there is
-  one, has single and pairwise biases at most M^(-1+eps) -/
+  3-CNFs with m nonempty clauses to exact 3-CNFs with M <= 2^(16+11a) (m+1)^(a+1) clauses whose
+  uniform distribution on satisfying assignments has single and pairwise biases at most M^(-1+eps)
+  -/
 def SmallBiasHardness : Prop :=
   ∀ ε : ℝ, 0 < ε → ∃ a : ℕ, ∀ H : SAT3,
     (reduceSAT a H).Exact3 ∧ ((reduceSAT a H).Sat ↔ H.Sat) ∧
       (reduceSAT a H).beta ≤ ((reduceSAT a H).card : ℝ) ^ (-1 + ε) ∧
       (reduceSAT a H).card ≤ 2 ^ (16 + 11 * a) * (H.clauses.length + 1) ^ (a + 1)
 
-/-- R0013 Parameterised reduction from k-Clique to exact 3-SAT with single and pairwise solution
-  biases at most C log2(M+2)/M and at most 2^(14+a k^2) (k^2+1) (N+1)^4 clauses -/
+/-- R0013 Clique to exact 3-SAT at logarithmic bias: for every C > 0 there are a natural a and a
+  satisfiability-preserving map from k-Clique on N-vertex graphs to exact 3-CNFs with M <= 2^(14+a
+  k^2) (k^2+1) (N+1)^4 clauses whose single and pairwise solution biases are at most C log2(M+2)/M
+  -/
 def CliqueToLogBias : Prop :=
   ∀ C : ℝ, 0 < C → ∃ a : ℕ, ∀ (N : ℕ) (G : SimpleGraph (Fin N)) [DecidableRel G.Adj] (k : ℕ),
     (reduceClique a G k).Exact3 ∧ ((reduceClique a G k).Sat ↔ HasClique G k) ∧

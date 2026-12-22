@@ -59,8 +59,11 @@ def CompilerExceptions : Prop :=
   ∀ (P : CSP) (e : ℕ) (x : (daSystem P e).Var → Bool), (reduceCSP P e).Holds x →
     (reduceCSP P e).exceptions x = 18 * P.cons.length
 
-/-- R0016 Parameter-preserving reduction from binary k-Vector-Sum to exact 3-SAT in which every
-  model has exactly 6k clauses with exactly two true literals -/
+/-- R0016 Binary vector sum to exact 3-SAT with 6k two-true clauses: an explicit map, running time
+  not claimed, sends n binary vectors of length h, a target and k to an exact 3-CNF with at most
+  256(k+1)(n+2)(h+1) clauses that is satisfiable exactly when at most k of the vectors sum to the
+  target over GF(2) and in which every model has exactly 6k clauses with exactly two true literals
+  -/
 def VectorToSparse : Prop :=
   ∀ (I : VecInst) (k : ℕ),
     (reduceVec I k).Exact3 ∧ ((reduceVec I k).Sat ↔ I.Yes k) ∧

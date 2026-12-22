@@ -39,15 +39,14 @@ def reduceGrouped (H : SAT3) (b : ℕ) : CNF (daSystem (groupCSP H b)
     (6 * groupSize H.clauses.length b)).Var :=
   reduceCSP (groupCSP H b) (6 * groupSize H.clauses.length b)
 
-/-- R0064 3-SAT to exact 3-SAT with clauses times bias linear in the number of groups: for every
-  b >= 1 an explicit map, running time not claimed, sends each 3-CNF with m clauses of three
-  literals each (repeats allowed) to an exact 3-CNF with M clauses, satisfiable exactly when the
-  3-CNF is, by cutting its clause list cyclically into b groups of g = ceil(m/b) clauses (group
-  i < b takes clauses ig to ig+g-1 modulo m), turning each group into one constraint on its 3g
-  literal positions that allows exactly the assignments satisfying all its clauses, and passing
-  the b constraints through the compiler of R0012 to R0014 at level e = 6g; then
-  M·β <= 1024(b+1) and M <= 1024(b+1)·2^(6g), where β is the largest single or pairwise solution
-  bias of the output under the uniform law on its satisfying assignments (0 if there are none) -/
+/-- R0064 3-SAT to exact 3-SAT with clauses times bias linear in the number of groups: for every b
+  >= 1 an explicit map, running time not claimed, sends each 3-CNF with m clauses to an exact 3-CNF
+  with M clauses, satisfiable exactly when the 3-CNF is, by cutting its clause list cyclically into
+  b groups of g = ceil(m/b) clauses (group i < b takes clauses ig to ig+g-1 modulo m), turning each
+  group into one constraint on its 3g literal positions that allows exactly the assignments
+  satisfying all its clauses, and passing the b constraints through the compiler of R0012 to R0014
+  at level e = 6g; then M·β <= 1024(b+1) and M <= 1024(b+1)·2^(6g), where β is the largest single or
+  pairwise solution bias of the output (0 if it is unsatisfiable) -/
 def GroupedReduction : Prop :=
   ∀ (H : SAT3) (b : ℕ), 1 ≤ b →
     (reduceGrouped H b).Exact3 ∧ ((reduceGrouped H b).Sat ↔ H.Sat) ∧

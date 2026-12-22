@@ -106,12 +106,12 @@ def Suffices (k s : ℕ) : Prop :=
     (X ∪ q.2).card ≤ k → Fails X q f.toFinset a →
     ∃ I ⊆ Y, I.card ≤ s ∧ ∀ b : Assignment, (∀ i ∈ I, b i = a i) → Fails X q f.toFinset b
 
-/-- R0037 Small false cores for bounded-round QBF: let B_0 = 1 and B_{i+1} = (2(k+d·B_i)+1)^d;
-  if a set of clauses of width at most d is false, for given values of its free variables,
-  under a prefix of t rounds ∀U_i ∃E_i whose existential blocks have at most k variables
-  together, then at most B_t of its clauses are already false under the same prefix and
-  values, and every first move on U_1 that loses against all replies on E_1 still loses on the
-  whole subcube fixed by at most d·B_t positions of U_1 -/
+/-- R0037 Small false cores for bounded-round QBF: let B_0 = 1 and B_{i+1} = (2(k+d·B_i)+1)^d; if a
+  set of clauses of width at most d is false, for given values of its free variables, under a prefix
+  of t rounds ∀U_i ∃E_i whose existential blocks have at most k variables together, then at most B_t
+  of its clauses are already false under the same prefix and values, and every first move on U_1
+  that wins against all replies on E_1 still wins on the whole subcube fixed by at most d·B_t
+  positions of U_1 -/
 def SmallCores : Prop :=
   (∀ (K : ClauseSet) (ps : List Block) (d k : ℕ) (a : Assignment),
     (∀ c ∈ K, c.length ≤ d) → (exist ps).card ≤ k → Lose K ps a →
@@ -121,14 +121,14 @@ def SmallCores : Prop :=
       ∃ I ⊆ p.1, I.card ≤ d * bound k d (ps.length + 1) ∧
         ∀ y' : Assignment, (∀ i ∈ I, y' i = y i) → ∀ x, Lose K ps (step a p y' x)
 
-/-- R0038 Polynomial-size kernel for QBF with few existential variables at fixed width and
-  depth: with h = 2(k+d·B_t), scanning a CNF of width at most d from its last clause and
-  keeping each clause without complementary literals when, for every set A of its literals,
-  fewer than (h+1)^(d−|A|) kept clauses contain A, keeps at most B_{t+1} clauses on at most
-  d·B_{t+1} variables, with the same truth value as the CNF under every prefix of t rounds
-  ∀U_i ∃E_i that covers all its variables and whose existential blocks have at most k
-  variables together, once the prefix is restricted to the kept variables; exhaustive play on
-  the kept formula then takes at most 2^(2t·d·B_{t+1}) complete plays -/
+/-- R0038 Polynomial-size kernel for QBF with few existential variables at fixed width and depth:
+  with h = 2(k+d·B_t), scanning a CNF of width at most d from its last clause and keeping each
+  non-tautological clause when, for every set A of its literals, fewer than (h+1)^(d−|A|) kept
+  clauses contain A, keeps at most B_{t+1} clauses on at most d·B_{t+1} variables, with the same
+  truth value as the CNF under every prefix of t rounds ∀U_i ∃E_i that covers all its variables and
+  whose existential blocks have at most k variables together, once the prefix is restricted to the
+  kept variables; exhaustive play on the kept formula then takes at most 2^(2t·d·B_{t+1}) complete
+  plays -/
 def PolyKernel : Prop :=
   ∀ (f : CNF) (ps : List Block) (d k : ℕ) (a : Assignment), Width f d →
     let L := reduce f k d ps.length
@@ -137,13 +137,12 @@ def PolyKernel : Prop :=
         (Lose f.toFinset ps a ↔ Lose L (trim (vars L) ps) a)) ∧
       plays (trim (vars L) ps) ≤ 2 ^ (2 * ps.length * d * bound k d (ps.length + 1))
 
-/-- R0039 Certificates for failed first moves in four-block QBF: for an existential block X and
-  a later round ∀U ∃V in a CNF of width d ≥ 2 with |X ∪ V| ≤ k, every assignment under which
-  ∃X ∀U ∃V is false keeps it false on the whole subcube fixed by at most
-  (1+2(2d+3)^(d−2))·d·(k+1)^(1+(d−1)(d−2)) positions outside X, U and V occurring in the
-  formula; for closed width-3 CNFs over disjoint blocks ∀Y ∃X ∀U ∃V, at most 57(k+1)^3
-  positions of Y suffice, a budget independent of |Y|, |U| and the number of variables, and
-  for k ≥ 36 no budget s with 22^3·s < k^3 suffices for all such formulas -/
+/-- R0039 Certificates for failed first moves in four-block QBF: for an existential block X and a
+  later round ∀U ∃V in a CNF of width d ≥ 2 with |X ∪ V| ≤ k, every assignment under which ∃X ∀U ∃V
+  is false keeps it false on the whole subcube fixed by at most
+  (1+2(2d+3)^(d−2))·d·(k+1)^(1+(d−1)(d−2)) positions outside X, U and V occurring in the formula;
+  for closed width-3 CNFs over disjoint blocks ∀Y ∃X ∀U ∃V, at most 57(k+1)^3 positions of Y
+  suffice, and for k ≥ 36 no budget s with 22^3·s < k^3 suffices for all such formulas -/
 def FailedMoves : Prop :=
   (∀ (f : CNF) (X : Finset ℕ) (q : Block) (d k : ℕ) (a : Assignment),
     Width f d → 2 ≤ d → (X ∪ q.2).card ≤ k → Fails X q f.toFinset a →

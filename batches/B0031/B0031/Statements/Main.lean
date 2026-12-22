@@ -38,24 +38,12 @@ noncomputable def statePow (n : ℕ) (x : Fin n → Word) : ℂ := ∏ i, state 
 
 noncomputable def rate : ℝ := Real.log 2 + Real.log 3 / 2 - 1 / 1000
 
-/-- R0072 Two crossing marginals defeat simultaneous smoothing: write ω = (−1 + i√3)/2 and let Ω
-  be the unit vector on four qubits A, B, C and D whose entries, indexed by the words x = x_A x_B
-  x_C x_D in {0, 1}^4, are Ω(0011) = Ω(1100) = 1/√6, Ω(0101) = Ω(1010) = ω/√6, Ω(0110) = Ω(1001) =
-  ω²/√6 and 0 at the other ten words; each p in {0, 1}^2 is written as the two-bit word p(0) p(1);
-  for a natural number n, the n copies of the four qubits, with the copies of each qubit merged
-  into one party, have the basis indexed by the maps x from {0, …, n−1} to {0, 1}^4, and Ω^{⊗n}(x)
-  is the product over i < n of Ω(x_i); for a complex matrix σ indexed by these maps, its AB
-  marginal σ_AB and its AC marginal σ_AC are the matrices indexed by the maps a from
-  {0, …, n−1} to {0, 1}^2 whose entry at (a, a′) is the sum, over all maps c from
-  {0, …, n−1} to {0, 1}^2, of σ(x, x′), where x_i is the word a_i(0) a_i(1) c_i(0) c_i(1) and
-  x′_i is a′_i(0) a′_i(1) c_i(0) c_i(1) for σ_AB, and x_i is a_i(0) c_i(0) a_i(1) c_i(1) and x′_i
-  is a′_i(0) c_i(0) a′_i(1) c_i(1) for σ_AC; let R = log 2 + (log 3)/2 − 1/1000 with natural
-  logarithms, where log 2 + (log 3)/2 is the von Neumann entropy of the AB marginal of Ω and of
-  its AC marginal; then for every n and every positive semidefinite σ of trace at most 1 such that
-  either Tr(σ_AB²) ≤ e^{−nR} and Tr(σ_AC²) ≤ e^{−nR}, or both e^{−nR} I − σ_AB and e^{−nR} I − σ_AC
-  are positive semidefinite, the overlap ⟨Ω^{⊗n}, σ Ω^{⊗n}⟩, the sum over all x and y of the
-  complex conjugate of Ω^{⊗n}(x) times σ(x, y) Ω^{⊗n}(y), is a real number in the closed
-  interval [0, e^{−n/2000000}] -/
+/-- R0072 Two crossing marginals defeat simultaneous smoothing: let Ω = (|0011⟩ + |1100⟩ + ω|0101⟩ +
+  ω|1010⟩ + ω²|0110⟩ + ω²|1001⟩)/√6 on four qubits A, B, C and D, with ω = e^{2πi/3}, and let R =
+  log 2 + (log 3)/2 − 1/1000 with natural logarithms; then for every n and every positive
+  semidefinite operator σ of trace at most 1 on n copies of the four qubits whose marginals σ_AB on
+  A^nB^n and σ_AC on A^nC^n either both have purity at most e^{−nR} or both have operator norm at
+  most e^{−nR}, the overlap ⟨Ω^{⊗n}, σ Ω^{⊗n}⟩ lies in [0, e^{−n/2000000}] -/
 def NoSimultaneousSmoothing : Prop :=
   ∀ (n : ℕ) (σ : Matrix (Fin n → Word) (Fin n → Word) ℂ), σ.PosSemidef → σ.trace.re ≤ 1 →
     (((marginal cutAB σ * marginal cutAB σ).trace.re ≤ Real.exp (-(n * rate)) ∧
