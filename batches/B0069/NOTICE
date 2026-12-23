@@ -1,0 +1,3 @@
+B0056/ holds copies of files from batches/B0056/B0056 of this repository, only those that the
+files of B0069/ import directly or indirectly, with the declarations that B0069/ does not use and
+the imports they needed removed. No file of this batch contains third-party source.
