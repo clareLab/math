@@ -1,0 +1,37 @@
+vendor/ holds three Lean libraries of other authors: GroupApproximation, Shared and Lueck. Each
+directory carries its licence, a NOTICE and PROVENANCE.md, which lists every changed file. Only the
+101 Lean files in the import closure of the modules of B0080/ are shipped, at their upstream paths,
+unchanged except as listed below.
+
+- vendor/GroupApproximation holds the library GroupApproximation of SauersML/group-approximation
+  at commit b4cbab68177c23556f0db49f8a45a431729f6e23
+  (https://github.com/SauersML/group-approximation), as distributed in the directory lean/ of
+  peterburton1728/hyperlinear-not-sofic at commit 5aab82506f6a044e7034a625f7701a721e1283b5
+  (https://github.com/peterburton1728/hyperlinear-not-sofic), both licensed under the Apache
+  License 2.0: the 57 files in that closure, with the records of that directory in
+  vendor/GroupApproximation/provenance/.
+- vendor/Shared holds the library Shared of anthropics/crypto-notes at commit
+  a9d52cd52f439085d5bcb306a8c318cd258878e9 (https://github.com/anthropics/crypto-notes), directory
+  notes/000017-index-of-encryption-and-complexity-notes/lean/shared, dual-licensed under the MIT
+  License or CC0 1.0: the 26 files in that closure.
+- vendor/Lueck holds the library Lueck of the same repository and commit, directory
+  notes/000195-lueck-approximation-fails/lean, under the same licences: the 18 files in that
+  closure.
+
+Changes made here, for Lean v4.36.0 and Mathlib fc4f59e, each marked by a first line of the
+changed file saying so; no statement was changed:
+
+- vendor/GroupApproximation: in Leavitt/ElementaryGroup.lean two proofs close with inferInstance
+  in place of Group.closure_finset_fg, which Mathlib no longer has; in
+  Leavitt/UniversalLeavittOver.lean and PropertyT/FreeAlgebraDegree.lean the equivalence
+  FreeMonoid.ofList is replaced by FreeMonoid.toListEquiv.symm, the latter with two simp lemmas
+  relating the two and one proof step rewritten.
+- vendor/Shared and vendor/Lueck: all 44 files are converted to Lean modules (the line module
+  before the imports, public import for import, @[expose] public section after the imports); in
+  eight of them, listed in their PROVENANCE.md, proofs are adjusted, and in
+  Shared/Algebra/Groups/Index.lean one theorem is renamed and two are removed whose names Mathlib
+  now declares.
+- The three lakefile.toml files are written for this batch: Mathlib pinned by commit, linter
+  warnings switched off; that of vendor/Lueck requires vendor/Shared by path.
+
+No other file of vendor/ is modified. No file of B0080/ contains third-party source.

@@ -1,0 +1,219 @@
+--- mechanical/GroupApproximation/Analysis/RepresentedRootPlaneSpectralMeasure.lean
++++ package/GroupApproximation/Analysis/RepresentedRootPlaneSpectralMeasure.lean
+@@ -83,12 +83,14 @@
+     (P : RepresentedAbelianPlane G I H) :
+     IsMulCommutative (StarAlgebra.adjoin ℂ P.generatorSet) := by
+   apply StarAlgebra.isMulCommutative_adjoin ℂ
+-  · rintro _ ⟨i, rfl⟩ _ ⟨j, rfl⟩
+-    exact (P.representedOperator_commute i j).eq
+-  · rintro _ ⟨i, rfl⟩ _ ⟨j, rfl⟩
++  · rintro _ ⟨i, rfl⟩
++    exact Unitary.coe_isStarNormal (P.rho (P.root i))
++  · rintro _ ⟨i, rfl⟩ _ ⟨j, rfl⟩ _
++    exact P.representedOperator_commute i j
++  · rintro _ ⟨i, rfl⟩ _ ⟨j, rfl⟩ _
+     have hj : IsStarNormal (P.representedOperator j) :=
+       Unitary.coe_isStarNormal (P.rho (P.root j))
+-    exact (hj.commute_star_right (P.representedOperator_commute i j)).eq
++    exact hj.commute_star_right (P.representedOperator_commute i j)
+ 
+ noncomputable instance RepresentedAbelianPlane.algebraIsMulCommutative
+     (P : RepresentedAbelianPlane G I H) : IsMulCommutative P.algebra := by
+--- mechanical/GroupApproximation/Kazhdan/KazhdanFixedSpace.lean
++++ package/GroupApproximation/Kazhdan/KazhdanFixedSpace.lean
+@@ -54,6 +54,7 @@
+         intro y
+         refine ⟨⟨ρ g⁻¹ y.1, hU g⁻¹ y.1 y.2⟩, ?_⟩
+         ext
++        change ρ g (ρ g⁻¹ y.1) = y.1
+         simp)
+   map_one' := by
+     ext x
+@@ -61,7 +62,9 @@
+   map_mul' := by
+     intro g h
+     ext x
+-    simp [map_mul]
++    change ρ (g * h) x.1 = ρ g (ρ h x.1)
++    rw [map_mul]
++    rfl
+ 
+ @[simp] theorem restrictToInvariantSubspace_apply
+     (ρ : G →* (E ≃ₗᵢ[ℝ] E)) (U : Submodule ℝ E)
+--- mechanical/GroupApproximation/Kazhdan/SemidirectProductKazhdan.lean
++++ package/GroupApproximation/Kazhdan/SemidirectProductKazhdan.lean
+@@ -84,7 +84,7 @@
+         rw [mem_fixedSubspace_iff]
+         intro h hh
+         have hval : ρ (SemidirectProduct.inl h.left) (w : E) = w := by
+-          simpa [τ] using congrArg Subtype.val (hw h.left)
++          exact congrArg Subtype.val (hw h.left)
+         rwa [inl_left_eq_of_mem_normalCopy hh] at hval
+       have hworth : (w : E) ∈ (fixedSubspace ρ (normalCopy φ))ᗮ := w.2
+       have hinner : inner ℝ (w : E) w = 0 :=
+--- mechanical/GroupApproximation/Leavitt/ElementaryGroup.lean
++++ package/GroupApproximation/Leavitt/ElementaryGroup.lean
+@@ -241,8 +241,8 @@
+       rintro _ ⟨i, j, hij, a, rfl⟩
+       have ha : a ∈ C := by simp [hC]
+       exact ha i j hij
+-  apply (Group.fg_iff_subgroup_fg (elementaryGroup (Fin n) R)).mpr
+-  exact ⟨t, heq⟩
++  rw [← heq]
++  exact Group.closure_finset_fg t
+ 
+ end FiniteGeneration
+ 
+@@ -327,8 +327,8 @@
+       rintro _ ⟨i, j, hij, a, rfl⟩
+       have ha : a ∈ C := by simp [hC]
+       exact ha i j hij
+-  apply (Group.fg_iff_subgroup_fg (elementaryGroup (Fin n) R)).mpr
+-  exact ⟨t, heq⟩
++  rw [← heq]
++  exact Group.closure_finset_fg t
+ 
+ end FiniteFieldGeneration
+ 
+--- mechanical/GroupApproximation/PropertyT/A2MagicHilbert.lean
++++ package/GroupApproximation/PropertyT/A2MagicHilbert.lean
+@@ -118,7 +118,7 @@
+   rw [show (constantSubspace (E := E) : Set (Family E)) =
+       ⋂ i : Fin 6, {f | f i = f 0} by
+     ext f
+-    simp [constantSubspace]]
++    simp [constantSubspace] <;> exact Iff.rfl]
+   exact isClosed_iInter fun i ↦ isClosed_eq
+     (PiLp.continuous_apply (p := 2) (fun _ : Fin 6 ↦ E) i)
+     (PiLp.continuous_apply (p := 2) (fun _ : Fin 6 ↦ E) 0)
+--- mechanical/GroupApproximation/PropertyT/ClassTwoApproximation.lean
++++ package/GroupApproximation/PropertyT/ClassTwoApproximation.lean
+@@ -91,7 +91,9 @@
+ finite sets. -/
+ theorem stageGroup_fg (X Y : Subgroup G) (a : StageIndex X Y) :
+     (stageGroup X Y a).FG := by
+-  refine ⟨a.1.image Subtype.val ∪ a.2.image Subtype.val, ?_⟩
++  rw [Subgroup.fg_iff]
++  refine ⟨((a.1.image Subtype.val ∪ a.2.image Subtype.val : Finset G) : Set G), ?_,
++    Finset.finite_toSet _⟩
+   rw [stageGroup, leftStage, rightStage]
+   simpa using Subgroup.closure_union
+     (s := (a.1.image Subtype.val : Set G))
+@@ -105,11 +107,11 @@
+ 
+ theorem leftStage_fg (X Y : Subgroup G) (a : StageIndex X Y) :
+     (leftStage X Y a).FG :=
+-  ⟨a.1.image Subtype.val, rfl⟩
++  (Subgroup.fg_iff _).mpr ⟨_, rfl, Finset.finite_toSet (a.1.image Subtype.val)⟩
+ 
+ theorem rightStage_fg (X Y : Subgroup G) (a : StageIndex X Y) :
+     (rightStage X Y a).FG :=
+-  ⟨a.2.image Subtype.val, rfl⟩
++  (Subgroup.fg_iff _).mpr ⟨_, rfl, Finset.finite_toSet (a.2.image Subtype.val)⟩
+ 
+ /-- A finitely generated commuting subgroup of one fixed positive exponent is
+ finite.  This is the finite-stage reduction needed over every finite
+--- mechanical/GroupApproximation/PropertyT/ExponentFreeClassTwoOrthogonality.lean
++++ package/GroupApproximation/PropertyT/ExponentFreeClassTwoOrthogonality.lean
+@@ -838,8 +838,8 @@
+   apply ClassTwoApproximation.epsilonOrthogonal_of_stage_estimates
+     rho X Y hgen hno
+   intro a u hu v hv
+-  obtain ⟨S, hS⟩ := ClassTwoApproximation.leftStage_fg X Y a
+-  obtain ⟨T, hT⟩ := ClassTwoApproximation.rightStage_fg X Y a
++  obtain ⟨S, hS⟩ := Subgroup.isMulFG_iff.mp (ClassTwoApproximation.leftStage_fg X Y a)
++  obtain ⟨T, hT⟩ := Subgroup.isMulFG_iff.mp (ClassTwoApproximation.rightStage_fg X Y a)
+   have hcent0 : ⁅ClassTwoApproximation.rightStage X Y a,
+       ClassTwoApproximation.leftStage X Y a⁆ ≤ Subgroup.center G :=
+     le_trans (Subgroup.commutator_mono
+--- mechanical/GroupApproximation/PropertyT/FreeAlgebraDegree.lean
++++ package/GroupApproximation/PropertyT/FreeAlgebraDegree.lean
+@@ -57,8 +57,20 @@
+             (ih []).2 (Nat.zero_le n)
+           simp [listWordsLE, hnil]
+       | cons x w =>
+-          simp [listWordsLE, ih, consEmbedding]
+-          omega
++          simp only [listWordsLE, Finset.mem_union, Finset.mem_biUnion, Finset.mem_univ,
++            true_and, Finset.mem_map, List.length_cons]
++          constructor
++          · rintro (h | ⟨y, w', hw', hcons⟩)
++            · have h' := (ih (x :: w)).1 h
++              simp only [List.length_cons] at h'
++              omega
++            · have h' := (ih w').1 hw'
++              have hinj : y :: w' = x :: w := hcons
++              have hw : w' = w := (List.cons.inj hinj).2
++              rw [hw] at h'
++              omega
++          · intro h
++            exact Or.inr ⟨x, w, (ih w).2 (by omega), rfl⟩
+ 
+ /-- Word length on the free monoid, transported from lists. -/
+ def freeWordLength (w : FreeMonoid X) : ℕ :=
+--- mechanical/GroupApproximation/PropertyT/FreeRootCharacterValuationBase.lean
++++ package/GroupApproximation/PropertyT/FreeRootCharacterValuationBase.lean
+@@ -582,7 +582,10 @@
+ charged to region `B`. -/
+ inductive ValuationRegion
+   | zero | A | B | C | D
+-  deriving DecidableEq, Fintype
++  deriving DecidableEq
++
++instance : Fintype ValuationRegion :=
++  ⟨{.zero, .A, .B, .C, .D}, fun x ↦ by cases x <;> simp⟩
+ 
+ /-- Classify an arbitrary pair of finite-stage characters. -/
+ noncomputable def characterPairRegion
+--- mechanical/GroupApproximation/PropertyT/FreeRootFunctionalValuation.lean
++++ package/GroupApproximation/PropertyT/FreeRootFunctionalValuation.lean
+@@ -592,7 +592,10 @@
+ must never be charged to region `B`. -/
+ inductive ValuationRegion
+   | zero | A | B | C | D
+-  deriving DecidableEq, Fintype
++  deriving DecidableEq
++
++instance : Fintype ValuationRegion :=
++  ⟨{.zero, .A, .B, .C, .D}, fun x ↦ by cases x <;> simp⟩
+ 
+ /-- Classify an arbitrary pair of finite-stage dual functionals. -/
+ noncomputable def pairRegion {n : ℕ}
+--- mechanical/GroupApproximation/PropertyT/IntegralColumnPlaneSpectralMassBound.lean
++++ package/GroupApproximation/PropertyT/IntegralColumnPlaneSpectralMassBound.lean
+@@ -1037,7 +1037,10 @@
+ characters invisible in both root coordinates through the current stage. -/
+ inductive WordPairRegion
+   | zero | A | B | C | D
+-  deriving DecidableEq, Fintype
++  deriving DecidableEq
++
++instance : Fintype WordPairRegion :=
++  ⟨{.zero, .A, .B, .C, .D}, fun x ↦ by cases x <;> simp⟩
+ 
+ /-- Numerical A/B/C/D classification of two sentinel-valued least degrees.
+ The equal positive-degree case is kept as the separate region `B`; no claim
+--- mechanical/GroupApproximation/Sofic/SoficAmplification.lean
++++ package/GroupApproximation/Sofic/SoficAmplification.lean
+@@ -5,6 +5,7 @@
+ 
+ public import GroupApproximation.Sofic.Sofic
+ public import GroupApproximation.Sofic.SoficPositiveControl
++public import Mathlib.Algebra.Order.Ring.Pow
+ public import Mathlib.Analysis.SpecificLimits.Basic
+ public import Mathlib.Data.Fintype.Pi
+ 
+--- mechanical/GroupApproximation/Steinberg/RootCharacterValuationBase.lean
++++ package/GroupApproximation/Steinberg/RootCharacterValuationBase.lean
+@@ -581,7 +581,10 @@
+ charged to region `B`. -/
+ inductive ValuationRegion
+   | zero | A | B | C | D
+-  deriving DecidableEq, Fintype
++  deriving DecidableEq
++
++instance : Fintype ValuationRegion :=
++  ⟨{.zero, .A, .B, .C, .D}, fun x ↦ by cases x <;> simp⟩
+ 
+ /-- Classify an arbitrary pair of finite-stage characters. -/
+ noncomputable def characterPairRegion

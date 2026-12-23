@@ -1,0 +1,12 @@
+The files of this directory are files of SauersML/group-approximation at commit
+b4cbab68177c23556f0db49f8a45a431729f6e23 (https://github.com/SauersML/group-approximation), as
+distributed in the directory lean/ of peterburton1728/hyperlinear-not-sofic at commit
+5aab82506f6a044e7034a625f7701a721e1283b5 (https://github.com/peterburton1728/hyperlinear-not-sofic).
+Both are licensed under the Apache License, Version 2.0 (LICENSE). The attribution notices of the
+NOTICE file of that directory that pertain to these files read:
+
+  A countable group that is hyperlinear and not sofic
+  Copyright 2026 Peter Burton
+
+  Copyright (c) 2026 The group-approximation authors. All rights reserved.
+  Released under Apache 2.0 license as described in the file LICENSE.
