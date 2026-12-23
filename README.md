@@ -6,6 +6,12 @@ License: MIT, except the third-party code in `batches/B0008/OAI` (Apache-2.0) an
 `batches/B0008/FixedPointTheorems` (MIT, with an Apache-2.0 patch); see `batches/B0008/NOTICE`
 and `batches/B0020/NOTICE`.
 
+- [B0071](batches/B0071)
+  - R0151 Cross-polytopes in higher dimensions are strict one-site local minima of Gaussian quantisation distortion that a two-site move improves: for every n ≥ 2 there are c, C, s₀ > 0 such that for every d ≥ n + 1, with D the quantisation distortion of the standard Gaussian on ℝ^d, (e_i) the standard basis, m = E max_{i ≤ n} |G_i| for G standard Gaussian, A = {±m e_i : i ≤ n} and every 0 < s < s₀, the minimum of D((A ∖ {m e_1}) ∪ {y}) over |y − m e_1| = s is attained at some y₀ with c·s^(n+1) ≤ D((A ∖ {m e_1}) ∪ {y₀}) − D(A) ≤ C·s^(n+1), and c·s² ≤ D(A) − D((A ∖ {m e_1, m e_2}) ∪ {m e_1 + s e_(n+1), m e_2 − s e_(n+1)})
+    - Earlier, for the square (n = 2, d = 3, up to rotation) a two-site move that lowers the distortion, with one-site local minimality left open: [Nunley](https://hexagonmath.org/2612.04928v2), page 4
+    - Earlier, a lowering of order s² by some move of at most two sites perpendicular to all sites, at every distinct centroidal configuration other than the regular simplex: [Nunley](https://hexagonmath.org/2612.04928v2), Theorem 3
+    - Earlier, for n = d = 8 strict local minimality under all moves modulo rotations, computer-assisted: [Gou, Long](https://arxiv.org/abs/2612.26563), Theorem 18
+    - Earlier, for n = 8 and d ≥ 9 a negative eigenvalue of the Hessian along moves of both sites of each antipodal pair by the same multiple of one vector perpendicular to their span, the multiples summing to zero: [Gou, Long](https://arxiv.org/abs/2612.26563), Proposition 19
 - [B0070](batches/B0070)
   - R0150 Robust form of Borell's inequality: for every n, every measurable A ⊆ ℝⁿ of standard Gaussian measure γ(A) = a ∈ (0, 1), every unit vector u with ∫_A x dγ a nonnegative multiple of u, every b with γ(H) = a for H = {x : ⟨u, x⟩ ≥ b} and every ρ ∈ (0, 1), with Δ = S_ρ(H) − S_ρ(A) for Gaussian noise stability S_ρ and η = ∫(1_H − 1_A)·T_ρ1_H dγ for the Ornstein–Uhlenbeck operator T_ρ: 2⁻²⁰·min(a, 1 − a)·(1 + |b|)⁻¹·(1 − ρ)·η ≤ Δ ≤ 2η and 2⁻²⁰·√(1 − ρ)·min(ρ, (1 + |b|)⁻²)·γ(A △ H)² ≤ Δ
     - Earlier, posed with constants depending on the measure and under |∫_H x dγ|² − |∫_A x dγ|² < e^{−1/ρ}: [Eldan](https://arxiv.org/abs/1307.2781), Conjecture 7 (p. 7)
