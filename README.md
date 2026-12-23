@@ -40,6 +40,7 @@ and `batches/B0020/NOTICE`.
     - Earlier, posed without the hypothesis |∫_H x dγ|² − |∫_A x dγ|² < e^{−1/ρ}, with constants depending on the measure: [Heilman](https://arxiv.org/abs/2108.04950), Conjecture 1.5 (p. 4)
     - Earlier, the lower bound under |∫_A x dγ| ≥ z₀ > 0 with a factor depending on z₀ that vanishes as ρ → 0 and is of higher order in 1 − ρ, and for γ(A) ≠ 1/2 only with T_β1_H, β < ρ, in place of T_ρ1_H in η: [Heilman](https://arxiv.org/abs/2108.04950), Theorem 1.6 (p. 5)
     - Earlier, only an L¹ bound on the distance of 1_A to a function Φ(⟨v, x⟩ − t), by the deficit to the power (1 − ρ)(1 − ρ²)/(4(1 + 3ρ)) with constants depending on ρ and on the measure: [Mossel, Neeman](https://arxiv.org/abs/1210.4126), Theorem 1.4
+    - Earlier, for γ(A) = 1/2 only, a bound γ(A △ B) ≤ C(ρ)·Δ^c for some half-space B, with an unspecified universal c > 0 and an unspecified C(ρ): [Mossel, Neeman](https://arxiv.org/abs/1210.4126), Corollary 1.9, page 7
   - R0149 Comparison of Borell deficits at two correlations: for every n, every measurable A ⊆ ℝⁿ, every H = {x : ⟨u, x⟩ ≥ b} with |u| = 1 of the same standard Gaussian measure as A and all r, ρ with 0 ≤ r ≤ ρ < 1, the deficits Δ_σ = S_σ(H) − S_σ(A) of Gaussian noise stability S_σ satisfy √(1 − ρ)·Δ_r ≤ √2·√(1 − r)·Δ_ρ
     - Earlier, suggested without a statement, with a logarithmic loss and constants depending on the measure: [Eldan](https://arxiv.org/abs/1307.2781), Remark 6 (p. 5)
 - [B0069](batches/B0069)
@@ -171,6 +172,7 @@ and `batches/B0020/NOTICE`.
     - Earlier, the question whether more than one iteration is needed: [Ó Conghaile](https://arxiv.org/abs/2206.15253v1), Appendix E, last paragraph
 - [B0052](batches/B0052)
   - R0113 Up to seven subgroups of (Z/p^2)^3 × E become F_p-subspaces under one bijection: for every odd prime p, every abelian group E with pE = 0 and subgroups H_i, i ∈ I, of (Z/p^2)^3 × E with |I| ≤ 7, (i) some bijection f : (Z/p^2)^3 × E → F_p^6 × E and F_p-subspaces U_i of F_p^6 × E have f(H_i) = U_i for every i; (ii) if E is finite, h(s) = log_p[(Z/p^2)^3 × E : ∩_{i∈s} H_i] is an F_p-representable polymatroid and log_2[(Z/p^2)^3 × E : ∩_{i∈s} H_i] = (log_2 p)·h(s)
+    - Earlier, the question for all finite abelian groups in place of (Z/p^2)^3 × E: [AxelHu](https://github.com/AxelHu/entropy-and-tensors/blob/69221d4523e58ef6e5ac118a717a5b4381a586f9/papers/rank-gap/paper.tex#L729), Section 8, Questions
 - [B0051](batches/B0051)
   - R0112 Profiles of up to seven subgroups of (Z/4)^3 are GF(2)/GF(q) mixtures: for every odd prime q, R0052 (i) holds with GF(q) in place of GF(7)
 - [B0050](batches/B0050)
