@@ -102,29 +102,29 @@ theorem diagonal_union_le {X : Type} [MetricSpace X] (P : SpectralPlacementPrice
   rw [h2] at h
   linarith
 
-structure Stage {X : Type} [MetricSpace X] (P : SpectralPlacementPrices K X) (ι : Type)
+structure GridCharts {X : Type} [MetricSpace X] (P : SpectralPlacementPrices K X) (ι : Type)
     [Fintype ι] (n k : ℕ) where
   o : X
-  site : ℕ → EuclideanSpace ℝ ι → X
-  center : ∀ l, site l 0 = o
-  wire : ∀ l, ∀ x ∈ cubeGrid ι n, ∀ y ∈ cubeGrid ι n, dist (site l x) (site l y) = dist x y
-  grid : P.diagonal ((cubeGrid ι n).image (site 0)) = 2 * innerCubeWidth ι
-  corner : P.diagonal (cornerSet (site 0)) = 2 * innerCubeWidth ι
+  chart : ℕ → EuclideanSpace ℝ ι → X
+  center : ∀ l, chart l 0 = o
+  dist_eq : ∀ l, ∀ x ∈ cubeGrid ι n, ∀ y ∈ cubeGrid ι n, dist (chart l x) (chart l y) = dist x y
+  grid : P.diagonal ((cubeGrid ι n).image (chart 0)) = 2 * innerCubeWidth ι
+  corner : P.diagonal (cornerSet (chart 0)) = 2 * innerCubeWidth ι
   aux : ∀ l, ∀ z ∈ coordinateCubeCorners ι 1, ∃ p, dist o p ≤ ‖z‖ ∧
-    dist (site 0 ((2 : ℝ) • z)) p ≤ ‖z‖ ∧ dist (site l ((2 : ℝ) • z)) p ≤ ‖z‖
+    dist (chart 0 ((2 : ℝ) • z)) p ≤ ‖z‖ ∧ dist (chart l ((2 : ℝ) • z)) p ≤ ‖z‖
   total : ((k : ℝ) + 1) * innerCubeWidth ι ≤
-    P.diagonal ((Finset.range k).biUnion fun l => cornerSet (site l))
+    P.diagonal ((Finset.range k).biUnion fun l => cornerSet (chart l))
 
-namespace Stage
+namespace GridCharts
 
 variable {X Y : Type} [MetricSpace X] [MetricSpace Y] {P : SpectralPlacementPrices K X}
   {Q : SpectralPlacementPrices K Y} {n k : ℕ}
 
-def map (S : Stage P ι n k) (e : PriceEmbedding P Q) : Stage Q ι n k where
+def map (S : GridCharts P ι n k) (e : PriceEmbedding P Q) : GridCharts Q ι n k where
   o := e.map S.o
-  site l := e.map ∘ S.site l
+  chart l := e.map ∘ S.chart l
   center l := by simp [S.center l]
-  wire l x hx y hy := by simp [e.isometry.dist_eq, S.wire l x hx y hy]
+  dist_eq l x hx y hy := by simp [e.isometry.dist_eq, S.dist_eq l x hx y hy]
   grid := by rw [← Finset.image_image, diagonal_map, S.grid]
   corner := by rw [cornerSet_comp, diagonal_map, S.corner]
   aux l z hz := by
@@ -136,7 +136,7 @@ def map (S : Stage P ι n k) (e : PriceEmbedding P Q) : Stage Q ι n k where
     rw [← Finset.biUnion_image, diagonal_map]
     exact S.total
 
-end Stage
+end GridCharts
 
 theorem image_dite_grid {X : Type} (n : ℕ) (f : cubeGrid ι n → X) (c : X) :
     (cubeGrid ι n).image (fun x => if hx : x ∈ cubeGrid ι n then f ⟨x, hx⟩ else c) =
@@ -149,11 +149,11 @@ theorem image_dite_grid {X : Type} (n : ℕ) (f : cubeGrid ι n → X) (c : X) :
   · rintro ⟨⟨x, hx⟩, rfl⟩
     exact ⟨x, hx, by simp [hx]⟩
 
-theorem exists_initial_stages [Nonempty ι] (H : SpectralPlacementPrices K (EuclideanSpace ℝ ι))
+theorem exists_gridCharts_two [Nonempty ι] (H : SpectralPlacementPrices K (EuclideanSpace ℝ ι))
     (hflat : ∀ (S : Finset (EuclideanSpace ℝ ι)) (hS : S.Nonempty),
       H.diagonal S = meanWidth S hS) (n : ℕ) :
     ∃ (X : Type) (_ : MetricSpace X) (_ : Finite X) (P : SpectralPlacementPrices K X),
-      Nonempty (Stage P ι n 2) := by
+      Nonempty (GridCharts P ι n 2) := by
   obtain ⟨A, ⟨G⟩⟩ := exists_finite_realizedGridDoubling H hflat
   let D := G.gridPrices hflat (fun n _ _ _ h => (A n).prices.diagonal_mono h)
     (fun n => (A n).prices.intersectingSubmodular)
@@ -172,9 +172,9 @@ theorem exists_initial_stages [Nonempty ι] (H : SpectralPlacementPrices K (Eucl
     exact hs l _ (double_corner_mem_cubeGrid n z.prop)
   refine ⟨(A n).carrier, inferInstance, inferInstance, (A n).prices, ⟨{
     o := D.place n gridCenter
-    site := s
+    chart := s
     center := fun l => by rw [hs l 0 (zero_mem_cubeGrid ι n)]; exact F.center n _
-    wire := fun l x hx y hy => by
+    dist_eq := fun l x hx y hy => by
       rw [hs l x hx, hs l y hy]
       exact F.wire n _ ⟨x, hx⟩ ⟨y, hy⟩
     grid := by
@@ -203,12 +203,12 @@ theorem exists_initial_stages [Nonempty ι] (H : SpectralPlacementPrices K (Eucl
       rw [e, h3]
       exact h.ge }⟩⟩
 
-theorem exists_next_stage (hA : Attachment) [Nonempty ι] {X : Type} [MetricSpace X] [Finite X]
-    {P : SpectralPlacementPrices K X} {n k : ℕ} (S : Stage P ι n k) (hk : 0 < k) :
+theorem exists_gridCharts_succ (hA : Attachment) [Nonempty ι] {X : Type} [MetricSpace X] [Finite X]
+    {P : SpectralPlacementPrices K X} {n k : ℕ} (S : GridCharts P ι n k) (hk : 0 < k) :
     ∃ (X' : Type) (_ : MetricSpace X') (_ : Finite X') (P' : SpectralPlacementPrices K X'),
-      Nonempty (Stage P' ι n (k + 1)) := by
+      Nonempty (GridCharts P' ι n (k + 1)) := by
   have := Fintype.ofFinite X
-  obtain ⟨G0, hG0⟩ : ∃ G0, G0 = (cubeGrid ι n).image (S.site 0) := ⟨_, rfl⟩
+  obtain ⟨G0, hG0⟩ : ∃ G0, G0 = (cubeGrid ι n).image (S.chart 0) := ⟨_, rfl⟩
   obtain ⟨C, hC⟩ : ∃ C, C = G0.erase S.o := ⟨_, rfl⟩
   have hoG : S.o ∈ G0 := by
     rw [hG0, ← S.center 0]
@@ -221,7 +221,7 @@ theorem exists_next_stage (hA : Attachment) [Nonempty ι] {X : Type} [MetricSpac
     by_cases h : a = S.o
     · exact Or.inl h
     · exact Or.inr (by rw [hC]; exact Finset.mem_erase.mpr ⟨h, ha⟩)
-  have hsG : ∀ x ∈ cubeGrid ι n, S.site 0 x ∈ G0 := by
+  have hsG : ∀ x ∈ cubeGrid ι n, S.chart 0 x ∈ G0 := by
     intro x hx
     rw [hG0]
     exact Finset.mem_image_of_mem _ hx
@@ -241,43 +241,43 @@ theorem exists_next_stage (hA : Attachment) [Nonempty ι] {X : Type} [MetricSpac
         exact hb
     have h := hcopy {a, b} hab
     rwa [Finset.image_insert, Finset.image_singleton, P'.diagonal_pair, P.diagonal_pair] at h
-  obtain ⟨site, h1, h2⟩ : ∃ site : ℕ → EuclideanSpace ℝ ι → X',
-      (∀ l, l ≠ k → site l = e.map ∘ S.site l) ∧ site k = j ∘ S.site 0 :=
-    ⟨fun l => if l = k then j ∘ S.site 0 else e.map ∘ S.site l, fun l hl => by simp [hl],
+  obtain ⟨chart, h1, h2⟩ : ∃ chart : ℕ → EuclideanSpace ℝ ι → X',
+      (∀ l, l ≠ k → chart l = e.map ∘ S.chart l) ∧ chart k = j ∘ S.chart 0 :=
+    ⟨fun l => if l = k then j ∘ S.chart 0 else e.map ∘ S.chart l, fun l hl => by simp [hl],
       by simp⟩
-  have h0 : site 0 = e.map ∘ S.site 0 := h1 0 (by omega)
+  have h0 : chart 0 = e.map ∘ S.chart 0 := h1 0 (by omega)
   have hW : P.diagonal G0 = 2 * innerCubeWidth ι := by rw [hG0]; exact S.grid
-  have hcG : cornerSet (S.site 0) ⊆ G0 := by rw [hG0]; exact cornerSet_subset_grid _ n
+  have hcG : cornerSet (S.chart 0) ⊆ G0 := by rw [hG0]; exact cornerSet_subset_grid _ n
   refine ⟨X', m', hf', P', ⟨{
     o := e.map S.o
-    site := site
+    chart := chart
     center := fun l => by
       by_cases hl : l = k
       · rw [hl, h2, Function.comp_apply, S.center 0, hju]
       · rw [h1 l hl, Function.comp_apply, S.center l]
-    wire := fun l x hx y hy => by
+    dist_eq := fun l x hx y hy => by
       by_cases hl : l = k
       · rw [hl, h2, Function.comp_apply, Function.comp_apply, hjdist _ (hsG x hx) _ (hsG y hy)]
-        exact S.wire 0 x hx y hy
+        exact S.dist_eq 0 x hx y hy
       · rw [h1 l hl, Function.comp_apply, Function.comp_apply, e.isometry.dist_eq]
-        exact S.wire l x hx y hy
+        exact S.dist_eq l x hx y hy
     grid := by rw [h0, ← Finset.image_image, diagonal_map, S.grid]
     corner := by rw [h0, cornerSet_comp, diagonal_map, S.corner]
     aux := fun l z hz => by
       by_cases hl : l = k
-      · have hd : dist S.o (S.site 0 ((2 : ℝ) • z)) = 2 * ‖z‖ := by
-          have h := S.wire 0 0 (zero_mem_cubeGrid ι n) _ (double_corner_mem_cubeGrid n hz)
+      · have hd : dist S.o (S.chart 0 ((2 : ℝ) • z)) = 2 * ‖z‖ := by
+          have h := S.dist_eq 0 0 (zero_mem_cubeGrid ι n) _ (double_corner_mem_cubeGrid n hz)
           rw [S.center 0, dist_zero_left, norm_smul] at h
           rw [h]
           norm_num
         have hpos := corner_norm_pos hz
-        have hyC : S.site 0 ((2 : ℝ) • z) ∈ C := by
+        have hyC : S.chart 0 ((2 : ℝ) • z) ∈ C := by
           rcases hmemG _ (hsG _ (double_corner_mem_cubeGrid n hz)) with hy | hy
           · rw [hy, dist_self] at hd
             linarith
           · exact hy
         obtain ⟨ha1, ha2, ha3⟩ := haux _ hyC
-        refine ⟨w (S.site 0 ((2 : ℝ) • z)), ?_, ?_, ?_⟩
+        refine ⟨w (S.chart 0 ((2 : ℝ) • z)), ?_, ?_, ?_⟩
         · rw [dist_comm, ha1, hd]
           linarith
         · rw [h0, Function.comp_apply, dist_comm, ha2, hd]
@@ -290,16 +290,16 @@ theorem exists_next_stage (hA : Attachment) [Nonempty ι] {X : Type} [MetricSpac
         · rwa [h0, Function.comp_apply, e.isometry.dist_eq]
         · rwa [h1 l hl, Function.comp_apply, e.isometry.dist_eq]
     total := by
-      have hsplit : (Finset.range (k + 1)).biUnion (fun l => cornerSet (site l)) =
-          (cornerSet (S.site 0)).image j ∪
-            ((Finset.range k).biUnion fun l => cornerSet (S.site l)).image e.map := by
+      have hsplit : (Finset.range (k + 1)).biUnion (fun l => cornerSet (chart l)) =
+          (cornerSet (S.chart 0)).image j ∪
+            ((Finset.range k).biUnion fun l => cornerSet (S.chart l)).image e.map := by
         rw [Finset.range_add_one, Finset.biUnion_insert, h2, cornerSet_comp,
           Finset.biUnion_image]
         congr 1
         apply Finset.biUnion_congr rfl
         intro l hl
         rw [h1 l (Finset.mem_range.mp hl).ne, cornerSet_comp]
-      obtain ⟨Gs, hGs⟩ : ∃ Gs, Gs = (Finset.range k).biUnion fun l => cornerSet (S.site l) :=
+      obtain ⟨Gs, hGs⟩ : ∃ Gs, Gs = (Finset.range k).biUnion fun l => cornerSet (S.chart l) :=
         ⟨_, rfl⟩
       rw [← hGs] at hsplit
       have htot : ((k : ℝ) + 1) * innerCubeWidth ι ≤ P.diagonal Gs := by
@@ -330,8 +330,8 @@ theorem exists_next_stage (hA : Attachment) [Nonempty ι] {X : Type} [MetricSpac
       have hGe : P'.diagonal (Gs.image e.map) = P.diagonal Gs := diagonal_map e _
       rw [hinsert, hW] at hdiag
       have hred : P'.diagonal (Gs.image e.map ∪ G0.image j) ≤
-          P'.diagonal (Gs.image e.map ∪ (cornerSet (S.site 0)).image j) := by
-        have hle : P'.diagonal (G0.image j) ≤ P'.diagonal ((cornerSet (S.site 0)).image j) := by
+          P'.diagonal (Gs.image e.map ∪ (cornerSet (S.chart 0)).image j) := by
+        have hle : P'.diagonal (G0.image j) ≤ P'.diagonal ((cornerSet (S.chart 0)).image j) := by
           rw [hcopy _ subset_rfl, hcopy _ hcG, hW, S.corner]
         exact diagonal_union_le P' ((Finset.univ_nonempty.image _).image _)
           (Finset.image_subset_image hcG) hle
@@ -340,18 +340,18 @@ theorem exists_next_stage (hA : Attachment) [Nonempty ι] {X : Type} [MetricSpac
       have h2W : 2 * innerCubeWidth ι / (1 + 1) = innerCubeWidth ι := by ring
       linarith }⟩⟩
 
-theorem exists_stages (hA : Attachment) [Nonempty ι]
+theorem exists_gridCharts (hA : Attachment) [Nonempty ι]
     (H : SpectralPlacementPrices K (EuclideanSpace ℝ ι))
     (hflat : ∀ (S : Finset (EuclideanSpace ℝ ι)) (hS : S.Nonempty),
       H.diagonal S = meanWidth S hS) (n t : ℕ) :
     ∃ (X : Type) (_ : MetricSpace X) (_ : Finite X) (P : SpectralPlacementPrices K X),
-      Nonempty (Stage P ι n (t + 2)) := by
+      Nonempty (GridCharts P ι n (t + 2)) := by
   induction t with
-  | zero => exact exists_initial_stages H hflat n
+  | zero => exact exists_gridCharts_two H hflat n
   | succ t ih =>
     obtain ⟨X, _, _, P, ⟨S⟩⟩ := ih
     rw [show t + 1 + 2 = t + 2 + 1 by omega]
-    exact exists_next_stage hA S (by omega)
+    exact exists_gridCharts_succ hA S (by omega)
 
 end
 

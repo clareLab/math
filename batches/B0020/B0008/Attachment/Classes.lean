@@ -32,7 +32,7 @@ theorem price_diagonal_group {S A : Type} [Fintype S] [Fintype A] [Nonempty A] {
       Q.diagonal (Finset.univ.image (x ∘ s)) := by
   rw [← Q.group, Q.price_binaryDiagonal_eq]
 
-theorem wire_price {S : Type} [Fintype S] {Y : Type} [MetricSpace Y]
+theorem price_diagonal_pair {S : Type} [Fintype S] {Y : Type} [MetricSpace Y]
     (Q : SpectralPlacementPrices K Y) (s t : S) (x : S → Y) :
     Q.price ((Raw.diagonal (Fin 2) K (Fin 2)).group ![s, t]) x = dist (x s) (x t) := by
   rw [← Q.group, Q.wire]

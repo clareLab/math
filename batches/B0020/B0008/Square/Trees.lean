@@ -14,7 +14,7 @@ theorem antipodal_terms {a b d : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hd : 0 ≤ 
   refine ⟨rfl, ?_⟩
   nlinarith [sq_nonneg (d - (a + a)), sq_nonneg (d + (a + a))]
 
-theorem profile_eq {ι : Type*} {T : ι → Type*} [∀ k, PseudoMetricSpace (T k)]
+theorem coord_midpoint_of_hasSum {ι : Type*} {T : ι → Type*} [∀ k, PseudoMetricSpace (T k)]
     (o x y : ∀ k, T k) (hx : HasSum (fun k => dist (o k) (x k) ^ 2) 1)
     (hy : HasSum (fun k => dist (o k) (y k) ^ 2) 1)
     (hxy : HasSum (fun k => dist (x k) (y k) ^ 2) 4) (k : ι) :
@@ -94,11 +94,16 @@ theorem not_treeProduct_sevenPoint : ¬ TreeProductEmbeddable.{u} sevenPoint := 
   have hle : ∀ k, 8 * dist (f k 0) (f k 1) ^ 2 ≤ dist (f k 1) (f k 2) ^ 2 +
       dist (f k 1) (f k 4) ^ 2 + dist (f k 1) (f k 6) ^ 2 := by
     intro k
-    have p15 := profile_eq (fun k => f k 0) (fun k => f k 1) (fun k => f k 5) h01 h05 h15 k
-    have p54 := profile_eq (fun k => f k 0) (fun k => f k 5) (fun k => f k 4) h05 h04 h54 k
-    have p24 := profile_eq (fun k => f k 0) (fun k => f k 2) (fun k => f k 4) h02 h04 h24 k
-    have p26 := profile_eq (fun k => f k 0) (fun k => f k 2) (fun k => f k 6) h02 h06 h26 k
-    have p46 := profile_eq (fun k => f k 0) (fun k => f k 4) (fun k => f k 6) h04 h06 h46 k
+    have p15 := coord_midpoint_of_hasSum (fun k => f k 0) (fun k => f k 1)
+      (fun k => f k 5) h01 h05 h15 k
+    have p54 := coord_midpoint_of_hasSum (fun k => f k 0) (fun k => f k 5)
+      (fun k => f k 4) h05 h04 h54 k
+    have p24 := coord_midpoint_of_hasSum (fun k => f k 0) (fun k => f k 2)
+      (fun k => f k 4) h02 h04 h24 k
+    have p26 := coord_midpoint_of_hasSum (fun k => f k 0) (fun k => f k 2)
+      (fun k => f k 6) h02 h06 h26 k
+    have p46 := coord_midpoint_of_hasSum (fun k => f k 0) (fun k => f k 4)
+      (fun k => f k 6) h04 h06 h46 k
     beta_reduce at p15 p54 p24 p26 p46
     have r4 : dist (f k 0) (f k 4) = dist (f k 0) (f k 1) := by linarith [p15.1, p54.1]
     have r2 : dist (f k 0) (f k 2) = dist (f k 0) (f k 1) := by linarith [p24.1]

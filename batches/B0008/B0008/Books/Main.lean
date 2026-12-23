@@ -65,7 +65,7 @@ theorem manyPageBooks (hA : Attachment) : ManyPageBooks := by
       (H.jointlyConvexDiagonal_of_raw hc (SiteTensor.rawDiagonalJointConvexity K))
       isometry_id S hS
   obtain ⟨Y, _, Q, hY, hJ, χ, hdist, hagree, hcorner⟩ :=
-    exists_limit_charts (k := m + 2) (by omega) hCN (fun N => exists_stages hA H hflat N m)
+    exists_limit_charts (k := m + 2) (by omega) hCN (fun N => exists_gridCharts hA H hflat N m)
   refine ⟨Y, inferInstance, Q, fun i h x => χ i.val (liftPoint x (1 + h)), ?_⟩
   intro i j h h' x x' hh hh' hx hx'
   beta_reduce

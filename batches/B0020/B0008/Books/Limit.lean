@@ -1,4 +1,4 @@
-import B0008.Books.Stage
+import B0008.Books.GridCharts
 
 namespace B0008
 
@@ -172,23 +172,24 @@ theorem corner_union_of_total {Z : Type} [MetricSpace Z] (P : SpectralPlacementP
 variable {Y : ℕ → Type} [∀ n, MetricSpace (Y n)] {Q : ∀ n, SpectralPlacementPrices K (Y n)}
   {k : ℕ}
 
-def stageFamily (T : ∀ n, Stage (Q n) ι n k) (l : ℕ) :
-    DoubledGridFamily ι (fun n => (T n).o) where
-  site n kb x := cond kb ((T n).site l x.val) ((T n).site 0 x.val)
-  center n kb := by cases kb <;> exact (T n).center _
-  wire n kb x y := by cases kb <;> exact (T n).wire _ _ x.prop _ y.prop
-  auxiliary n z hz := by
-    obtain ⟨p, h1, h2, h3⟩ := (T n).aux l z hz
-    exact ⟨p, h1, fun kb => by cases kb <;> assumption⟩
+def doubledGridFamily (T : ∀ n, GridCharts (Q n) ι n k) (l : ℕ) :
+    DoubledGridFamily ι (fun n => (T n).o) :=
+  ⟨fun n kb x => cond kb ((T n).chart l x.val) ((T n).chart 0 x.val),
+    fun n kb => by cases kb <;> exact (T n).center _,
+    fun n kb x y => by cases kb <;> exact (T n).dist_eq _ _ x.prop _ y.prop,
+    fun n z hz => by
+      obtain ⟨p, h1, h2, h3⟩ := (T n).aux l z hz
+      exact ⟨p, h1, fun kb => by cases kb <;> assumption⟩⟩
 
-def limitChart (T : ∀ n, Stage (Q n) ι n k) (U : Ultrafilter ℕ) (l : ℕ) :
+def limitChart (T : ∀ n, GridCharts (Q n) ι n k) (U : Ultrafilter ℕ) (l : ℕ) :
     EuclideanSpace ℝ ι → MetricLimit.Space (U := U) (X := Y) (o := fun n => (T n).o) :=
-  (stageFamily T l).chart U true
+  (doubledGridFamily T l).chart U true
 
-theorem stageFamily_chart_false (T : ∀ n, Stage (Q n) ι n k) (U : Ultrafilter ℕ) (l : ℕ) :
-    (stageFamily T l).chart U false = limitChart T U 0 := rfl
+theorem doubledGridFamily_chart_false (T : ∀ n, GridCharts (Q n) ι n k) (U : Ultrafilter ℕ)
+    (l : ℕ) :
+    (doubledGridFamily T l).chart U false = limitChart T U 0 := rfl
 
-theorem limit_total (T : ∀ n, Stage (Q n) ι n k) (U : Ultrafilter ℕ) (hk : 0 < k) :
+theorem limit_total (T : ∀ n, GridCharts (Q n) ι n k) (U : Ultrafilter ℕ) (hk : 0 < k) :
     ((k : ℝ) + 1) * innerCubeWidth ι ≤
       (SpectralPlacementPrices.metricLimit (o := fun n => (T n).o) U Q).diagonal
         ((Finset.range k).biUnion fun l => cornerSet (limitChart T U l)) := by
@@ -196,7 +197,7 @@ theorem limit_total (T : ∀ n, Stage (Q n) ι n k) (U : Ultrafilter ℕ) (hk : 
     ⟨(⟨0, Finset.mem_range.mpr hk⟩, none)⟩
   let p : {l // l ∈ Finset.range k} × Option (coordinateCubeCorners ι 1) →
       MetricLimit.Bounded U Y (fun n => (T n).o) :=
-    fun a => (stageFamily T a.1.val).gridSection U true (cornerPoint a.2)
+    fun a => (doubledGridFamily T a.1.val).gridSection U true (cornerPoint a.2)
   have hl := tendsto_metricLimitDiagonal (fun n => (Q n).diagonal)
     (fun n => (Q n).diagonal_singleton) (fun n _ p q => (Q n).diagonal_transport p q) p
   have him : Finset.univ.image (MetricLimit.point ∘ p) =
@@ -204,18 +205,18 @@ theorem limit_total (T : ∀ n, Stage (Q n) ι n k) (U : Ultrafilter ℕ) (hk : 
     rw [biUnion_cornerSet]
     rfl
   have hmesh : ∀ n, Finset.univ.image (fun a => (p a).val n) =
-      (Finset.range k).biUnion fun l => cornerSet ((T n).site l) := by
+      (Finset.range k).biUnion fun l => cornerSet ((T n).chart l) := by
     intro n
     rw [biUnion_cornerSet]
     apply Finset.image_congr
     intro a _
-    exact congrArg ((T n).site a.1.val) (gridPoint_eq_of_mem (cornerPoint_mem_grid n a.2))
+    exact congrArg ((T n).chart a.1.val) (gridPoint_eq_of_mem (cornerPoint_mem_grid n a.2))
   rw [SpectralPlacementPrices.metricLimit_diagonal, ← him]
   exact ge_of_tendsto' hl (fun n => by rw [hmesh n]; exact (T n).total)
 
 theorem exists_limit_charts [Nonempty ι] (hk : 2 ≤ k) (hCN : GeodesicSpectralCATZero K)
     (hS : ∀ n, ∃ (X : Type) (_ : MetricSpace X) (_ : Finite X)
-      (P : SpectralPlacementPrices K X), Nonempty (Stage P ι n k)) :
+      (P : SpectralPlacementPrices K X), Nonempty (GridCharts P ι n k)) :
     ∃ (Z : Type) (_ : MetricSpace Z) (R : SpectralPlacementPrices K Z) (hZ : CATZero Z),
       R.JointlyConvexDiagonal hZ ∧ ∃ χ : ℕ → EuclideanSpace ℝ ι → Z,
         (∀ l, ∀ x ∈ coordinateCube ι 2, ∀ y ∈ coordinateCube ι 2,
@@ -230,7 +231,7 @@ theorem exists_limit_charts [Nonempty ι] (hk : 2 ≤ k) (hCN : GeodesicSpectral
     SpectralPlacementPrices.exists_finite_midpoint_extension.exists_catZero_extension hCN
       ⟨X n, mX n, fX n, P n⟩ ⟨(S n).some.o⟩
   choose Z mZ R hZ E using hext
-  let T : ∀ n, Stage (R n) ι n k := fun n => (S n).some.map (E n).some
+  let T : ∀ n, GridCharts (R n) ι n k := fun n => (S n).some.map (E n).some
   let U : Ultrafilter ℕ := Ultrafilter.of (atTop : Filter ℕ)
   have hU : (U : Filter ℕ) ≤ atTop := Ultrafilter.of_le _
   have hc : CATZero (MetricLimit.Space (U := U) (X := Z) (o := fun n => (T n).o)) :=
@@ -241,12 +242,12 @@ theorem exists_limit_charts [Nonempty ι] (hk : 2 ≤ k) (hCN : GeodesicSpectral
       hc := SpectralPlacementPrices.metricLimit_jointlyConvexDiagonal U R hZ hJn
   have hdist : ∀ l, ∀ x ∈ coordinateCube ι 2, ∀ y ∈ coordinateCube ι 2,
       dist (limitChart T U l x) (limitChart T U l y) = dist x y :=
-    fun l x hx y hy => (stageFamily T l).chart_dist U hU true hx hy
+    fun l x hx y hy => (doubledGridFamily T l).chart_dist U hU true hx hy
   have hagree : ∀ a b, (coordinateCube ι 1).EqOn (limitChart T U a) (limitChart T U b) := by
     intro a b x hx
-    have ha := (stageFamily T a).charts_agree U hU hZ hx
-    have hb := (stageFamily T b).charts_agree U hU hZ hx
-    rw [stageFamily_chart_false] at ha hb
+    have ha := (doubledGridFamily T a).charts_agree U hU hZ hx
+    have hb := (doubledGridFamily T b).charts_agree U hU hZ hx
+    rw [doubledGridFamily_chart_false] at ha hb
     exact ha.symm.trans hb
   refine ⟨MetricLimit.Space (U := U) (X := Z) (o := fun n => (T n).o), inferInstance,
     SpectralPlacementPrices.metricLimit U R, hc, hj, limitChart T U, hdist, hagree, ?_⟩

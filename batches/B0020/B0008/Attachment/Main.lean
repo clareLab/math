@@ -69,12 +69,6 @@ theorem right_classPrice (P : SpectralPlacementPrices K X) (lam : ℝ) (hu : u �
     price_of_class_group P hp, hA, hB, hC, P.collapsed]
   ring
 
-omit [Fintype X] in
-theorem diagonal_singleton (P : SpectralPlacementPrices K X) : P.diagonal {u} = 0 := by
-  have h := P.price_binaryDiagonal_eq (fun _ : Unit => u)
-  rw [P.collapsed, Finset.image_const Finset.univ_nonempty] at h
-  exact h.symm
-
 theorem attachment : Attachment := by
   intro K _ X _ _ P u C Y₀ lam hu hY hlam
   rcases C.eq_empty_or_nonempty with rfl | ⟨c0, hc0⟩
@@ -82,7 +76,7 @@ theorem attachment : Attachment := by
       fun I _ T p _ => rfl, ?_, fun y hy => absurd (hY hy) (Finset.notMem_empty y)⟩
     show P.diagonal (Finset.univ.image id ∪ (∅ : Finset X).image id) = _
     rw [Finset.image_empty, Finset.union_empty, Finset.image_id, insert_empty_eq,
-      diagonal_singleton u P, zero_div, add_zero]
+      P.diagonal_singleton u, zero_div, add_zero]
   have hcu : c0 ≠ u := fun h => hu (h ▸ hc0)
   have : Nonempty {v : X // v ≠ u} := ⟨⟨c0, hcu⟩⟩
   have : Nonempty C := ⟨⟨c0, hc0⟩⟩
@@ -123,12 +117,13 @@ theorem attachment : Attachment := by
       inv_mul_cancel_left₀ hl1.ne']
   have hiso : Isometry (pm ∘ leftSite u C Y₀) :=
     isometry_of_price P A.prices _ fun x => hem _ x
-  have hwire : ∀ s t : AttachSite u C Y₀, dist (pm s) (pm t) ≤ (lam + 1)⁻¹ *
+  have hdist : ∀ s t : AttachSite u C Y₀, dist (pm s) (pm t) ≤ (lam + 1)⁻¹ *
       (lam * dist (placeA u C Y₀ s) (placeA u C Y₀ t) +
         dist (placeB u C Y₀ s) (placeB u C Y₀ t) + dist (placeC u C Y₀ s) (placeC u C Y₀ t)) := by
     intro s t
-    rw [← wire_price A.prices s t pm, hpm, classPrice_smul, ← wire_price P s t (placeA u C Y₀),
-      ← wire_price P s t (placeB u C Y₀), ← wire_price P s t (placeC u C Y₀)]
+    rw [← price_diagonal_pair A.prices s t pm, hpm, classPrice_smul,
+      ← price_diagonal_pair P s t (placeA u C Y₀), ← price_diagonal_pair P s t (placeB u C Y₀),
+      ← price_diagonal_pair P s t (placeC u C Y₀)]
     exact mul_le_mul_of_nonneg_left (hle _) (inv_nonneg.2 hl1.le)
   refine ⟨A.carrier, A.metric, A.finite, A.prices, ⟨pm ∘ leftSite u C Y₀, hiso, hem⟩,
     pm ∘ rightSite u C Y₀, pm ∘ auxSite u C Y₀, ?_, hjm, ?_, ?_⟩
@@ -150,11 +145,11 @@ theorem attachment : Attachment := by
     rw [auxSite_of_mem u C Y₀ hy, leftSite_self, leftSite_of_ne u C Y₀ hyu,
       rightSite_of_mem u C Y₀ hyC]
     have k1 : dist (pm (.inr ⟨y, hy⟩)) (pm (.inl (.inl ()))) ≤
-        (lam + 1)⁻¹ * (lam * dist y u + dist u u + dist u u) := hwire _ _
+        (lam + 1)⁻¹ * (lam * dist y u + dist u u + dist u u) := hdist _ _
     have k2 : dist (pm (.inr ⟨y, hy⟩)) (pm (.inl (.inr (.inl ⟨y, hyu⟩)))) ≤
-        (lam + 1)⁻¹ * (lam * dist y y + dist u y + dist u u) := hwire _ _
+        (lam + 1)⁻¹ * (lam * dist y y + dist u y + dist u u) := hdist _ _
     have k3 : dist (pm (.inr ⟨y, hy⟩)) (pm (.inl (.inr (.inr ⟨y, hyC⟩)))) ≤
-        (lam + 1)⁻¹ * (lam * dist y y + dist u u + dist u y) := hwire _ _
+        (lam + 1)⁻¹ * (lam * dist y y + dist u u + dist u y) := hdist _ _
     have i1 : dist (pm (.inl (.inl ()))) (pm (.inl (.inr (.inl ⟨y, hyu⟩)))) = dist u y := by
       have h := hiso.dist_eq u y
       rwa [Function.comp_apply, Function.comp_apply, leftSite_self,
