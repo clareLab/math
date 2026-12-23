@@ -1,0 +1,25 @@
+# Changed for B0072: Mathlib pinned to fc4f59e577feb1a4956671bc04ac18aaaf8cd842; linter warnings switched off.
+name = "PrimeNumberTheoremAnd"
+defaultTargets = ["PrimeNumberTheoremAnd"]
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+weak.linter.unusedVariables = false
+weak.linter.unusedTactic = false
+weak.linter.unreachableTactic = false
+weak.linter.unusedSimpArgs = false
+weak.linter.unusedSectionVars = false
+weak.linter.deprecated = false
+linter.deprecated.module = false
+weak.linter.style.haveILetI = false
+weak.backward.privateInPublic.warn = false
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+
+[[lean_lib]]
+name = "PrimeNumberTheoremAnd"
+globs = ["PrimeNumberTheoremAnd.+"]

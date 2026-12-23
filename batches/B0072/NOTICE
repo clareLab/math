@@ -1,0 +1,37 @@
+vendor/ holds three Lean libraries of other authors, licensed under the Apache License 2.0. Each
+directory carries the licence (LICENSE), the attribution notices of its source (NOTICE,
+ATTRIBUTION.md or README.md, copied unchanged) and PROVENANCE.md, which lists every changed file.
+Only the 813 Lean files in the import closure of the modules of B0072/ are shipped, unchanged
+except as listed below.
+
+- vendor/Arithmetic is taken from lsernau/abc-lean at commit
+  6b1a33c1a32933e35fb9584b09ac00f74f4eea16 (https://github.com/lsernau/abc-lean): the 542 files of
+  src/ in that closure.
+- vendor/PrimeNumberTheoremAnd is taken from the directory lean/vendor/PrimeNumberTheoremAnd of
+  FireflySentinel/selberg-class-counterexamples at commit 0a819232e84c0cb302ac8f26cf301112ae8d0836
+  (https://github.com/FireflySentinel/selberg-class-counterexamples), itself adapted from
+  AlexKontorovich/PrimeNumberTheoremAnd at commit 127b50e33f6033e2147921167a117af96d9ba4ea
+  (https://github.com/AlexKontorovich/PrimeNumberTheoremAnd): the 61 files in that closure.
+- vendor/SelbergOrthogonality is taken from the directory lean of
+  FireflySentinel/selberg-class-counterexamples at the same commit: the 210 files of its libraries
+  SelbergDefinitions and SelbergOrthogonality in that closure, with README.md and LICENSE of the
+  repository root.
+
+Changes made here, for Lean v4.36.0 and Mathlib fc4f59e, each marked by a first line of the
+changed file saying so; no statement was changed:
+
+- vendor/Arithmetic: all 542 files are converted to Lean modules (the line module before the
+  imports, public import for import, @[expose] public section after the imports); in eight of
+  them, listed in vendor/Arithmetic/PROVENANCE.md, proofs are adjusted where the module system
+  needs it.
+- vendor/PrimeNumberTheoremAnd: three files are ported from Lean v4.35.0 and Mathlib 56a00585; in
+  PrimeNumberTheoremAnd/ResidueCalcOnRectangles.lean two steps contrapose! hx of one proof are
+  replaced by contrapose hx, since the negation push of contrapose! made no progress there and
+  gave a warning.
+- vendor/SelbergOrthogonality: three files are ported from Lean v4.35.0 and Mathlib 56a00585; the
+  file importing Theorems.Riemann also imports Mathlib.
+- The three lakefile.toml files pin Mathlib by commit and switch linter warnings off; that of
+  vendor/Arithmetic declares only the libraries of src/, that of vendor/SelbergOrthogonality
+  requires the other two directories by path and does not declare the library SelbergChallenge.
+
+No other file of vendor/ is modified. No file of B0072/ contains third-party source.
