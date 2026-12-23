@@ -1,0 +1,2470 @@
+--- a/GroupApproximation/Algebra/GroupRingStar.lean
++++ b/GroupApproximation/Algebra/GroupRingStar.lean
+@@ -1,5 +1,12 @@
+-import Mathlib.Algebra.MonoidAlgebra.Basic
+-import Mathlib.Algebra.Star.StarAlgHom
+-import Mathlib.Algebra.Star.Unitary
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import Mathlib.Algebra.MonoidAlgebra.Basic
++public import Mathlib.Algebra.Star.StarAlgHom
++public import Mathlib.Algebra.Star.Unitary
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/Analysis/CStarCompletion.lean
++++ b/GroupApproximation/Analysis/CStarCompletion.lean
+@@ -1,6 +1,13 @@
+-import Mathlib.Analysis.Normed.Module.Completion
+-import Mathlib.Analysis.Normed.Group.Completion
+-import Mathlib.Topology.Algebra.UniformRing
+-import Mathlib.Analysis.CStarAlgebra.Classes
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import Mathlib.Analysis.Normed.Module.Completion
++public import Mathlib.Analysis.Normed.Group.Completion
++public import Mathlib.Topology.Algebra.UniformRing
++public import Mathlib.Analysis.CStarAlgebra.Classes
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/Analysis/CStarCompletionCoe.lean
++++ b/GroupApproximation/Analysis/CStarCompletionCoe.lean
+@@ -1,3 +1,10 @@
+-import GroupApproximation.Analysis.CStarCompletion
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.Analysis.CStarCompletion
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/Analysis/CStarMinTensorNorm.lean
++++ b/GroupApproximation/Analysis/CStarMinTensorNorm.lean
+@@ -1,5 +1,12 @@
+-import GroupApproximation.Analysis.CStarStateGNS
+-import GroupApproximation.Analysis.CStarTensorProductAlgebra
+-import GroupApproximation.Analysis.CStarSeminormQuotient
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.Analysis.CStarStateGNS
++public import GroupApproximation.Analysis.CStarTensorProductAlgebra
++public import GroupApproximation.Analysis.CStarSeminormQuotient
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/Analysis/CStarNormBundled.lean
++++ b/GroupApproximation/Analysis/CStarNormBundled.lean
+@@ -1,4 +1,11 @@
+-import GroupApproximation.Analysis.CStarSeminormQuotient
+-import GroupApproximation.Analysis.CStarCompletion
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.Analysis.CStarSeminormQuotient
++public import GroupApproximation.Analysis.CStarCompletion
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/Analysis/CStarSeminormQuotient.lean
++++ b/GroupApproximation/Analysis/CStarSeminormQuotient.lean
+@@ -1,6 +1,15 @@
+-import GroupApproximation.Analysis.CStarTensorProductSeminorm
+-import Mathlib.Data.Real.Pointwise
+-import Mathlib.RingTheory.Ideal.Quotient.Operations
+-import Mathlib.Analysis.Real.Sqrt
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.Analysis.CStarTensorProductSeminorm
++public import Mathlib.Data.Real.Pointwise
++public import Mathlib.RingTheory.Ideal.Quotient.Operations
++public import Mathlib.Analysis.Real.Sqrt
++
++set_option backward.privateInPublic true
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/Analysis/CStarStateGNS.lean
++++ b/GroupApproximation/Analysis/CStarStateGNS.lean
+@@ -1,6 +1,15 @@
+-import GroupApproximation.Analysis.CStarStateSeparation
+-import GroupApproximation.Analysis.CStarTensorProductConcrete
+-import Mathlib.Analysis.CStarAlgebra.GelfandNaimarkSegal
+-import Mathlib.Analysis.Complex.Order
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.Analysis.CStarStateSeparation
++public import GroupApproximation.Analysis.CStarTensorProductConcrete
++public import Mathlib.Analysis.CStarAlgebra.GelfandNaimarkSegal
++public import Mathlib.Analysis.Complex.Order
++
++set_option backward.privateInPublic true
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/Analysis/CStarStateSeparation.lean
++++ b/GroupApproximation/Analysis/CStarStateSeparation.lean
+@@ -1,5 +1,12 @@
+-import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
+-import Mathlib.Analysis.CStarAlgebra.Spectrum
+-import Mathlib.Analysis.Normed.Module.HahnBanach
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
++public import Mathlib.Analysis.CStarAlgebra.Spectrum
++public import Mathlib.Analysis.Normed.Module.HahnBanach
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/Analysis/CStarTakesakiCoefficient.lean
++++ b/GroupApproximation/Analysis/CStarTakesakiCoefficient.lean
+@@ -1,3 +1,10 @@
+-import GroupApproximation.Analysis.CStarTensorProductSpatial
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.Analysis.CStarTensorProductSpatial
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/Analysis/CStarTakesakiCyclic.lean
++++ b/GroupApproximation/Analysis/CStarTakesakiCyclic.lean
+@@ -1,4 +1,11 @@
+-import GroupApproximation.Analysis.CStarTakesakiMinLe
+-import Mathlib.Analysis.InnerProductSpace.Projection.Basic
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.Analysis.CStarTakesakiMinLe
++public import Mathlib.Analysis.InnerProductSpace.Projection.Basic
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/Analysis/CStarTakesakiDense.lean
++++ b/GroupApproximation/Analysis/CStarTakesakiDense.lean
+@@ -1,4 +1,11 @@
+-import GroupApproximation.Analysis.CStarTakesakiCoefficient
+-import GroupApproximation.Analysis.CStarMinTensorNorm
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.Analysis.CStarTakesakiCoefficient
++public import GroupApproximation.Analysis.CStarMinTensorNorm
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/Analysis/CStarTakesakiMinLe.lean
++++ b/GroupApproximation/Analysis/CStarTakesakiMinLe.lean
+@@ -1,4 +1,11 @@
+-import GroupApproximation.Analysis.CStarTakesakiDense
+-import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.Analysis.CStarTakesakiDense
++public import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/Analysis/CStarTensorProductAdjointable.lean
++++ b/GroupApproximation/Analysis/CStarTensorProductAdjointable.lean
+@@ -1,4 +1,13 @@
+-import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
+-import Mathlib.Analysis.InnerProductSpace.Adjoint
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
++public import Mathlib.Analysis.InnerProductSpace.Adjoint
++
++set_option backward.privateInPublic true
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/Analysis/CStarTensorProductAlgebra.lean
++++ b/GroupApproximation/Analysis/CStarTensorProductAlgebra.lean
+@@ -1,5 +1,12 @@
+-import GroupApproximation.Analysis.CStarTensorProductConcrete
+-import GroupApproximation.Analysis.CStarNormBundled
+-import GroupApproximation.Analysis.CStarCompletionCoe
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.Analysis.CStarTensorProductConcrete
++public import GroupApproximation.Analysis.CStarNormBundled
++public import GroupApproximation.Analysis.CStarCompletionCoe
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/Analysis/CStarTensorProductConcrete.lean
++++ b/GroupApproximation/Analysis/CStarTensorProductConcrete.lean
+@@ -1,5 +1,12 @@
+-import GroupApproximation.Analysis.CStarTensorProductSpatial
+-import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
+-import Mathlib.Analysis.CStarAlgebra.Hom
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.Analysis.CStarTensorProductSpatial
++public import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
++public import Mathlib.Analysis.CStarAlgebra.Hom
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/Analysis/CStarTensorProductSeminorm.lean
++++ b/GroupApproximation/Analysis/CStarTensorProductSeminorm.lean
+@@ -1,3 +1,10 @@
+-import GroupApproximation.Analysis.CStarTensorProductAdjointable
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.Analysis.CStarTensorProductAdjointable
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/Analysis/CStarTensorProductSpatial.lean
++++ b/GroupApproximation/Analysis/CStarTensorProductSpatial.lean
+@@ -1,8 +1,17 @@
+-import GroupApproximation.Analysis.CStarTensorProductSeminorm
+-import Mathlib.Analysis.InnerProductSpace.TensorProduct
+-import Mathlib.RingTheory.TensorProduct.Maps
+-import Mathlib.Algebra.Star.TensorProduct
+-import Mathlib.LinearAlgebra.Basis.VectorSpace
+-import Mathlib.LinearAlgebra.TensorProduct.Basis
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.Analysis.CStarTensorProductSeminorm
++public import Mathlib.Analysis.InnerProductSpace.TensorProduct
++public import Mathlib.RingTheory.TensorProduct.Maps
++public import Mathlib.Algebra.Star.TensorProduct
++public import Mathlib.LinearAlgebra.Basis.VectorSpace
++public import Mathlib.LinearAlgebra.TensorProduct.Basis
++
++set_option backward.privateInPublic true
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/Analysis/CommutativeCStarCovariance.lean
++++ b/GroupApproximation/Analysis/CommutativeCStarCovariance.lean
+@@ -1,5 +1,12 @@
+-import GroupApproximation.Algebra.GroupRingStar
+-import Mathlib.Analysis.CStarAlgebra.GelfandDuality
+-import Mathlib.Algebra.Star.UnitaryStarAlgAut
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.Algebra.GroupRingStar
++public import Mathlib.Analysis.CStarAlgebra.GelfandDuality
++public import Mathlib.Algebra.Star.UnitaryStarAlgAut
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/Analysis/CommutativeStateSpectralMeasure.lean
++++ b/GroupApproximation/Analysis/CommutativeStateSpectralMeasure.lean
+@@ -1,5 +1,14 @@
+-import GroupApproximation.Analysis.CStarStateGNS
+-import Mathlib.Analysis.CStarAlgebra.GelfandDuality
+-import Mathlib.MeasureTheory.Integral.RieszMarkovKakutani.Real
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.Analysis.CStarStateGNS
++public import Mathlib.Analysis.CStarAlgebra.GelfandDuality
++public import Mathlib.MeasureTheory.Integral.RieszMarkovKakutani.Real
++
++set_option backward.privateInPublic true
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/Analysis/HilbertQuadraticTransport.lean
++++ b/GroupApproximation/Analysis/HilbertQuadraticTransport.lean
+@@ -1,4 +1,11 @@
+-import Mathlib.Analysis.Normed.Operator.Basic
+-import Mathlib.Tactic
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import Mathlib.Analysis.Normed.Operator.Basic
++public import Mathlib.Tactic
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/Analysis/RepresentedRootPlaneSpectralMeasure.lean
++++ b/GroupApproximation/Analysis/RepresentedRootPlaneSpectralMeasure.lean
+@@ -1,4 +1,11 @@
+-import GroupApproximation.Analysis.CommutativeStateSpectralMeasure
+-import GroupApproximation.Analysis.CStarTakesakiCyclic
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.Analysis.CommutativeStateSpectralMeasure
++public import GroupApproximation.Analysis.CStarTakesakiCyclic
++
++@[expose] public section
+ 
+ /-!
+@@ -77,10 +84,12 @@
+     IsMulCommutative (StarAlgebra.adjoin ℂ P.generatorSet) := by
+   apply StarAlgebra.isMulCommutative_adjoin ℂ
+-  · rintro _ ⟨i, rfl⟩ _ ⟨j, rfl⟩
+-    exact (P.representedOperator_commute i j).eq
+-  · rintro _ ⟨i, rfl⟩ _ ⟨j, rfl⟩
++  · rintro _ ⟨i, rfl⟩
++    exact Unitary.coe_isStarNormal (P.rho (P.root i))
++  · rintro _ ⟨i, rfl⟩ _ ⟨j, rfl⟩ _
++    exact P.representedOperator_commute i j
++  · rintro _ ⟨i, rfl⟩ _ ⟨j, rfl⟩ _
+     have hj : IsStarNormal (P.representedOperator j) :=
+       Unitary.coe_isStarNormal (P.rho (P.root j))
+-    exact (hj.commute_star_right (P.representedOperator_commute i j)).eq
++    exact hj.commute_star_right (P.representedOperator_commute i j)
+ 
+ noncomputable instance RepresentedAbelianPlane.algebraIsMulCommutative
+--- a/GroupApproximation/Analysis/RepresentedRootPlaneSpectralQuasiInvariant.lean
++++ b/GroupApproximation/Analysis/RepresentedRootPlaneSpectralQuasiInvariant.lean
+@@ -1,7 +1,16 @@
+-import GroupApproximation.Analysis.CommutativeCStarCovariance
+-import GroupApproximation.Analysis.HilbertQuadraticTransport
+-import GroupApproximation.Analysis.RepresentedRootPlaneSpectralMeasure
+-import GroupApproximation.PropertyT.KassabovBorelMeasureInequalities
+-import Mathlib.Topology.UrysohnsLemma
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.Analysis.CommutativeCStarCovariance
++public import GroupApproximation.Analysis.HilbertQuadraticTransport
++public import GroupApproximation.Analysis.RepresentedRootPlaneSpectralMeasure
++public import GroupApproximation.PropertyT.KassabovBorelMeasureInequalities
++public import Mathlib.Topology.UrysohnsLemma
++
++set_option backward.privateInPublic true
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/Kazhdan/HilbertComplexification.lean
++++ b/GroupApproximation/Kazhdan/HilbertComplexification.lean
+@@ -1,4 +1,13 @@
+-import Mathlib.Analysis.InnerProductSpace.ProdL2
+-import Mathlib.Analysis.Complex.Norm
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import Mathlib.Analysis.InnerProductSpace.ProdL2
++public import Mathlib.Analysis.Complex.Norm
++
++set_option backward.privateInPublic true
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/Kazhdan/HilbertConvexFixedPoint.lean
++++ b/GroupApproximation/Kazhdan/HilbertConvexFixedPoint.lean
+@@ -1,5 +1,12 @@
+-import GroupApproximation.Kazhdan.KazhdanFixedSpace
+-import Mathlib.Analysis.InnerProductSpace.Projection.Minimal
+-import Mathlib.Analysis.Normed.Module.Convex
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.Kazhdan.KazhdanFixedSpace
++public import Mathlib.Analysis.InnerProductSpace.Projection.Minimal
++public import Mathlib.Analysis.Normed.Module.Convex
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/Kazhdan/HilbertEpsilonOrthogonality.lean
++++ b/GroupApproximation/Kazhdan/HilbertEpsilonOrthogonality.lean
+@@ -1,3 +1,10 @@
+-import Mathlib.Analysis.InnerProductSpace.Projection.Submodule
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import Mathlib.Analysis.InnerProductSpace.Projection.Submodule
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/Kazhdan/Kazhdan.lean
++++ b/GroupApproximation/Kazhdan/Kazhdan.lean
+@@ -1,4 +1,11 @@
+-import Mathlib.Analysis.InnerProductSpace.Basic
+-import Mathlib.Data.Finset.Image
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import Mathlib.Analysis.InnerProductSpace.Basic
++public import Mathlib.Data.Finset.Image
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/Kazhdan/KazhdanControl.lean
++++ b/GroupApproximation/Kazhdan/KazhdanControl.lean
+@@ -1,3 +1,10 @@
+-import GroupApproximation.Kazhdan.Kazhdan
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.Kazhdan.Kazhdan
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/Kazhdan/KazhdanFixedSpace.lean
++++ b/GroupApproximation/Kazhdan/KazhdanFixedSpace.lean
+@@ -1,6 +1,13 @@
+-import GroupApproximation.Kazhdan.Kazhdan
+-import Mathlib.Analysis.InnerProductSpace.Projection.Submodule
+-import Mathlib.LinearAlgebra.FixedSubmodule
+-import Mathlib.Algebra.Group.Subgroup.Map
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.Kazhdan.Kazhdan
++public import Mathlib.Analysis.InnerProductSpace.Projection.Submodule
++public import Mathlib.LinearAlgebra.FixedSubmodule
++public import Mathlib.Algebra.Group.Subgroup.Map
++
++@[expose] public section
+ 
+ /-!
+@@ -48,4 +55,5 @@
+         refine ⟨⟨ρ g⁻¹ y.1, hU g⁻¹ y.1 y.2⟩, ?_⟩
+         ext
++        change ρ g (ρ g⁻¹ y.1) = y.1
+         simp)
+   map_one' := by
+@@ -55,5 +63,7 @@
+     intro g h
+     ext x
+-    simp [map_mul]
++    change ρ (g * h) x.1 = ρ g (ρ h x.1)
++    rw [map_mul]
++    rfl
+ 
+ @[simp] theorem restrictToInvariantSubspace_apply
+--- a/GroupApproximation/Kazhdan/PositiveOperatorGap.lean
++++ b/GroupApproximation/Kazhdan/PositiveOperatorGap.lean
+@@ -1,3 +1,10 @@
+-import Mathlib.Analysis.InnerProductSpace.PiL2
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import Mathlib.Analysis.InnerProductSpace.PiL2
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/Kazhdan/RealToComplexUnitaryRepresentation.lean
++++ b/GroupApproximation/Kazhdan/RealToComplexUnitaryRepresentation.lean
+@@ -1,4 +1,11 @@
+-import GroupApproximation.Kazhdan.HilbertComplexification
+-import Mathlib.Analysis.InnerProductSpace.Adjoint
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.Kazhdan.HilbertComplexification
++public import Mathlib.Analysis.InnerProductSpace.Adjoint
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/Kazhdan/SemidirectProductKazhdan.lean
++++ b/GroupApproximation/Kazhdan/SemidirectProductKazhdan.lean
+@@ -1,4 +1,11 @@
+-import GroupApproximation.Kazhdan.KazhdanFixedSpace
+-import Mathlib.GroupTheory.SemidirectProduct
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.Kazhdan.KazhdanFixedSpace
++public import Mathlib.GroupTheory.SemidirectProduct
++
++@[expose] public section
+ 
+ /-!
+@@ -78,5 +85,5 @@
+         intro h hh
+         have hval : ρ (SemidirectProduct.inl h.left) (w : E) = w := by
+-          simpa [τ] using congrArg Subtype.val (hw h.left)
++          exact congrArg Subtype.val (hw h.left)
+         rwa [inl_left_eq_of_mem_normalCopy hh] at hval
+       have hworth : (w : E) ∈ (fixedSubspace ρ (normalCopy φ))ᗮ := w.2
+--- a/GroupApproximation/Leavitt/ElementaryGroup.lean
++++ b/GroupApproximation/Leavitt/ElementaryGroup.lean
+@@ -1,9 +1,16 @@
+-import Mathlib.Data.Matrix.Basic
+-import Mathlib.Data.Matrix.Composition
+-import Mathlib.LinearAlgebra.Matrix.Reindex
+-import Mathlib.RingTheory.FiniteType
+-import Mathlib.GroupTheory.Finiteness
+-import Mathlib.Algebra.Group.Commutator
+-import Mathlib.Tactic.NoncommRing
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import Mathlib.Data.Matrix.Basic
++public import Mathlib.Data.Matrix.Composition
++public import Mathlib.LinearAlgebra.Matrix.Reindex
++public import Mathlib.RingTheory.FiniteType
++public import Mathlib.GroupTheory.Finiteness
++public import Mathlib.Algebra.Group.Commutator
++public import Mathlib.Tactic.NoncommRing
++
++@[expose] public section
+ 
+ /-!
+@@ -235,6 +242,6 @@
+       have ha : a ∈ C := by simp [hC]
+       exact ha i j hij
+-  apply (Group.fg_iff_subgroup_fg (elementaryGroup (Fin n) R)).mpr
+-  exact ⟨t, heq⟩
++  rw [← heq]
++  exact Group.closure_finset_fg t
+ 
+ end FiniteGeneration
+@@ -321,6 +328,6 @@
+       have ha : a ∈ C := by simp [hC]
+       exact ha i j hij
+-  apply (Group.fg_iff_subgroup_fg (elementaryGroup (Fin n) R)).mpr
+-  exact ⟨t, heq⟩
++  rw [← heq]
++  exact Group.closure_finset_fg t
+ 
+ end FiniteFieldGeneration
+--- a/GroupApproximation/Leavitt/ElementaryRoots.lean
++++ b/GroupApproximation/Leavitt/ElementaryRoots.lean
+@@ -1,3 +1,10 @@
+-import GroupApproximation.Leavitt.ElementaryGroup
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.Leavitt.ElementaryGroup
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/Leavitt/Leavitt.lean
++++ b/GroupApproximation/Leavitt/Leavitt.lean
+@@ -1,8 +1,15 @@
+-import Mathlib.Data.Matrix.Basic
+-import Mathlib.Algebra.CharP.Two
+-import Mathlib.GroupTheory.Commutator.Basic
+-import Mathlib.LinearAlgebra.Matrix.Notation
+-import Mathlib.Tactic.FinCases
+-import Mathlib.Tactic.NoncommRing
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import Mathlib.Data.Matrix.Basic
++public import Mathlib.Algebra.CharP.Two
++public import Mathlib.GroupTheory.Commutator.Basic
++public import Mathlib.LinearAlgebra.Matrix.Notation
++public import Mathlib.Tactic.FinCases
++public import Mathlib.Tactic.NoncommRing
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/Leavitt/UniversalLeavitt.lean
++++ b/GroupApproximation/Leavitt/UniversalLeavitt.lean
+@@ -1,4 +1,11 @@
+-import GroupApproximation.Leavitt.UniversalLeavittOver
+-import Mathlib.Algebra.Field.ZMod
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.Leavitt.UniversalLeavittOver
++public import Mathlib.Algebra.Field.ZMod
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/Leavitt/UniversalLeavittOver.lean
++++ b/GroupApproximation/Leavitt/UniversalLeavittOver.lean
+@@ -1,11 +1,20 @@
+-import GroupApproximation.Leavitt.Leavitt
+-import Mathlib.Algebra.Algebra.Subalgebra.Basic
+-import Mathlib.Algebra.FreeAlgebra
+-import Mathlib.Algebra.RingQuot
+-import Mathlib.Data.Countable.Basic
+-import Mathlib.Data.Finsupp.Encodable
+-import Mathlib.RingTheory.FiniteType
+-import Mathlib.SetTheory.Cardinal.Free
+-import Mathlib.Tactic.FinCases
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.Leavitt.Leavitt
++public import Mathlib.Algebra.Algebra.Subalgebra.Basic
++public import Mathlib.Algebra.FreeAlgebra
++public import Mathlib.Algebra.RingQuot
++public import Mathlib.Data.Countable.Basic
++public import Mathlib.Data.Finsupp.Encodable
++public import Mathlib.RingTheory.FiniteType
++public import Mathlib.SetTheory.Cardinal.Free
++public import Mathlib.Tactic.FinCases
++
++set_option backward.privateInPublic true
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/Pestov91/Kazhdan.lean
++++ b/GroupApproximation/Pestov91/Kazhdan.lean
+@@ -1,4 +1,11 @@
+-import GroupApproximation.SurjunctiveNonsofic.LaurentPairKazhdan
+-import Mathlib.GroupTheory.QuotientGroup.Defs
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.SurjunctiveNonsofic.LaurentPairKazhdan
++public import Mathlib.GroupTheory.QuotientGroup.Defs
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/PropertyT/A2ClassTwoOrthogonality.lean
++++ b/GroupApproximation/PropertyT/A2ClassTwoOrthogonality.lean
+@@ -1,4 +1,11 @@
+-import GroupApproximation.PropertyT.A2System
+-import GroupApproximation.PropertyT.ClassTwoOrthogonality
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.PropertyT.A2System
++public import GroupApproximation.PropertyT.ClassTwoOrthogonality
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/PropertyT/A2Kazhdan.lean
++++ b/GroupApproximation/PropertyT/A2Kazhdan.lean
+@@ -1,6 +1,13 @@
+-import GroupApproximation.PropertyT.A2System
+-import GroupApproximation.Kazhdan.HilbertConvexFixedPoint
+-import GroupApproximation.Kazhdan.KazhdanControl
+-import GroupApproximation.PropertyT.NormalEdgeCodistance
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.PropertyT.A2System
++public import GroupApproximation.Kazhdan.HilbertConvexFixedPoint
++public import GroupApproximation.Kazhdan.KazhdanControl
++public import GroupApproximation.PropertyT.NormalEdgeCodistance
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/PropertyT/A2MagicEnergy.lean
++++ b/GroupApproximation/PropertyT/A2MagicEnergy.lean
+@@ -1,4 +1,11 @@
+-import GroupApproximation.PropertyT.A2MagicGraphEstimates
+-import GroupApproximation.PropertyT.A2MagicLaplacian
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.PropertyT.A2MagicGraphEstimates
++public import GroupApproximation.PropertyT.A2MagicLaplacian
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/PropertyT/A2MagicExponentFree.lean
++++ b/GroupApproximation/PropertyT/A2MagicExponentFree.lean
+@@ -1,6 +1,13 @@
+-import GroupApproximation.PropertyT.A2MagicHilbert
+-import GroupApproximation.PropertyT.ExponentFreeClassTwoOrthogonality
+-import GroupApproximation.PropertyT.IntegralCharacterMass
+-import GroupApproximation.Steinberg.GeneralRankElementaryPropertyT
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.PropertyT.A2MagicHilbert
++public import GroupApproximation.PropertyT.ExponentFreeClassTwoOrthogonality
++public import GroupApproximation.PropertyT.IntegralCharacterMass
++public import GroupApproximation.Steinberg.GeneralRankElementaryPropertyT
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/PropertyT/A2MagicGraph.lean
++++ b/GroupApproximation/PropertyT/A2MagicGraph.lean
+@@ -1,4 +1,11 @@
+-import GroupApproximation.PropertyT.A2System
+-import GroupApproximation.Kazhdan.KazhdanFixedSpace
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.PropertyT.A2System
++public import GroupApproximation.Kazhdan.KazhdanFixedSpace
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/PropertyT/A2MagicGraphEstimates.lean
++++ b/GroupApproximation/PropertyT/A2MagicGraphEstimates.lean
+@@ -1,5 +1,12 @@
+-import GroupApproximation.PropertyT.A2Kazhdan
+-import GroupApproximation.PropertyT.A2ClassTwoOrthogonality
+-import GroupApproximation.PropertyT.A2MagicGraph
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.PropertyT.A2Kazhdan
++public import GroupApproximation.PropertyT.A2ClassTwoOrthogonality
++public import GroupApproximation.PropertyT.A2MagicGraph
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/PropertyT/A2MagicHilbert.lean
++++ b/GroupApproximation/PropertyT/A2MagicHilbert.lean
+@@ -1,5 +1,12 @@
+-import GroupApproximation.PropertyT.A2MagicEnergy
+-import GroupApproximation.Kazhdan.PositiveOperatorGap
+-import Mathlib.Analysis.InnerProductSpace.PiL2
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.PropertyT.A2MagicEnergy
++public import GroupApproximation.Kazhdan.PositiveOperatorGap
++public import Mathlib.Analysis.InnerProductSpace.PiL2
++
++@[expose] public section
+ 
+ /-!
+@@ -112,5 +119,5 @@
+       ⋂ i : Fin 6, {f | f i = f 0} by
+     ext f
+-    simp [constantSubspace]]
++    simp [constantSubspace] <;> exact Iff.rfl]
+   exact isClosed_iInter fun i ↦ isClosed_eq
+     (PiLp.continuous_apply (p := 2) (fun _ : Fin 6 ↦ E) i)
+--- a/GroupApproximation/PropertyT/A2MagicLaplacian.lean
++++ b/GroupApproximation/PropertyT/A2MagicLaplacian.lean
+@@ -1,3 +1,10 @@
+-import GroupApproximation.PropertyT.A2MagicGraph
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.PropertyT.A2MagicGraph
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/PropertyT/A2System.lean
++++ b/GroupApproximation/PropertyT/A2System.lean
+@@ -1,6 +1,13 @@
+-import GroupApproximation.Leavitt.ElementaryRoots
+-import GroupApproximation.PropertyT.ClassTwoNormalForm
+-import Mathlib.GroupTheory.Commutator.Basic
+-import Mathlib.GroupTheory.Subgroup.Centralizer
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.Leavitt.ElementaryRoots
++public import GroupApproximation.PropertyT.ClassTwoNormalForm
++public import Mathlib.GroupTheory.Commutator.Basic
++public import Mathlib.GroupTheory.Subgroup.Centralizer
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/PropertyT/CharacterMass.lean
++++ b/GroupApproximation/PropertyT/CharacterMass.lean
+@@ -1,11 +1,18 @@
+-import Mathlib.Analysis.InnerProductSpace.Basic
+-import Mathlib.Analysis.InnerProductSpace.LinearMap
+-import Mathlib.Analysis.Complex.Basic
+-import Mathlib.Algebra.Group.AddChar
+-import Mathlib.LinearAlgebra.Dual.Lemmas
+-import Mathlib.FieldTheory.Finiteness
+-import Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar
+-import Mathlib.Algebra.CharP.Basic
+-import Mathlib.Data.ZMod.Basic
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import Mathlib.Analysis.InnerProductSpace.Basic
++public import Mathlib.Analysis.InnerProductSpace.LinearMap
++public import Mathlib.Analysis.Complex.Basic
++public import Mathlib.Algebra.Group.AddChar
++public import Mathlib.LinearAlgebra.Dual.Lemmas
++public import Mathlib.FieldTheory.Finiteness
++public import Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar
++public import Mathlib.Algebra.CharP.Basic
++public import Mathlib.Data.ZMod.Basic
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/PropertyT/ClassTwoApproximation.lean
++++ b/GroupApproximation/PropertyT/ClassTwoApproximation.lean
+@@ -1,5 +1,12 @@
+-import GroupApproximation.Kazhdan.HilbertEpsilonOrthogonality
+-import GroupApproximation.Kazhdan.KazhdanFixedSpace
+-import Mathlib.GroupTheory.FiniteAbelian.Basic
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.Kazhdan.HilbertEpsilonOrthogonality
++public import GroupApproximation.Kazhdan.KazhdanFixedSpace
++public import Mathlib.GroupTheory.FiniteAbelian.Basic
++
++@[expose] public section
+ 
+ /-!
+@@ -85,5 +92,7 @@
+ theorem stageGroup_fg (X Y : Subgroup G) (a : StageIndex X Y) :
+     (stageGroup X Y a).FG := by
+-  refine ⟨a.1.image Subtype.val ∪ a.2.image Subtype.val, ?_⟩
++  rw [Subgroup.fg_iff]
++  refine ⟨((a.1.image Subtype.val ∪ a.2.image Subtype.val : Finset G) : Set G), ?_,
++    Finset.finite_toSet _⟩
+   rw [stageGroup, leftStage, rightStage]
+   simpa using Subgroup.closure_union
+@@ -99,9 +108,9 @@
+ theorem leftStage_fg (X Y : Subgroup G) (a : StageIndex X Y) :
+     (leftStage X Y a).FG :=
+-  ⟨a.1.image Subtype.val, rfl⟩
++  (Subgroup.fg_iff _).mpr ⟨_, rfl, Finset.finite_toSet (a.1.image Subtype.val)⟩
+ 
+ theorem rightStage_fg (X Y : Subgroup G) (a : StageIndex X Y) :
+     (rightStage X Y a).FG :=
+-  ⟨a.2.image Subtype.val, rfl⟩
++  (Subgroup.fg_iff _).mpr ⟨_, rfl, Finset.finite_toSet (a.2.image Subtype.val)⟩
+ 
+ /-- A finitely generated commuting subgroup of one fixed positive exponent is
+--- a/GroupApproximation/PropertyT/ClassTwoNormalForm.lean
++++ b/GroupApproximation/PropertyT/ClassTwoNormalForm.lean
+@@ -1,6 +1,13 @@
+-import Mathlib.Algebra.Group.Subgroup.Pointwise
+-import Mathlib.Data.Finite.Prod
+-import Mathlib.GroupTheory.Commutator.Basic
+-import Mathlib.Tactic.Group
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import Mathlib.Algebra.Group.Subgroup.Pointwise
++public import Mathlib.Data.Finite.Prod
++public import Mathlib.GroupTheory.Commutator.Basic
++public import Mathlib.Tactic.Group
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/PropertyT/ClassTwoOrthogonality.lean
++++ b/GroupApproximation/PropertyT/ClassTwoOrthogonality.lean
+@@ -1,5 +1,12 @@
+-import GroupApproximation.PropertyT.ClassTwoApproximation
+-import GroupApproximation.PropertyT.ClassTwoNormalForm
+-import GroupApproximation.PropertyT.FiniteClassTwoDecompositionBound
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.PropertyT.ClassTwoApproximation
++public import GroupApproximation.PropertyT.ClassTwoNormalForm
++public import GroupApproximation.PropertyT.FiniteClassTwoDecompositionBound
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/PropertyT/EJZIntegralGeneralRankReduction.lean
++++ b/GroupApproximation/PropertyT/EJZIntegralGeneralRankReduction.lean
+@@ -1,8 +1,14 @@
+-import GroupApproximation.PropertyT.EJZIntegralReduction
+-import GroupApproximation.PropertyT.A2MagicExponentFree
+-import GroupApproximation.PropertyT.IntegralCharacterMass
+-import GroupApproximation.Steinberg.ElementaryIndexPadding
+-import GroupApproximation.Steinberg.HigherRankFiniteControl
+-import GroupApproximation.Meta.AxiomGuard
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.PropertyT.EJZIntegralReduction
++public import GroupApproximation.PropertyT.A2MagicExponentFree
++public import GroupApproximation.PropertyT.IntegralCharacterMass
++public import GroupApproximation.Steinberg.ElementaryIndexPadding
++public import GroupApproximation.Steinberg.HigherRankFiniteControl
++
++@[expose] public section
+ 
+ /-!
+@@ -186,5 +192,5 @@
+   integralFreeColumnPlaneMassBounds_implies_fullEJZ
+ 
+-#audit_closed_axioms printedEJZColumnPlaneReduction
++
+ 
+ end GroupApproximation
+--- a/GroupApproximation/PropertyT/EJZIntegralReduction.lean
++++ b/GroupApproximation/PropertyT/EJZIntegralReduction.lean
+@@ -1,7 +1,13 @@
+-import GroupApproximation.PropertyT.FinitelyGeneratedRingPermanence
+-import GroupApproximation.Steinberg.FreeRingPresentation
+-import GroupApproximation.Leavitt.ElementaryGroup
+-import GroupApproximation.Kazhdan.Kazhdan
+-import GroupApproximation.Meta.AxiomGuard
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.PropertyT.FinitelyGeneratedRingPermanence
++public import GroupApproximation.Steinberg.FreeRingPresentation
++public import GroupApproximation.Leavitt.ElementaryGroup
++public import GroupApproximation.Kazhdan.Kazhdan
++
++@[expose] public section
+ 
+ /-!
+@@ -69,5 +75,5 @@
+   freeIntegralGeneralRank_implies_finitelyGeneratedRingGeneralRank
+ 
+-#audit_closed_axioms printedEJZIntegralReduction
++
+ 
+ end GroupApproximation
+--- a/GroupApproximation/PropertyT/ExponentFreeClassTwoOrthogonality.lean
++++ b/GroupApproximation/PropertyT/ExponentFreeClassTwoOrthogonality.lean
+@@ -1,4 +1,11 @@
+-import GroupApproximation.PropertyT.ClassTwoApproximation
+-import GroupApproximation.PropertyT.FiniteClassTwoOrthogonality
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.PropertyT.ClassTwoApproximation
++public import GroupApproximation.PropertyT.FiniteClassTwoOrthogonality
++
++@[expose] public section
+ 
+ /-!
+@@ -832,6 +839,6 @@
+     rho X Y hgen hno
+   intro a u hu v hv
+-  obtain ⟨S, hS⟩ := ClassTwoApproximation.leftStage_fg X Y a
+-  obtain ⟨T, hT⟩ := ClassTwoApproximation.rightStage_fg X Y a
++  obtain ⟨S, hS⟩ := Subgroup.isMulFG_iff.mp (ClassTwoApproximation.leftStage_fg X Y a)
++  obtain ⟨T, hT⟩ := Subgroup.isMulFG_iff.mp (ClassTwoApproximation.rightStage_fg X Y a)
+   have hcent0 : ⁅ClassTwoApproximation.rightStage X Y a,
+       ClassTwoApproximation.leftStage X Y a⁆ ≤ Subgroup.center G :=
+--- a/GroupApproximation/PropertyT/FiniteClassTwoDecompositionBound.lean
++++ b/GroupApproximation/PropertyT/FiniteClassTwoDecompositionBound.lean
+@@ -1,5 +1,12 @@
+-import GroupApproximation.PropertyT.FiniteOrbitRepresentation
+-import GroupApproximation.Kazhdan.HilbertEpsilonOrthogonality
+-import GroupApproximation.PropertyT.OrthogonalRepresentationDecomposition
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.PropertyT.FiniteOrbitRepresentation
++public import GroupApproximation.Kazhdan.HilbertEpsilonOrthogonality
++public import GroupApproximation.PropertyT.OrthogonalRepresentationDecomposition
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/PropertyT/FiniteClassTwoOrthogonality.lean
++++ b/GroupApproximation/PropertyT/FiniteClassTwoOrthogonality.lean
+@@ -1,5 +1,12 @@
+-import GroupApproximation.PropertyT.FiniteGroupAverage
+-import Mathlib.GroupTheory.Index
+-import Mathlib.Algebra.Ring.GeomSum
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.PropertyT.FiniteGroupAverage
++public import Mathlib.GroupTheory.Index
++public import Mathlib.Algebra.Ring.GeomSum
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/PropertyT/FiniteFieldElementaryPropertyT.lean
++++ b/GroupApproximation/PropertyT/FiniteFieldElementaryPropertyT.lean
+@@ -1,8 +1,15 @@
+-import GroupApproximation.PropertyT.A2MagicHilbert
+-import GroupApproximation.PropertyT.ClassTwoNormalForm
+-import GroupApproximation.PropertyT.FreeRootPlaneMass
+-import GroupApproximation.Kazhdan.KazhdanControl
+-import GroupApproximation.Leavitt.ElementaryGroup
+-import Mathlib.RingTheory.FiniteType
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.PropertyT.A2MagicHilbert
++public import GroupApproximation.PropertyT.ClassTwoNormalForm
++public import GroupApproximation.PropertyT.FreeRootPlaneMass
++public import GroupApproximation.Kazhdan.KazhdanControl
++public import GroupApproximation.Leavitt.ElementaryGroup
++public import Mathlib.RingTheory.FiniteType
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/PropertyT/FiniteGroupAverage.lean
++++ b/GroupApproximation/PropertyT/FiniteGroupAverage.lean
+@@ -1,4 +1,11 @@
+-import GroupApproximation.Kazhdan.KazhdanFixedSpace
+-import Mathlib.SetTheory.Cardinal.NatCard
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.Kazhdan.KazhdanFixedSpace
++public import Mathlib.SetTheory.Cardinal.NatCard
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/PropertyT/FiniteInvolutionDecomposition.lean
++++ b/GroupApproximation/PropertyT/FiniteInvolutionDecomposition.lean
+@@ -1,4 +1,11 @@
+-import GroupApproximation.PropertyT.InvolutionSplitting
+-import Mathlib.Data.Fin.Tuple.Basic
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.PropertyT.InvolutionSplitting
++public import Mathlib.Data.Fin.Tuple.Basic
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/PropertyT/FiniteOrbitRepresentation.lean
++++ b/GroupApproximation/PropertyT/FiniteOrbitRepresentation.lean
+@@ -1,4 +1,11 @@
+-import GroupApproximation.Kazhdan.KazhdanFixedSpace
+-import Mathlib.LinearAlgebra.FiniteDimensional.Defs
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.Kazhdan.KazhdanFixedSpace
++public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/PropertyT/FinitelyGeneratedRing.lean
++++ b/GroupApproximation/PropertyT/FinitelyGeneratedRing.lean
+@@ -1,3 +1,10 @@
+-import GroupApproximation.Steinberg.GeneralRankFiniteFieldPropertyT
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.Steinberg.GeneralRankFiniteFieldPropertyT
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/PropertyT/FinitelyGeneratedRingPermanence.lean
++++ b/GroupApproximation/PropertyT/FinitelyGeneratedRingPermanence.lean
+@@ -1,4 +1,10 @@
+-import GroupApproximation.PropertyT.FinitelyGeneratedRing
+-import GroupApproximation.Meta.AxiomGuard
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.PropertyT.FinitelyGeneratedRing
++
++@[expose] public section
+ 
+ /-!
+@@ -40,5 +46,5 @@
+   exact hA.of_surjective f hf
+ 
+-#audit_closed_axioms printedFinitelyGeneratedRingQuotientPermanence
++
+ 
+ end GroupApproximation
+--- a/GroupApproximation/PropertyT/FreeAlgebraDegree.lean
++++ b/GroupApproximation/PropertyT/FreeAlgebraDegree.lean
+@@ -1,7 +1,14 @@
+-import Mathlib.Algebra.FreeAlgebra
+-import Mathlib.Algebra.MonoidAlgebra.Module
+-import Mathlib.Algebra.MonoidAlgebra.Support
+-import Mathlib.Data.ZMod.Basic
+-import Mathlib.LinearAlgebra.Finsupp.Supported
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import Mathlib.Algebra.FreeAlgebra
++public import Mathlib.Algebra.MonoidAlgebra.Module
++public import Mathlib.Algebra.MonoidAlgebra.Support
++public import Mathlib.Data.ZMod.Basic
++public import Mathlib.LinearAlgebra.Finsupp.Supported
++
++@[expose] public section
+ 
+ /-!
+@@ -51,6 +58,18 @@
+           simp [listWordsLE, hnil]
+       | cons x w =>
+-          simp [listWordsLE, ih, consEmbedding]
+-          omega
++          simp only [listWordsLE, Finset.mem_union, Finset.mem_biUnion, Finset.mem_univ,
++            true_and, Finset.mem_map, List.length_cons]
++          constructor
++          · rintro (h | ⟨y, w', hw', hcons⟩)
++            · have h' := (ih (x :: w)).1 h
++              simp only [List.length_cons] at h'
++              omega
++            · have h' := (ih w').1 hw'
++              have hinj : y :: w' = x :: w := hcons
++              have hw : w' = w := (List.cons.inj hinj).2
++              rw [hw] at h'
++              omega
++          · intro h
++            exact Or.inr ⟨x, w, (ih w).2 (by omega), rfl⟩
+ 
+ /-- Word length on the free monoid, transported from lists. -/
+--- a/GroupApproximation/PropertyT/FreeElementaryPropertyT.lean
++++ b/GroupApproximation/PropertyT/FreeElementaryPropertyT.lean
+@@ -1,7 +1,14 @@
+-import GroupApproximation.PropertyT.A2MagicHilbert
+-import GroupApproximation.PropertyT.ClassTwoNormalForm
+-import GroupApproximation.PropertyT.FreeRootCharacterValuation
+-import GroupApproximation.Kazhdan.KazhdanControl
+-import Mathlib.Algebra.CharP.Algebra
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.PropertyT.A2MagicHilbert
++public import GroupApproximation.PropertyT.ClassTwoNormalForm
++public import GroupApproximation.PropertyT.FreeRootCharacterValuation
++public import GroupApproximation.Kazhdan.KazhdanControl
++public import Mathlib.Algebra.CharP.Algebra
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/PropertyT/FreeRootActions.lean
++++ b/GroupApproximation/PropertyT/FreeRootActions.lean
+@@ -1,3 +1,10 @@
+-import GroupApproximation.PropertyT.FreeRootFiltration
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.PropertyT.FreeRootFiltration
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/PropertyT/FreeRootCharacterValuation.lean
++++ b/GroupApproximation/PropertyT/FreeRootCharacterValuation.lean
+@@ -1,4 +1,13 @@
+-import GroupApproximation.PropertyT.FreeRootCharacterValuationBase
+-import GroupApproximation.Kazhdan.KazhdanFixedSpace
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.PropertyT.FreeRootCharacterValuationBase
++public import GroupApproximation.Kazhdan.KazhdanFixedSpace
++
++set_option backward.privateInPublic true
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/PropertyT/FreeRootCharacterValuationBase.lean
++++ b/GroupApproximation/PropertyT/FreeRootCharacterValuationBase.lean
+@@ -1,4 +1,11 @@
+-import GroupApproximation.PropertyT.FreeRootPlaneFourier
+-import GroupApproximation.Kazhdan.KazhdanFixedSpace
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.PropertyT.FreeRootPlaneFourier
++public import GroupApproximation.Kazhdan.KazhdanFixedSpace
++
++@[expose] public section
+ 
+ /-!
+@@ -576,5 +583,8 @@
+ inductive ValuationRegion
+   | zero | A | B | C | D
+-  deriving DecidableEq, Fintype
++  deriving DecidableEq
++
++instance : Fintype ValuationRegion :=
++  ⟨{.zero, .A, .B, .C, .D}, fun x ↦ by cases x <;> simp⟩
+ 
+ /-- Classify an arbitrary pair of finite-stage characters. -/
+--- a/GroupApproximation/PropertyT/FreeRootFiltration.lean
++++ b/GroupApproximation/PropertyT/FreeRootFiltration.lean
+@@ -1,4 +1,11 @@
+-import GroupApproximation.Leavitt.ElementaryRoots
+-import GroupApproximation.PropertyT.FreeAlgebraDegree
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.Leavitt.ElementaryRoots
++public import GroupApproximation.PropertyT.FreeAlgebraDegree
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/PropertyT/FreeRootFunctionalValuation.lean
++++ b/GroupApproximation/PropertyT/FreeRootFunctionalValuation.lean
+@@ -1,5 +1,12 @@
+-import GroupApproximation.PropertyT.FreeAlgebraDegree
+-import Mathlib.LinearAlgebra.Dual.Defs
+-import Mathlib.Tactic.DeriveFintype
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.PropertyT.FreeAlgebraDegree
++public import Mathlib.LinearAlgebra.Dual.Defs
++public import Mathlib.Tactic.DeriveFintype
++
++@[expose] public section
+ 
+ /-!
+@@ -586,5 +593,8 @@
+ inductive ValuationRegion
+   | zero | A | B | C | D
+-  deriving DecidableEq, Fintype
++  deriving DecidableEq
++
++instance : Fintype ValuationRegion :=
++  ⟨{.zero, .A, .B, .C, .D}, fun x ↦ by cases x <;> simp⟩
+ 
+ /-- Classify an arbitrary pair of finite-stage dual functionals. -/
+--- a/GroupApproximation/PropertyT/FreeRootPlane.lean
++++ b/GroupApproximation/PropertyT/FreeRootPlane.lean
+@@ -1,4 +1,11 @@
+-import GroupApproximation.PropertyT.FreeRootActions
+-import Mathlib.Algebra.CharP.Algebra
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.PropertyT.FreeRootActions
++public import Mathlib.Algebra.CharP.Algebra
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/PropertyT/FreeRootPlaneFourier.lean
++++ b/GroupApproximation/PropertyT/FreeRootPlaneFourier.lean
+@@ -1,5 +1,12 @@
+-import GroupApproximation.PropertyT.FiniteInvolutionDecomposition
+-import GroupApproximation.PropertyT.FreeRootPlane
+-import Mathlib.SetTheory.Cardinal.NatCard
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.PropertyT.FiniteInvolutionDecomposition
++public import GroupApproximation.PropertyT.FreeRootPlane
++public import Mathlib.SetTheory.Cardinal.NatCard
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/PropertyT/FreeRootPlaneMass.lean
++++ b/GroupApproximation/PropertyT/FreeRootPlaneMass.lean
+@@ -1,6 +1,13 @@
+-import GroupApproximation.PropertyT.FreeRootPlaneMassBase
+-import GroupApproximation.PropertyT.FreeRootFunctionalValuation
+-import GroupApproximation.PropertyT.CharacterMass
+-import GroupApproximation.Kazhdan.KazhdanFixedSpace
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.PropertyT.FreeRootPlaneMassBase
++public import GroupApproximation.PropertyT.FreeRootFunctionalValuation
++public import GroupApproximation.PropertyT.CharacterMass
++public import GroupApproximation.Kazhdan.KazhdanFixedSpace
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/PropertyT/FreeRootPlaneMassBase.lean
++++ b/GroupApproximation/PropertyT/FreeRootPlaneMassBase.lean
+@@ -1,6 +1,13 @@
+-import GroupApproximation.PropertyT.FreeRootPlane
+-import GroupApproximation.PropertyT.FreeRootFunctionalValuation
+-import GroupApproximation.PropertyT.CharacterMass
+-import GroupApproximation.Kazhdan.KazhdanFixedSpace
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.PropertyT.FreeRootPlane
++public import GroupApproximation.PropertyT.FreeRootFunctionalValuation
++public import GroupApproximation.PropertyT.CharacterMass
++public import GroupApproximation.Kazhdan.KazhdanFixedSpace
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/PropertyT/IntegralCharacterMass.lean
++++ b/GroupApproximation/PropertyT/IntegralCharacterMass.lean
+@@ -1,12 +1,19 @@
+-import GroupApproximation.PropertyT.A2System
+-import GroupApproximation.PropertyT.A2Kazhdan
+-import GroupApproximation.PropertyT.FreeRootPlane
+-import GroupApproximation.PropertyT.FreeElementaryPropertyT
+-import GroupApproximation.Kazhdan.KazhdanControl
+-import GroupApproximation.Kazhdan.KazhdanFixedSpace
+-import Mathlib.Algebra.Module.Submodule.Equiv
+-import Mathlib.LinearAlgebra.Dimension.Constructions
+-import Mathlib.LinearAlgebra.Finsupp.VectorSpace
+-import Mathlib.RingTheory.Finiteness.Finsupp
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.PropertyT.A2System
++public import GroupApproximation.PropertyT.A2Kazhdan
++public import GroupApproximation.PropertyT.FreeRootPlane
++public import GroupApproximation.PropertyT.FreeElementaryPropertyT
++public import GroupApproximation.Kazhdan.KazhdanControl
++public import GroupApproximation.Kazhdan.KazhdanFixedSpace
++public import Mathlib.Algebra.Module.Submodule.Equiv
++public import Mathlib.LinearAlgebra.Dimension.Constructions
++public import Mathlib.LinearAlgebra.Finsupp.VectorSpace
++public import Mathlib.RingTheory.Finiteness.Finsupp
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/PropertyT/IntegralColumnPlaneClosure.lean
++++ b/GroupApproximation/PropertyT/IntegralColumnPlaneClosure.lean
+@@ -1,5 +1,11 @@
+-import GroupApproximation.PropertyT.IntegralColumnPlaneSpanning
+-import GroupApproximation.PropertyT.EJZIntegralGeneralRankReduction
+-import GroupApproximation.Meta.AxiomGuard
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.PropertyT.IntegralColumnPlaneSpanning
++public import GroupApproximation.PropertyT.EJZIntegralGeneralRankReduction
++
++@[expose] public section
+ 
+ /-!
+@@ -493,6 +499,4 @@
+ open GroupApproximation
+ 
+-#audit_closed_axioms
+-  IntegralColumnPlaneClosure.integralFreeColumnPlaneMassBounds
+-#audit_closed_axioms
+-  IntegralColumnPlaneClosure.finitelyGeneratedRingGeneralRankElementaryPropertyT
++
++
+--- a/GroupApproximation/PropertyT/IntegralColumnPlaneReduction.lean
++++ b/GroupApproximation/PropertyT/IntegralColumnPlaneReduction.lean
+@@ -1,4 +1,11 @@
+-import GroupApproximation.PropertyT.IntegralCharacterMass
+-import GroupApproximation.Kazhdan.HilbertConvexFixedPoint
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.PropertyT.IntegralCharacterMass
++public import GroupApproximation.Kazhdan.HilbertConvexFixedPoint
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/PropertyT/IntegralColumnPlaneRootReduction.lean
++++ b/GroupApproximation/PropertyT/IntegralColumnPlaneRootReduction.lean
+@@ -1,3 +1,10 @@
+-import GroupApproximation.PropertyT.IntegralColumnPlaneReduction
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.PropertyT.IntegralColumnPlaneReduction
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/PropertyT/IntegralColumnPlaneSpanning.lean
++++ b/GroupApproximation/PropertyT/IntegralColumnPlaneSpanning.lean
+@@ -1,3 +1,10 @@
+-import GroupApproximation.PropertyT.IntegralGeneratorShearDescentMass
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.PropertyT.IntegralGeneratorShearDescentMass
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/PropertyT/IntegralColumnPlaneSpectralCoreBound.lean
++++ b/GroupApproximation/PropertyT/IntegralColumnPlaneSpectralCoreBound.lean
+@@ -1,3 +1,12 @@
+-import GroupApproximation.PropertyT.IntegralColumnPlaneSpectralTorus
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.PropertyT.IntegralColumnPlaneSpectralTorus
++
++set_option backward.privateInPublic true
++
++@[expose] public section
+ 
+ /-!
+@@ -247,4 +256,4 @@
+ open GroupApproximation.IntegralColumnPlaneSpectralCoreBound
+ 
+-#audit_axioms core_quadratic_of_four_shear_quasiInvariant
+-#audit_axioms total_mass_le_of_four_shear_quasiInvariant
++
++
+--- a/GroupApproximation/PropertyT/IntegralColumnPlaneSpectralMassBound.lean
++++ b/GroupApproximation/PropertyT/IntegralColumnPlaneSpectralMassBound.lean
+@@ -1,5 +1,14 @@
+-import GroupApproximation.PropertyT.IntegralColumnPlaneSpectralCoreBound
+-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+-import Mathlib.Data.Finsupp.Encodable
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.PropertyT.IntegralColumnPlaneSpectralCoreBound
++public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
++public import Mathlib.Data.Finsupp.Encodable
++
++set_option backward.privateInPublic true
++
++@[expose] public section
+ 
+ /-!
+@@ -1029,5 +1038,8 @@
+ inductive WordPairRegion
+   | zero | A | B | C | D
+-  deriving DecidableEq, Fintype
++  deriving DecidableEq
++
++instance : Fintype WordPairRegion :=
++  ⟨{.zero, .A, .B, .C, .D}, fun x ↦ by cases x <;> simp⟩
+ 
+ /-- Numerical A/B/C/D classification of two sentinel-valued least degrees.
+@@ -2302,36 +2314,36 @@
+ open GroupApproximation.IntegralColumnPlaneSpectralMassBound
+ 
+-#audit_axioms scalarTorusMeasure_verticalOuter_le
+-#audit_axioms scalarTorusMeasure_horizontalOuter_le
+-#audit_axioms scalarTorusMeasure_punctured_mass_le
+-#audit_axioms card_integralFiniteCoefficientClosure_le
+-#audit_axioms exists_controlCoefficient_mul_wordMonomial
+-#audit_axioms integralFiniteCoefficientClosure_wordCoordinateSet_subset
+-#audit_axioms finitePlaneNontrivialSet_of_controlled_characterAction_upper_mem
+-#audit_axioms finitePlaneNontrivialSet_of_controlled_characterAction_lower_mem
+-#audit_axioms wordCoordinateNontrivial_of_controlled_characterAction_upper_mem
+-#audit_axioms wordCoordinateNontrivial_of_controlled_characterAction_lower_mem
+-#audit_axioms measurableSet_leastRootWordDetectionSet
+-#audit_axioms disjoint_leastRootWordDetectionSet
+-#audit_axioms iUnion_leastRootWordDetectionSet_range
+-#audit_axioms measurableSet_wordPairRegionSet
+-#audit_axioms disjoint_wordPairRegionSet
+-#audit_axioms iUnion_wordPairRegionSet
+-#audit_axioms wordPairRegion_upperUnit_eq_A_of_eq_A
+-#audit_axioms wordPairRegion_lowerUnit_eq_C_of_eq_C
+-#audit_axioms wordPairRegion_upperUnit_eq_D_of_eq_D
+-#audit_axioms wordPairRegion_lowerUnit_eq_D_of_eq_D
+-#audit_axioms wordPairRegion_upperUnit_eq_B_or_C_of_eq_B
+-#audit_axioms wordPairRegion_lowerUnit_eq_A_or_B_of_eq_B
+-#audit_axioms upperUnitCharacterAction_mapsTo_B_union_C
+-#audit_axioms lowerUnitCharacterAction_mapsTo_B_union_A
+-#audit_axioms upperUnitCharacterAction_mapsTo_A_union_B
+-#audit_axioms lowerUnitCharacterAction_mapsTo_B_union_C
+-#audit_axioms measureReal_le_target_add_quasiInvariant_error
+-#audit_axioms measureReal_A_union_B_le_ABC_of_upperUnit_quasiInvariant
+-#audit_axioms measureReal_B_union_C_le_ABC_of_lowerUnit_quasiInvariant
+-#audit_axioms columnPlaneSpectralMeasure_A_union_B_le_ABC
+-#audit_axioms columnPlaneSpectralMeasure_B_union_C_le_ABC
+-#audit_axioms measurableSet_fullPlaneNontrivialSet
+-#audit_axioms measure_fullPlaneNontrivialSet_eq_iSup_finitePlaneNontrivialSet
+-#audit_axioms measure_fullPlaneNontrivialSet_le_of_finitePlaneNontrivialSet_le
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
+--- a/GroupApproximation/PropertyT/IntegralColumnPlaneSpectralMeasure.lean
++++ b/GroupApproximation/PropertyT/IntegralColumnPlaneSpectralMeasure.lean
+@@ -1,6 +1,13 @@
+-import GroupApproximation.Analysis.RepresentedRootPlaneSpectralMeasure
+-import GroupApproximation.Kazhdan.KazhdanFixedSpace
+-import GroupApproximation.Kazhdan.RealToComplexUnitaryRepresentation
+-import GroupApproximation.Leavitt.ElementaryRoots
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.Analysis.RepresentedRootPlaneSpectralMeasure
++public import GroupApproximation.Kazhdan.KazhdanFixedSpace
++public import GroupApproximation.Kazhdan.RealToComplexUnitaryRepresentation
++public import GroupApproximation.Leavitt.ElementaryRoots
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/PropertyT/IntegralColumnPlaneSpectralShear.lean
++++ b/GroupApproximation/PropertyT/IntegralColumnPlaneSpectralShear.lean
+@@ -1,5 +1,14 @@
+-import GroupApproximation.Analysis.RepresentedRootPlaneSpectralQuasiInvariant
+-import GroupApproximation.PropertyT.IntegralColumnPlaneRootReduction
+-import GroupApproximation.PropertyT.IntegralColumnPlaneSpectralMeasure
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.Analysis.RepresentedRootPlaneSpectralQuasiInvariant
++public import GroupApproximation.PropertyT.IntegralColumnPlaneRootReduction
++public import GroupApproximation.PropertyT.IntegralColumnPlaneSpectralMeasure
++
++set_option backward.privateInPublic true
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/PropertyT/IntegralColumnPlaneSpectralTorus.lean
++++ b/GroupApproximation/PropertyT/IntegralColumnPlaneSpectralTorus.lean
+@@ -1,6 +1,14 @@
+-import GroupApproximation.PropertyT.IntegralColumnPlaneSpectralShear
+-import GroupApproximation.PropertyT.KassabovRankZeroTorusGeometry
+-import GroupApproximation.Meta.AxiomGuard
+-import Mathlib.Analysis.SpecialFunctions.Complex.Circle
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.PropertyT.IntegralColumnPlaneSpectralShear
++public import GroupApproximation.PropertyT.KassabovRankZeroTorusGeometry
++public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
++
++set_option backward.privateInPublic true
++
++@[expose] public section
+ 
+ /-!
+@@ -676,5 +684,5 @@
+       Generators rho z hz delta hdelta hnear⟩
+ 
+-#audit_closed_axioms integralScalarTorusFourShearQuasiInvariance
++
+ 
+ end
+--- a/GroupApproximation/PropertyT/IntegralGeneratorShearDescent.lean
++++ b/GroupApproximation/PropertyT/IntegralGeneratorShearDescent.lean
+@@ -1,3 +1,10 @@
+-import GroupApproximation.PropertyT.IntegralColumnPlaneSpectralMassBound
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.PropertyT.IntegralColumnPlaneSpectralMassBound
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/PropertyT/IntegralGeneratorShearDescentMass.lean
++++ b/GroupApproximation/PropertyT/IntegralGeneratorShearDescentMass.lean
+@@ -1,3 +1,10 @@
+-import GroupApproximation.PropertyT.IntegralGeneratorShearMass
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.PropertyT.IntegralGeneratorShearMass
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/PropertyT/IntegralGeneratorShearMass.lean
++++ b/GroupApproximation/PropertyT/IntegralGeneratorShearMass.lean
+@@ -1,3 +1,10 @@
+-import GroupApproximation.PropertyT.IntegralGeneratorShearSelector
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.PropertyT.IntegralGeneratorShearSelector
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/PropertyT/IntegralGeneratorShearSelector.lean
++++ b/GroupApproximation/PropertyT/IntegralGeneratorShearSelector.lean
+@@ -1,3 +1,10 @@
+-import GroupApproximation.PropertyT.IntegralGeneratorShearDescent
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.PropertyT.IntegralGeneratorShearDescent
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/PropertyT/InvolutionSplitting.lean
++++ b/GroupApproximation/PropertyT/InvolutionSplitting.lean
+@@ -1,4 +1,11 @@
+-import GroupApproximation.Kazhdan.Kazhdan
+-import Mathlib.Analysis.InnerProductSpace.LinearMap
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.Kazhdan.Kazhdan
++public import Mathlib.Analysis.InnerProductSpace.LinearMap
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/PropertyT/KassabovBorelMeasureInequalities.lean
++++ b/GroupApproximation/PropertyT/KassabovBorelMeasureInequalities.lean
+@@ -1,4 +1,11 @@
+-import GroupApproximation.PropertyT.KassabovMeasureInequalities
+-import Mathlib.MeasureTheory.Measure.Real
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.PropertyT.KassabovMeasureInequalities
++public import Mathlib.MeasureTheory.Measure.Real
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/PropertyT/KassabovMeasureInequalities.lean
++++ b/GroupApproximation/PropertyT/KassabovMeasureInequalities.lean
+@@ -1,5 +1,12 @@
+-import Mathlib.Analysis.SpecialFunctions.Pow.Real
+-import Mathlib.Data.Finset.Card
+-import Mathlib.Tactic
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import Mathlib.Analysis.SpecialFunctions.Pow.Real
++public import Mathlib.Data.Finset.Card
++public import Mathlib.Tactic
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/PropertyT/KassabovRankZeroTorusGeometry.lean
++++ b/GroupApproximation/PropertyT/KassabovRankZeroTorusGeometry.lean
+@@ -1,6 +1,15 @@
+-import GroupApproximation.PropertyT.KassabovBorelMeasureInequalities
+-import GroupApproximation.PropertyT.KassabovTorusNumerics
+-import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
+-import Mathlib.MeasureTheory.Order.Group.Lattice
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.PropertyT.KassabovBorelMeasureInequalities
++public import GroupApproximation.PropertyT.KassabovTorusNumerics
++public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
++public import Mathlib.MeasureTheory.Order.Group.Lattice
++
++set_option backward.privateInPublic true
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/PropertyT/KassabovTorusNumerics.lean
++++ b/GroupApproximation/PropertyT/KassabovTorusNumerics.lean
+@@ -1,4 +1,11 @@
+-import Mathlib.Analysis.SpecialFunctions.Pow.Real
+-import Mathlib.Tactic
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import Mathlib.Analysis.SpecialFunctions.Pow.Real
++public import Mathlib.Tactic
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/PropertyT/NormalEdgeCodistance.lean
++++ b/GroupApproximation/PropertyT/NormalEdgeCodistance.lean
+@@ -1,4 +1,11 @@
+-import GroupApproximation.Kazhdan.HilbertEpsilonOrthogonality
+-import GroupApproximation.Kazhdan.KazhdanFixedSpace
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.Kazhdan.HilbertEpsilonOrthogonality
++public import GroupApproximation.Kazhdan.KazhdanFixedSpace
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/PropertyT/OrthogonalRepresentationDecomposition.lean
++++ b/GroupApproximation/PropertyT/OrthogonalRepresentationDecomposition.lean
+@@ -1,5 +1,12 @@
+-import GroupApproximation.PropertyT.FiniteClassTwoOrthogonality
+-import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
+-import Mathlib.RepresentationTheory.Maschke
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.PropertyT.FiniteClassTwoOrthogonality
++public import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
++public import Mathlib.RepresentationTheory.Maschke
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/Sofic/Asymptotics.lean
++++ b/GroupApproximation/Sofic/Asymptotics.lean
+@@ -1,11 +1,18 @@
+-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+-import Mathlib.Algebra.BigOperators.Field
+-import Mathlib.Algebra.Order.Ring.Abs
+-import Mathlib.Algebra.Order.Field.Basic
+-import Mathlib.Data.Real.Basic
+-import Mathlib.Tactic.FieldSimp
+-import Mathlib.Tactic.Positivity
+-import Mathlib.Tactic.Linarith
+-import Mathlib.Tactic.Ring
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
++public import Mathlib.Algebra.BigOperators.Field
++public import Mathlib.Algebra.Order.Ring.Abs
++public import Mathlib.Algebra.Order.Field.Basic
++public import Mathlib.Data.Real.Basic
++public import Mathlib.Tactic.FieldSimp
++public import Mathlib.Tactic.Positivity
++public import Mathlib.Tactic.Linarith
++public import Mathlib.Tactic.Ring
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/Sofic/CentralCoverInheritance.lean
++++ b/GroupApproximation/Sofic/CentralCoverInheritance.lean
+@@ -1,3 +1,10 @@
+-import Mathlib.GroupTheory.IsPerfect
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import Mathlib.GroupTheory.IsPerfect
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/Sofic/Hyperlinear.lean
++++ b/GroupApproximation/Sofic/Hyperlinear.lean
+@@ -1,6 +1,13 @@
+-import GroupApproximation.Sofic.HyperlinearMetric
+-import Mathlib.LinearAlgebra.Matrix.Permutation
+-import Mathlib.LinearAlgebra.UnitaryGroup
+-import GroupApproximation.Sofic.SoficPositiveControl
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.Sofic.HyperlinearMetric
++public import Mathlib.LinearAlgebra.Matrix.Permutation
++public import Mathlib.LinearAlgebra.UnitaryGroup
++public import GroupApproximation.Sofic.SoficPositiveControl
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/Sofic/HyperlinearMetric.lean
++++ b/GroupApproximation/Sofic/HyperlinearMetric.lean
+@@ -1,5 +1,12 @@
+-import GroupApproximation.Sofic.Sofic
+-import Mathlib.LinearAlgebra.Matrix.Permutation
+-import Mathlib.Analysis.RCLike.Basic
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.Sofic.Sofic
++public import Mathlib.LinearAlgebra.Matrix.Permutation
++public import Mathlib.Analysis.RCLike.Basic
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/Sofic/Sofic.lean
++++ b/GroupApproximation/Sofic/Sofic.lean
+@@ -1,13 +1,20 @@
+-import GroupApproximation.Sofic.Asymptotics
+-import Mathlib.Algebra.Group.Equiv.Defs
+-import Mathlib.Data.Countable.Basic
+-import Mathlib.Data.Fintype.Card
+-import Mathlib.Algebra.Group.Pointwise.Finset.Basic
+-import Mathlib.Data.Real.Basic
+-import Mathlib.GroupTheory.Perm.Basic
+-import Mathlib.GroupTheory.Perm.Support
+-import Mathlib.Tactic.Group
+-import Mathlib.Tactic.Ring
+-import Mathlib.Algebra.Order.Archimedean.Real.Basic
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.Sofic.Asymptotics
++public import Mathlib.Algebra.Group.Equiv.Defs
++public import Mathlib.Data.Countable.Basic
++public import Mathlib.Data.Fintype.Card
++public import Mathlib.Algebra.Group.Pointwise.Finset.Basic
++public import Mathlib.Data.Real.Basic
++public import Mathlib.GroupTheory.Perm.Basic
++public import Mathlib.GroupTheory.Perm.Support
++public import Mathlib.Tactic.Group
++public import Mathlib.Tactic.Ring
++public import Mathlib.Algebra.Order.Archimedean.Real.Basic
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/Sofic/SoficAmplification.lean
++++ b/GroupApproximation/Sofic/SoficAmplification.lean
+@@ -1,6 +1,14 @@
+-import GroupApproximation.Sofic.Sofic
+-import GroupApproximation.Sofic.SoficPositiveControl
+-import Mathlib.Analysis.SpecificLimits.Basic
+-import Mathlib.Data.Fintype.Pi
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.Sofic.Sofic
++public import GroupApproximation.Sofic.SoficPositiveControl
++public import Mathlib.Algebra.Order.Ring.Pow
++public import Mathlib.Analysis.SpecificLimits.Basic
++public import Mathlib.Data.Fintype.Pi
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/Sofic/SoficPositiveControl.lean
++++ b/GroupApproximation/Sofic/SoficPositiveControl.lean
+@@ -1,9 +1,16 @@
+-import GroupApproximation.Sofic.Sofic
+-import GroupApproximation.Sofic.SoficTransfer
+-import Mathlib.Algebra.Group.TypeTags.Hom
+-import Mathlib.Algebra.Group.TypeTags.Finite
+-import Mathlib.Data.Finset.Lattice.Fold
+-import Mathlib.Data.ZMod.Basic
+-import Mathlib.GroupTheory.GroupAction.Basic
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.Sofic.Sofic
++public import GroupApproximation.Sofic.SoficTransfer
++public import Mathlib.Algebra.Group.TypeTags.Hom
++public import Mathlib.Algebra.Group.TypeTags.Finite
++public import Mathlib.Data.Finset.Lattice.Fold
++public import Mathlib.Data.ZMod.Basic
++public import Mathlib.GroupTheory.GroupAction.Basic
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/Sofic/SoficTransfer.lean
++++ b/GroupApproximation/Sofic/SoficTransfer.lean
+@@ -1,4 +1,11 @@
+-import GroupApproximation.Sofic.Sofic
+-import Mathlib.Algebra.Group.Subgroup.Basic
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.Sofic.Sofic
++public import Mathlib.Algebra.Group.Subgroup.Basic
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/Steinberg/A2Kazhdan.lean
++++ b/GroupApproximation/Steinberg/A2Kazhdan.lean
+@@ -1,6 +1,13 @@
+-import GroupApproximation.Steinberg.A2System
+-import GroupApproximation.PropertyT.A2MagicHilbert
+-import GroupApproximation.Leavitt.UniversalLeavitt
+-import Mathlib.Algebra.CharP.Algebra
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.Steinberg.A2System
++public import GroupApproximation.PropertyT.A2MagicHilbert
++public import GroupApproximation.Leavitt.UniversalLeavitt
++public import Mathlib.Algebra.CharP.Algebra
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/Steinberg/A2System.lean
++++ b/GroupApproximation/Steinberg/A2System.lean
+@@ -1,4 +1,11 @@
+-import GroupApproximation.Steinberg.Basic
+-import GroupApproximation.PropertyT.A2System
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.Steinberg.Basic
++public import GroupApproximation.PropertyT.A2System
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/Steinberg/Basic.lean
++++ b/GroupApproximation/Steinberg/Basic.lean
+@@ -1,6 +1,15 @@
+-import Mathlib.GroupTheory.PresentedGroup
+-import Mathlib.SetTheory.Cardinal.Free
+-import GroupApproximation.Leavitt.ElementaryRoots
+-import GroupApproximation.Sofic.CentralCoverInheritance
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import Mathlib.GroupTheory.PresentedGroup
++public import Mathlib.SetTheory.Cardinal.Free
++public import GroupApproximation.Leavitt.ElementaryRoots
++public import GroupApproximation.Sofic.CentralCoverInheritance
++
++set_option backward.privateInPublic true
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/Steinberg/ElementaryIndexPadding.lean
++++ b/GroupApproximation/Steinberg/ElementaryIndexPadding.lean
+@@ -1,4 +1,11 @@
+-import GroupApproximation.Leavitt.ElementaryRoots
+-import Mathlib.Data.Matrix.Block
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.Leavitt.ElementaryRoots
++public import Mathlib.Data.Matrix.Block
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/Steinberg/FiniteControl.lean
++++ b/GroupApproximation/Steinberg/FiniteControl.lean
+@@ -1,6 +1,13 @@
+-import GroupApproximation.Steinberg.A2Kazhdan
+-import GroupApproximation.Steinberg.RootFiltration
+-import GroupApproximation.Steinberg.RootActions
+-import GroupApproximation.PropertyT.ClassTwoNormalForm
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.Steinberg.A2Kazhdan
++public import GroupApproximation.Steinberg.RootFiltration
++public import GroupApproximation.Steinberg.RootActions
++public import GroupApproximation.PropertyT.ClassTwoNormalForm
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/Steinberg/FreePropertyT.lean
++++ b/GroupApproximation/Steinberg/FreePropertyT.lean
+@@ -1,5 +1,12 @@
+-import GroupApproximation.Steinberg.FiniteControl
+-import GroupApproximation.Steinberg.RootCharacterValuation
+-import GroupApproximation.Kazhdan.KazhdanControl
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.Steinberg.FiniteControl
++public import GroupApproximation.Steinberg.RootCharacterValuation
++public import GroupApproximation.Kazhdan.KazhdanControl
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/Steinberg/FreeRingPresentation.lean
++++ b/GroupApproximation/Steinberg/FreeRingPresentation.lean
+@@ -1,5 +1,12 @@
+-import Mathlib.Algebra.Algebra.Subalgebra.Lattice
+-import Mathlib.RingTheory.FiniteType
+-import Mathlib.RingTheory.FreeRing
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import Mathlib.Algebra.Algebra.Subalgebra.Lattice
++public import Mathlib.RingTheory.FiniteType
++public import Mathlib.RingTheory.FreeRing
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/Steinberg/Functoriality.lean
++++ b/GroupApproximation/Steinberg/Functoriality.lean
+@@ -1,3 +1,12 @@
+-import GroupApproximation.Steinberg.Basic
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.Steinberg.Basic
++
++set_option backward.privateInPublic true
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/Steinberg/GeneralRankElementaryPropertyT.lean
++++ b/GroupApproximation/Steinberg/GeneralRankElementaryPropertyT.lean
+@@ -1,5 +1,14 @@
+-import GroupApproximation.PropertyT.A2MagicHilbert
+-import GroupApproximation.Steinberg.HigherRankFiniteControl
+-import Mathlib.RingTheory.FiniteType
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.PropertyT.A2MagicHilbert
++public import GroupApproximation.Steinberg.HigherRankFiniteControl
++public import Mathlib.RingTheory.FiniteType
++
++set_option backward.privateInPublic true
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/Steinberg/GeneralRankFiniteFieldPropertyT.lean
++++ b/GroupApproximation/Steinberg/GeneralRankFiniteFieldPropertyT.lean
+@@ -1,5 +1,12 @@
+-import GroupApproximation.Steinberg.ElementaryIndexPadding
+-import GroupApproximation.Steinberg.GeneralRankElementaryPropertyT
+-import GroupApproximation.PropertyT.FiniteFieldElementaryPropertyT
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.Steinberg.ElementaryIndexPadding
++public import GroupApproximation.Steinberg.GeneralRankElementaryPropertyT
++public import GroupApproximation.PropertyT.FiniteFieldElementaryPropertyT
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/Steinberg/HigherRankFiniteControl.lean
++++ b/GroupApproximation/Steinberg/HigherRankFiniteControl.lean
+@@ -1,4 +1,11 @@
+-import GroupApproximation.Steinberg.FreePropertyT
+-import GroupApproximation.Steinberg.Functoriality
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.Steinberg.FreePropertyT
++public import GroupApproximation.Steinberg.Functoriality
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/Steinberg/RootActions.lean
++++ b/GroupApproximation/Steinberg/RootActions.lean
+@@ -1,3 +1,10 @@
+-import GroupApproximation.Steinberg.RootFiltration
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.Steinberg.RootFiltration
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/Steinberg/RootCharacterValuation.lean
++++ b/GroupApproximation/Steinberg/RootCharacterValuation.lean
+@@ -1,4 +1,13 @@
+-import GroupApproximation.Steinberg.RootCharacterValuationBase
+-import GroupApproximation.Kazhdan.KazhdanFixedSpace
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.Steinberg.RootCharacterValuationBase
++public import GroupApproximation.Kazhdan.KazhdanFixedSpace
++
++set_option backward.privateInPublic true
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/Steinberg/RootCharacterValuationBase.lean
++++ b/GroupApproximation/Steinberg/RootCharacterValuationBase.lean
+@@ -1,4 +1,11 @@
+-import GroupApproximation.Steinberg.RootPlaneFourier
+-import GroupApproximation.Kazhdan.KazhdanFixedSpace
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.Steinberg.RootPlaneFourier
++public import GroupApproximation.Kazhdan.KazhdanFixedSpace
++
++@[expose] public section
+ 
+ /-!
+@@ -575,5 +582,8 @@
+ inductive ValuationRegion
+   | zero | A | B | C | D
+-  deriving DecidableEq, Fintype
++  deriving DecidableEq
++
++instance : Fintype ValuationRegion :=
++  ⟨{.zero, .A, .B, .C, .D}, fun x ↦ by cases x <;> simp⟩
+ 
+ /-- Classify an arbitrary pair of finite-stage characters. -/
+--- a/GroupApproximation/Steinberg/RootFiltration.lean
++++ b/GroupApproximation/Steinberg/RootFiltration.lean
+@@ -1,4 +1,11 @@
+-import GroupApproximation.Steinberg.A2System
+-import GroupApproximation.PropertyT.FreeAlgebraDegree
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.Steinberg.A2System
++public import GroupApproximation.PropertyT.FreeAlgebraDegree
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/Steinberg/RootPlane.lean
++++ b/GroupApproximation/Steinberg/RootPlane.lean
+@@ -1,5 +1,12 @@
+-import GroupApproximation.Steinberg.RootActions
+-import GroupApproximation.Steinberg.A2Kazhdan
+-import Mathlib.Algebra.CharP.Algebra
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.Steinberg.RootActions
++public import GroupApproximation.Steinberg.A2Kazhdan
++public import Mathlib.Algebra.CharP.Algebra
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/Steinberg/RootPlaneFourier.lean
++++ b/GroupApproximation/Steinberg/RootPlaneFourier.lean
+@@ -1,5 +1,12 @@
+-import GroupApproximation.PropertyT.FiniteInvolutionDecomposition
+-import GroupApproximation.Steinberg.RootPlane
+-import Mathlib.SetTheory.Cardinal.NatCard
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.PropertyT.FiniteInvolutionDecomposition
++public import GroupApproximation.Steinberg.RootPlane
++public import Mathlib.SetTheory.Cardinal.NatCard
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/SurjunctiveNonsofic/LaurentPair.lean
++++ b/GroupApproximation/SurjunctiveNonsofic/LaurentPair.lean
+@@ -1,6 +1,13 @@
+-import GroupApproximation.Leavitt.ElementaryGroup
+-import Mathlib.Algebra.MonoidAlgebra.MapDomain
+-import Mathlib.Algebra.Ring.Aut
+-import Mathlib.GroupTheory.SemidirectProduct
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.Leavitt.ElementaryGroup
++public import Mathlib.Algebra.MonoidAlgebra.MapDomain
++public import Mathlib.Algebra.Ring.Aut
++public import Mathlib.GroupTheory.SemidirectProduct
++
++@[expose] public section
+ 
+ /-!
+--- a/GroupApproximation/SurjunctiveNonsofic/LaurentPairKazhdan.lean
++++ b/GroupApproximation/SurjunctiveNonsofic/LaurentPairKazhdan.lean
+@@ -1,6 +1,13 @@
+-import GroupApproximation.SurjunctiveNonsofic.LaurentPair
+-import GroupApproximation.Kazhdan.SemidirectProductKazhdan
+-import GroupApproximation.PropertyT.IntegralColumnPlaneClosure
+-import Mathlib.RingTheory.FiniteType
++-- From SauersML/group-approximation (Apache-2.0), commit
++-- b4cbab68177c23556f0db49f8a45a431729f6e23.  Changed for this package:
++-- Lean module system and compatibility edits; provenance/README.md lists every change.
++module
++
++public import GroupApproximation.SurjunctiveNonsofic.LaurentPair
++public import GroupApproximation.Kazhdan.SemidirectProductKazhdan
++public import GroupApproximation.PropertyT.IntegralColumnPlaneClosure
++public import Mathlib.RingTheory.FiniteType
++
++@[expose] public section
+ 
+ /-!

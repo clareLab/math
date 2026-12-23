@@ -1,0 +1,48 @@
+HNS/, NonSoficSlice.lean, NonSoficSlice/, GroupApproximation/, provenance/ and LICENSE-APACHE are
+taken from the directory lean/ of peterburton1728/hyperlinear-not-sofic at commit
+5aab82506f6a044e7034a625f7701a721e1283b5 (https://github.com/peterburton1728/hyperlinear-not-sofic),
+licensed under the Apache License 2.0 (see LICENSE-APACHE): the files that HNS/Criterion.lean and
+GroupApproximation/Pestov91/Kazhdan.lean import directly or indirectly, these two files, and the
+provenance records named in provenance/README.md. That directory contains modified files of two
+other repositories, both licensed under the Apache License 2.0: NonSoficSlice/ is a slice of
+NonSoficGroup.lean of openai/ten-proofs at commit 94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6
+(https://github.com/openai/ten-proofs), by OpenAI, and GroupApproximation/ holds files of
+SauersML/group-approximation at commit b4cbab68177c23556f0db49f8a45a431729f6e23
+(https://github.com/SauersML/group-approximation); provenance/ records how they differ from the
+upstream files. The attribution notices of the NOTICE file of that directory read:
+
+  A countable group that is hyperlinear and not sofic
+  Copyright 2026 Peter Burton
+
+  Copyright (c) 2026 The group-approximation authors. All rights reserved.
+  Released under Apache 2.0 license as described in the file LICENSE.
+
+Changes for this batch, for compatibility with Lean v4.36.0 and Mathlib fc4f59e, in nine files,
+each of which carries a first line saying so (24 lines added and 15 removed besides that line; no
+statement was changed):
+
+- NonSoficSlice/Part1.lean: an induction case renamed from h to ind.
+- GroupApproximation/Analysis/RepresentedRootPlaneSpectralMeasure.lean: one definition marked
+  noncomputable.
+- GroupApproximation/Leavitt/ElementaryGroup.lean: two proofs of finite generation close with
+  inferInstance in place of Group.closure_finset_fg, which Mathlib no longer has.
+- GroupApproximation/Leavitt/UniversalLeavittOver.lean and
+  GroupApproximation/PropertyT/IntegralColumnPlaneSpectralMassBound.lean: the equivalence
+  FreeMonoid.ofList replaced by FreeMonoid.toListEquiv.symm.
+- GroupApproximation/PropertyT/FreeAlgebraDegree.lean: the same replacement, two simp lemmas
+  relating the two equivalences and one proof step rewritten.
+- GroupApproximation/PropertyT/FreeRootCharacterValuation.lean: the heartbeat limit of one
+  declaration raised to 1600000.
+- GroupApproximation/PropertyT/IntegralGeneratorShearDescentMass.lean and
+  GroupApproximation/PropertyT/IntegralGeneratorShearSelector.lean: the finite set given
+  explicitly to Finset.countable_toSet.
+
+No other file of these directories is modified.
+
+B0062/Sofic/FreeQuotient.lean is adapted from GroupApproximation/Sofic/FreeGroupResiduallyFinite.lean
+of SauersML/group-approximation at commit 3f71a3a50735aa2e0557e087760fb2bde109d95b (Apache License
+2.0). B0062/Elementary/PropT.lean contains a lemma adapted from nonempty_kazhdanPair_of_real, and
+B0062/Elementary/FG.lean one adapted from elementaryGroup_fg and generalised from three to n ≥ 3
+coordinates, both in lean/HNS/PropT.lean of peterburton1728/hyperlinear-not-sofic at the commit
+above. Each of these three files begins with lines saying so. No other file of B0062/ contains
+third-party source.

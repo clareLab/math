@@ -1,0 +1,37 @@
+{
+ "repository": "https://github.com/openai/ten-proofs",
+ "commit": "94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6",
+ "license": "Apache-2.0",
+ "upstream_file": "NonSoficGroup.lean",
+ "upstream_sha256": "f39b61646df1206d0b592f57c77c47cc41aea4761e12d99141bdae4776095534",
+ "upstream_lines": 34440,
+ "roots": [
+  "exists_uniform_radius_hasAlmostCentralizerImprovement",
+  "almostCentralizerGap_of_expansion",
+  "almostCentralizerClusterGroup",
+  "exists_source_full_finpartition_sequence_of_kazhdan",
+  "nonempty_soficApproximation_of_sofic",
+  "pullbackSoficApproximation",
+  "expandingCentralizerFiniteModelOfImprovement"
+ ],
+ "declarations_kept": 434,
+ "hand_patches": 5,
+ "unsplit_slice_sha256": "860aded47ac5c7b5f9c3f7c1866031cf228a2c2f82d67f8e2c442517482380c7",
+ "unsplit_slice_lines": 10509,
+ "split_after_line": 5576,
+ "package_files": {
+  "NonSoficSlice.lean": {
+   "sha256": "27346f9babdefcebb3337f4bbf4cea898b7da1e6c6843ff1f80b4969d097b20f",
+   "lines": 9
+  },
+  "NonSoficSlice/Part1.lean": {
+   "sha256": "04e241bdbc626d24c44cb0b8f2ebe2006b159ba899e2e5484bde9a0133b86c14",
+   "lines": 5589
+  },
+  "NonSoficSlice/Part2.lean": {
+   "sha256": "702a41a0d8e2942e47e882802ff0273025eb6931d78d2460bb7579dd0791531c",
+   "lines": 4950
+  }
+ },
+ "note": "tools/slice_tenproofs.py (with tools/slice_patches.py) regenerates the unsplit slice byte for byte from the upstream file; tools/split_slice.py cuts it in two; the package files add the three-line notice before `module`."
+}
