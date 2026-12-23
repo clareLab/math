@@ -1,0 +1,7 @@
+B0055/ holds pruned copies of files of batch B0055 of this repository, reduced to the
+declarations that the files of B0066/ use directly or indirectly. The lemma exists_projection in
+B0066/Factorization.lean is adapted from B0055's Projection.lean, stated for a family of linear
+forms and without the clause on their common kernel. The lemma sum_neg_one_pow_superset in
+B0066/Diagonal.lean is taken from B0055's CubeExpansion.lean, and the proof of
+exists_multilinearMap_of_cubeDiff in B0066/Multilinear.lean follows B0055's TopForm.lean and
+Forms.lean. No file of this batch contains third-party source.
