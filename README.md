@@ -6,6 +6,9 @@ License: MIT, except the third-party code in `batches/B0008/OAI` (Apache-2.0) an
 `batches/B0008/FixedPointTheorems` (MIT, with an Apache-2.0 patch); see `batches/B0008/NOTICE`
 and `batches/B0020/NOTICE`.
 
+- [B0067](batches/B0067)
+  - R0143 Ten times the boundary table of R0104 is the entropy table of a uniform superposition over a linear code over 𝔽₃: with H as in R0104, the inequality of R0104 is a five-party holographic entropy inequality, and there are 666 registers, each assigned to one of A, …, F, and a linear code C ⊆ 𝔽₃^666 of dimension 323 such that, for every S ⊆ {A, …, F}, the base-3 von Neumann entropy t(S) of the marginal on the registers assigned to S of the uniform superposition over C equals 10H(S), and the left side of that inequality at t is 1964 and its right side 1968
+    - Earlier, the question: [Akers, Hernández-Cuenca and Rath](https://arxiv.org/abs/2108.07280v2), Section 1, page 3
 - [B0066](batches/B0066)
   - R0142 Non-classical polynomials of degree at most 4 in odd characteristic whose top derivative has partition rank at most R are functions of at most (31R + 3)/3 non-classical polynomials of degree at most 3: R0117 holds for d = 3 and every odd prime p with (31R + 3)/3 in place of C(1 + R)^C
     - Earlier, for each fixed p and without bounds, from a lower bound on the Gowers norm of e(P) in place of the partition rank: [Tao and Ziegler](https://arxiv.org/abs/1101.1469v2), Theorem 1.20 with Conjecture 1.18, page 7
