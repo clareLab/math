@@ -6,6 +6,13 @@ License: MIT, except the third-party code in `batches/B0008/OAI` (Apache-2.0) an
 `batches/B0008/FixedPointTheorems` (MIT, with an Apache-2.0 patch); see `batches/B0008/NOTICE`
 and `batches/B0020/NOTICE`.
 
+- [B0063](batches/B0063)
+  - R0134 Finite p-homogeneous k-step nilspaces with k ≤ p + 2 are sub-abelian of order at most k: for every prime p and every k ≤ p + 2, every finite p-homogeneous k-step nilspace has an injective morphism into D_k(A) for some abelian group A
+    - Earlier, only for step at most p + 1: [Candela, González-Sánchez and Szegedy](https://arxiv.org/abs/2109.15281v2), Theorem 1.8, page 7, and Proposition 4.10, page 40
+    - Earlier, the question for every step k: [Candela, González-Sánchez and Szegedy](https://arxiv.org/abs/2109.15281v2), Question 5.18, page 51
+  - R0133 Finite p-homogeneous nilspaces of step at most p + 1 are abelian group nilspaces: for every prime p and every k ≤ p + 1, every non-empty finite p-homogeneous k-step nilspace is isomorphic to the group nilspace of an abelian group with a p-homogeneous filtration of degree at most k
+    - Earlier, only for step at most p, with an explicit product of D_ℓ(F_p^(a_ℓ)), for compact nilspaces: [Candela, González-Sánchez and Szegedy](https://arxiv.org/abs/2109.15281v2), Theorem 1.8, page 7
+    - Earlier, only for step p + 1 and with X × D_p(F_p^m) for some m in place of X: [Candela, González-Sánchez and Szegedy](https://arxiv.org/abs/2109.15281v2), Proposition 4.10, page 40
 - [B0062](batches/B0062)
   - R0132 Groups linear sofic over a finite field need not be sofic: for every prime ℓ, with V as in R0131, EL_4(F_ℓ[V]) is finitely generated, has property (T), is linear sofic over every field of characteristic ℓ and is not sofic
     - Earlier, the question over ℂ: [Arzhantseva and Păunescu](https://arxiv.org/abs/1212.6780v1), Question 8.5, page 20
