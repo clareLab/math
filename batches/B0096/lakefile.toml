@@ -1,0 +1,32 @@
+name = "B0096"
+defaultTargets = ["B0096"]
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+weak.linter.unusedVariables = true
+weak.linter.unusedTactic = true
+weak.linter.unreachableTactic = true
+weak.linter.style.longLine = true
+weak.linter.style.cdot = true
+weak.linter.style.dollarSyntax = true
+weak.linter.style.lambdaSyntax = true
+weak.linter.style.missingEnd = true
+weak.linter.style.setOption = true
+weak.linter.unusedSimpArgs = true
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+
+[[require]]
+name = "Lueck"
+path = "vendor/Lueck"
+
+[[require]]
+name = "Shared"
+path = "vendor/Shared"
+
+[[lean_lib]]
+name = "B0096"
