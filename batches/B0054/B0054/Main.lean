@@ -28,12 +28,13 @@ theorem le_mul_floor_quotient {k N : ℕ} (hk : 1 ≤ k) (hN : 1200 * k ≤ N) :
   omega
 
 theorem adaptive_single_tests : Statements.AdaptiveSingleTests := by
-  intro k t N hk ht hN
+  intro k t N hk3 ht hN
+  have hk : 1 ≤ k := by omega
   obtain ⟨G, hG⟩ := exists_robust (N := N) (by omega)
   refine ⟨numVars t G, formula t G, width_le_three t G, occurrences_le_five t G,
     (numVars_bounds t G ht).1, (numVars_bounds t G ht).2, fun b hb hbN => ⟨?_,
       fun m Γ hΓ T q f hrun hv => failures_ge G hk hb hbN hG ht Γ hΓ hrun hv⟩,
-    le_mul_floor_quotient hk hN, fun hk3 m Γ => exists_refuting_run hk3 ht Γ⟩
+    le_mul_floor_quotient hk hN, fun m Γ => exists_refuting_run hk3 ht Γ⟩
   have := two_le_quotient hk hb hbN
   omega
 
