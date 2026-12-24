@@ -62,11 +62,11 @@ def IsPrimitive (a : ArithmeticFunction ℂ) : Prop :=
 
 namespace Statements
 
-/-- R0152 A Selberg class function vanishing to at least 128 times the order of ζ at the non-trivial
-  zeros of ζ: there is F in the Selberg class with (s − 1)^128 F(s) entire of finite order, gamma
-  factor Q^s Γ(s/√2)^128 for some Q > 0 and root number 1 such that ord_ρ F ≥ 128 ord_ρ ζ at every
-  zero ρ of ζ with 0 < Re ρ < 1 and, for Re s < 0, F(s) = 0 if and only if s = −n√2 for an integer n
-  ≥ 1 -/
+/-- R0152 A Selberg class function without the trivial zeros of ζ vanishing to at least 128 times
+  the order of ζ at the non-trivial zeros of ζ: there is F in the Selberg class with (s − 1)^128
+  F(s) entire of finite order, gamma factor Q^s Γ(s/√2)^128 for some Q > 0 and root number 1 such
+  that ord_ρ F ≥ 128 ord_ρ ζ at every zero ρ of ζ with 0 < Re ρ < 1 and, for Re s < 0, F(s) = 0 if
+  and only if s = −n√2 for an integer n ≥ 1 -/
 def SelbergFunctionWithZetaZeros : Prop :=
   ∃ (F : ArithmeticFunction ℂ) (G : GammaFactor) (g : ℂ → ℂ), SelbergClass F ∧
     G.r = 128 ∧ (∀ j, G.lambda j = 1 / √2 ∧ G.mu j = 0) ∧ G.omega = 1 ∧

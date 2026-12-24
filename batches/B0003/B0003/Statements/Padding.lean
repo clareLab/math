@@ -38,9 +38,9 @@ def ClipSurplus : Prop :=
     1 ≤ ∑ j : Fin (2 * N - 1), sgn (clipCompress N M y j) *
       sgn (ext z (if j.val < N - 1 then j.val else N - 1))
 
-/-- R0011 Padded half-radius recovery: answers within Hamming distance floor(M/2) on gadget
-  formulas padded to any odd M >= N variables recover the unique satisfying assignment with at
-  most 256 n (2N-1)^4 queries, independent of M -/
+/-- R0011 Padded half-radius recovery: an explicit decoder, running time not claimed, recovers from
+  answers within Hamming distance floor(M/2) on gadget formulas padded to any odd M >= N variables
+  the unique satisfying assignment with at most 256 n (2N-1)^4 queries, independent of M -/
 def PaddedDecoder : Prop :=
   ∀ (n : ℕ) (F : CNF) (M : ℕ), Exact3 n F → M % 2 = 1 → gadgetSize n F.length ≤ M →
     (∀ O : Oracle, ((paddedDecoder n F M).run O []).2.length ≤

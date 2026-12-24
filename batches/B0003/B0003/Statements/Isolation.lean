@@ -80,9 +80,9 @@ def BinaryField : Prop :=
       (∀ a b, coord (a + b) = fun k => coord a k ^^ coord b k) ∧ Function.Injective coord
 
 /-- R0010 Few-solution half-radius search: for every finite field K embedded additively in m bits
-  and (n-1) C(s,2) < |K|, a decoder isolating by linear tests over K outputs only solutions and,
-  within an explicit query bound, finds one from half-radius answers for every exact-3 CNF on n >= 2
-  variables with 1 to s solutions -/
+  and (n-1) C(s,2) < |K|, an explicit decoder isolating by linear tests over K, running time not
+  claimed, outputs only solutions and, within an explicit query bound, finds one from half-radius
+  answers for every exact-3 CNF on n >= 2 variables with 1 to s solutions -/
 def FewSolutionDecoder : Prop :=
   ∀ (K : Type) [Field K] [Fintype K] [DecidableEq K] (n m s : ℕ) (F : CNF) (elems : List K)
     (coord : K → Fin m → Bool), 2 ≤ n → Exact3 n F → (∀ a, a ∈ elems) → elems.Nodup →
