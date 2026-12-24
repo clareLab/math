@@ -1,0 +1,27 @@
+vendor/ holds two Lean libraries of other authors. Each directory carries its licence (LICENSE)
+and PROVENANCE.md, which lists every changed file. Only the 174 Lean files in the import closure
+of the modules of B0011/ are shipped, at their upstream paths, unchanged except as listed in
+PROVENANCE.md.
+
+- vendor/OAI holds 143 files of the directory lean/OAI/Computability/VPVNP of openai/math at
+  commit d8a83e95f2784780115951f4e26343f0de305676 (https://github.com/openai/math), by OpenAI,
+  licensed under the Apache License 2.0.
+- vendor/Lemmata holds 31 files of the directory lean/Lemmata/FockCircuits of ZIB-IOL/lemmata at
+  commit a2dd430f283febd755a6ee6932d0b0fdabfb330c (https://github.com/ZIB-IOL/lemmata), by Kirill
+  Khoruzhii, licensed under the Creative Commons Attribution 4.0 International licence, with the
+  compatibility patch lemmata-lean4341.patch of openai/math (Apache License 2.0) applied.
+
+Changes made here, for Lean v4.36.0 and Mathlib fc4f59e: the files of vendor/OAI are converted to
+Lean modules (each says so in its first two lines), three of them with one adapted line each; in
+vendor/Lemmata two files have one or two adapted lines each and say so in their first two lines.
+No statement was changed. lakefile.toml compiles both libraries with linter warnings switched off
+and vendor/OAI with backward.privateInPublic set.
+
+B0011/Expanders.lean contains changed copies of proofs of vendor/OAI, under the Apache License 2.0:
+the first theorem of OAI/Computability/VPVNP/Expanders.lean, which here takes a gap inequality as
+hypothesis and uses its own divisibility lemma, and the last lines of the proof of
+expanders_of_cube_exclusion in the same file; the proof of strict_grassmann_bound of
+OAI/Computability/VPVNP/GrassmannInequality.lean, here for planes of given pairwise types in place
+of the cube; and line_triple_closure and withRealLine_cube_exclusion of
+OAI/Computability/VPVNP/CubeExclusion.lean, the latter here for any distance array with a
+non-collinear triple in place of the cube. No other file of B0011/ contains third-party source.
