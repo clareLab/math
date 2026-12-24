@@ -79,17 +79,18 @@ def RankDependsOnChain : Prop :=
     ∃ L : ℝ, Tendsto (fun j => normalizedRank A (c' j)) atTop (𝓝 L)
 
 /-- R0181 Mod p adjacency ranks of Cayley graphs of a Kazhdan group depend on the chain: for every
-  odd prime p there are a group Γ with Kazhdan's property (T), a finite symmetric generating set S
-  of Γ with 1 ∉ S, a real L and descending chains (N_j), (N′_j) of normal subgroups of finite index
-  of Γ with trivial intersection, all contained in N′_0 with index a power of p in N′_0, such that S
-  ∪ {1} maps injectively to Γ/N_j and to Γ/N′_j for every j, for every r both quotient maps are
-  injective on the ball of radius r of the word metric of S for all large j, rk_{F_p} Adj Cay(Γ/N_j,
-  S)/[Γ : N_j] → L and rk_{F_p} Adj Cay(Γ/N′_j, S)/[Γ : N′_j] ≤ L − 1/|S| for every j -/
+  odd prime p there are a group Γ with Kazhdan's property (T), a finite nonempty symmetric
+  generating set S of Γ with 1 ∉ S, a real L and descending chains (N_j), (N′_j) of normal subgroups
+  of finite index of Γ with trivial intersection, all contained in N′_0 with index a power of p in
+  N′_0, such that S ∪ {1} maps injectively to Γ/N_j and to Γ/N′_j for every j, for every r both
+  quotient maps are injective on the ball of radius r of the word metric of S for all large j,
+  rk_{F_p} Adj Cay(Γ/N_j, S)/[Γ : N_j] → L and rk_{F_p} Adj Cay(Γ/N′_j, S)/[Γ : N′_j] ≤ L − 1/|S|
+  for every j -/
 def CayleyRankDependence : Prop :=
   ∀ (p : ℕ) [Fact p.Prime], p ≠ 2 →
     ∃ (Γ : Type) (_ : Group Γ) (S : Finset Γ) (N N' : ℕ → Subgroup Γ) (L : ℝ),
       HasPropertyT Γ ∧ Subgroup.closure (S : Set Γ) = ⊤ ∧ (∀ s ∈ S, s⁻¹ ∈ S) ∧ (1 : Γ) ∉ S ∧
-      IsResidualChain N ∧ IsResidualChain N' ∧ (∀ j, N j ≤ N' 0) ∧
+      S.Nonempty ∧ IsResidualChain N ∧ IsResidualChain N' ∧ (∀ j, N j ≤ N' 0) ∧
       (∀ j, ∃ e, (N j).relIndex (N' 0) = p ^ e) ∧ (∀ j, ∃ e, (N' j).relIndex (N' 0) = p ^ e) ∧
       (∀ j, Set.InjOn (fun g : Γ => (g : Γ ⧸ N j)) (insert 1 (S : Set Γ))) ∧
       (∀ j, Set.InjOn (fun g : Γ => (g : Γ ⧸ N' j)) (insert 1 (S : Set Γ))) ∧

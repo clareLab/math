@@ -110,6 +110,8 @@ theorem cayley_rank_dependence : Statements.CayleyRankDependence := by
     exact exists_index_inf hp (hi₁ j) (hi₂ j)
   set P := HeisenbergGroup (Coordinate (Fin a) (Fin b) D.index)
   set S := cayleyGeneratingSet D Λ p hι
+  have hSne : S.Nonempty := Finset.card_pos.mp <|
+    Fintype.card_pos.trans_le (card_le_card_cayleyGeneratingSet D Λ p hι hp.pos)
   have hfin : (insert 1 (S : Set (G × P))).Finite := S.finite_toSet.insert 1
   obtain ⟨j₀, hj₀⟩ := eventually_atTop.mp
     (((he₂.prod_bot (P := P) 0).eventually_injOn hfin).and
@@ -122,9 +124,9 @@ theorem cayley_rank_dependence : Statements.CayleyRankDependence := by
     fun j => (d₁ (j + j₀)).prod ⊥,
     1 / 2 + (b + Fintype.card D.index) / Fintype.card (Coordinate (Fin a) (Fin b) D.index → ZMod 2),
     hasPropertyT_prod hT, closure_cayleyGeneratingSet D Λ p hι hΛgen hp.pos,
-    inv_mem_cayleyGeneratingSet D Λ p hι hΛinv, one_notMem_cayleyGeneratingSet D Λ p hι hΛ1, hN,
-    hN', fun j => Subgroup.prod_mono ((hle _).trans (hle' j)) le_rfl, fun j => ?_, fun j => ?_,
-    fun j => (hj₀ (j + j₀) (by omega)).1, fun j => (hj₀ (j + j₀) (by omega)).2,
+    inv_mem_cayleyGeneratingSet D Λ p hι hΛinv, one_notMem_cayleyGeneratingSet D Λ p hι hΛ1, hSne,
+    hN, hN', fun j => Subgroup.prod_mono ((hle _).trans (hle' j)) le_rfl, fun j => ?_,
+    fun j => ?_, fun j => (hj₀ (j + j₀) (by omega)).1, fun j => (hj₀ (j + j₀) (by omega)).2,
     fun r => (hN.eventually_injOn (wordBall_finite S r)).and
       (hN'.eventually_injOn (wordBall_finite S r)), ?_, fun j => ?_⟩
   · have := he₂.2.1 (j + j₀)
