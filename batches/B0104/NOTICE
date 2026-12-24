@@ -1,0 +1,9 @@
+B0016/ holds unchanged copies of files from batches/B0016/B0016 of this repository, only those
+that the files of B0104/ import directly or indirectly. B0001/ holds copies of files from
+batches/B0001/B0001 of this repository, only those that the files of B0104/ import directly or
+indirectly, converted for Lean v4.36.0 and Mathlib fc4f59e: each file is a Lean module (the line
+module before the imports, public import for import, @[expose] public section after the
+imports), Statements/CNF.lean imports Mathlib.Data.Nat.Notation in place of Mathlib, and in
+CookLevin/Tableau.lean one proof step by simp [wins] is replaced by
+Finset.mem_toList.2 (Finset.mem_univ θ); no statement was changed. No file of this batch contains
+third-party source.
