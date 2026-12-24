@@ -9,6 +9,18 @@ License: MIT, except third-party code, which keeps its own licence. Third-party 
 [B0080](batches/B0080/NOTICE) (Apache-2.0; MIT or CC0 1.0); each batch's NOTICE lists the files,
 their source and their licence.
 
+- [B0105](batches/B0105)
+  - R0246 Phases of non-classical polynomials with large Gowers norm correlate quasi-polynomially with phases of lower degree, uniformly in the characteristic: for every d there is C such that for every prime p, all s, n and r and every non-classical polynomial P: F_p^n → ℝ/ℤ of degree at most d with ‖e(P)‖_{U^(s+1)}^(2^(s+1)) ≥ p^(−r) there is a non-classical polynomial Q of degree at most s with |E_x e(P(x) − Q(x))| ≥ p^(−C(1 + r)^C)
+    - Earlier, for each fixed p and without bounds, for every function bounded by 1 in place of e(P): [Tao and Ziegler](https://arxiv.org/abs/1101.1469v2), Theorem 1.11 with Conjecture 1.10, page 4
+    - Earlier, only for classical P of degree s + 1 < p, with a polynomial bound: [Milićević and Ranđelović](https://arxiv.org/abs/2512.17633v1), Corollary 3, Section 1
+    - Earlier, only for classical P of degree at most s + 2 < p, with a nearly polynomial bound: [Milo and Moshkovitz](https://arxiv.org/abs/2603.16836v2), Theorem 1, Section 1.1
+    - Earlier, for each fixed p ≥ s + 1 and for every function bounded by 1 in place of e(P): [Milićević](https://arxiv.org/abs/2609.33733v2), Theorem 2, page 1
+    - Earlier, only for s = 3 and each fixed p, for every function bounded by 1 in place of e(P), with a polynomial bound: [Green and Peluse](https://arxiv.org/abs/2612.13906v1), Theorem 1.1, page 2
+  - R0245 Non-classical polynomials with large Gowers norm have polynomially bounded rank, uniformly in the characteristic: for every d there is C such that for every prime p, every n, every r and every non-classical polynomial P: F_p^n → ℝ/ℤ of degree at most d + 1 with ‖e(P)‖_{U^(d+1)}^(2^(d+1)) ≥ p^(−r), P is a function of at most C(1 + r)^C non-classical polynomials of degree at most d
+    - Earlier, for each fixed p and without bounds: [Tao and Ziegler](https://arxiv.org/abs/1101.1469v2), Theorem 1.20 with Conjecture 1.18, page 7
+    - Earlier, for classical P of degree d + 1 < p with |E_x e(P(x))| in place of the Gowers norm, and for multilinear forms with the analytic rank in place of the Gowers norm and the partition rank in place of the rank: [Milićević](https://arxiv.org/abs/1902.09830v2), Theorem 4, page 2, with its sketch proof, page 3, and Theorem 3, page 2
+    - Earlier, for classical P of degree d + 1 = p, with the Schmidt rank of the degree-p part in place of the number of polynomials: [Lampert](https://arxiv.org/abs/2309.16847v1), Theorem 1.9, page 3
+    - Earlier, for P of degree at most 3 over F_2 and F_3 with |E_x e(P(x))| in place of the Gowers norm, and for P of degree at most 4 over F_2, with linear bounds: [Yang](https://doi.org/10.5281/zenodo.25457843), Theorems 6.2 (i) and 6.3 (ii), page 23, and Corollary 7.5, page 27
 - [B0104](batches/B0104)
   - R0244 Support-restricted low-rank approximation is NP-hard already with error zero: encode natural numbers m, n, r, d and an m × n 0/1 matrix A as m, n, r and d in unary, each followed by a 0, then the entries of A row by row. For every set S of natural numbers with 0 ∈ S, the language of the encodings with d ∈ S for which some real m × n matrix W with every row of squared Euclidean norm at least 1 and W_ij = 0 whenever A_ij = 0 has squared Frobenius distance at most d from a real matrix of rank at most r is NP-hard under polynomial-time many-one reductions
     - Earlier, for weighted low-rank approximation of a fixed matrix: [Gillis and Glineur](https://arxiv.org/abs/1012.0197v2), Theorems 1 and 2
