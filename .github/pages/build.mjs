@@ -415,7 +415,7 @@ const prose = async (list) => {
 };
 
 const desc = (x, y) => (x < y ? 1 : x > y ? -1 : 0);
-const order = [...batches].sort((a, b) => desc(a.date ?? "9999", b.date ?? "9999") || desc(a.code, b.code));
+const order = [...batches].sort((a, b) => desc(a.code, b.code));
 const newest = (batch) => [...batch.results].sort((a, b) => desc(a.code, b.code));
 
 const stops = (name) => {
