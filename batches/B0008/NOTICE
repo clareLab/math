@@ -3,7 +3,7 @@ License 2.0; see OAI/LICENSE.
 
 FixedPointTheorems/ is taken from harfe/fixed-point-theorems-lean4 at commit 770940dd, licensed
 under the MIT License (see FixedPointTheorems/LICENSE), with OpenAI's compatibility patch for
-Lean 4.34.1 (patches/fixed-point-theorems-lean4341.patch in openai/math, Apache License 2.0)
+Lean 4.34.1 (lean/patches/fixed-point-theorems-lean4341.patch in openai/math, Apache License 2.0)
 applied.
 
 B0008/Attachment/Classes.lean and B0008/Common.lean contain portions adapted from openai/math
