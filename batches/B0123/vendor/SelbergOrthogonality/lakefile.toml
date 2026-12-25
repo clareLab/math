@@ -1,0 +1,34 @@
+# Changed for B0123: sibling vendored package, Mathlib pinned to fc4f59e577feb1a4956671bc04ac18aaaf8cd842; linter warnings switched off.
+name = "SelbergOrthogonality"
+defaultTargets = ["SelbergOrthogonality"]
+
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+relaxedAutoImplicit = false
+weak.linter.unusedVariables = false
+weak.linter.unusedTactic = false
+weak.linter.unreachableTactic = false
+weak.linter.unusedSimpArgs = false
+weak.linter.unusedSectionVars = false
+weak.linter.deprecated = false
+linter.deprecated.module = false
+weak.linter.style.haveILetI = false
+weak.backward.privateInPublic.warn = false
+
+[[require]]
+name = "PrimeNumberTheoremAnd"
+path = "../PrimeNumberTheoremAnd"
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+
+[[lean_lib]]
+name = "SelbergDefinitions"
+globs = ["SelbergDefinitions.+"]
+
+[[lean_lib]]
+name = "SelbergOrthogonality"
+globs = ["SelbergOrthogonality.+"]

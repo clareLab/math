@@ -1,0 +1,33 @@
+B0072/ holds unchanged copies of files from batches/B0072/B0072 of this repository, only those
+that the files of B0123/ import directly or indirectly.
+
+vendor/ holds two Lean libraries of other authors, licensed under the Apache License 2.0. Each
+directory carries the licence (LICENSE), the attribution notices of its source (NOTICE,
+ATTRIBUTION.md or README.md, copied unchanged) and PROVENANCE.md, which lists every changed file.
+Only the 124 Lean files in the import closure of the modules of B0123/ and B0072/ are shipped,
+each identical to the file of the same name in batches/B0095/vendor of this repository, unchanged
+except as listed below.
+
+- vendor/PrimeNumberTheoremAnd is taken from the directory lean/vendor/PrimeNumberTheoremAnd of
+  FireflySentinel/selberg-class-counterexamples at commit 0a819232e84c0cb302ac8f26cf301112ae8d0836
+  (https://github.com/FireflySentinel/selberg-class-counterexamples), itself adapted from
+  AlexKontorovich/PrimeNumberTheoremAnd at commit 127b50e33f6033e2147921167a117af96d9ba4ea
+  (https://github.com/AlexKontorovich/PrimeNumberTheoremAnd): the 44 files in that closure.
+- vendor/SelbergOrthogonality is taken from the directory lean of
+  FireflySentinel/selberg-class-counterexamples at the same commit: the 80 files of its libraries
+  SelbergDefinitions and SelbergOrthogonality in that closure, with README.md and LICENSE of the
+  repository root.
+
+Changes made for Lean v4.36.0 and Mathlib fc4f59e, each marked by a first line of the changed file
+saying so ("Changed for B0072" in the files as taken from batches/B0072/vendor, "Changed for
+B0123" in vendor/SelbergOrthogonality/lakefile.toml); no statement was changed:
+
+- vendor/PrimeNumberTheoremAnd: PrimeNumberTheoremAnd/MellinCalculus.lean is ported from Lean
+  v4.35.0 and Mathlib 56a00585; in PrimeNumberTheoremAnd/ResidueCalcOnRectangles.lean two steps
+  contrapose! hx of one proof are replaced by contrapose hx, since the negation push of
+  contrapose! made no progress there and gave a warning.
+- The two lakefile.toml files pin Mathlib by commit and switch linter warnings off; that of
+  vendor/SelbergOrthogonality requires vendor/PrimeNumberTheoremAnd by path and does not declare
+  the library SelbergChallenge.
+
+No other file of vendor/ is modified. No file of B0123/ or B0072/ contains third-party source.
