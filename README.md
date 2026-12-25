@@ -9,6 +9,9 @@ License: MIT, except third-party code, which keeps its own licence. Third-party 
 [B0080](batches/B0080/NOTICE) (Apache-2.0; MIT or CC0 1.0); each batch's NOTICE lists the files,
 their source and their licence.
 
+- [B0106](batches/B0106)
+  - R0247 Polynomial size of the lists of constraints modulo m that detect the nontrivial words of finitely presented groups: for every integer m ≥ 2, every finite presentation with n generators and a list R of relators and every word w, the list of constraints that the map reduceLin m of R0135 assigns to the presentation and w has at most 2^{28m}·N^{2Ω(m)} variables and at most as many constraints, where N = 1 + n + |R| + ℓ, ℓ is the total length of the relators and of w, and Ω(m) is the number of prime factors of m counted with multiplicity
+    - Earlier, at the modulus 2, O(N) variables and equations for another system, with three variables in each equation, whose J is trivial if and only if w = 1: [Coudron and Slofstra](https://arxiv.org/abs/1905.11635v1), Theorem 4.1 (c) with Lemma 2.4
 - [B0105](batches/B0105)
   - R0246 Phases of non-classical polynomials with large Gowers norm correlate quasi-polynomially with phases of lower degree, uniformly in the characteristic: for every d there is C such that for every prime p, all s, n and r and every non-classical polynomial P: F_p^n → ℝ/ℤ of degree at most d with ‖e(P)‖_{U^(s+1)}^(2^(s+1)) ≥ p^(−r) there is a non-classical polynomial Q of degree at most s with |E_x e(P(x) − Q(x))| ≥ p^(−C(1 + r)^C)
     - Earlier, for each fixed p and without bounds, for every function bounded by 1 in place of e(P): [Tao and Ziegler](https://arxiv.org/abs/1101.1469v2), Theorem 1.11 with Conjecture 1.10, page 4
