@@ -1,0 +1,4 @@
+B0073/, B0079/ and B0083/ hold unchanged copies of files from batches/B0073/B0073,
+batches/B0079/B0079 and batches/B0083/B0083 of this repository, only those that the files of
+B0126/ import directly or indirectly. No file of this batch contains third-party source.
+B0126/LogRatio/ adapts files of batches/B0073/B0073 of this repository with a different field size.
