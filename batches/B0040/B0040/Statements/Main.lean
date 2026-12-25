@@ -46,17 +46,19 @@ def ReductionLinM : Prop :=
     Fintype.card (toLin m P w).V ≤ 2 ^ (8 * m + 8) * P.size w ^ 2 ∧
     (toLin m P w).cons.length ≤ 2 ^ (8 * m + 8) * P.size w ^ 2
 
-/-- R0093 Linear systems over ℤ whose element J has order m in the solution group and in none of its
-  finite-dimensional unitary representations, for every odd m ≥ 3: for every odd m ≥ 3 there are an
-  integer matrix A and an integer vector b such that J has order m in the solution group Γ_m(A, b)
-  of the system Ax = b modulo m, while φ(J) does not have order m for any finite-dimensional unitary
-  representation φ of Γ_m(A, b); one such system is the list of constraints that the map toLin m
-  defined in the batch's Statements directory assigns to the presentation ⟨a, t | t a a t⁻¹ a⁻¹ a⁻¹
-  a⁻¹⟩ of the Baumslag–Solitar group BS(2, 3) and the word w = t a t⁻¹ a t a⁻¹ t⁻¹ a⁻¹, read as a
-  system over ℤ with one row for each constraint, the numbers of occurrences of the variables as
-  coefficients and right-hand sides in {0, …, m − 1}; and for prime m the same holds for the system
-  over ℤ/m that the map reduce m assigns to the same input, both in its own solution group and in
-  Γ_m(A, b) for its coefficients and right-hand sides read in {0, …, m − 1} -/
+/-- R0093 Linear systems over ℤ whose central generator J has order m in the solution group and in
+  none of its finite-dimensional unitary representations, for every odd m ≥ 3: for every odd m ≥ 3
+  there are an integer matrix A and an integer vector b such that the central generator J of the
+  solution group Γ_m(A, b) of the system Ax = b modulo m has order m in Γ_m(A, b), while φ(J) does
+  not have order m for any finite-dimensional unitary representation φ of Γ_m(A, b); one such system
+  is the list of constraints that the map toLin m defined in the batch's Statements directory
+  assigns to the presentation ⟨a, t | t a a t⁻¹ a⁻¹ a⁻¹ a⁻¹⟩ of the Baumslag–Solitar group BS(2, 3)
+  and the word w = t a t⁻¹ a t a⁻¹ t⁻¹ a⁻¹, read as a system over ℤ with one row for each
+  constraint, the numbers of occurrences of the variables as coefficients and right-hand sides in
+  {0, …, m − 1}; and for prime m the same holds, with φ(J) = 1 for every finite-dimensional unitary
+  representation φ, for the system over ℤ/m that the map reduce m assigns to the same input, both in
+  its own solution group and in Γ_m(A, b) for its coefficients and right-hand sides read in {0, …, m
+  − 1} -/
 def SeparatingSystems : Prop :=
   (∀ m : ℕ, Odd m → 3 ≤ m → ∃ (k n : ℕ) (A : Matrix (Fin k) (Fin n) ℤ) (b : Fin k → ℤ),
       orderOf (IntSys.J m A b) = m ∧

@@ -44,7 +44,9 @@ def swapWithBasisZeroChannel (d : ℕ) : Op (TensorIndex d 1 × TensorIndex d 1)
   γ_LO±(𝒩) ≤ ab·γ_SEP⋆(𝒩), where γ_S(𝒩) is the infimum in [0, ∞] of Σ_t |c_t| over the
   decompositions 𝒩 = Σ_t c_t G_t into finitely many maps G_t in S with real c_t, and LO± consists of
   the maps (𝒫 − 𝒬) ⊗ (ℛ − 𝒮) for completely positive maps 𝒫, 𝒬 from matrices on A to matrices on A′
-  and ℛ, 𝒮 from matrices on B to matrices on B′ with 𝒫 + 𝒬 and ℛ + 𝒮 trace preserving -/
+  and ℛ, 𝒮 from matrices on B to matrices on B′ with 𝒫 + 𝒬 and ℛ + 𝒮 trace preserving, and SEP⋆
+  consists of the maps X ↦ Σ_{i∈ℕ} s_i Σ_{l=1}^r (P_il ⊗ Q_il)X(P_il ⊗ Q_il)† for real s_i with
+  |s_i| ≤ 1 and linear maps P_il: A → A′ and Q_il: B → B′ with Σ_i Σ_l P_il†P_il ⊗ Q_il†Q_il = 1 -/
 def ProductCostElementary : Prop :=
   ∀ (A B A' B' : Type) [Fintype A] [DecidableEq A] [Nonempty A] [Fintype B] [DecidableEq B]
     [Nonempty B] [Fintype A'] [Fintype B'] (N : Map (A × B) (A' × B')),
@@ -52,9 +54,9 @@ def ProductCostElementary : Prop :=
       (Fintype.card A * Fintype.card B : ℝ≥0∞) * cost IsSEPStar N
 
 /-- R0164 Cutting a bipartite operation by signed local operations costs at most 16 times the sum of
-  the input dimensions times its SEP⋆ cost: with γ and LO± as in R0163, for complex spaces A, B, A′
-  and B′ of finite dimension with a = dim A ≥ 1 and b = dim B ≥ 1, every map 𝒩 from matrices on A ⊗
-  B to matrices on A′ ⊗ B′ has γ_LO±(𝒩) ≤ 16(a + b)·γ_SEP⋆(𝒩) -/
+  the input dimensions times its SEP⋆ cost: with γ, LO± and SEP⋆ as in R0163, for complex spaces A,
+  B, A′ and B′ of finite dimension with a = dim A ≥ 1 and b = dim B ≥ 1, every map 𝒩 from matrices
+  on A ⊗ B to matrices on A′ ⊗ B′ has γ_LO±(𝒩) ≤ 16(a + b)·γ_SEP⋆(𝒩) -/
 def ProductCostBound : Prop :=
   ∀ (A B A' B' : Type) [Fintype A] [DecidableEq A] [Nonempty A] [Fintype B] [DecidableEq B]
     [Nonempty B] [Fintype A'] [Fintype B'] (N : Map (A × B) (A' × B')),
@@ -62,12 +64,12 @@ def ProductCostBound : Prop :=
       16 * ((Fintype.card A : ℝ≥0∞) + Fintype.card B) * cost IsSEPStar N
 
 /-- R0165 The advantage of classical communication in cutting a bipartite operation is of the order
-  of the local dimension: with γ as in R0163, for complex spaces A and B of finite dimensions a ≥ 1
-  and b ≥ 1, every map 𝒩 on matrices on A ⊗ B has γ_LO⋆(𝒩) ≤ 16(a + b)·γ_LOCC(𝒩), where LOCC
-  consists of the LOCC channels of finitely many rounds, each with finitely many outcomes; and for
-  every integer d ≥ 1, conjugation 𝒫_d by P_d on ℂ^(d+1) ⊗ ℂ^(d+1) that exchanges e_0 ⊗ e_i and e_i
-  ⊗ e_0 for 1 ≤ i ≤ d and fixes the other standard basis vectors has γ_LOCC(𝒫_d) ≤ 8d − 1 and d² ≤
-  γ_LO⋆(𝒫_d) -/
+  of the local dimension: with γ as in R0163 and LO⋆ as in R0124, for complex spaces A and B of
+  finite dimensions a ≥ 1 and b ≥ 1, every map 𝒩 on matrices on A ⊗ B has γ_LO⋆(𝒩) ≤ 16(a +
+  b)·γ_LOCC(𝒩), where LOCC consists of the LOCC channels of finitely many rounds, each with finitely
+  many outcomes; and for every integer d ≥ 1, conjugation 𝒫_d by P_d on ℂ^(d+1) ⊗ ℂ^(d+1) that
+  exchanges e_0 ⊗ e_i and e_i ⊗ e_0 for 1 ≤ i ≤ d and fixes the other standard basis vectors has
+  γ_LOCC(𝒫_d) ≤ 8d − 1 and d² ≤ γ_LO⋆(𝒫_d) -/
 def LocalCostRatio : Prop :=
   (∀ (A B : Type) [Fintype A] [DecidableEq A] [Nonempty A] [Fintype B] [DecidableEq B]
       [Nonempty B] (N : Op (A × B)),

@@ -85,7 +85,9 @@ def controlledPhase : Matrix (Fin 4 × Target) (Fin 4 × Target) ℂ :=
   of the second factor; then every decomposition 𝒰 = Σ_t c_t G_t into finitely many maps G_t in LO⋆
   with real c_t has Σ_t |c_t| ≥ d^(2k), and some decomposition 𝒰 = Σ_t c_t Λ_t into finitely many
   LOCC channels Λ_t of finitely many rounds, each with finitely many outcomes, with real c_t has Σ_t
-  |c_t| = 2(4d)^k − 1 -/
+  |c_t| = 2(4d)^k − 1, where LO⋆ consists of the maps X ↦ Σ_{i,j∈ℕ} a_ij Σ_{l=1}^r Σ_{m=1}^s (K_il ⊗
+  L_jm)X(K_il ⊗ L_jm)† for real a_ij with |a_ij| ≤ 1 and linear maps K_il on A and L_jm on B with
+  Σ_i Σ_l K_il†K_il = 1 and Σ_j Σ_m L_jm†L_jm = 1 -/
 
 def ZeroSwapCosts : Prop :=
   ∀ d k : ℕ, 1 ≤ d → 1 ≤ k →
@@ -99,14 +101,14 @@ def ZeroSwapCosts : Prop :=
         ∑ t, |c t| = 2 * (4 * (d : ℝ)) ^ k - 1)
 
 /-- R0125 Classical communication strictly lowers the quasiprobability cost of cutting an
-  eight-qubit diagonal unitary, to exactly 7: let A = ℂ^4 with standard basis e_1, …, e_4, let B
-  have the orthonormal basis f_z indexed by the 64 vectors z = (1, z_2, z_3, z_4) with z_2, z_3, z_4
-  ∈ {1, i, −1, −i}, and let 𝒰 be conjugation by the unitary U on A ⊗ B with U(e_j ⊗ f_z) = z_j e_j ⊗
-  f_z; then every LOCC channel on A ⊗ B of finitely many rounds, each with finitely many outcomes,
-  lies in SEP⋆, some decomposition 𝒰 = Σ_t c_t Λ_t into finitely many such LOCC channels Λ_t with
-  real c_t has Σ_t |c_t| = 7, every decomposition 𝒰 = Σ_t c_t G_t into finitely many maps G_t in
-  SEP⋆ with real c_t has Σ_t |c_t| ≥ 7, and every such decomposition into maps G_t in LO⋆ has Σ_t
-  |c_t| ≥ 7 + 2^(−16) -/
+  eight-qubit diagonal unitary, to exactly 7: with SEP⋆ as in R0163 and LO⋆ as in R0124, let A = ℂ^4
+  with standard basis e_1, …, e_4, let B have the orthonormal basis f_z indexed by the 64 vectors z
+  = (1, z_2, z_3, z_4) with z_2, z_3, z_4 ∈ {1, i, −1, −i}, and let 𝒰 be conjugation by the unitary
+  U on A ⊗ B with U(e_j ⊗ f_z) = z_j e_j ⊗ f_z; then every LOCC channel on A ⊗ B of finitely many
+  rounds, each with finitely many outcomes, lies in SEP⋆, some decomposition 𝒰 = Σ_t c_t Λ_t into
+  finitely many such LOCC channels Λ_t with real c_t has Σ_t |c_t| = 7, every decomposition 𝒰 = Σ_t
+  c_t G_t into finitely many maps G_t in SEP⋆ with real c_t has Σ_t |c_t| ≥ 7, and every such
+  decomposition into maps G_t in LO⋆ has Σ_t |c_t| ≥ 7 + 2^(−16) -/
 
 def ControlledPhaseCosts : Prop :=
   (∀ G : Op (Fin 4 × Target), IsLOCCChannel G → IsSEPStar G) ∧

@@ -49,7 +49,7 @@ def AbelianGroupLinearStability : Prop :=
         changeCount s t ≤ C * relatorCount q s
 
 /-- R0139 Finitely generated abelian groups of torsion-free rank m ≥ 2 have degree of polynomial
-  stability at least m: with d_H and δ as in R0137, for all m ≥ 2, l, k ≥ 2 and natural numbers q_0,
+  stability at least m: with d_H and δ as in R0137, for all m ≥ 2, k ≥ 2, l and natural numbers q_0,
   …, q_{l−1}, the permutations s_0, …, s_{m+l−1} of the N = k^m − 1 nonzero points of (ℤ/k)^m such
   that s_i for i < m adds the i-th unit vector e_i, except that s_i sends −e_i to e_i, and s_{m+ν} =
   id for ν < l have δ = 3m(m − 1)/(2N), while all pairwise commuting permutations t_0, …, t_{m+l−1}

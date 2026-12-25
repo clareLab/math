@@ -156,19 +156,20 @@ decreasing_by
 namespace Statements
 
 /-- R0135 Lists of constraints x = 0 and x + y + z = c modulo m, for every m ≥ 2, in whose solution
-  groups J is trivial or has order m according as a word of a finitely presented group is trivial or
-  not: for every integer m ≥ 2, the map reduceLin m defined in the batch's Statements directory
-  sends a finite presentation of a group Π, together with a word w, to a list of constraints over
-  ℤ/m, each of the form x = 0 or x + y + z = c with variables x, y, z, not necessarily distinct, and
-  c in ℤ/m, such that, for the element J of the solution group Γ_m(A, b) of the system Ax = b modulo
-  m given by the list read over ℤ with one row for each constraint, the numbers of occurrences of
-  the variables as coefficients and right-hand sides in {0, …, m − 1}: J = 1 if w = 1 in Π, and J
-  has order m if w ≠ 1 in Π; if w has nontrivial image in some finite quotient of Π, then the image
-  of J has order m in some finite quotient of Γ_m(A, b) and in some finite-dimensional unitary
-  representation of Γ_m(A, b), and otherwise J has trivial image in every finite quotient and in
-  every finite-dimensional unitary representation of Γ_m(A, b); and the list, read as a linear
-  system over ℤ/m, has an operator solution if and only if w ≠ 1 in Π, and a finite-dimensional
-  operator solution if and only if w has nontrivial image in some finite quotient of Π -/
+  groups the central generator J is trivial or has order m according as a word of a finitely
+  presented group is trivial or not: for every integer m ≥ 2, the map reduceLin m defined in the
+  batch's Statements directory sends a finite presentation of a group Π, together with a word w, to
+  a list of constraints over ℤ/m, each of the form x = 0 or x + y + z = c with variables x, y, z,
+  not necessarily distinct, and c in ℤ/m, such that, for the central generator J of the solution
+  group Γ_m(A, b) of the system Ax = b modulo m given by the list read over ℤ with one row for each
+  constraint, the numbers of occurrences of the variables as coefficients and right-hand sides in
+  {0, …, m − 1}: J = 1 if w = 1 in Π, and J has order m if w ≠ 1 in Π; if w has nontrivial image in
+  some finite quotient of Π, then the image of J has order m in some finite quotient of Γ_m(A, b)
+  and in some finite-dimensional unitary representation of Γ_m(A, b), and otherwise J has trivial
+  image in every finite quotient and in every finite-dimensional unitary representation of Γ_m(A,
+  b); and the list, read as a linear system over ℤ/m, has an operator solution if and only if w ≠ 1
+  in Π, and a finite-dimensional operator solution if and only if w has nontrivial image in some
+  finite quotient of Π -/
 def ReductionEveryModulus : Prop :=
   ∀ m : ℕ, 2 ≤ m → ∀ (P : FinPres) (w : Word P.n),
     (P.word w = 1 →
@@ -192,15 +193,16 @@ def ReductionEveryModulus : Prop :=
     ((reduceLin m P w).HasOpSol ↔ P.word w ≠ 1) ∧
     ((reduceLin m P w).HasFinOpSol ↔ NontrivialInFiniteQuotient (P.word w))
 
-/-- R0136 Linear systems over ℤ whose element J has order m in the solution group and trivial image
-  in every finite-dimensional unitary representation, for every m ≥ 2: for every integer m ≥ 2 there
-  are an integer matrix A and an integer vector b such that J has order m in the solution group
-  Γ_m(A, b) of the system Ax = b modulo m, while φ(J) = 1 for every finite-dimensional unitary
-  representation φ of Γ_m(A, b); one such system is the list of constraints that the map reduceLin m
-  defined in the batch's Statements directory assigns to the presentation ⟨a, t | t a a t⁻¹ a⁻¹ a⁻¹
-  a⁻¹⟩ of the Baumslag–Solitar group BS(2, 3) and the word w = t a t⁻¹ a t a⁻¹ t⁻¹ a⁻¹, read as a
-  system over ℤ with one row for each constraint, the numbers of occurrences of the variables as
-  coefficients and right-hand sides in {0, …, m − 1} -/
+/-- R0136 Linear systems over ℤ whose central generator J has order m in the solution group and
+  trivial image in every finite-dimensional unitary representation, for every m ≥ 2: for every
+  integer m ≥ 2 there are an integer matrix A and an integer vector b such that the central
+  generator J of the solution group Γ_m(A, b) of the system Ax = b modulo m has order m in Γ_m(A,
+  b), while φ(J) = 1 for every finite-dimensional unitary representation φ of Γ_m(A, b); one such
+  system is the list of constraints that the map reduceLin m defined in the batch's Statements
+  directory assigns to the presentation ⟨a, t | t a a t⁻¹ a⁻¹ a⁻¹ a⁻¹⟩ of the Baumslag–Solitar group
+  BS(2, 3) and the word w = t a t⁻¹ a t a⁻¹ t⁻¹ a⁻¹, read as a system over ℤ with one row for each
+  constraint, the numbers of occurrences of the variables as coefficients and right-hand sides in
+  {0, …, m − 1} -/
 def SeparatingSystemsEveryModulus : Prop :=
   (∀ m : ℕ, 2 ≤ m → ∃ (k n : ℕ) (A : Matrix (Fin k) (Fin n) ℤ) (b : Fin k → ℤ),
       orderOf (IntSys.J m A b) = m ∧

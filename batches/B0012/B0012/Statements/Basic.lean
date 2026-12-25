@@ -123,13 +123,13 @@ def SmallCores : Prop :=
         ∀ y' : Assignment, (∀ i ∈ I, y' i = y i) → ∀ x, Lose K ps (step a p y' x)
 
 /-- R0038 Polynomial-size kernel for QBF with few existential variables at fixed width and depth:
-  with h = 2(k+d·B_t), scanning a CNF of width at most d from its last clause and keeping each
-  non-tautological clause when, for every set A of its literals, fewer than (h+1)^(d−|A|) kept
-  clauses contain A, keeps at most B_{t+1} clauses on at most d·B_{t+1} variables, with the same
-  truth value as the CNF under every prefix of t rounds ∀U_i ∃E_i that covers all its variables and
-  whose existential blocks have at most k variables together, once the prefix is restricted to the
-  kept variables; exhaustive play on the kept formula then takes at most 2^(2t·d·B_{t+1}) complete
-  plays -/
+  with B_t as in R0037 and h = 2(k+d·B_t), scanning a CNF of width at most d from its last clause
+  and keeping each non-tautological clause when, for every set A of its literals, fewer than
+  (h+1)^(d−|A|) kept clauses contain A, keeps at most B_{t+1} clauses on at most d·B_{t+1}
+  variables, with the same truth value as the CNF under every prefix of t rounds ∀U_i ∃E_i that
+  covers all its variables and whose existential blocks have at most k variables together, once the
+  prefix is restricted to the kept variables; exhaustive play on the kept formula then takes at most
+  2^(2t·d·B_{t+1}) complete plays -/
 def PolyKernel : Prop :=
   ∀ (f : CNF) (ps : List Block) (d k : ℕ) (a : Assignment), Width f d →
     let L := reduce f k d ps.length
