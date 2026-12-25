@@ -1,0 +1,4 @@
+B0042/ holds unchanged copies of files from batches/B0042/B0042 of this repository, only those
+that the files of B0110/ import directly or indirectly. B0031/ likewise holds unchanged copies of
+files from batches/B0031/B0031, only those that the files of B0110/ and B0042/ import directly or
+indirectly. No file of this batch contains third-party source.
