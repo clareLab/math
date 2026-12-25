@@ -1,0 +1,25 @@
+module
+
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.LinearAlgebra.Matrix.Rank
+
+@[expose] public section
+
+namespace B0038.Statements
+
+universe u
+
+/-- R0087 Almost commuting pairs of square matrices over every field are close in rank to commuting
+  pairs, uniformly in the field and the size, keeping invertibility: for every ε > 0 there is δ > 0
+  such that for every field k, every n and all n × n matrices A and B over k with rank(AB − BA) < δn
+  there are commuting n × n matrices A′ and B′ over k with rank(A − A′) < εn and rank(B − B′) < εn,
+  A′ invertible if A is and B′ invertible if B is -/
+def CommutingPairsRankStable : Prop :=
+  ∀ ε : ℝ, 0 < ε → ∃ δ : ℝ, 0 < δ ∧
+    ∀ (k : Type u) [Field k] (n : ℕ) (A B : Matrix (Fin n) (Fin n) k),
+      ((A * B - B * A).rank : ℝ) < δ * n →
+        ∃ A' B' : Matrix (Fin n) (Fin n) k, A' * B' = B' * A' ∧
+          ((A - A').rank : ℝ) < ε * n ∧ ((B - B').rank : ℝ) < ε * n ∧
+          (IsUnit A → IsUnit A') ∧ (IsUnit B → IsUnit B')
+
+end B0038.Statements
