@@ -4,10 +4,11 @@ namespace B0008.Statements
 
 open OAI.LinearAlgebra.SpectralBooks
 
-/-- R0026 Books with any number of pages are spectral: if Euclidean (n+1)-space carries spectral
-  prices and every complete geodesic space with spectral prices is CAT(0), then for every m
-  the bounded piece of the m-page Euclidean book over an n-dimensional spine (heights in
-  [0,1], spine cube [-1,1]^n) is realised in a space with spectral prices -/
+/-- R0026 Conditionally, books with any number of pages are spectral: for every field K, if
+  Euclidean (n+1)-space carries spectral prices over K and every complete geodesic space with
+  spectral prices over K is CAT(0), then for every m the bounded piece of the m-page Euclidean book
+  over an n-dimensional spine (heights in [0,1], spine cube [-1,1]^n) is realised in a space with
+  spectral prices over K -/
 def ManyPageBooks : Prop :=
   ∀ (K : Type) [Field K] (n m : ℕ), EuclideanSpectral K (n + 1) → GeodesicSpectralCATZero K →
     ∃ (Y : Type) (_ : MetricSpace Y) (_ : SpectralPlacementPrices K Y)
@@ -21,10 +22,10 @@ def ManyPageBooks : Prop :=
 noncomputable def tenPoint (i j : Fin 10) : ℝ :=
   if i = j then 0 else if i.val < 8 ∧ j.val < 8 then 2 else 2 / Real.sqrt 3
 
-/-- R0027 Spectral metrics need not be of negative type: under the same two hypotheses for the
-  plane, the ten-point metric with eight points at mutual distance 2 and two points at
-  distance 2/sqrt(3) from all others is realised in a space with spectral prices and is not of
-  negative type -/
+/-- R0027 Conditionally, spectral metrics need not be of negative type: the ten-point metric with
+  eight points at mutual distance 2 and two points at distance 2/sqrt(3) from all others is not of
+  negative type and, for every field K for which the two hypotheses of R0026 hold for the plane, is
+  realised in a space with spectral prices over K -/
 def NotNegativeType : Prop :=
   (∀ (K : Type) [Field K], EuclideanSpectral K 2 → GeodesicSpectralCATZero K →
     SpectralRealizable K tenPoint) ∧ ¬ NegativeType tenPoint
@@ -33,10 +34,10 @@ noncomputable def fivePoint (i j : Fin 5) : ℝ :=
   if i = j then 0 else if i.val < 3 ∧ j.val < 3 then 2
   else if 3 ≤ i.val ∧ 3 ≤ j.val then 1 else Real.sqrt 5 / 2
 
-/-- R0028 Spectral metrics need not embed in L1: under the same two hypotheses for the plane,
-  the five-point metric with three points at mutual distance 2, two at distance 1 and cross
-  distances sqrt(5)/2 is realised in a space with spectral prices and embeds isometrically in
-  no L1 space -/
+/-- R0028 Conditionally, spectral metrics need not embed in L1: the five-point metric with three
+  points at mutual distance 2, two at distance 1 and cross distances sqrt(5)/2 embeds isometrically
+  in no L1 space and, for every field K for which the two hypotheses of R0026 hold for the plane, is
+  realised in a space with spectral prices over K -/
 def NotL1.{u} : Prop :=
   (∀ (K : Type) [Field K], EuclideanSpectral K 2 → GeodesicSpectralCATZero K →
     SpectralRealizable K fivePoint) ∧ ¬ L1Embeddable.{u} fivePoint
