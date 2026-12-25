@@ -1,0 +1,47 @@
+B0060/ holds unchanged copies of files from batches/B0060/B0060 of this repository, only those
+that the files of B0127/ import directly or indirectly.
+
+vendor/ holds four Lean libraries of other authors, licensed under the Apache License 2.0: MIPRE,
+MIPStarRE, NonmatricialTrace and ProbabilityMassFunction. Each directory carries the licence, a
+NOTICE and PROVENANCE.md, which lists every changed file. Only the 1238 Lean files in the import
+closure of the modules of B0127/ are shipped, at their upstream paths, unchanged except as listed
+below.
+
+- vendor/MIPRE holds the library MIPRE of vidick/MIPRE-formalization at commit
+  5926bdff5db621f44682a101007ef2fe3ae8d970 (https://github.com/vidick/MIPRE-formalization): the
+  902 files in that closure. Its directory MIPRE/Background/Repetition/TenProofs is itself a copy,
+  made by that repository, of part of openai/ten-proofs (https://github.com/openai/ten-proofs),
+  licensed under the Apache License 2.0; its README.md is kept.
+- vendor/MIPStarRE holds the directories MIPStarRE/LDT and MIPStarRE/Quantum of LionSR/MIPStarRE
+  at commit 3692b0006ac09224ae640c945fb46d6025821ce4 (https://github.com/LionSR/MIPStarRE): the
+  322 files in that closure.
+- vendor/NonmatricialTrace holds the library NonmatricialTrace of
+  levene-math/connes-embedding-lean at commit b1c4f74
+  (https://github.com/levene-math/connes-embedding-lean): the 13 files in that closure.
+- vendor/ProbabilityMassFunction holds ProbabilityMassFunction/Uniform.lean, the uniform
+  probability mass functions of Mathlib/Probability/Distributions/Uniform.lean of
+  leanprover-community/mathlib4 at commit c55e6e786f49471c72fbddbec5415808896aec1e
+  (https://github.com/leanprover-community/mathlib4), with PMF.uniformOfFinset renamed PMF.uniformOn
+  and PMF.uniformOfFintype renamed PMF.uniform; the files of vendor/MIPStarRE that use them are
+  renamed accordingly.
+
+Changes made here, for Lean v4.36.0 and Mathlib fc4f59e, each marked by a first line of the
+changed file saying so; no statement was changed:
+
+- 129 files of vendor/MIPRE, vendor/MIPStarRE and vendor/NonmatricialTrace, listed in their
+  PROVENANCE.md, have compatibility edits: qualified names of lemmas that Mathlib made protected,
+  renamed or re-signed lemmas, changed simp normal forms, the renamed uniform probability mass
+  functions with the added import of ProbabilityMassFunction.Uniform, proof steps replaced where a
+  tactic of the new toolchain no longer closes them, and added public imports of the modules that
+  Mathlib fc4f59e no longer re-exports. One lemma of Mathlib c55e6e7 whose statement Mathlib
+  changed (Polynomial.irreducible_comp) is copied with its proof into
+  MIPRE/Foundations/LowDegree/BinaryKummerComposition.lean as irreducible_comp_of_monic.
+- Two further files of vendor/MIPRE, listed in its PROVENANCE.md, are changed to remove a warning:
+  in MIPRE/Foundations/Repeat/DecMain.lean one proof tries exact Nat.le.refl before constructor,
+  since constructor applied Nat.le.refl where Nat.le.step also matched and gave a warning each time;
+  in MIPRE/Foundations/SAT/FrobeniusAction.lean one step push_neg at h is replaced by push Not at h,
+  since push_neg is deprecated and gave a warning.
+- The four lakefile.toml files are written for this batch: Mathlib pinned by commit, the sibling
+  packages required by path, linter warnings switched off.
+
+No other file of vendor/ is modified. No file of B0127/ contains third-party source.
