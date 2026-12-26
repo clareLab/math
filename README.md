@@ -9,6 +9,13 @@ License: MIT, except third-party code, which keeps its own licence. Third-party 
 [B0080](batches/B0080/NOTICE) (Apache-2.0; MIT or CC0 1.0); each batch's NOTICE lists the files,
 their source and their licence.
 
+- [B0138](batches/B0138)
+  - R0335 Non-classical polynomials of degree at most 4 in odd characteristic with large Gowers norm have linearly bounded rank: R0245 holds for d = 3, every odd prime p and every real r ≥ 0 with C(1 + r) in place of C(1 + r)^C
+    - Earlier, for each fixed p and without bounds: [Tao and Ziegler](https://arxiv.org/abs/1101.1469v2), Theorem 1.20 with Conjecture 1.18, page 7
+    - Earlier, for classical P of degree 4 < p with |E_x e(P(x))| in place of the Gowers norm and the Schmidt rank of the degree-4 part in place of the number of polynomials: [Chen and Ye](https://arxiv.org/abs/2611.30721v2), Corollary 7.2, page 15
+    - Earlier, for p = 2 in place of odd p: [Yang](https://doi.org/10.5281/zenodo.25457843), Corollary 7.5, page 27
+  - R0334 Symmetric multilinear forms of bounded analytic rank over finite fields are combinations of concatenated symmetric powers of polynomially many lower-order forms: R0116 holds for every finite field K, every finite vector space V over K and every real s ≥ 0 with analytic rank at most s in place of partition rank at most r and C(1 + s)^C in place of C(1 + r)^C
+    - Earlier, for each fixed F_p, for orders at least 3, for classical forms and without bounds: [Tao and Ziegler](https://arxiv.org/abs/1101.1469v2), Theorem 6.6, page 24, with Theorem 1.20, page 7
 - [B0137](batches/B0137)
   - R0333 The rounds of R0034 and the iterates of R0103 are constant from step j + d + 1 on, d the rank of the moments of step j: for every n and k, let d(S), for a family S of partial assignments on n variables, be the dimension of the rational span of the vectors (r_A(1, …, 1))_{|A| < k} over all integer weightings r supported in S whose marginals on U ∩ W agree for all sets U, W of at most k variables; then d(S) ≤ Σ_{i<k} C(n, i) for every S, and for every CNF on n variables and every j, with S round j of R0034 and N = j + d(S) + 1, every round r ≥ N equals round N and round N is empty exactly when cohomological k-consistency rejects the CNF; the same holds for the iterates of the operator of R0103 on the partial assignments of at most k variables that satisfy every clause they cover, with S iterate j
     - Earlier, on all finite CSPs, a bound of |A|^k·|B|^k on the number of rounds: [Abramsky](https://arxiv.org/abs/2206.12156v1), Sections 9 and 17
