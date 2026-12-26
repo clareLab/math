@@ -9,6 +9,9 @@ License: MIT, except third-party code, which keeps its own licence. Third-party 
 [B0080](batches/B0080/NOTICE) (Apache-2.0; MIT or CC0 1.0); each batch's NOTICE lists the files,
 their source and their licence.
 
+- [B0137](batches/B0137)
+  - R0333 The rounds of R0034 and the iterates of R0103 are constant from step j + d + 1 on, d the rank of the moments of step j: for every n and k, let d(S), for a family S of partial assignments on n variables, be the dimension of the rational span of the vectors (r_A(1, …, 1))_{|A| < k} over all integer weightings r supported in S whose marginals on U ∩ W agree for all sets U, W of at most k variables; then d(S) ≤ Σ_{i<k} C(n, i) for every S, and for every CNF on n variables and every j, with S round j of R0034 and N = j + d(S) + 1, every round r ≥ N equals round N and round N is empty exactly when cohomological k-consistency rejects the CNF; the same holds for the iterates of the operator of R0103 on the partial assignments of at most k variables that satisfy every clause they cover, with S iterate j
+    - Earlier, on all finite CSPs, a bound of |A|^k·|B|^k on the number of rounds: [Abramsky](https://arxiv.org/abs/2206.12156v1), Sections 9 and 17
 - [B0136](batches/B0136)
   - R0332 Integral representations of the elementary abelian group of order 8: let G = (ℤ/2ℤ)³; for every r the ℤ[G]-lattices of rank r fall into at most 8^(r + 3r(r − 1)/2) isomorphism classes, and for every n ≥ 1 there are at least 2^(8n² − 28n) pairwise non-isomorphic ℤ[G]-lattices M that are free over ℤ[H] for every subgroup H of order 2 and satisfy M ⊗ ℚ ≅ ℚ[G]^n
 - [B0135](batches/B0135)
