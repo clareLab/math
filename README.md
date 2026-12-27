@@ -5,9 +5,16 @@ Each batch is a standalone Lake project under `batches/`; `batches/<batch>/<batc
 License: MIT, except third-party code, which keeps its own licence. Third-party code is in
 [B0008](batches/B0008/NOTICE) (Apache-2.0; MIT with an Apache-2.0 patch),
 [B0011](batches/B0011/NOTICE) (Apache-2.0; CC BY 4.0), [B0020](batches/B0020/NOTICE) (Apache-2.0),
-[B0062](batches/B0062/NOTICE) (Apache-2.0), [B0072](batches/B0072/NOTICE) (Apache-2.0) and
-[B0080](batches/B0080/NOTICE) (Apache-2.0; MIT or CC0 1.0); each batch's NOTICE lists the files,
-their source and their licence.
+[B0062](batches/B0062/NOTICE) (Apache-2.0), [B0072](batches/B0072/NOTICE) (Apache-2.0),
+[B0080](batches/B0080/NOTICE) (Apache-2.0; MIT or CC0 1.0), [B0095](batches/B0095/NOTICE)
+(Apache-2.0), [B0096](batches/B0096/NOTICE) (MIT or CC0 1.0), [B0111](batches/B0111/NOTICE)
+(Apache-2.0), [B0123](batches/B0123/NOTICE) (Apache-2.0), [B0127](batches/B0127/NOTICE)
+(Apache-2.0), [B0132](batches/B0132/NOTICE) (Apache-2.0; MIT or CC0 1.0),
+[B0139](batches/B0139/NOTICE) (Apache-2.0), [B0140](batches/B0140/NOTICE) (MIT),
+[B0146](batches/B0146/NOTICE) (Apache-2.0; MIT or CC0 1.0), [B0158](batches/B0158/NOTICE) (MIT or
+CC0 1.0), [B0159](batches/B0159/NOTICE) (Apache-2.0), [B0171](batches/B0171/NOTICE) (MIT or CC0 1.0)
+and [B0172](batches/B0172/NOTICE) (Apache-2.0); each batch's NOTICE lists the files, their source
+and their licence.
 
 - [B0172](batches/B0172)
   - R0434 Stability of Gaussian propeller partitions at small correlations of either sign: there are c, ρ₀ > 0 such that for all d ≥ 2, k ≥ 3 and every measurable partition A = (A_1, …, A_k) of ℝ^d modulo null sets of the standard Gaussian measure γ (empty cells allowed), c·(D(A)² + α(A)^{3/2}) ≤ J_ρ(P) − J_ρ(A) for |ρ| ≤ ρ₀ and every propeller partition P with k labels, where J_ρ(A) = (S_ρ(A) − Σ_i γ(A_i)²)/ρ for ρ ≠ 0 with S_ρ the Gaussian noise stability, J_0(A) = Σ_i ‖z_i(A)‖² with z_i(A) = ∫_{A_i} x dγ, D(A) is the infimum of Σ_i γ(A_i ∖ P′_i) over all labelled propeller partitions P′ and α(A) is the γ-measure outside the three largest cells of A. Also |J_ρ(A) − J_0(A)| ≤ |ρ| for |ρ| ≤ 1, and for any three labels outside which all cells are γ-null there is a propeller partition P on those labels with Σ_i ‖z_i(A) − z_i(P)‖² ≤ 2²⁵·(9/(8π) − J_0(A))
