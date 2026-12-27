@@ -1,0 +1,242 @@
+Prime Number Theorem and More
+https://github.com/AlexKontorovich/PrimeNumberTheoremAnd
+Upstream commit 127b50e33f6033e2147921167a117af96d9ba4ea
+
+The Lean files listed below are modified copies distributed under the Apache License, Version 2.0. See LICENSE for the license text and ATTRIBUTION.md for the changes. The following notices are from the corresponding upstream files.
+
+PrimeNumberTheoremAnd/Auxiliary.lean
+  Copyright (c) 2024 Michael Stoll. All rights reserved.
+  Released under Apache 2.0 license as described in the file LICENSE.
+  Authors: Michael Stoll
+PrimeNumberTheoremAnd/BrunTitchmarsh.lean
+  Copyright (c) 2024 Arend Mellendijk. All rights reserved.
+  Released under Apache 2.0 license as described in the file LICENSE.
+  Author: Arend Mellendijk
+PrimeNumberTheoremAnd/IEANTN/Mertens.lean
+  (no notice in the original file)
+PrimeNumberTheoremAnd/Mathlib/Algebra/Notation/Support.lean
+  (no notice in the original file)
+PrimeNumberTheoremAnd/Mathlib/Algebra/Order/Floor/Ring.lean
+  (no notice in the original file)
+PrimeNumberTheoremAnd/Mathlib/Analysis/Asymptotics/Asymptotics.lean
+  (no notice in the original file)
+PrimeNumberTheoremAnd/Mathlib/Analysis/Asymptotics/Uniformly.lean
+  Copyright (c) 2024 Lawrence Wu. All rights reserved.
+  Released under Apache 2.0 license as described in the file LICENSE.
+  Authors: Lawrence Wu
+PrimeNumberTheoremAnd/Mathlib/Analysis/Calculus/Deriv/Polynomial.lean
+  (no notice in the original file)
+PrimeNumberTheoremAnd/Mathlib/Analysis/Complex/AbsMax.lean
+  (no notice in the original file)
+PrimeNumberTheoremAnd/Mathlib/Analysis/Complex/Basic.lean
+  Copyright (c) 2026 Matteo Cipollina. All rights reserved.
+  Released under Apache 2.0 license as described in the file LICENSE.
+  Authors: Matteo Cipollina
+PrimeNumberTheoremAnd/Mathlib/Analysis/Complex/BorelCaratheodory.lean
+  (no notice in the original file)
+PrimeNumberTheoremAnd/Mathlib/Analysis/Complex/CanonicalProduct.lean
+  Copyright (c) 2026 Matteo Cipollina. All rights reserved.
+  Released under Apache 2.0 license as described in the file LICENSE.
+  Authors: Matteo Cipollina
+PrimeNumberTheoremAnd/Mathlib/Analysis/Complex/CartanBound.lean
+  Copyright (c) 2026 Matteo Cipollina. All rights reserved.
+  Released under Apache 2.0 license as described in the file LICENSE.
+  Authors: Matteo Cipollina
+PrimeNumberTheoremAnd/Mathlib/Analysis/Complex/CartanInverseFactorBound.lean
+  Copyright (c) 2026 Matteo Cipollina. All rights reserved.
+  Released under Apache 2.0 license as described in the file LICENSE.
+  Authors: Matteo Cipollina
+PrimeNumberTheoremAnd/Mathlib/Analysis/Complex/CartanMajorantBound.lean
+  Copyright (c) 2026 Matteo Cipollina. All rights reserved.
+  Released under Apache 2.0 license as described in the file LICENSE.
+  Authors: Matteo Cipollina
+PrimeNumberTheoremAnd/Mathlib/Analysis/Complex/CartanProductBound.lean
+  Copyright (c) 2026 Matteo Cipollina. All rights reserved.
+  Released under Apache 2.0 license as described in the file LICENSE.
+  Authors: Matteo Cipollina
+PrimeNumberTheoremAnd/Mathlib/Analysis/Complex/Convex.lean
+  Copyright (c) 2026 Matteo Cipollina. All rights reserved.
+  Released under Apache 2.0 license as described in the file LICENSE.
+  Authors: Matteo Cipollina
+PrimeNumberTheoremAnd/Mathlib/Analysis/Complex/Divisor.lean
+  Copyright (c) 2026 Matteo Cipollina. All rights reserved.
+  Released under Apache 2.0 license as described in the file LICENSE.
+  Authors: Matteo Cipollina
+PrimeNumberTheoremAnd/Mathlib/Analysis/Complex/DivisorComplement.lean
+  Copyright (c) 2026 Matteo Cipollina. All rights reserved.
+  Released under Apache 2.0 license as described in the file LICENSE.
+  Authors: Matteo Cipollina
+PrimeNumberTheoremAnd/Mathlib/Analysis/Complex/DivisorConvergence.lean
+  Copyright (c) 2026 Matteo Cipollina. All rights reserved.
+  Released under Apache 2.0 license as described in the file LICENSE.
+  Authors: Matteo Cipollina
+PrimeNumberTheoremAnd/Mathlib/Analysis/Complex/DivisorFiber.lean
+  Copyright (c) 2026 Matteo Cipollina. All rights reserved.
+  Released under Apache 2.0 license as described in the file LICENSE.
+  Authors: Matteo Cipollina
+PrimeNumberTheoremAnd/Mathlib/Analysis/Complex/DivisorIndex.lean
+  Copyright (c) 2026 Matteo Cipollina. All rights reserved.
+  Released under Apache 2.0 license as described in the file LICENSE.
+  Authors: Matteo Cipollina
+PrimeNumberTheoremAnd/Mathlib/Analysis/Complex/DivisorPartialProductFactor.lean
+  Copyright (c) 2026 Matteo Cipollina. All rights reserved.
+  Released under Apache 2.0 license as described in the file LICENSE.
+  Authors: Matteo Cipollina
+PrimeNumberTheoremAnd/Mathlib/Analysis/Complex/DivisorQuotientConvergence.lean
+  Copyright (c) 2026 Matteo Cipollina. All rights reserved.
+  Released under Apache 2.0 license as described in the file LICENSE.
+  Authors: Matteo Cipollina
+PrimeNumberTheoremAnd/Mathlib/Analysis/Complex/DivisorQuotientRemovable.lean
+  Copyright (c) 2026 Matteo Cipollina. All rights reserved.
+  Released under Apache 2.0 license as described in the file LICENSE.
+  Authors: Matteo Cipollina
+PrimeNumberTheoremAnd/Mathlib/Analysis/Complex/ExpPoly.lean
+  Copyright (c) 2026 Matteo Cipollina. All rights reserved.
+  Released under Apache 2.0 license as described in the file LICENSE.
+  Authors: Matteo Cipollina
+PrimeNumberTheoremAnd/Mathlib/Analysis/Complex/ExpPoly/Growth.lean
+  Copyright (c) 2026 Matteo Cipollina. All rights reserved.
+  Released under Apache 2.0 license as described in the file LICENSE.
+  Authors: Matteo Cipollina
+PrimeNumberTheoremAnd/Mathlib/Analysis/Complex/HadamardFactorization.lean
+  Copyright (c) 2026 Matteo Cipollina. All rights reserved.
+  Released under Apache 2.0 license as described in the file LICENSE.
+  Authors: Matteo Cipollina
+PrimeNumberTheoremAnd/Mathlib/Analysis/Complex/HadamardFactorization/Growth.lean
+  Copyright (c) 2026 Matteo Cipollina. All rights reserved.
+  Released under Apache 2.0 license as described in the file LICENSE.
+  Authors: Matteo Cipollina
+PrimeNumberTheoremAnd/Mathlib/Analysis/Complex/HadamardFactorization/Order.lean
+  Copyright (c) 2026 Matteo Cipollina. All rights reserved.
+  Released under Apache 2.0 license as described in the file LICENSE.
+  Authors: Matteo Cipollina
+PrimeNumberTheoremAnd/Mathlib/Analysis/Complex/HadamardFactorization/Summability.lean
+  Copyright (c) 2026 Matteo Cipollina. All rights reserved.
+  Released under Apache 2.0 license as described in the file LICENSE.
+  Authors: Matteo Cipollina
+PrimeNumberTheoremAnd/Mathlib/Analysis/Complex/LocallyUniformLimit.lean
+  Copyright (c) 2026 Matteo Cipollina. All rights reserved.
+  Released under Apache 2.0 license as described in the file LICENSE.
+  Authors: Matteo Cipollina
+PrimeNumberTheoremAnd/Mathlib/Analysis/Complex/Norm.lean
+  (no notice in the original file)
+PrimeNumberTheoremAnd/Mathlib/Analysis/Complex/ValueDistribution/LogCounting/Basic.lean
+  Copyright (c) 2025 Stefan Kebekus. All rights reserved.
+  Released under Apache 2.0 license as described in the file LICENSE.
+  Authors: Stefan Kebekus, Matteo Cipollina
+PrimeNumberTheoremAnd/Mathlib/Analysis/Complex/ValueDistribution/LogCounting/Growth.lean
+  Copyright (c) 2026 Matteo Cipollina. All rights reserved.
+  Released under Apache 2.0 license as described in the file LICENSE.
+  Authors: Matteo Cipollina
+PrimeNumberTheoremAnd/Mathlib/Analysis/Complex/WeierstrassFactor.lean
+  Copyright (c) 2026 Matteo Cipollina. All rights reserved.
+  Released under Apache 2.0 license as described in the file LICENSE.
+  Authors: Matteo Cipollina
+PrimeNumberTheoremAnd/Mathlib/Analysis/Meromorphic/DivisorHolomorphic.lean
+  Copyright (c) 2026 Matteo Cipollina. All rights reserved.
+  Released under Apache 2.0 license as described in the file LICENSE.
+  Authors: Matteo Cipollina
+PrimeNumberTheoremAnd/Mathlib/Analysis/Meromorphic/DivisorSupport.lean
+  Copyright (c) 2026 Matteo Cipollina. All rights reserved.
+  Released under Apache 2.0 license as described in the file LICENSE.
+  Authors: Matteo Cipollina
+PrimeNumberTheoremAnd/Mathlib/Analysis/SpecialFunctions/Complex/LogBounds.lean
+  Copyright (c) 2026 Matteo Cipollina. All rights reserved.
+  Released under Apache 2.0 license as described in the file LICENSE.
+  Authors: Matteo Cipollina
+PrimeNumberTheoremAnd/Mathlib/Analysis/SpecialFunctions/Gamma/DigammaSeries.lean
+  Copyright (c) 2026 Robby Sneiderman. All rights reserved.
+  Released under Apache 2.0 license as described in the file LICENSE.
+  Authors: Robby Sneiderman
+PrimeNumberTheoremAnd/Mathlib/Analysis/SpecialFunctions/Gamma/IntegralBounds.lean
+  Copyright (c) 2026 Matteo Cipollina. All rights reserved.
+  Released under Apache 2.0 license as described in the file LICENSE.
+  Authors: Matteo Cipollina
+PrimeNumberTheoremAnd/Mathlib/Analysis/SpecialFunctions/ImproperIntegrals.lean
+  Copyright (c) 2026 Matteo Cipollina. All rights reserved.
+  Released under Apache 2.0 license as described in the file LICENSE.
+  Authors: Matteo Cipollina
+PrimeNumberTheoremAnd/Mathlib/Analysis/SpecialFunctions/Log/Dyadic.lean
+  Copyright (c) 2026 Matteo Cipollina. All rights reserved.
+  Released under Apache 2.0 license as described in the file LICENSE.
+  Authors: Matteo Cipollina
+PrimeNumberTheoremAnd/Mathlib/Analysis/SpecialFunctions/Log/ExpGrowth.lean
+  Copyright (c) 2026 Matteo Cipollina. All rights reserved.
+  Released under Apache 2.0 license as described in the file LICENSE.
+  Authors: Matteo Cipollina
+PrimeNumberTheoremAnd/Mathlib/Analysis/SpecialFunctions/Log/PosLog.lean
+  Copyright (c) 2026 Matteo Cipollina. All rights reserved.
+  Released under Apache 2.0 license as described in the file LICENSE.
+  Authors: Matteo Cipollina
+PrimeNumberTheoremAnd/Mathlib/Analysis/SpecialFunctions/Pow/Deriv.lean
+  (no notice in the original file)
+PrimeNumberTheoremAnd/Mathlib/Analysis/SpecialFunctions/Pow/Real.lean
+  (no notice in the original file)
+PrimeNumberTheoremAnd/Mathlib/MeasureTheory/Integral/IntegrableOn.lean
+  (no notice in the original file)
+PrimeNumberTheoremAnd/Mathlib/MeasureTheory/Integral/IntervalIntegral/Basic.lean
+  (no notice in the original file)
+PrimeNumberTheoremAnd/Mathlib/NumberTheory/AbelSummation.lean
+  Copyright (c) 2026 Matteo Cipollina. All rights reserved.
+  Released under Apache 2.0 license as described in the file LICENSE.
+  Authors: Matteo Cipollina
+PrimeNumberTheoremAnd/Mathlib/NumberTheory/LSeries/RiemannZeta.lean
+  Copyright (c) 2026 Matteo Cipollina. All rights reserved.
+  Released under Apache 2.0 license as described in the file LICENSE.
+  Authors: Matteo Cipollina
+PrimeNumberTheoremAnd/Mathlib/NumberTheory/LSeries/RiemannZetaAbelContinuation.lean
+  Copyright (c) 2026 Matteo Cipollina. All rights reserved.
+  Released under Apache 2.0 license as described in the file LICENSE.
+  Authors: Matteo Cipollina
+PrimeNumberTheoremAnd/Mathlib/NumberTheory/LSeries/RiemannZetaAbelKernel.lean
+  Copyright (c) 2026 Matteo Cipollina. All rights reserved.
+  Released under Apache 2.0 license as described in the file LICENSE.
+  Authors: Matteo Cipollina
+PrimeNumberTheoremAnd/Mathlib/NumberTheory/LSeries/RiemannZetaConvexity.lean
+  Copyright (c) 2026 Matteo Cipollina. All rights reserved.
+  Released under Apache 2.0 license as described in the file LICENSE.
+  Authors: Matteo Cipollina
+PrimeNumberTheoremAnd/Mathlib/NumberTheory/LSeries/RiemannZetaPartialSum.lean
+  Copyright (c) 2026 Matteo Cipollina. All rights reserved.
+  Released under Apache 2.0 license as described in the file LICENSE.
+  Authors: Matteo Cipollina
+PrimeNumberTheoremAnd/Mathlib/NumberTheory/Sieve/AuxResults.lean
+  Copyright (c) 2023 Arend Mellendijk. All rights reserved.
+  Released under Apache 2.0 license as described in the file LICENSE.
+  Author: Arend Mellendijk
+
+  ! This file was ported from Lean 3 source module aux_results
+PrimeNumberTheoremAnd/Mathlib/NumberTheory/Sieve/Basic.lean
+  Copyright (c) 2023 Arend Mellendijk. All rights reserved.
+  Released under Apache 2.0 license as described in the file LICENSE.
+  Author: Arend Mellendijk
+
+  ! This file was ported from Lean 3 source module sieve
+PrimeNumberTheoremAnd/Mathlib/NumberTheory/Sieve/Selberg.lean
+  Copyright (c) 2023 Arend Mellendijk. All rights reserved.
+  Released under Apache 2.0 license as described in the file LICENSE.
+  Author: Arend Mellendijk
+
+  ! This file was ported from Lean 3 source module selberg
+PrimeNumberTheoremAnd/Mathlib/NumberTheory/Sieve/SelbergBounds.lean
+  Copyright (c) 2023 Arend Mellendijk. All rights reserved.
+  Released under Apache 2.0 license as described in the file LICENSE.
+  Author: Arend Mellendijk
+PrimeNumberTheoremAnd/MediumPNT.lean
+  (no notice in the original file)
+PrimeNumberTheoremAnd/MellinCalculus.lean
+  (no notice in the original file)
+PrimeNumberTheoremAnd/PerronFormula.lean
+  (no notice in the original file)
+PrimeNumberTheoremAnd/Rectangle.lean
+  (no notice in the original file)
+PrimeNumberTheoremAnd/ResidueCalcOnRectangles.lean
+  (no notice in the original file)
+PrimeNumberTheoremAnd/SmoothExistence.lean
+  (no notice in the original file)
+PrimeNumberTheoremAnd/StrongPNT.lean
+  (no notice in the original file)
+PrimeNumberTheoremAnd/ZetaBounds.lean
+  (no notice in the original file)
+PrimeNumberTheoremAnd/ZetaConj.lean
+  (no notice in the original file)

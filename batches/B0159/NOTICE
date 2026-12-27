@@ -1,0 +1,48 @@
+B0072/ and B0095/ hold unchanged copies of files from batches/B0072/B0072 and batches/B0095/B0095
+of this repository, only those that the files of B0159/ import directly or indirectly.
+
+vendor/ holds three Lean libraries of other authors, licensed under the Apache License 2.0. Each
+directory carries the licence (LICENSE), the attribution notices of its source (NOTICE,
+ATTRIBUTION.md or README.md, copied unchanged), PROVENANCE.md, which lists every changed file
+among the files shipped with batches/B0095, and, in vendor/PrimeNumberTheoremAnd and
+vendor/SelbergOrthogonality, PROVENANCE-B0159.md, which lists the files added here and every
+changed one among them. Only the 903 Lean files in the import closure of the modules of B0159/,
+B0095/ and B0072/ are shipped: the 840 files of batches/B0095/vendor of this repository,
+unchanged, and 63 further files of the same sources, unchanged except as listed below.
+
+- vendor/Arithmetic is taken from lsernau/abc-lean at commit
+  6b1a33c1a32933e35fb9584b09ac00f74f4eea16 (https://github.com/lsernau/abc-lean): the 542 files of
+  src/ in that closure.
+- vendor/PrimeNumberTheoremAnd is taken from the directory lean/vendor/PrimeNumberTheoremAnd of
+  FireflySentinel/selberg-class-counterexamples at commit 0a819232e84c0cb302ac8f26cf301112ae8d0836
+  (https://github.com/FireflySentinel/selberg-class-counterexamples), itself adapted from
+  AlexKontorovich/PrimeNumberTheoremAnd at commit 127b50e33f6033e2147921167a117af96d9ba4ea
+  (https://github.com/AlexKontorovich/PrimeNumberTheoremAnd): the 63 files in that closure.
+- vendor/SelbergOrthogonality is taken from the directory lean of
+  FireflySentinel/selberg-class-counterexamples at the same commit: the 298 files of its libraries
+  SelbergDefinitions and SelbergOrthogonality in that closure, with README.md and LICENSE of the
+  repository root.
+
+The files taken from batches/B0095/vendor carry the changes listed in batches/B0095/NOTICE, each
+marked by a first line of the changed file saying so; no statement was changed there.
+
+Changes made here, each marked by a first line of the changed file beginning "Changed for B0159",
+all in vendor/SelbergOrthogonality/SelbergOrthogonality:
+
+- Artin/Coeff.lean is ported from Lean v4.35.0 and Mathlib 56a00585 to Lean v4.36.0 and Mathlib
+  fc4f59e, statements unchanged.
+- The pole order at s = 1 of the function F of the moving-zero argument, which is 0 in the source,
+  becomes a parameter: the structure Explicit.Moving in TwistPrimitive/MovingBasic.lean gains the
+  field mF, used in its fields cont, ord_mov and ord_fix; the statements and proofs in
+  TwistPrimitive/FactorData.lean, TwistPrimitive/Data.lean, TwistPrimitive/MovingMain.lean and
+  Artin/MovingAvoid.lean that use the continuation of F carry this pole order.
+
+No other file of vendor/ is modified.
+
+Parts of the proofs in B0159/ also use code from the directory lean/SelbergOrthogonality of
+FireflySentinel/selberg-class-counterexamples at the same commit (Apache License 2.0):
+
+- B0159/Main.lean adapts parts of Artin/MovingAvoid.lean and TwistPrimitive/MovingMain.lean.
+- B0159/MovingInstance.lean adapts parts of Artin/MovingRH.lean and Artin/MovingInst.lean.
+
+No other file of B0159/, B0095/ or B0072/ contains third-party source.

@@ -1,0 +1,42 @@
+# Changed for B0072: libraries of src only, Mathlib pinned by commit; linter warnings switched off.
+name = "Arithmetic"
+defaultTargets = ["Theorems"]
+
+[leanOptions]
+autoImplicit = false
+maxSynthPendingDepth = 3
+weak.linter.concreteInstances = false
+weak.linter.unusedVariables = false
+weak.linter.unusedTactic = false
+weak.linter.unreachableTactic = false
+weak.linter.unusedSimpArgs = false
+weak.linter.unusedSectionVars = false
+weak.linter.deprecated = false
+linter.deprecated.module = false
+weak.linter.style.haveILetI = false
+weak.backward.privateInPublic.warn = false
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+
+[[lean_lib]]
+name = "Definitions"
+srcDir = "src"
+globs = ["Definitions.+"]
+
+[[lean_lib]]
+name = "Lib"
+srcDir = "src"
+globs = ["Lib.+"]
+
+[[lean_lib]]
+name = "New"
+srcDir = "src"
+globs = ["New.+"]
+
+[[lean_lib]]
+name = "Theorems"
+srcDir = "src"
+globs = ["Theorems.+"]
