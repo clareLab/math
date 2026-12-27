@@ -1,0 +1,5 @@
+B0165/Information/Basic.lean is a copy of batches/B0154/B0154/Info/Basic.lean of this repository
+with the namespace and the import of the statement file changed, and the definitions IsLaw, law,
+entropy, condEntropy, mutualInfo, condMutualInfo and ingletonDeficit of
+B0165/Statements/Main.lean are those of batches/B0154/B0154/Statements/Main.lean. No file of this
+batch contains third-party source.

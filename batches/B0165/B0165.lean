@@ -1,0 +1,36 @@
+module
+
+public import B0165.Geometry.AffineFlats
+public import B0165.Geometry.AffineGraph
+public import B0165.Geometry.AffineInformation
+public import B0165.Geometry.AffineLaw
+public import B0165.Geometry.AffinePlanes
+public import B0165.Geometry.AffineSpectrum
+public import B0165.Geometry.BinaryForms
+public import B0165.Geometry.FrameCounts
+public import B0165.Geometry.LargerDegree
+public import B0165.Geometry.LineIncidence
+public import B0165.Information.Basic
+public import B0165.Information.Density
+public import B0165.Information.Independence
+public import B0165.Information.Quantile
+public import B0165.Information.Uniform
+public import B0165.Ingleton.Branch
+public import B0165.Ingleton.ConstantError
+public import B0165.Ingleton.Deficit
+public import B0165.Ingleton.Gap
+public import B0165.Ingleton.Kernel
+public import B0165.Ingleton.Level
+public import B0165.Ingleton.Restriction
+public import B0165.Ingleton.Tail
+public import B0165.Shape.Entanglement
+public import B0165.Shape.ThirdShape
+public import B0165.Shape.UnbalancedExpander
+public import B0165.Spectral.Biadjacency
+public import B0165.Spectral.Centered
+public import B0165.Spectral.Eigenvalues
+public import B0165.Spectral.Interpolation
+public import B0165.Spectral.Mixing
+public import B0165.Spectral.Triangular
+public import B0165.Statements.Main
+public import B0165.Verify
