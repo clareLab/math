@@ -1,0 +1,17 @@
+B0070/ holds unchanged copies of files from batches/B0070/B0070 of this repository, only those
+that the files of B0172/ import directly or indirectly.
+
+vendor/ holds one Lean library of other authors, OAI, licensed under the Apache License 2.0.
+Its directory carries the licence, a NOTICE and PROVENANCE.md. The 44 vendored Lean files
+retain their upstream paths below OAI/.
+
+- vendor/OAI holds 44 of the 47 Lean files of the directory lean/OAI/Probability/GaussianPropeller
+  of openai/math at commit 25d68c071b4859f800ddbe07a3d51f37830104d2
+  (https://github.com/openai/math), the import closure of
+  OAI.Probability.GaussianPropeller.FourCells.
+
+Changes for Lean v4.36.0 and Mathlib fc4f59e5 are listed in vendor/OAI/PROVENANCE.md.
+All 44 Lean files carry change notices and use the module system.
+Eight files use NondegenerateOptimal in place of MinimalOptimal.
+Eight lemmas admit the equality endpoint. The provenance record lists the proof changes,
+local option changes and import changes. No file of B0172/ contains third-party source.

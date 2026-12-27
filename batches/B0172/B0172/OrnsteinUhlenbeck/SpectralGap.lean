@@ -1,0 +1,17 @@
+module
+
+public import B0070.OrnsteinUhlenbeck.SpectralGap
+public import B0172.Gaussian.MehlerIntegrals
+public import B0172.OrnsteinUhlenbeck.Semigroup
+
+@[expose] public section
+
+namespace B0172
+
+export B0070 (sq_integral_mul_le integral_norm_sq_stdGaussian integrable_norm_sq_stdGaussian
+  integrable_mehlerKernel integral_ornsteinUhlenbeck_sq_le sq_integral_mul_ornsteinUhlenbeck_le
+  pow_integral_mul_ornsteinUhlenbeck_le integral_mul_ornsteinUhlenbeck_le_of_orthogonal
+  integral_ornsteinUhlenbeck_mul_ornsteinUhlenbeck integral_mul_ornsteinUhlenbeck_le_of_le
+  integral_mul_ornsteinUhlenbeck_le_add)
+
+end B0172

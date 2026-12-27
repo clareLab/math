@@ -1,0 +1,8 @@
+The files of the directory OAI are 44 of the 47 Lean files of the directory
+lean/OAI/Probability/GaussianPropeller of openai/math at commit
+25d68c071b4859f800ddbe07a3d51f37830104d2 (https://github.com/openai/math): the import closure of
+OAI.Probability.GaussianPropeller.FourCells, part of the Lean formalisation of the Gaussian
+propeller bound in that repository. They are licensed under the Apache License, Version 2.0
+(LICENSE, copied unchanged from lean/LICENSE of that repository). The repository declares the
+authors as "OpenAI". All 44 Lean files are modified for B0172 and carry change notices.
+PROVENANCE.md lists the changes. The upstream repository has no NOTICE file.
