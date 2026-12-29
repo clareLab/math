@@ -1,0 +1,885 @@
+{
+ "repository": "https://github.com/SauersML/group-approximation",
+ "commit": "b4cbab68177c23556f0db49f8a45a431729f6e23",
+ "license": "Apache-2.0",
+ "note": "Every file of GroupApproximation/ in this package, with the SHA-256 of the upstream file at the pinned commit and of the file in this package.  group-approximation.patch is the unified diff from the first to the second.",
+ "file_count": 120,
+ "files_with_compatibility_edits": [
+  "GroupApproximation/Analysis/RepresentedRootPlaneSpectralMeasure.lean",
+  "GroupApproximation/Kazhdan/KazhdanFixedSpace.lean",
+  "GroupApproximation/Kazhdan/SemidirectProductKazhdan.lean",
+  "GroupApproximation/Leavitt/ElementaryGroup.lean",
+  "GroupApproximation/PropertyT/A2MagicHilbert.lean",
+  "GroupApproximation/PropertyT/ClassTwoApproximation.lean",
+  "GroupApproximation/PropertyT/ExponentFreeClassTwoOrthogonality.lean",
+  "GroupApproximation/PropertyT/FreeAlgebraDegree.lean",
+  "GroupApproximation/PropertyT/FreeRootCharacterValuationBase.lean",
+  "GroupApproximation/PropertyT/FreeRootFunctionalValuation.lean",
+  "GroupApproximation/PropertyT/IntegralColumnPlaneSpectralMassBound.lean",
+  "GroupApproximation/Sofic/SoficAmplification.lean",
+  "GroupApproximation/Steinberg/RootCharacterValuationBase.lean"
+ ],
+ "files_with_private_in_public_option": [
+  "GroupApproximation/Analysis/CStarSeminormQuotient.lean",
+  "GroupApproximation/Analysis/CStarStateGNS.lean",
+  "GroupApproximation/Analysis/CStarTensorProductAdjointable.lean",
+  "GroupApproximation/Analysis/CStarTensorProductSpatial.lean",
+  "GroupApproximation/Analysis/CommutativeStateSpectralMeasure.lean",
+  "GroupApproximation/Analysis/RepresentedRootPlaneSpectralQuasiInvariant.lean",
+  "GroupApproximation/Kazhdan/HilbertComplexification.lean",
+  "GroupApproximation/Leavitt/UniversalLeavittOver.lean",
+  "GroupApproximation/PropertyT/FreeRootCharacterValuation.lean",
+  "GroupApproximation/PropertyT/IntegralColumnPlaneSpectralCoreBound.lean",
+  "GroupApproximation/PropertyT/IntegralColumnPlaneSpectralMassBound.lean",
+  "GroupApproximation/PropertyT/IntegralColumnPlaneSpectralShear.lean",
+  "GroupApproximation/PropertyT/IntegralColumnPlaneSpectralTorus.lean",
+  "GroupApproximation/PropertyT/KassabovRankZeroTorusGeometry.lean",
+  "GroupApproximation/Steinberg/Basic.lean",
+  "GroupApproximation/Steinberg/Functoriality.lean",
+  "GroupApproximation/Steinberg/GeneralRankElementaryPropertyT.lean",
+  "GroupApproximation/Steinberg/RootCharacterValuation.lean"
+ ],
+ "audit_commands_removed": 42,
+ "files": [
+  {
+   "path": "GroupApproximation/Algebra/GroupRingStar.lean",
+   "upstream_sha256": "cb41ad467ddcc7fca13b53bc8d2c6422698391949284b6adb445cbfe68f6e44a",
+   "package_sha256": "fb9a25d29b68476c88181791cac5e48de9b6e24d9a545ad9066170a7ea50039a",
+   "upstream_lines": 220,
+   "package_lines": 227
+  },
+  {
+   "path": "GroupApproximation/Analysis/CStarCompletion.lean",
+   "upstream_sha256": "d859b1c4c8b7dd1030fe92403f1603c74a83f8fa88d70c6b4bf00802656db034",
+   "package_sha256": "e8c0a997cabff9b1ea31193e181773a8cf103fa14449af27669666715f08d68c",
+   "upstream_lines": 204,
+   "package_lines": 211
+  },
+  {
+   "path": "GroupApproximation/Analysis/CStarCompletionCoe.lean",
+   "upstream_sha256": "0781c1c611142190dc7720a7e750ca53cb2fd3206e324ba824654ed936e1f60b",
+   "package_sha256": "56bd26e35ba5671c6a5a372a49180566cbd6aca9d3d8929f6a00ce606bad7401",
+   "upstream_lines": 97,
+   "package_lines": 104
+  },
+  {
+   "path": "GroupApproximation/Analysis/CStarMinTensorNorm.lean",
+   "upstream_sha256": "2b872d1253aeb5412928a237ac3b5f5bfaac977717965976855b4f5b05197249",
+   "package_sha256": "aa50965ffc1a89e1a49f5fe154e9e548b6a09555682bd30be8c080cceedd6f74",
+   "upstream_lines": 265,
+   "package_lines": 272
+  },
+  {
+   "path": "GroupApproximation/Analysis/CStarNormBundled.lean",
+   "upstream_sha256": "f956987ee26b29725ddb9cf67cbb566c6662be3a6ebc563f4b558450898e86fc",
+   "package_sha256": "bdd3f59cbbbc6c4e034efcc9d426ac581508e6ad5a507fdfb14ad1c7409a4814",
+   "upstream_lines": 191,
+   "package_lines": 198
+  },
+  {
+   "path": "GroupApproximation/Analysis/CStarSeminormQuotient.lean",
+   "upstream_sha256": "fe68a1517eb3ecb0523907a37987e25c56b124aa5e8c14afd2917e4c12a62a1d",
+   "package_sha256": "186eadbe3b2c01fe8fc1faa9fc31979e160b77b24af719a3ff9e13972c4e4d48",
+   "upstream_lines": 441,
+   "package_lines": 450
+  },
+  {
+   "path": "GroupApproximation/Analysis/CStarStateGNS.lean",
+   "upstream_sha256": "ef017eccd206ac6a25061f08128bd158f3570bd1ddd2412e7770ca034e60694f",
+   "package_sha256": "49a47fa072c2425950af62e3ab36f09d449f9599103c02976635d46e1ffab0ba",
+   "upstream_lines": 274,
+   "package_lines": 283
+  },
+  {
+   "path": "GroupApproximation/Analysis/CStarStateSeparation.lean",
+   "upstream_sha256": "f0bd6860b55929b2af31130ab0c2ad23ae700513dacd3aafffdd0a0f24e534a7",
+   "package_sha256": "dd30debaf1e2edc5e548bb6866ce134fb9ca19d3df4bb5fcd75cfadf6897db1e",
+   "upstream_lines": 431,
+   "package_lines": 438
+  },
+  {
+   "path": "GroupApproximation/Analysis/CStarTakesakiCoefficient.lean",
+   "upstream_sha256": "7e00b565f26c7d56a3dc73fcd3f3b8c5ea34d0ac7d8c69da4e50e1760357517f",
+   "package_sha256": "0c70462e22bdd9889af14382f4c91844ffa6859dbef2bc52d5c48edef7ebc4be",
+   "upstream_lines": 547,
+   "package_lines": 554
+  },
+  {
+   "path": "GroupApproximation/Analysis/CStarTakesakiCyclic.lean",
+   "upstream_sha256": "7445176be6d59fe6d51374a92fefa9a1ba0ebb66678b1134b00d9bebcb3d2573",
+   "package_sha256": "44b20df6151e94f2f980dbdcefb1c3fa9dcc75ca123a9371c92926d460b046ab",
+   "upstream_lines": 643,
+   "package_lines": 650
+  },
+  {
+   "path": "GroupApproximation/Analysis/CStarTakesakiDense.lean",
+   "upstream_sha256": "48d0f58dd52b6a2b06f1f9f7de916d31f21754e37e4151409ffef5ceedb58a64",
+   "package_sha256": "9f80c859655c4d71605c6d914cc9128c4c582a9903048a313b9a9d817057ba59",
+   "upstream_lines": 395,
+   "package_lines": 402
+  },
+  {
+   "path": "GroupApproximation/Analysis/CStarTakesakiMinLe.lean",
+   "upstream_sha256": "eb1f5e998af00539cc1deb9a15f3b905b8ce35003e848febcca86fe95002d3ae",
+   "package_sha256": "2097e0606ebdb9dd56d03c37e77c1738b55cc058e81222b4cf45f20f789d76ab",
+   "upstream_lines": 419,
+   "package_lines": 426
+  },
+  {
+   "path": "GroupApproximation/Analysis/CStarTensorProductAdjointable.lean",
+   "upstream_sha256": "bf3d44b806dda573e10e49f08f5d4bc619695460cb08cef2d61829cfa3b05243",
+   "package_sha256": "118b99aff56c8254f5a99a6ddb83cdbc571fee552b1ffc55bef16a298d4b4d3a",
+   "upstream_lines": 291,
+   "package_lines": 300
+  },
+  {
+   "path": "GroupApproximation/Analysis/CStarTensorProductAlgebra.lean",
+   "upstream_sha256": "6a8c07f2dad44970a8b0481868af75b3f4c82e5b7f88837414d2b1b1bfc3151d",
+   "package_sha256": "cc895795c614da1451bbd863b42e592a9ce50778a4dd6a7612a77be4674786f3",
+   "upstream_lines": 135,
+   "package_lines": 142
+  },
+  {
+   "path": "GroupApproximation/Analysis/CStarTensorProductConcrete.lean",
+   "upstream_sha256": "de54ec3f18927035a97f9f2b956787053fb632474bcdbec6ef584e05b241fe09",
+   "package_sha256": "6159ae25acd56822b6f184b91a5846f83ab61ad78b44863814892238a94afd42",
+   "upstream_lines": 139,
+   "package_lines": 146
+  },
+  {
+   "path": "GroupApproximation/Analysis/CStarTensorProductSeminorm.lean",
+   "upstream_sha256": "ccd11b3ba0afbd5c555f23fd1cb279aa02b58db76940cc8f6f1465b76c5284ad",
+   "package_sha256": "a1ee28697ee30ece6bf97e540ed71dfdb1876d58076b125ce09d5ff8bfd149c2",
+   "upstream_lines": 221,
+   "package_lines": 228
+  },
+  {
+   "path": "GroupApproximation/Analysis/CStarTensorProductSpatial.lean",
+   "upstream_sha256": "6c87cf4dcc05976bc2943fa815abba4800f97f1da820752293d09158857e03ae",
+   "package_sha256": "ee85bd6df388b7d5c160de2ed319d4e4196a8e2167f36cf84c35ad5b81efd75b",
+   "upstream_lines": 631,
+   "package_lines": 640
+  },
+  {
+   "path": "GroupApproximation/Analysis/CommutativeCStarCovariance.lean",
+   "upstream_sha256": "0122ab039f088f51490464cfa8f426aa673cc61a1b690db324efebe0d16951e9",
+   "package_sha256": "99a5459c0b8aa60056f2de9a917afcf7929cfab4b7a2bf48615254e6ced491e5",
+   "upstream_lines": 178,
+   "package_lines": 185
+  },
+  {
+   "path": "GroupApproximation/Analysis/CommutativeStateSpectralMeasure.lean",
+   "upstream_sha256": "030fbddd3e61d71013cc973ae3523616ca1be32b83ac694f3e729e77971543b2",
+   "package_sha256": "c033420704a362b14c541bdb9591cb8efad77ac877746e1ea5ca52fc993498fc",
+   "upstream_lines": 238,
+   "package_lines": 247
+  },
+  {
+   "path": "GroupApproximation/Analysis/HilbertQuadraticTransport.lean",
+   "upstream_sha256": "ffb2031cb53940fb1184412a6b8e1bd05f5ab7e55f3e2acd179b087694bcd172",
+   "package_sha256": "dd4c8590051709d51098e829edd4fb62e64d0f5eee631c19bf938d84c1cf8528",
+   "upstream_lines": 82,
+   "package_lines": 89
+  },
+  {
+   "path": "GroupApproximation/Analysis/RepresentedRootPlaneSpectralMeasure.lean",
+   "upstream_sha256": "c8de0854d83e023f08ea6cd558a1669021290a349a22e7be885bb9f422e11d40",
+   "package_sha256": "5dd751f3d22e4e2dd247234124f1eb00c312a0e2c2055a6f5548e2a2363e4486",
+   "upstream_lines": 197,
+   "package_lines": 206
+  },
+  {
+   "path": "GroupApproximation/Analysis/RepresentedRootPlaneSpectralQuasiInvariant.lean",
+   "upstream_sha256": "91617ee4856690105773d62c7dc4bb59228a06ba00617ccb19f76c2fe6ceab5f",
+   "package_sha256": "2a6b9e4640d672b64787617e2d79b0f0af7e5c5dc864fc2def7b908f758a4157",
+   "upstream_lines": 516,
+   "package_lines": 525
+  },
+  {
+   "path": "GroupApproximation/Kazhdan/HilbertComplexification.lean",
+   "upstream_sha256": "21709f0634d006986efe0fb748031babedf2c57dc7017e0f5629ed6ff996b1ce",
+   "package_sha256": "3c549eec949dc98ef29c857d3a4eccedfe19807f781bd158dc985ca9533a2ee1",
+   "upstream_lines": 208,
+   "package_lines": 217
+  },
+  {
+   "path": "GroupApproximation/Kazhdan/HilbertConvexFixedPoint.lean",
+   "upstream_sha256": "5ad2cbdd916e135a59d3093e8f97b94d714b71e533816e47b35f7fa194dc123a",
+   "package_sha256": "27d1f0dab7e696ca85d7afcd3393656e305b6c11849b583b6cf7a51e62ad3fab",
+   "upstream_lines": 120,
+   "package_lines": 127
+  },
+  {
+   "path": "GroupApproximation/Kazhdan/HilbertEpsilonOrthogonality.lean",
+   "upstream_sha256": "a0bfb8f4fd46ff3f6c948bcaf20730a89123ec9591d726362fe69aa0cab32c7c",
+   "package_sha256": "76325978a5d7fec60d23aad572408dc3d82a13aa7d4d74e6c47d6193c8fd7e83",
+   "upstream_lines": 176,
+   "package_lines": 183
+  },
+  {
+   "path": "GroupApproximation/Kazhdan/Kazhdan.lean",
+   "upstream_sha256": "98e82caae624a6453ce615a4977296a77b22d0389e0cbf43b341be1388c7283f",
+   "package_sha256": "a399b4f6f9daf245b233a0cf497293609783718f22f15c81cccef62d59bc864d",
+   "upstream_lines": 286,
+   "package_lines": 293
+  },
+  {
+   "path": "GroupApproximation/Kazhdan/KazhdanControl.lean",
+   "upstream_sha256": "4810781cdd9e28cc14e00c4948729494602319897a61c6b2adf7d371690c1caf",
+   "package_sha256": "3c73d9dae13022d220476075a63712201a5ef33305dced272f65ef29f2a80e11",
+   "upstream_lines": 81,
+   "package_lines": 88
+  },
+  {
+   "path": "GroupApproximation/Kazhdan/KazhdanFixedSpace.lean",
+   "upstream_sha256": "10b633f35551b102c0305ed3bb07022f3847169d77ad38f671638a179a3e540b",
+   "package_sha256": "9f9ddc935e8e9fdeeac34322481406d234d824e107de70b7ab32f0f32cb82efe",
+   "upstream_lines": 784,
+   "package_lines": 794
+  },
+  {
+   "path": "GroupApproximation/Kazhdan/PositiveOperatorGap.lean",
+   "upstream_sha256": "cf3c2db835295f0243ae36a606d1ee4c78eee8ac142797d97715569fd5c71518",
+   "package_sha256": "e025c01d78ffc41ee2c07f634f90fdd2832d29c53de6893d5684cdce66a6e671",
+   "upstream_lines": 229,
+   "package_lines": 236
+  },
+  {
+   "path": "GroupApproximation/Kazhdan/RealToComplexUnitaryRepresentation.lean",
+   "upstream_sha256": "630b6927f7e79cd59bf33007b0a041e869d009c17c0e72012a5c7565d47b2c5a",
+   "package_sha256": "234713dc72a3a004882fabbffb11af977bbc2bf592a2b7dfa8d3b9a022699f2c",
+   "upstream_lines": 143,
+   "package_lines": 150
+  },
+  {
+   "path": "GroupApproximation/Kazhdan/SemidirectProductKazhdan.lean",
+   "upstream_sha256": "692871412493cd0d21d94723c78c74ef405bf082d1c32b213e93d819e743717f",
+   "package_sha256": "62910827ae64f9ef2c82b2e4cc9ab93dcd2e40ba51e0b55822aaa70771aa993c",
+   "upstream_lines": 203,
+   "package_lines": 210
+  },
+  {
+   "path": "GroupApproximation/Leavitt/ElementaryGroup.lean",
+   "upstream_sha256": "b009abfc8afea71b430f8bbf0e9a5d707e1eb720fd98c7cdb76c0a43d2c7345e",
+   "package_sha256": "33297e4fe28339f450c945cf596e84228afcf1e9e0bcedddde2f0b76bb847791",
+   "upstream_lines": 535,
+   "package_lines": 542
+  },
+  {
+   "path": "GroupApproximation/Leavitt/ElementaryRoots.lean",
+   "upstream_sha256": "2a3e01e5005cfc6d5e8c79cae7c310b85302041bf9563ff3bd177e03dd91ea77",
+   "package_sha256": "267b4d87c02d8b4e460be094efea44a4c59650946ac020198011df80db530b0e",
+   "upstream_lines": 168,
+   "package_lines": 175
+  },
+  {
+   "path": "GroupApproximation/Leavitt/Leavitt.lean",
+   "upstream_sha256": "d1cc7ac29096e4f0e73fb8f00a59d6262e8d950a1df6d7cbe8061a5988e9dde7",
+   "package_sha256": "af0983565d7f1c23792a5ca2a9ed90d052f4b9f52a3d217440b28fcdcf9ec2e6",
+   "upstream_lines": 369,
+   "package_lines": 376
+  },
+  {
+   "path": "GroupApproximation/Leavitt/UniversalLeavitt.lean",
+   "upstream_sha256": "614556fc90a0421c6ac9aec1a46b92ebeb08889ad5652c1210d76e5fafa10730",
+   "package_sha256": "dd136a83379144c056ca0bb13ff87f13eec2b58fc066b3e2840cbae1b8bbe22c",
+   "upstream_lines": 33,
+   "package_lines": 40
+  },
+  {
+   "path": "GroupApproximation/Leavitt/UniversalLeavittOver.lean",
+   "upstream_sha256": "f96ec7a02e2027fc2b8ef52208ba58b798124f101564cac43300fe8eb120c4de",
+   "package_sha256": "c894a50c2c9e6250790a5c77f383cda5bf295b878b4aae0d4ce9dd422eb346c6",
+   "upstream_lines": 217,
+   "package_lines": 226
+  },
+  {
+   "path": "GroupApproximation/Pestov91/Kazhdan.lean",
+   "upstream_sha256": "21f1f24113b4677f59e2be51aafb2835b0b6a000fbacb3bdb01d7b5599bd7758",
+   "package_sha256": "5571617e7ff17a4f057b7c07159ebef382490086f0543309530b75f768602192",
+   "upstream_lines": 130,
+   "package_lines": 137
+  },
+  {
+   "path": "GroupApproximation/PropertyT/A2ClassTwoOrthogonality.lean",
+   "upstream_sha256": "c943d4bee534028f4743027686eb75ed1a8df669c33b581bbb0b46a04c6dd0bd",
+   "package_sha256": "553be25ede853422bd17d04dd2aabb974661226074dba4c9632828d2a5c5d969",
+   "upstream_lines": 146,
+   "package_lines": 153
+  },
+  {
+   "path": "GroupApproximation/PropertyT/A2Kazhdan.lean",
+   "upstream_sha256": "ef489004de8258f22ed3ead3dc226f61ef0288239fd7ac3dbd4f64d5133e11e8",
+   "package_sha256": "78141f89beec0e84301e5140030ec8981f4c3e9bf464b2cf6603e69588d36e6d",
+   "upstream_lines": 453,
+   "package_lines": 460
+  },
+  {
+   "path": "GroupApproximation/PropertyT/A2MagicEnergy.lean",
+   "upstream_sha256": "d15534bc0381fb0615b4ee0ed222f858bf69509a745c82605ee11cb71d8bf34d",
+   "package_sha256": "b099919ef5fa3275ea03c32e337784b04ed628a4dc7760c1fa72d51180051584",
+   "upstream_lines": 1036,
+   "package_lines": 1043
+  },
+  {
+   "path": "GroupApproximation/PropertyT/A2MagicExponentFree.lean",
+   "upstream_sha256": "f8dad09d1451b367eb6a02b6847260d87b8b755770ae86d232b13683a4d75479",
+   "package_sha256": "a1b4ec1aa9b302604609641df518140606da7a5f4e7c129857dad93516acba95",
+   "upstream_lines": 667,
+   "package_lines": 674
+  },
+  {
+   "path": "GroupApproximation/PropertyT/A2MagicGraph.lean",
+   "upstream_sha256": "484384670397b7e9e1382cf6f50f9df0a3d843b4ac0096e9d4e0b1f22a7d171a",
+   "package_sha256": "2da892ee8173161b1aa4889d1bc90c7c72d8a1072d8914c433a68b6671106b7f",
+   "upstream_lines": 225,
+   "package_lines": 232
+  },
+  {
+   "path": "GroupApproximation/PropertyT/A2MagicGraphEstimates.lean",
+   "upstream_sha256": "1bb86e566f8460566811343d5a08b9fd7a9d4a1aa18d64ca1848dea928411ce1",
+   "package_sha256": "6ef6030fcd60524c7ea756a2c6f04625ebcdbdd6122217c32d7c16aa6d576fe6",
+   "upstream_lines": 381,
+   "package_lines": 388
+  },
+  {
+   "path": "GroupApproximation/PropertyT/A2MagicHilbert.lean",
+   "upstream_sha256": "7a1e2d500f9e5c012cad9703142e214972629906c4fdc716a2eae406d49f86f4",
+   "package_sha256": "c2e11127fd9b8dc7660a7521aa4dc76a9f8ce8a58b6bdbb2b6c5af6c464c7812",
+   "upstream_lines": 817,
+   "package_lines": 824
+  },
+  {
+   "path": "GroupApproximation/PropertyT/A2MagicLaplacian.lean",
+   "upstream_sha256": "3b038265719604c07cbbb2e901230a163f17846923ffe549f5a58314aa9d0d4b",
+   "package_sha256": "f87fa0eece9aca66d09f16ffb9e268aec4ef8b912b98ee198c026e99ea30865c",
+   "upstream_lines": 293,
+   "package_lines": 300
+  },
+  {
+   "path": "GroupApproximation/PropertyT/A2System.lean",
+   "upstream_sha256": "9c8cf4c52049530531d0f2e84e0dcea8f9d162ca139402720364b510c5bab4b8",
+   "package_sha256": "a07b151b2441c0d3177106a9b6c3acc97b5c0d5320c3bfa5d59cc2252f4bca2a",
+   "upstream_lines": 368,
+   "package_lines": 375
+  },
+  {
+   "path": "GroupApproximation/PropertyT/CharacterMass.lean",
+   "upstream_sha256": "7fe17e04927671cefae91e6f9c39b3895e585ad61c546d45d4a16d3a9e50d31f",
+   "package_sha256": "9c16d03caf39f474e6227a7db96332ba11b548736c78103b89617158e0ee4873",
+   "upstream_lines": 1018,
+   "package_lines": 1025
+  },
+  {
+   "path": "GroupApproximation/PropertyT/ClassTwoApproximation.lean",
+   "upstream_sha256": "d50f1e4b54f8e868f4248afbd8875e8ee08364ffc467e81667baa41f1fbfffe3",
+   "package_sha256": "918665c9d0c8d4ebfb9f3161999b477c082b9c862f5c622b5a00f38195498835",
+   "upstream_lines": 268,
+   "package_lines": 277
+  },
+  {
+   "path": "GroupApproximation/PropertyT/ClassTwoNormalForm.lean",
+   "upstream_sha256": "697682220a386c78d0f108ef5f1ff9b784e42d45729b36370ee791bd2555aa21",
+   "package_sha256": "e806b11b193b2bd5cbded4213a7c1766a541c05fd2ed8b75d9a0e25335e2ff34",
+   "upstream_lines": 185,
+   "package_lines": 192
+  },
+  {
+   "path": "GroupApproximation/PropertyT/ClassTwoOrthogonality.lean",
+   "upstream_sha256": "93f0f16c85b95d06d24d53692000e33b7aa3ecc74ddd12721b6f15f4e2de6896",
+   "package_sha256": "4b9ffcbdf4fc86cb3851e326d3f4fc1b313c29f4e44dec07bea4c57dd5ea3ac3",
+   "upstream_lines": 149,
+   "package_lines": 156
+  },
+  {
+   "path": "GroupApproximation/PropertyT/EJZIntegralGeneralRankReduction.lean",
+   "upstream_sha256": "4bcb4bdd4a0068f6fb8ebc9e4ef1a1d445766fff27c19d2e587b98fd72c486e4",
+   "package_sha256": "8a44ee6dc0f9f095ed185ff6b6233df262b59f599d182a59695fbd198f638842",
+   "upstream_lines": 190,
+   "package_lines": 196
+  },
+  {
+   "path": "GroupApproximation/PropertyT/EJZIntegralReduction.lean",
+   "upstream_sha256": "28c1652feb77e254cb6e80e0a939df72c2fa16fab7727ff9abffcd4a32928ac4",
+   "package_sha256": "78552011bf51627d22d469c3a5211fbb5fe42a7386f164394e3f16eda7ac2e0b",
+   "upstream_lines": 73,
+   "package_lines": 79
+  },
+  {
+   "path": "GroupApproximation/PropertyT/ExponentFreeClassTwoOrthogonality.lean",
+   "upstream_sha256": "54d8961986103a436c91264808718d59e8e0f3687421c4d9c2aff93e8fb04a8d",
+   "package_sha256": "4b4fbf57ac0581ddb5ce0d987ebaa07a312e412e7fbf9276dfb6121a1b4efd25",
+   "upstream_lines": 904,
+   "package_lines": 911
+  },
+  {
+   "path": "GroupApproximation/PropertyT/FiniteClassTwoDecompositionBound.lean",
+   "upstream_sha256": "9cb59de88159d89f413e4c647f0bb4cd7010fb39dc18f43beab5a75f547b4ae6",
+   "package_sha256": "ad0cf77eb3aa774ce1d97a91308e8d6504be923031ed15d30c82bf6b24787bbd",
+   "upstream_lines": 91,
+   "package_lines": 98
+  },
+  {
+   "path": "GroupApproximation/PropertyT/FiniteClassTwoOrthogonality.lean",
+   "upstream_sha256": "689de60eb6df36e3d39f2c911b24eda903fb6f2f649d05234bc8277b91722c03",
+   "package_sha256": "c00abb0a4214b7db316f9ac56baf43cfabc82365b71b4c2245f23a9d747c5d26",
+   "upstream_lines": 598,
+   "package_lines": 605
+  },
+  {
+   "path": "GroupApproximation/PropertyT/FiniteFieldElementaryPropertyT.lean",
+   "upstream_sha256": "f8700d4d44e7a337544aeb33baa2a747c152fde007b51f722d58f96bebaec78a",
+   "package_sha256": "058346642e476bfaa4c402ff4420af132aed9b0bc00745834ffe492324d5ff01",
+   "upstream_lines": 361,
+   "package_lines": 368
+  },
+  {
+   "path": "GroupApproximation/PropertyT/FiniteGroupAverage.lean",
+   "upstream_sha256": "55578eaa4d53661cc97f20ede2ee85f88d206b444434b724f5464e19d4438a9d",
+   "package_sha256": "e03e70d4a610a3c376d287acbac000eebbe24d0b3f916ed3bac51bb6399e916a",
+   "upstream_lines": 209,
+   "package_lines": 216
+  },
+  {
+   "path": "GroupApproximation/PropertyT/FiniteInvolutionDecomposition.lean",
+   "upstream_sha256": "75790676cff65a1837394d7bc52c587bee41721e305f699f558716cdba0e29bf",
+   "package_sha256": "1f8a26f4649b07d25aac428d6c53f11b3eaf579c93437bddc928ea051c7bdeb5",
+   "upstream_lines": 683,
+   "package_lines": 690
+  },
+  {
+   "path": "GroupApproximation/PropertyT/FiniteOrbitRepresentation.lean",
+   "upstream_sha256": "909560d1c68e264a57d7f70bbcf671d65966aa6ba7291e21ef074e0baeb28e0c",
+   "package_sha256": "51852790c1d65264d01a5403a170f3d90635776c95d24b09762ba117a1fa198d",
+   "upstream_lines": 102,
+   "package_lines": 109
+  },
+  {
+   "path": "GroupApproximation/PropertyT/FinitelyGeneratedRing.lean",
+   "upstream_sha256": "01a6ac175a2b6bd9006d39501d6d8708357642ebd4076a5c934a914e16078471",
+   "package_sha256": "70d7a8188387f1e36ef7b4c33785e300ea61257346726406a8fae3af7770acc1",
+   "upstream_lines": 203,
+   "package_lines": 210
+  },
+  {
+   "path": "GroupApproximation/PropertyT/FinitelyGeneratedRingPermanence.lean",
+   "upstream_sha256": "824bcbf5f283530e4c34b2a4c90cc7e0de87685134a0d74404e04ae636ed7433",
+   "package_sha256": "64f2552538225952c32e6d96bc41a5e3ea4a346550d2d0a24a234c379b663b89",
+   "upstream_lines": 44,
+   "package_lines": 50
+  },
+  {
+   "path": "GroupApproximation/PropertyT/FreeAlgebraDegree.lean",
+   "upstream_sha256": "7c553e454472f5dfbf4c8822b941887da8aeca7cf098dc5d43b7880fce4aabae",
+   "package_sha256": "98e055b600f4aca42fde71d3e8bfee028a710c3b2cbe8aa58c76202a87073f4d",
+   "upstream_lines": 445,
+   "package_lines": 464
+  },
+  {
+   "path": "GroupApproximation/PropertyT/FreeElementaryPropertyT.lean",
+   "upstream_sha256": "13fa5aa3dbe24d80df6ff00d6bb03d698e2b3aa980e82002d70ba6bb869fb449",
+   "package_sha256": "f2b0b749deeb279634d75786ab01a35c317f85a3ec8db0add22673005a0efc2d",
+   "upstream_lines": 306,
+   "package_lines": 313
+  },
+  {
+   "path": "GroupApproximation/PropertyT/FreeRootActions.lean",
+   "upstream_sha256": "5d6b32edf258169163661cbc25739e78455744bdeb9e5baa86065402e8b2815a",
+   "package_sha256": "6c1eeb955efa8f5cd99a37f438719fb5939c0603a7743e65f4592bad21eebf1b",
+   "upstream_lines": 61,
+   "package_lines": 68
+  },
+  {
+   "path": "GroupApproximation/PropertyT/FreeRootCharacterValuation.lean",
+   "upstream_sha256": "aada16608381e2cf7bcdb915dd42a9066aa338c24293f250c331d2c3c7d27966",
+   "package_sha256": "1f77ffb2cd14940a703232d279303bb45492d09760663b3bd76c54c971794420",
+   "upstream_lines": 2750,
+   "package_lines": 2759
+  },
+  {
+   "path": "GroupApproximation/PropertyT/FreeRootCharacterValuationBase.lean",
+   "upstream_sha256": "a4e1bc9cda3b8c32ebc90fd0a58f50889f41059d1d41f4a19046268e0dc2d34d",
+   "package_sha256": "9295b655b1e3f32d0a432417a97fd0a3798f30d7baf1902cf719e53685ae1d1e",
+   "upstream_lines": 2086,
+   "package_lines": 2096
+  },
+  {
+   "path": "GroupApproximation/PropertyT/FreeRootFiltration.lean",
+   "upstream_sha256": "cc285608c6bdd1fba93f06c568bc7c60042a1ffd5911bf0513a794decd7ca6fe",
+   "package_sha256": "7b153353066e6ba9dbc7adcc1c7a3f2fff2da5e86ba39309ce2ffcc892158b62",
+   "upstream_lines": 85,
+   "package_lines": 92
+  },
+  {
+   "path": "GroupApproximation/PropertyT/FreeRootFunctionalValuation.lean",
+   "upstream_sha256": "1fd6cb8593507f1f83fe23c540ece9b598d82f922ab294ebc4de35a4cf762682",
+   "package_sha256": "935e6a31f3dcc16ae7281d05fc7602c7fb38a3b902ec17039d7b6e7c050b656b",
+   "upstream_lines": 795,
+   "package_lines": 805
+  },
+  {
+   "path": "GroupApproximation/PropertyT/FreeRootPlane.lean",
+   "upstream_sha256": "1e7024f942e11bf9574924ecaea8e9e413d1990cfb115d2801c2dd066c48bf74",
+   "package_sha256": "2b94255bffc65643dd46808ec806590f4602f4105d1e93af2bcf0a3debc80948",
+   "upstream_lines": 500,
+   "package_lines": 507
+  },
+  {
+   "path": "GroupApproximation/PropertyT/FreeRootPlaneFourier.lean",
+   "upstream_sha256": "6e735ab8ffef16900b51d8f4a34d3e4c2a680bc8307a84b93d802f4aa595240a",
+   "package_sha256": "90526416fee10c28188d6005b1356000a59ce402aa6b7fadd79f03a239a0eb14",
+   "upstream_lines": 1133,
+   "package_lines": 1140
+  },
+  {
+   "path": "GroupApproximation/PropertyT/FreeRootPlaneMass.lean",
+   "upstream_sha256": "067d8507ca67f1f146f8f1ba102ccbdafe2f4692a26dda49c39fc6322b59ce6e",
+   "package_sha256": "e2abaadeac4465ac54b801be82414de12013dfda3e4912960e633c75982d7093",
+   "upstream_lines": 1818,
+   "package_lines": 1825
+  },
+  {
+   "path": "GroupApproximation/PropertyT/FreeRootPlaneMassBase.lean",
+   "upstream_sha256": "da5370a402b519c05bb2e8fb2daa5aba525fe271741f789326af582e11bb605a",
+   "package_sha256": "b6c4cd1fd23a27db1d430ad0c035135ebc9873e1b99602c89eeb968f1ab38722",
+   "upstream_lines": 1477,
+   "package_lines": 1484
+  },
+  {
+   "path": "GroupApproximation/PropertyT/IntegralCharacterMass.lean",
+   "upstream_sha256": "7356ade3e5ca32be154db21fe817fa4b2907165f93848c3c718977e3b13260cf",
+   "package_sha256": "07d6a0036095c0ee434c020618617af96eafb9d9937dd241388c23b883a2c9f3",
+   "upstream_lines": 515,
+   "package_lines": 522
+  },
+  {
+   "path": "GroupApproximation/PropertyT/IntegralColumnPlaneClosure.lean",
+   "upstream_sha256": "c34571dcaabc0f4f729ff2370a500a579fd937594a7a67783a5ce9e8bf877a1f",
+   "package_sha256": "c67bf1db20efe3c0e75b0d0c7cadbe9345554d0715f9fa51c767376e227026cb",
+   "upstream_lines": 498,
+   "package_lines": 502
+  },
+  {
+   "path": "GroupApproximation/PropertyT/IntegralColumnPlaneReduction.lean",
+   "upstream_sha256": "9ef9dbcea4790025005e204c0169477e5c0940862bf31afa62011e605649f472",
+   "package_sha256": "f89742144162b0162425e382a527dd0fd6d93e0746c67171b98b1de72514a0d7",
+   "upstream_lines": 351,
+   "package_lines": 358
+  },
+  {
+   "path": "GroupApproximation/PropertyT/IntegralColumnPlaneRootReduction.lean",
+   "upstream_sha256": "922a5dc70b12e1db1a61a2ca5dfdf956711784050eb643db865c891e1663d833",
+   "package_sha256": "ebbf8a66a4da2992591f278c071fd43bbe07c6d04a20c1039d606baddce95a38",
+   "upstream_lines": 299,
+   "package_lines": 306
+  },
+  {
+   "path": "GroupApproximation/PropertyT/IntegralColumnPlaneSpanning.lean",
+   "upstream_sha256": "2db9248d2e8b9aa742629d133d0a818f6bd68358e07d0c0ebc3da424f25d3d28",
+   "package_sha256": "5f82383073e7a37146ac5fc00f49811adc6bd471ec1a6806e3de5c3542c465fe",
+   "upstream_lines": 214,
+   "package_lines": 221
+  },
+  {
+   "path": "GroupApproximation/PropertyT/IntegralColumnPlaneSpectralCoreBound.lean",
+   "upstream_sha256": "9fbe08d74ccd340467eb3c71bf2a53e336d2605119f2c32538250992355b96ba",
+   "package_sha256": "d6042ee3ad101fa788f5f8c552ea81ff043b945d29af6bd734047d348e2e58fb",
+   "upstream_lines": 250,
+   "package_lines": 259
+  },
+  {
+   "path": "GroupApproximation/PropertyT/IntegralColumnPlaneSpectralMassBound.lean",
+   "upstream_sha256": "f4da58f6ceaa790a49177d9ded37c6eb97fa9243d231f63ba7a566fbc80ca99f",
+   "package_sha256": "ef583b66199f7493e3338ffad5b543420a4a21ba5bf8acc9d935a53c912fe9bc",
+   "upstream_lines": 2337,
+   "package_lines": 2349
+  },
+  {
+   "path": "GroupApproximation/PropertyT/IntegralColumnPlaneSpectralMeasure.lean",
+   "upstream_sha256": "08bc5a7bc8e62e2e983ebe045e31eec1d928b3977a6ac1bcea5977432f99458f",
+   "package_sha256": "c9f84096881ffa1c09776232d97aa6f6c3e02b4eb91d035361c71becf7e14de8",
+   "upstream_lines": 247,
+   "package_lines": 254
+  },
+  {
+   "path": "GroupApproximation/PropertyT/IntegralColumnPlaneSpectralShear.lean",
+   "upstream_sha256": "125d4785eae6a1e22fb42b4951e7e1982855b27b26d2a76760c31cfa59686c89",
+   "package_sha256": "de3145059ba9cf40b5db90069a26ed52b06135ca7a65fa2b653d720aeba9f5ce",
+   "upstream_lines": 318,
+   "package_lines": 327
+  },
+  {
+   "path": "GroupApproximation/PropertyT/IntegralColumnPlaneSpectralTorus.lean",
+   "upstream_sha256": "5357d83bbbd93e13fd4de92c23cc9173b03e755e5e7520696122384f6bcbb570",
+   "package_sha256": "2bca424517258a64c3f15b97d71108b4022850ce0b3eb1a137cad452ca0c14c2",
+   "upstream_lines": 682,
+   "package_lines": 690
+  },
+  {
+   "path": "GroupApproximation/PropertyT/IntegralGeneratorShearDescent.lean",
+   "upstream_sha256": "f7a574a1d6b58f4ffe3bfa455c0a805bb62160842934f9769ae30188dba900d6",
+   "package_sha256": "2bcea694ba60abe599e3e002dcece56d7a52dc95d2dacab1dd634049878ab6ef",
+   "upstream_lines": 599,
+   "package_lines": 606
+  },
+  {
+   "path": "GroupApproximation/PropertyT/IntegralGeneratorShearDescentMass.lean",
+   "upstream_sha256": "bd4a064f8bd8a14e294adcc8cc6183a34adb5603f9b4c5645435e0eb0b6136c8",
+   "package_sha256": "2f3f6c54e7e5b98a0c9ef2583477914e6efad9a2d13799f5713f5f9e998267a1",
+   "upstream_lines": 822,
+   "package_lines": 829
+  },
+  {
+   "path": "GroupApproximation/PropertyT/IntegralGeneratorShearMass.lean",
+   "upstream_sha256": "1e6b98d0265826c94b78be9f75bb8c5821e3df7019f96dc0ca9d32d1ae66dd1b",
+   "package_sha256": "1e516cc8d76436d170660873bf354ad1bed59cf4c11c340f05b2bc036c32f20b",
+   "upstream_lines": 300,
+   "package_lines": 307
+  },
+  {
+   "path": "GroupApproximation/PropertyT/IntegralGeneratorShearSelector.lean",
+   "upstream_sha256": "e9dd6ae7ab3198fc8eaf51183799a53ca939beb1edac99556db8a8704559130e",
+   "package_sha256": "d034938f575ed160ed70e3225b131e4e2a2bc8d56749ee6fb7e98afdbb0bc9b2",
+   "upstream_lines": 286,
+   "package_lines": 293
+  },
+  {
+   "path": "GroupApproximation/PropertyT/InvolutionSplitting.lean",
+   "upstream_sha256": "e90bf0682578c082a1af0699647c6edcee75274de2ebd41efbb5cd2f1513db28",
+   "package_sha256": "c6d61f775fce2ef737350f2b99b0e0da530e3dbacf65c15fd2bdcd1abd851d12",
+   "upstream_lines": 339,
+   "package_lines": 346
+  },
+  {
+   "path": "GroupApproximation/PropertyT/KassabovBorelMeasureInequalities.lean",
+   "upstream_sha256": "bb2fee08dea4edc1e2dcfceb7687f99516dc840ffcf2c44ea7c3e30cd07781fc",
+   "package_sha256": "a0630702c7281651fb3c462b1d54a1b9ec99bffaf68ebfc9a86d2d7c63fdd183",
+   "upstream_lines": 137,
+   "package_lines": 144
+  },
+  {
+   "path": "GroupApproximation/PropertyT/KassabovMeasureInequalities.lean",
+   "upstream_sha256": "da16767f2eb87b8fa55c75461fda27180f937ec1c6db1dbf3012320c97d73441",
+   "package_sha256": "aebc55e8c065797d6ad5688a603f5b151723323a153073c51056c7f3be344ec8",
+   "upstream_lines": 256,
+   "package_lines": 263
+  },
+  {
+   "path": "GroupApproximation/PropertyT/KassabovRankZeroTorusGeometry.lean",
+   "upstream_sha256": "1b670c551a68313d0db5d514e347dbc2780355302bb9cf2b1f57a5c6de0e49dd",
+   "package_sha256": "77694feee5371d6b15f520b85d3c907934e133bc7825e477a4b943ae810ec5dd",
+   "upstream_lines": 1285,
+   "package_lines": 1294
+  },
+  {
+   "path": "GroupApproximation/PropertyT/KassabovTorusNumerics.lean",
+   "upstream_sha256": "96fb7039fa32d7404085363abc4ec9ac178185e9fcf762f462adc0ebad5d04ce",
+   "package_sha256": "fb4989b6ab3dcbce6eb37c42c9d1e9fd6c5176f39bb52725c6d2fdaba63bb0d0",
+   "upstream_lines": 90,
+   "package_lines": 97
+  },
+  {
+   "path": "GroupApproximation/PropertyT/NormalEdgeCodistance.lean",
+   "upstream_sha256": "dc154f1b24d485f282a928ccd320605db9461320530cbb0d5235f4a84d8ddfe1",
+   "package_sha256": "16f400c7414a0798166eb429a5e41a2a9fd4dadd926c2853636cd592efc18506",
+   "upstream_lines": 272,
+   "package_lines": 279
+  },
+  {
+   "path": "GroupApproximation/PropertyT/OrthogonalRepresentationDecomposition.lean",
+   "upstream_sha256": "758cb1edf93d218be52193c998e428d9725b0f33c42e3e4de779e72eae52ff5f",
+   "package_sha256": "390e2ccd96dd5c0580a4cc8a23c02aecd869d6d9690a6bde1240fef808e137d2",
+   "upstream_lines": 371,
+   "package_lines": 378
+  },
+  {
+   "path": "GroupApproximation/Sofic/Asymptotics.lean",
+   "upstream_sha256": "5d862b3a8ed194650a5a32691638a45ed1ba8a2e1420c853bf631146fd615e7d",
+   "package_sha256": "77cbdaca01d19f6f56bc343ee4fe0f349c59395edb7baf0f8092dd0b3c07de85",
+   "upstream_lines": 245,
+   "package_lines": 252
+  },
+  {
+   "path": "GroupApproximation/Sofic/CentralCoverInheritance.lean",
+   "upstream_sha256": "7b5d3485673f3ee1859964359c715e6fed2d9e0aab19e8ddcb7c0a0ce9262eff",
+   "package_sha256": "5675785b4fbb5e7345169a0dd0e06cb05b3e61627c833c90874be359c83a706d",
+   "upstream_lines": 363,
+   "package_lines": 370
+  },
+  {
+   "path": "GroupApproximation/Sofic/Hyperlinear.lean",
+   "upstream_sha256": "53509f9c9f52fcd6834b512ec201a34383e48694f2eb6ee37f25ff14f6715190",
+   "package_sha256": "19bdc604eb0bf11564c9856ca772885e3d2102630f7b31cf12385317fbc4edd3",
+   "upstream_lines": 346,
+   "package_lines": 353
+  },
+  {
+   "path": "GroupApproximation/Sofic/HyperlinearMetric.lean",
+   "upstream_sha256": "be5d52a598b5f0198878a9954ff856f5172b82e9c1af73c8fb85ef9bea81d38a",
+   "package_sha256": "8486746c4a6233dda5e1f56ae2082d74f13b5000dbda4210ac0237b36453a523",
+   "upstream_lines": 103,
+   "package_lines": 110
+  },
+  {
+   "path": "GroupApproximation/Sofic/Sofic.lean",
+   "upstream_sha256": "e9297f3b80e9fb40f9258aa7aa5f13df00c89442f484ab92144c16b6e64dee2b",
+   "package_sha256": "41da67a67468ae6910b3a3f5c7e2de1baacc8525abe8ea4c76f4592a90b642b7",
+   "upstream_lines": 433,
+   "package_lines": 440
+  },
+  {
+   "path": "GroupApproximation/Sofic/SoficAmplification.lean",
+   "upstream_sha256": "cc6fea4dc1d91670ff616a442dfb69563ea625b92c19ec2a3572f6b23af2d432",
+   "package_sha256": "eea78cdb579842222e81b58f06d0dbd07096f9c5d887d0d9fbd854d7fc2dadd8",
+   "upstream_lines": 301,
+   "package_lines": 309
+  },
+  {
+   "path": "GroupApproximation/Sofic/SoficPositiveControl.lean",
+   "upstream_sha256": "8b2ccb12dacaa368d5cc10be122c5a444fa23005e2c3283bf9684bb55b128c21",
+   "package_sha256": "455aa293d79533803b8e8a8e6200b03df0ca68e0dc56f74fb635df2a10397eaf",
+   "upstream_lines": 195,
+   "package_lines": 202
+  },
+  {
+   "path": "GroupApproximation/Sofic/SoficTransfer.lean",
+   "upstream_sha256": "e8aa42b90038f95578060fcbc8ec539504206835c1b34d56b777784c0a8dc0c4",
+   "package_sha256": "8aee441c63b9aeab74d02b2376b093de71f1f7ca225276c4406bcdccf735f56c",
+   "upstream_lines": 77,
+   "package_lines": 84
+  },
+  {
+   "path": "GroupApproximation/Steinberg/A2Kazhdan.lean",
+   "upstream_sha256": "b6e4f24f0298e3eebdf7e2864d13f8b5ca62af938d3b37b8f64e1fe7e260bd03",
+   "package_sha256": "7f99a2bc8707a1b781661e74543272f4f9cea1a9f0af3bae0b9fdbb18209434e",
+   "upstream_lines": 76,
+   "package_lines": 83
+  },
+  {
+   "path": "GroupApproximation/Steinberg/A2System.lean",
+   "upstream_sha256": "cd8ed35e112f3745d5c65454aa46163946de0045333e4fd3069c708e24916e40",
+   "package_sha256": "75b83f160530e6e3a3390a926bf4d6b3914998d3a94c82a538ba3a8295362dd6",
+   "upstream_lines": 79,
+   "package_lines": 86
+  },
+  {
+   "path": "GroupApproximation/Steinberg/Basic.lean",
+   "upstream_sha256": "ac4cf670bc5ee872ee67f5685014070abd7317379801587ddc269c778b3b6b57",
+   "package_sha256": "bce580a9cf961594131c464d94ba876edab01242444e09e0cc46666e82f85a03",
+   "upstream_lines": 218,
+   "package_lines": 227
+  },
+  {
+   "path": "GroupApproximation/Steinberg/ElementaryIndexPadding.lean",
+   "upstream_sha256": "a40280bfed15f063fa30bfa9f90a1ed43bf42e2c13bed73ef7e7d7ced813e2ad",
+   "package_sha256": "8e805501e767709156a5a899bdcdb63555e896f8dc29ca9dd14afbe94ffe601f",
+   "upstream_lines": 155,
+   "package_lines": 162
+  },
+  {
+   "path": "GroupApproximation/Steinberg/FiniteControl.lean",
+   "upstream_sha256": "b0ef5caf102af9a075113c2f47779b8c9ddbf78c928e11b1a3183506e5d29086",
+   "package_sha256": "a871d47391fa27c0fbe842ceba9da4b6bef89c9aa3c07c424e9a372bdd7cbb59",
+   "upstream_lines": 127,
+   "package_lines": 134
+  },
+  {
+   "path": "GroupApproximation/Steinberg/FreePropertyT.lean",
+   "upstream_sha256": "cdfbb1ed2c5f4633ece3ba9179d70c6afe60c9b1aaa9a6f6f33fc5e679361a7d",
+   "package_sha256": "54a813dae714b2d219bbbc4dc56a288d5839a5457fd9d87c31517bb180058e22",
+   "upstream_lines": 225,
+   "package_lines": 232
+  },
+  {
+   "path": "GroupApproximation/Steinberg/FreeRingPresentation.lean",
+   "upstream_sha256": "f05e9a08ac5af3d942f6aba0b97f0673e8cab7e7757fa1d865656fe3dd9d6c50",
+   "package_sha256": "c0dae75ae2e7a8e40003d4a95197a0cc3c79cde5032f1c7b1256e86bbb28f926",
+   "upstream_lines": 125,
+   "package_lines": 132
+  },
+  {
+   "path": "GroupApproximation/Steinberg/Functoriality.lean",
+   "upstream_sha256": "9c2538fed420915a00e823605c7e44893f5bc78364688704fdee64d0b9794b3b",
+   "package_sha256": "8a410af3853ba2814b26d575eff02cf0f12b0fcde87b5d81bcae3d9d16a0d4c3",
+   "upstream_lines": 169,
+   "package_lines": 178
+  },
+  {
+   "path": "GroupApproximation/Steinberg/GeneralRankElementaryPropertyT.lean",
+   "upstream_sha256": "49e30cbae47684f4f09ccff1f8873f1e4ef9c52c8b1daf8c93491d8e15ea1257",
+   "package_sha256": "f596d30f7a58e166c73b5a04a27b35cc4faf0c78aea1600ac8e39a23093dddbf",
+   "upstream_lines": 901,
+   "package_lines": 910
+  },
+  {
+   "path": "GroupApproximation/Steinberg/GeneralRankFiniteFieldPropertyT.lean",
+   "upstream_sha256": "3a56960044af9c4b61f317a1ce4d5dcf96f57d2085b1d479de7f48549b23c8b0",
+   "package_sha256": "8288d78a8bc5b5bd75e6d94d225cb4a059458745b993016267c5091904cbde26",
+   "upstream_lines": 265,
+   "package_lines": 272
+  },
+  {
+   "path": "GroupApproximation/Steinberg/HigherRankFiniteControl.lean",
+   "upstream_sha256": "8e9e5ffbaaa2747b145ea9c63e44fbc91a0300efaac67128fde81e96e788b468",
+   "package_sha256": "a953f32b42f29ad1acbe262983c6414b5ba02613d276d02da86e1395baeaf78e",
+   "upstream_lines": 123,
+   "package_lines": 130
+  },
+  {
+   "path": "GroupApproximation/Steinberg/RootActions.lean",
+   "upstream_sha256": "4510df5c4f45e81cb885294cd13acfc9b14d24e06c7ff5ae2718984280f6bcf0",
+   "package_sha256": "bd4c414cd2fdeb59adb46c9daf6764c55e5400987ef966302fb6cd1eef6435c8",
+   "upstream_lines": 69,
+   "package_lines": 76
+  },
+  {
+   "path": "GroupApproximation/Steinberg/RootCharacterValuation.lean",
+   "upstream_sha256": "bc27e19c77f47706362be8eb5aa15c017a84bf0580f043bd69a7b2fbc87fe677",
+   "package_sha256": "9dcf97aa949a92a30071b3f8a82ffbeac30ba4021ed39155d73d11aad6f63854",
+   "upstream_lines": 2642,
+   "package_lines": 2651
+  },
+  {
+   "path": "GroupApproximation/Steinberg/RootCharacterValuationBase.lean",
+   "upstream_sha256": "fab95f28a6e06288ab783bd09a364cf4a0e736f31075fdc6f3b04aca16ccd744",
+   "package_sha256": "374f5ff505adf34483e7454116639c8f8bed8199e77927392882320e5e10c494",
+   "upstream_lines": 2037,
+   "package_lines": 2047
+  },
+  {
+   "path": "GroupApproximation/Steinberg/RootFiltration.lean",
+   "upstream_sha256": "ef6462f713a99e6bbd341f5dcfad5b746f7c0b085bd1397d9a826db473d15121",
+   "package_sha256": "ef35c3a06ad0bac9c8998a200f709f21102c73d61068991f1c425adfe3acbbb3",
+   "upstream_lines": 81,
+   "package_lines": 88
+  },
+  {
+   "path": "GroupApproximation/Steinberg/RootPlane.lean",
+   "upstream_sha256": "7b3ee8bb0e1f27209fc89a36e419b831990fa66cec88cb5d28aa2454d873de0d",
+   "package_sha256": "63497f97905de1650b9f267f5ccba554e953d8e07e660e4b9dd1a86db391a2fa",
+   "upstream_lines": 501,
+   "package_lines": 508
+  },
+  {
+   "path": "GroupApproximation/Steinberg/RootPlaneFourier.lean",
+   "upstream_sha256": "ef6bb79f83f7ab49fbd4b1adb5c82cd250f632d9a5ee2f4263a0bee39e9ce307",
+   "package_sha256": "e317e10f180a3459bd2b82ecf353f59d7b341892d98e85134c511fff31f4e537",
+   "upstream_lines": 1135,
+   "package_lines": 1142
+  },
+  {
+   "path": "GroupApproximation/SurjunctiveNonsofic/LaurentPair.lean",
+   "upstream_sha256": "6e0362b079ff0dbb055239d70bdc2f6a68e00003e16ad74a447c77661270be89",
+   "package_sha256": "55262345917052af0772b7c3d3ad608d41a92d7f46f9fc2550ebeed64ffc4182",
+   "upstream_lines": 233,
+   "package_lines": 240
+  },
+  {
+   "path": "GroupApproximation/SurjunctiveNonsofic/LaurentPairKazhdan.lean",
+   "upstream_sha256": "da965bb72f4c8aa6aae2275b732524f498adecad3ed5dc135b3589151b87d421",
+   "package_sha256": "acc279e32ba7573a0dd373b693fc66d53a50d0fb780a053651b531805f844969",
+   "upstream_lines": 68,
+   "package_lines": 75
+  }
+ ]
+}
