@@ -13,8 +13,9 @@ License: MIT, except third-party code, which keeps its own licence. Third-party 
 [B0139](batches/B0139/NOTICE) (Apache-2.0), [B0140](batches/B0140/NOTICE) (MIT),
 [B0146](batches/B0146/NOTICE) (Apache-2.0; MIT or CC0 1.0), [B0158](batches/B0158/NOTICE) (MIT or
 CC0 1.0), [B0159](batches/B0159/NOTICE) (Apache-2.0), [B0171](batches/B0171/NOTICE) (MIT or CC0
-1.0), [B0172](batches/B0172/NOTICE) (Apache-2.0) and [B0175](batches/B0175/NOTICE) (Apache-2.0; MIT
-or CC0 1.0); each batch's NOTICE lists the files, their source and their licence.
+1.0), [B0172](batches/B0172/NOTICE) (Apache-2.0), [B0175](batches/B0175/NOTICE) (Apache-2.0; MIT or
+CC0 1.0) and [B0187](batches/B0187/NOTICE) (Apache-2.0); each batch's NOTICE lists the files, their
+source and their licence.
 
 - [B0187](batches/B0187)
   - R0495 Isometric embeddings by single commutators: for every field k and sequence of countable groups G_j with rank metrics d_j as in R0494 there are a countably infinite two-generated simple unital ring D with a unique normalized Sylvester matrix rank r, faithful and realizable in a matrix rank ultraproduct over k indexed by ℕ, and embeddings f_j into Dˣ with r(f_j(g) − f_j(h)) = d_j(g,h) for all g,h. There is a countable simple von Neumann regular unital subring B ⊆ D with unique normalized Sylvester matrix rank r|B and comparison as in R0493, and a fixed b ∈ Bˣ such that for every j,g there is an a ∈ Bˣ with f_j(g) = aba⁻¹b⁻¹. For groups linear sofic over k one can choose d_j with d_j(g,1) ≥ 1/3 for g ≠ 1
