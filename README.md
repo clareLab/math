@@ -12,9 +12,9 @@ License: MIT, except third-party code, which keeps its own licence. Third-party 
 (Apache-2.0), [B0132](batches/B0132/NOTICE) (Apache-2.0; MIT or CC0 1.0),
 [B0139](batches/B0139/NOTICE) (Apache-2.0), [B0140](batches/B0140/NOTICE) (MIT),
 [B0146](batches/B0146/NOTICE) (Apache-2.0; MIT or CC0 1.0), [B0158](batches/B0158/NOTICE) (MIT or
-CC0 1.0), [B0159](batches/B0159/NOTICE) (Apache-2.0), [B0171](batches/B0171/NOTICE) (MIT or CC0 1.0)
-and [B0172](batches/B0172/NOTICE) (Apache-2.0); each batch's NOTICE lists the files, their source
-and their licence.
+CC0 1.0), [B0159](batches/B0159/NOTICE) (Apache-2.0), [B0171](batches/B0171/NOTICE) (MIT or CC0
+1.0), [B0172](batches/B0172/NOTICE) (Apache-2.0) and [B0175](batches/B0175/NOTICE) (Apache-2.0; MIT
+or CC0 1.0); each batch's NOTICE lists the files, their source and their licence.
 
 - [B0177](batches/B0177)
   - R0456 The rank condition and minimal regular extensions of projective states: a unital ring R satisfies the rank condition if and only if it admits a unital homomorphism to a von Neumann regular ring with a faithful Sylvester matrix rank, and then admits an embedding into such a ring if R is simple. Every nonzero stably finite R admits such a homomorphism. Every normalised state on the monoid of finitely generated projective right R-modules extends on idempotents to a regular Sylvester matrix rank minimal among all Sylvester matrix ranks in pointwise order. Every Sylvester matrix rank dominates such a minimal regular rank agreeing with it on all idempotent matrices. Every minimal Sylvester matrix rank is regular and any two comparable Sylvester matrix ranks agree on all idempotent matrices
