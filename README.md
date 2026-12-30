@@ -15,8 +15,9 @@ License: MIT, except third-party code, which keeps its own licence. Third-party 
 CC0 1.0), [B0159](batches/B0159/NOTICE) (Apache-2.0), [B0171](batches/B0171/NOTICE) (MIT or CC0
 1.0), [B0172](batches/B0172/NOTICE) (Apache-2.0), [B0175](batches/B0175/NOTICE) (Apache-2.0; MIT or
 CC0 1.0), [B0187](batches/B0187/NOTICE) (Apache-2.0), [B0190](batches/B0190/NOTICE) (Apache-2.0),
-[B0191](batches/B0191/NOTICE) (Apache-2.0) and [B0192](batches/B0192/NOTICE) (MIT or CC0 1.0); each
-batch's NOTICE lists the files, their source and their licence.
+[B0191](batches/B0191/NOTICE) (Apache-2.0), [B0192](batches/B0192/NOTICE) (MIT or CC0 1.0) and
+[B0193](batches/B0193/NOTICE) (Apache-2.0); each batch's NOTICE lists the files, their source and
+their licence.
 
 - [B0193](batches/B0193)
   - R0524 Small norm kernels and class number growth: for a prime p and a ℤₚ × D-extension of a number field with D finite abelian put Cᵢ = pⁱℤₚ × 1. Suppose some finite prime ramifies and Cₙ lies in the inertia group of every ramified finite prime, n ≥ 0. Write Y for the ordinary unramified Iwasawa module, Jᵢ for the kernel of restriction from Y to the ordinary unramified abelian pro-p quotient at the field fixed by Cᵢ and Aᵢ for its ordinary p-class group. The norm Aₙ₊₁ → Aₙ is onto, and its kernel has p-rank t < (p−1)pⁿ iff the p-valuation of the class number increases by less than (p−1)pⁿ. In this case the kernel is isomorphic to Jₙ/pJₙ, Y is finitely generated over ℤₚ of rank ≤ t and for every i ≥ n, Jᵢ₊₁ = pJᵢ, the adjacent norm is onto with kernel killed by p and the increase in the p-valuation of the class number equals its kernel p-rank and is nonincreasing.
