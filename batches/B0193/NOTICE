@@ -1,0 +1,10 @@
+vendor/ holds one Lean library of other authors, Nyll. Its directory carries its licence,
+a NOTICE and PROVENANCE.md. Only the 1117 Lean files in the import closure of the modules
+of B0193/ are shipped, at their upstream paths, unchanged.
+
+- vendor/ClassFieldTheory holds the library Nyll of n-yamaguchi-0729/ClassFieldTheory
+  at commit dd6dad148c10d51f94b4d1972d89a4fcaff89314
+  (https://github.com/n-yamaguchi-0729/ClassFieldTheory), licensed under the Apache
+  License 2.0, with the included pi1 attribution and licence.
+
+No file of vendor/ contains modified Lean source. No file of B0193/ contains third-party source.
