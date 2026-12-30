@@ -14,9 +14,9 @@ License: MIT, except third-party code, which keeps its own licence. Third-party 
 [B0146](batches/B0146/NOTICE) (Apache-2.0; MIT or CC0 1.0), [B0158](batches/B0158/NOTICE) (MIT or
 CC0 1.0), [B0159](batches/B0159/NOTICE) (Apache-2.0), [B0171](batches/B0171/NOTICE) (MIT or CC0
 1.0), [B0172](batches/B0172/NOTICE) (Apache-2.0), [B0175](batches/B0175/NOTICE) (Apache-2.0; MIT or
-CC0 1.0), [B0187](batches/B0187/NOTICE) (Apache-2.0), [B0190](batches/B0190/NOTICE) (Apache-2.0) and
-[B0191](batches/B0191/NOTICE) (Apache-2.0); each batch's NOTICE lists the files, their source and
-their licence.
+CC0 1.0), [B0187](batches/B0187/NOTICE) (Apache-2.0), [B0190](batches/B0190/NOTICE) (Apache-2.0),
+[B0191](batches/B0191/NOTICE) (Apache-2.0) and [B0192](batches/B0192/NOTICE) (MIT or CC0 1.0); each
+batch's NOTICE lists the files, their source and their licence.
 
 - [B0192](batches/B0192)
   - R0521 Mod p homology growth of compact special groups with arbitrarily large gaps and limits accumulating at the smaller chain, with every subgroup Hughes-free embeddable, sharpening R0387 and R0224: for every prime p and every real number b there are a connected compact nonpositively curved A-special cube complex X of dimension 5 with fundamental group G, all of whose subgroups are Hughes-free embeddable, descending chains (G_j), (G′_j) of normal subgroups of G of p-power index with trivial intersection and G′_j ≤ G_j, a real number λ > b and μ ∈ ℕ such that dim H_4(G_j; F_p)/[G : G_j] → λ, dim H_4(G′_j; F_p)/[G : G′_j] → 0, dim H_3(G_j; F_p)/[G : G_j] → μ + λ and dim H_3(G′_j; F_p)/[G : G′_j] → μ, and such chains (G⁽ⁱ⁾_j) for i ∈ ℕ with G′_j ≤ G⁽ⁱ⁺¹⁾_j ≤ G⁽ⁱ⁾_j ≤ G_j and G⁽ⁱ⁾_j = G′_j for j ≤ i and real numbers t_i > 0 with t_i → 0 such that dim H_4(G⁽ⁱ⁾_j; F_p)/[G : G⁽ⁱ⁾_j] → t_i and dim H_3(G⁽ⁱ⁾_j; F_p)/[G : G⁽ⁱ⁾_j] → μ + t_i
