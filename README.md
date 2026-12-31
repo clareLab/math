@@ -16,8 +16,9 @@ CC0 1.0), [B0159](batches/B0159/NOTICE) (Apache-2.0), [B0171](batches/B0171/NOTI
 1.0), [B0172](batches/B0172/NOTICE) (Apache-2.0), [B0175](batches/B0175/NOTICE) (Apache-2.0; MIT or
 CC0 1.0), [B0187](batches/B0187/NOTICE) (Apache-2.0), [B0190](batches/B0190/NOTICE) (Apache-2.0),
 [B0191](batches/B0191/NOTICE) (Apache-2.0), [B0192](batches/B0192/NOTICE) (MIT or CC0 1.0),
-[B0193](batches/B0193/NOTICE) (Apache-2.0) and [B0195](batches/B0195/NOTICE) (Apache-2.0); each
-batch's NOTICE lists the files, their source and their licence.
+[B0193](batches/B0193/NOTICE) (Apache-2.0), [B0195](batches/B0195/NOTICE) (Apache-2.0) and
+[B0198](batches/B0198/NOTICE) (Apache-2.0); each batch's NOTICE lists the files, their source and
+their licence.
 
 - [B0198](batches/B0198)
   - R0543 Quadratic twist ranks with local conditions: given the external theorems (ExternalTheorems 𝒜 w) for a class 𝒜 of 2-adic realizations and root number data w, including finiteness of Ш and the BSD rank formula, let E be an elliptic curve over a number field F, S a finite set of primes containing those above 2 and all primes where the given model fails to be integral with unit discriminant, and Ω a nonempty set of tuples of local square classes at S and all infinite places. For every quadratic twist the Hasse–Weil L-function admits analytic continuation to a neighbourhood of {Re s > 1} ∪ {1}, with order at 1 independent of the continuation. Among quadratic characters of F localizing into Ω, ordered by relative discriminant norm, the rank and the analytic rank both equal (1 − W)/2 with relative density one, where W is the global root number of the twist. The frequency of W = −1 tends to the proportion ρ in Ω of tuples for which ∏_v w_v(E, ξ_v)·(ξ_v, −1)_v = −1, with the product over S and infinity and weights ∏_{v∈S} N(𝔡(ξ_v))⁻¹. All positive integer moments of either rank tend to ρ, and the frequencies of rank 0, 1 and at least 2 tend to 1 − ρ, ρ and 0.
