@@ -1,0 +1,98 @@
+/-
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
+-/
+
+module
+
+public import Nyll.GaloisCohomology.Kummer.Concrete.RootCharacters
+public import Mathlib.NumberTheory.NumberField.InfinitePlace.Basic
+
+/-!
+# Hilbert symbols at infinite places
+
+At a complex place the Hilbert symbol is trivial.  At a real place, once the
+base field contains the relevant roots of unity, the only nontrivial case is
+the quadratic one: its value is `-1` exactly when both arguments are negative.
+The definition below records that evaluation directly in `μₙ(K)`.
+-/
+
+
+
+@[expose] public section
+
+open scoped NumberField
+open NumberField
+
+noncomputable section
+
+namespace GlobalClassFieldTheory
+namespace Reciprocity
+
+open KummerTheory
+
+variable (K : Type) [Field K] [NumberField K]
+
+open scoped Classical in
+/-- The Hilbert symbol of two global units at an infinite place.  Complex
+places and nonquadratic exponents contribute `1`; a real quadratic place
+contributes `-1` precisely when both real embeddings are negative. -/
+noncomputable def infinitePlaceHilbertSymbol
+    (n : ℕ+) (v : InfinitePlace K) (a b : Kˣ) :
+    nthRootsSubgroup K (n : ℕ) := by
+  by_cases hn : (n : ℕ) = 2
+  · by_cases hv : v.IsReal
+    · by_cases ha : InfinitePlace.embedding_of_isReal hv (a : K) < 0
+      · by_cases hb : InfinitePlace.embedding_of_isReal hv (b : K) < 0
+        · refine ⟨(-1 : Kˣ), ?_⟩
+          change (-1 : Kˣ) ^ (n : ℕ) = 1
+          rw [hn]
+          simp only [neg_sq, one_pow]
+        · exact 1
+      · exact 1
+    · exact 1
+  · exact 1
+
+omit [NumberField K] in
+/-- Every complex infinite place has trivial Hilbert symbol. -/
+@[simp]
+theorem infinitePlaceHilbertSymbol_eq_one_of_isComplex
+    (n : ℕ+) (v : InfinitePlace K) (a b : Kˣ)
+    (hv : v.IsComplex) :
+    infinitePlaceHilbertSymbol K n v a b = 1 := by
+  have hvNotReal : ¬v.IsReal :=
+    InfinitePlace.not_isReal_iff_isComplex.mpr hv
+  simp only [infinitePlaceHilbertSymbol, hvNotReal, ↓reduceDIte, dite_eq_ite, ite_self]
+
+omit [NumberField K] in
+/-- Away from the quadratic exponent, every infinite-place factor is
+trivial. -/
+@[simp]
+theorem infinitePlaceHilbertSymbol_eq_one_of_ne_two
+    (n : ℕ+) (v : InfinitePlace K) (a b : Kˣ)
+    (hn : (n : ℕ) ≠ 2) :
+    infinitePlaceHilbertSymbol K n v a b = 1 := by
+  simp only [infinitePlaceHilbertSymbol, hn, ↓reduceDIte]
+
+omit [NumberField K] in
+/-- Explicit real-place evaluation of the quadratic Hilbert symbol. -/
+theorem infinitePlaceHilbertSymbol_real_apply
+    (n : ℕ+) (v : InfinitePlace K) (a b : Kˣ)
+    (hn : (n : ℕ) = 2) (hv : v.IsReal) :
+    (infinitePlaceHilbertSymbol K n v a b).1 =
+      if InfinitePlace.embedding_of_isReal hv (a : K) < 0 ∧
+          InfinitePlace.embedding_of_isReal hv (b : K) < 0 then
+        (-1 : Kˣ)
+      else
+        1 := by
+  by_cases ha : InfinitePlace.embedding_of_isReal hv (a : K) < 0
+  · by_cases hb : InfinitePlace.embedding_of_isReal hv (b : K) < 0
+    · simp only [infinitePlaceHilbertSymbol, hn, ↓reduceDIte, hv, ha, hb, and_self, ↓reduceIte]
+    · simp only [infinitePlaceHilbertSymbol, hn, ↓reduceDIte, hv, ha, hb, OneMemClass.coe_one,
+      and_false, ↓reduceIte]
+  · simp only [infinitePlaceHilbertSymbol, hn, ↓reduceDIte, hv, ha, OneMemClass.coe_one, false_and,
+    ↓reduceIte]
+
+end Reciprocity
+end GlobalClassFieldTheory
