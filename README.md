@@ -17,8 +17,9 @@ CC0 1.0), [B0159](batches/B0159/NOTICE) (Apache-2.0), [B0171](batches/B0171/NOTI
 CC0 1.0), [B0187](batches/B0187/NOTICE) (Apache-2.0), [B0190](batches/B0190/NOTICE) (Apache-2.0),
 [B0191](batches/B0191/NOTICE) (Apache-2.0), [B0192](batches/B0192/NOTICE) (MIT or CC0 1.0),
 [B0193](batches/B0193/NOTICE) (Apache-2.0), [B0195](batches/B0195/NOTICE) (Apache-2.0),
-[B0198](batches/B0198/NOTICE) (Apache-2.0) and [B0200](batches/B0200/NOTICE) (Apache-2.0); each
-batch's NOTICE lists the files, their source and their licence.
+[B0198](batches/B0198/NOTICE) (Apache-2.0), [B0200](batches/B0200/NOTICE) (Apache-2.0) and
+[B0204](batches/B0204/NOTICE) (Apache-2.0); each batch's NOTICE lists the files, their source and
+their licence.
 
 - [B0204](batches/B0204)
   - R0557 Selmer components of twists with commutative endomorphism algebras: given the semisimple abelian hypotheses (SemisimpleAbelianHypotheses 𝒜) for a class 𝒜 of 2-adic realizations, take a number field F with algebraic closure L, G = Gal(L/F), A ∈ 𝒜(F, L) with endomorphism field D, a primitive idempotent e of the commutant End_G(V) of the Galois action on the 2-adic space V of A, and a set U of quadratic characters of F of positive lower density by relative discriminant norm, with moments taken on U in this ordering. For each twist with Selmer space S put s(f) = dim_ℚ₂(fS) for each idempotent f of End_G(V), and let d(e) be the dimension over ℚ₂ of e R, where R is the ℚ₂-span of the image of D in End(V). If e is self-adjoint for the Weil pairing, all positive integer moments of max(s(e) − d(e), 0) tend to zero, and if moreover e u is not self-adjoint for some u in the image of D, all positive integer moments of s(e) tend to zero. If the Weil adjoint e' of e differs from e, all positive integer moments of min(s(e), s(e')) tend to zero. It extends the Selmer clause of R0542 for complex multiplication
