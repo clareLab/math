@@ -1,0 +1,8 @@
+B0150/ holds unchanged copies of files from batches/B0150/B0150 of this repository, only those
+that the files of B0208/ import directly or indirectly. No file of B0208/ contains third-party
+source. B0077/ holds unchanged copies from batches/B0150, restricted to the same imports. The
+NOTICE of batches/B0150 reads:
+
+  B0077/ holds unchanged copies of files from batches/B0077/B0077 of this repository, only those
+  that the files of B0150/ import directly or indirectly. No file of this batch contains third-party
+  source.
